@@ -313,22 +313,19 @@ const Stats = () => {
   } = state;
 
   const darkMode = isDark();
-  const bgColor = darkMode ? "#1e1e1e" : "#f5f5f5";
-  const cardBg = darkMode ? "#2a2a2a" : "#ffffff";
-  const textColor = darkMode ? "#e0e0e0" : "#333333";
+  // Colours come from the design tokens, which follow light and dark mode.
+  const bgColor = "var(--app-bg)";
+  const cardBg = "var(--surface-1)";
+  const textColor = "var(--text-strong)";
   const pageStyle = {
     backgroundColor: bgColor,
     color: textColor,
     "--stats-text": textColor,
     "--stats-card-bg": cardBg,
-    "--stats-border": darkMode ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.1)",
-    "--stats-hover-bg": darkMode
-      ? "rgba(255,255,255,0.08)"
-      : "rgba(0,0,0,0.05)",
-    "--stats-range-bg": darkMode
-      ? "rgba(255,255,255,0.12)"
-      : "rgba(0,0,0,0.07)",
-    "--stats-muted": darkMode ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.5)",
+    "--stats-border": "var(--divider)",
+    "--stats-hover-bg": "var(--hover-bg)",
+    "--stats-range-bg": "var(--surface-2)",
+    "--stats-muted": "var(--text-muted)",
   };
 
   const cards = [
@@ -396,7 +393,7 @@ const Stats = () => {
         className="stats-close-btn"
         style={{ color: textColor }}
         onClick={() => {
-          navigate("/manager/home");
+          navigate("/manager/journal");
         }}
       >
         <span className="icon-close"></span>

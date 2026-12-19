@@ -377,6 +377,13 @@ const Sidebar = () => {
           {!rail && <div className="app-nav__group-title">{t("Journal")}</div>}
           <ul className="app-nav__list">
             {navButton({
+              id: "journal",
+              icon: "journal",
+              label: t("Overview"),
+              active: mode === "journal",
+              onClick: () => handleSidebar("journal"),
+            })}
+            {navButton({
               id: "note",
               icon: "note",
               label: t("Notes"),

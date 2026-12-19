@@ -8,6 +8,15 @@
   z-index: 1000;
   box-sizing: border-box;
   padding: 40px 60px 60px 60px;
+  font-family: var(--font-ui);
+}
+/* Cards follow the Journal's card style. */
+.stats-page .stats-card,
+.stats-page .stats-chart-wrapper,
+.stats-page .stats-leaderboard-wrapper,
+.stats-page .stats-heatmap-wrapper {
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
 }
 
 .stats-close-btn {
@@ -27,20 +36,23 @@
 }
 
 .stats-close-btn:hover {
-  background: rgba(0, 0, 0, 0.08);
+  background: var(--hover-bg);
 }
 
 .stats-title {
-  font-size: 28px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 400;
+  line-height: var(--lh-tight);
   margin-bottom: 32px;
   margin-top: 10px;
 }
 
 /* ── Section titles ── */
 .stats-section-title {
-  font-size: 17px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 400;
   margin-bottom: 16px;
   margin-top: 8px;
 }

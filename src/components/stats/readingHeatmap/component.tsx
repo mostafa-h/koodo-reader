@@ -4,11 +4,15 @@ import "./readingHeatmap.css";
 
 const getHeatmapColor = (seconds: number, isDarkMode: boolean): string => {
   if (seconds === 0)
-    return isDarkMode ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.07)";
-  if (seconds < 300) return isDarkMode ? "#0e4429" : "#9be9a8";
-  if (seconds < 900) return isDarkMode ? "#006d32" : "#40c463";
-  if (seconds < 1800) return isDarkMode ? "#26a641" : "#30a14e";
-  return isDarkMode ? "#39d353" : "#216e39";
+    return "var(--surface-2)";
+  // Olive shades from the design tokens (the same in light and dark mode).
+  if (seconds < 300)
+    return "color-mix(in srgb, var(--accent-light) 25%, var(--surface-2))";
+  if (seconds < 900)
+    return "color-mix(in srgb, var(--accent-light) 50%, var(--surface-2))";
+  if (seconds < 1800)
+    return "color-mix(in srgb, var(--accent-light) 75%, var(--surface-2))";
+  return "var(--accent)";
 };
 
 interface ReadingDay {

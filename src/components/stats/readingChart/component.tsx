@@ -25,9 +25,13 @@ const ReadingChart = ({
   darkMode,
   tickInterval,
 }: ReadingChartProps) => {
-  const cardBg = darkMode ? "#2a2a2a" : "#ffffff";
-  const textColor = darkMode ? "#e0e0e0" : "#333333";
-  const lineChartColor = darkMode ? "#ffb066" : "#ff6b1a";
+  // Design tokens, read as values: SVG attributes do not resolve var().
+  const token = (name: string, fallback: string) =>
+    getComputedStyle(document.documentElement).getPropertyValue(name).trim() ||
+    fallback;
+  const cardBg = token("--surface-1", darkMode ? "#2a2621" : "#fbf8f2");
+  const textColor = token("--text-strong", darkMode ? "#ede6da" : "#2b2722");
+  const lineChartColor = token("--accent-light", "#6b7a4b");
   const lineChartGradientId = `stats-line-gradient-${
     darkMode ? "dark" : "light"
   }`;
@@ -75,7 +79,7 @@ const ReadingChart = ({
             contentStyle={tooltipStyle}
             cursor={tooltipCursor}
           />
-          <Bar dataKey="minutes" fill={textColor} radius={[4, 4, 0, 0]} />
+          <Bar dataKey="minutes" fill={lineChartColor} radius={[4, 4, 0, 0]} />
         </BarChart>
       ) : (
         <AreaChart data={data} margin={margin}>
