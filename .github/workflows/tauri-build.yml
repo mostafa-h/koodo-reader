@@ -1,14 +1,11 @@
 name: Tauri build
 
 # Builds the Tauri version of Koodo Reader for Windows and Android.
-# Start it from the Actions tab ("Run workflow"), or push to the
-# tauri-koodo-reader branch. Download the results from the run's
-# "Artifacts" section.
+# Manual only: start it from the Actions tab (Tauri build > Run workflow).
+# Download the results from the run's "Artifacts" section.
 
 on:
   workflow_dispatch:
-  push:
-    branches: [tauri-koodo-reader]
 
 concurrency:
   group: tauri-build-${{ github.ref }}

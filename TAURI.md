@@ -59,7 +59,7 @@ If the phone can't reach the dev server, run `yarn tauri android dev --host`.
 ## Build in the cloud (GitHub Actions)
 
 `.github/workflows/tauri-build.yml` builds the Windows installer (`.msi` + `.exe`) and an
-Android APK. It runs on every push to `tauri-koodo-reader`, or from
+Android APK. It only runs when started by hand:
 **Actions → Tauri build → Run workflow**. Download the results from the run's **Artifacts**.
 
 Without signing secrets it builds a **debug APK** (installs fine for personal use).
