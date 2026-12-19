@@ -837,28 +837,7 @@ const Header = (props: HeaderProps) => {
             <span className="icon-sort-desc header-sort-icon"></span>
           </span>
         </div>
-        <div
-          className="setting-icon-container"
-          onClick={() => {
-            handleSetting(true);
-            handleAbout(false);
-          }}
-          onMouseLeave={() => {
-            handleAbout(false);
-          }}
-          style={{ marginTop: "2px" }}
-        >
-          <span
-            data-tooltip-id="my-tooltip"
-            data-tooltip-content={t("Setting")}
-            data-tooltip-place="left"
-          >
-            <span
-              className="icon-setting setting-icon"
-              style={{ fontSize: "25px" }}
-            ></span>
-          </span>
-        </div>
+        {/* Settings opens from the sidebar and the phone bottom bar. */}
         {!isAuthed && window.location.hostname !== "web.koodoreader.cn" && (
           <div
             className="setting-icon-container"

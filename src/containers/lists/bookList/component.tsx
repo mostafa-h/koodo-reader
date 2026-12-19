@@ -26,6 +26,7 @@ import DatabaseService from "../../../utils/storage/databaseService";
 import { throttle } from "../../../utils/common";
 import { useAppStore } from "../../../store/useAppStore";
 import Chip from "../../../components/ui/chip";
+import Button from "../../../components/ui/button";
 import {
   buildRowOffsets,
   getAveragePitch,
@@ -650,6 +651,29 @@ const BookList = () => {
     startIndex: number
   ) => {
     if (listData.filteredBooks.length === 0 && !isSearch) {
+      // A reading-status filter with no matches keeps the page (and its
+      // filter chips) so the user can pick another filter.
+      if (state.readingStatusFilter) {
+        return (
+          <li className="book-list-filter-empty" role="status">
+            <p className="book-list-filter-empty__title">
+              {t("No books match this filter")}
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                setState((prevState) => ({
+                  ...prevState,
+                  readingStatusFilter: "",
+                }))
+              }
+            >
+              {t("Show all books")}
+            </Button>
+          </li>
+        );
+      }
       return <Navigate to="/manager/empty" replace />;
     }
     if (bookMode !== currentBookMode) {

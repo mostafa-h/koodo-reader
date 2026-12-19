@@ -10,6 +10,7 @@ import "@fontsource-variable/lora/wght-italic.css";
 import "./assets/styles/reset.css";
 import "./assets/styles/global.css";
 import "./assets/styles/style.css";
+import "./assets/styles/dialogShared.css";
 import "./assets/styles/tailwind.css";
 import "./i18n";
 import Router from "./router/index";
