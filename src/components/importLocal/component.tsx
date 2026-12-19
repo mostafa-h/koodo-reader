@@ -102,11 +102,11 @@ const ImportLocal = (props: ImportLocalProps) => {
   const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleReadingBook = useAppStore((s) => s.handleReadingBook);
   const handleImportDialog = useAppStore((s) => s.handleImportDialog);
-  const handleOPDSDialog = useAppStore((s) => s.handleOPDSDialog);
   const handleAutoImportDialog = useAppStore((s) => s.handleAutoImportDialog);
   const handleImportBookFunc = useAppStore((s) => s.handleImportBookFunc);
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const handleMode = useAppStore((s) => s.handleMode);
   const [state, setStateObj] = useState<ImportLocalState>(() => ({
     isOpenFile: false,
     width: document.body.clientWidth,
@@ -362,7 +362,10 @@ const ImportLocal = (props: ImportLocalProps) => {
               return;
             }
             setState({ isOpenFile: false });
-            navigate("/manager/home");
+            // Books added from Discover stay on Discover, so browsing can go on.
+            if (!window.location.hash.startsWith("#/manager/discover")) {
+              navigate("/manager/home");
+            }
           }, 100);
           return resolve();
         })
@@ -1109,7 +1112,8 @@ const ImportLocal = (props: ImportLocalProps) => {
   const handleOPDSImport = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent triggering the Dropzone
     setState({ isMoreOptionsVisible: false });
-    handleOPDSDialog(true);
+    handleMode("discover");
+    navigate("/manager/discover");
   };
 
   // Handle auto import folder

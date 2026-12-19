@@ -46,7 +46,6 @@ const Sidebar = () => {
   const handleShelf = useAppStore((s) => s.handleShelf);
   const handleSortShelfDialog = useAppStore((s) => s.handleSortShelfDialog);
   const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const handleOPDSDialog = useAppStore((s) => s.handleOPDSDialog);
   const handleSetting = useAppStore((s) => s.handleSetting);
   const isTablet = useMediaQuery(TABLET_QUERY);
   const { t } = useTranslation();
@@ -340,7 +339,8 @@ const Sidebar = () => {
             id: "discover",
             icon: "compass",
             label: t("Discover"),
-            onClick: () => handleOPDSDialog(true),
+            active: mode === "discover",
+            onClick: () => handleSidebar("discover"),
           })}
         </ul>
 

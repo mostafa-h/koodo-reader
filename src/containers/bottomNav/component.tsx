@@ -15,7 +15,6 @@ const BottomNav: React.FC = () => {
   const handleShelf = useAppStore((s) => s.handleShelf);
   const handleSelectBook = useAppStore((s) => s.handleSelectBook);
   const handleSearch = useAppStore((s) => s.handleSearch);
-  const handleOPDSDialog = useAppStore((s) => s.handleOPDSDialog);
   const handleSetting = useAppStore((s) => s.handleSetting);
 
   const go = (target: string) => {
@@ -61,7 +60,8 @@ const BottomNav: React.FC = () => {
       id: "discover",
       icon: "compass",
       label: t("Discover"),
-      onClick: () => handleOPDSDialog(true),
+      active: mode === "discover",
+      onClick: () => go("discover"),
     },
     {
       id: "settings",

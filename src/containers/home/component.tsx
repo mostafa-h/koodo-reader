@@ -47,7 +47,6 @@ const Home: React.FC = () => {
   const handleDetailDialog = useAppStore((s) => s.handleDetailDialog);
   const handleMode = useAppStore((s) => s.handleMode);
   const handleShelf = useAppStore((s) => s.handleShelf);
-  const handleOPDSDialog = useAppStore((s) => s.handleOPDSDialog);
   const isSearch = useAppStore((s) => s.manager.isSearch);
   const data = useHomeData(books);
   const [goal, setGoal] = React.useState(
@@ -156,7 +155,7 @@ const Home: React.FC = () => {
               <Button icon="plus" onClick={importBooks}>
                 {t("Import books")}
               </Button>
-              <Button variant="secondary" icon="compass" onClick={() => handleOPDSDialog(true)}>
+              <Button variant="secondary" icon="compass" onClick={() => goLibrary("discover")}>
                 {t("Browse catalogs")}
               </Button>
             </div>

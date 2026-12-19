@@ -13,7 +13,6 @@ import AddDialog from "../../components/dialogs/addDialog";
 import SortDialog from "../../components/dialogs/sortBookDialog";
 import LocalFileDialog from "../../components/dialogs/localFileDialog";
 import ImportDialog from "../../components/dialogs/importDialog";
-import OPDSDialog from "../../components/dialogs/opdsDialog";
 import AutoImportDialog from "../../components/dialogs/autoImportDialog";
 import { Trans } from "react-i18next";
 import SettingDialog from "../../components/dialogs/settingDialog";
@@ -57,7 +56,6 @@ const Manager = () => {
   const isAuthed = useAppStore((s) => s.manager.isAuthed);
   const isSettingOpen = useAppStore((s) => s.manager.isSettingOpen);
   const isOpenImportDialog = useAppStore((s) => s.backupPage.isOpenImportDialog);
-  const isOpenOPDSDialog = useAppStore((s) => s.backupPage.isOpenOPDSDialog);
   const isOpenAutoImportDialog = useAppStore(
     (s) => s.backupPage.isOpenAutoImportDialog
   );
@@ -116,7 +114,6 @@ const Manager = () => {
   const handleShowSupport = useAppStore((s) => s.handleShowSupport);
   const handleLocalFileDialog = useAppStore((s) => s.handleLocalFileDialog);
   const handleImportDialog = useAppStore((s) => s.handleImportDialog);
-  const handleOPDSDialog = useAppStore((s) => s.handleOPDSDialog);
   const handleAutoImportDialog = useAppStore((s) => s.handleAutoImportDialog);
   const handleShowPopupNote = useAppStore((s) => s.handleShowPopupNote);
   const handleSortShelfDialog = useAppStore((s) => s.handleSortShelfDialog);
@@ -224,7 +221,6 @@ const Manager = () => {
   const isOverlayVisible =
     isSettingOpen ||
     isOpenImportDialog ||
-    isOpenOPDSDialog ||
     isOpenAutoImportDialog ||
     isOpenSortShelfDialog ||
     isShowNew ||
@@ -424,7 +420,6 @@ const Manager = () => {
           }
           handleLocalFileDialog(false);
           handleImportDialog(false);
-          handleOPDSDialog(false);
           handleAutoImportDialog(false);
           handleShowPopupNote(false);
           handleSortShelfDialog(false);
@@ -481,7 +476,6 @@ const Manager = () => {
       {isSortDisplay && <SortDialog />}
       {isOpenLocalFileDialog && <LocalFileDialog />}
       {isOpenImportDialog && <ImportDialog />}
-      {isOpenOPDSDialog && <OPDSDialog />}
       {isOpenAutoImportDialog && <AutoImportDialog />}
       {isOpenSortShelfDialog && <SortShelfDialog />}
       {isSettingOpen && <SettingDialog />}

@@ -4,10 +4,12 @@ import NoteList from "../containers/lists/noteList";
 import EmptyPage from "../containers/emptyPage";
 import Home from "../containers/home";
 import Journal from "../containers/journal";
+import Discover from "../containers/discover";
 
 export const routes = [
   { path: "dashboard", component: Home },
   { path: "journal", component: Journal },
+  { path: "discover", component: Discover },
   { path: "empty", component: EmptyPage },
   { path: "note", component: NoteList },
   { path: "highlight", component: NoteList },
