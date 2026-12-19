@@ -2,10 +2,8 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./sidebar.css";
-import { sideMenu } from "../../constants/sideMenu";
 import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
 import { getWebsiteUrl, openInBrowser } from "../../utils/common";
-import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
 import logoDark from "../../assets/images/logo-dark.png";
 import logoDarkPro from "../../assets/images/logo-dark-pro.png";
@@ -19,6 +17,9 @@ import {
   parseBookDragData,
 } from "../../utils/reader/bookDrag";
 import { useAppStore } from "../../store/useAppStore";
+import Icon, { IconName } from "../../components/ui/icon";
+import IconButton from "../../components/ui/iconButton";
+import { TABLET_QUERY, useMediaQuery } from "../../utils/hooks/useMediaQuery";
 
 export interface SidebarState {
   hoverMode: string;
@@ -48,6 +49,9 @@ const Sidebar = () => {
   const handleShelf = useAppStore((s) => s.handleShelf);
   const handleSortShelfDialog = useAppStore((s) => s.handleSortShelfDialog);
   const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
+  const handleOPDSDialog = useAppStore((s) => s.handleOPDSDialog);
+  const handleSetting = useAppStore((s) => s.handleSetting);
+  const isTablet = useMediaQuery(TABLET_QUERY);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [state, setState] = useState<SidebarState>(() => ({
@@ -106,12 +110,6 @@ const Sidebar = () => {
     handleShelf("");
     handleSearch(false);
     handleSortDisplay(false);
-  };
-  const handleHover = (mode: string) => {
-    setState((prev) => ({ ...prev, hoverMode: mode }));
-  };
-  const handleShelfHover = (hoverShelfTitle: string) => {
-    setState((prev) => ({ ...prev, hoverShelfTitle }));
   };
   const handleCollapseSidebar = (isCollapsed: boolean) => {
     setState((prev) => ({ ...prev, isCollapsed }));
@@ -229,407 +227,286 @@ const Sidebar = () => {
     },
     onDrop,
   });
-  const isBookDropTarget = (mode: string) =>
-    mode === "favorite" || mode === "trash";
+  const rail = isCollapsed || isTablet;
 
-  const renderSideMenu = () => {
-    return sideMenu.map((item) => {
-      const isDropTarget = isBookDropTarget(item.mode);
-      return (
-        <li
-          key={item.name}
-          className={
-            (mode === item.mode
-              ? "active side-menu-item"
-              : "side-menu-item") +
-            (state.dropTargetShelf === item.mode ? " shelf-drop-target" : "")
-          }
-          id={`sidebar-${item.icon}`}
-          onClick={() => {
-            handleSidebar(item.mode);
-          }}
-          onMouseEnter={() => {
-            handleHover(item.mode);
-          }}
-          onMouseLeave={() => {
-            handleHover("");
-          }}
-          style={isCollapsed ? { width: 40, marginLeft: 15 } : {}}
-          {...(isDropTarget
-            ? getBookDragHandlers(
-                item.mode,
-                item.mode === "favorite"
-                  ? handleFavoriteDrop
-                  : handleTrashDrop
-              )
-            : {})}
-        >
-          {mode === item.mode ? (
-            <div className="side-menu-selector-container"></div>
-          ) : null}
-          {state.hoverMode === item.mode ? (
-            <div className="side-menu-hover-container"></div>
-          ) : null}
-          <div
-            className={
-              mode === item.mode
-                ? "side-menu-selector active-selector"
-                : "side-menu-selector "
-            }
-          >
-            <div
-              className="side-menu-icon"
-              style={isCollapsed ? {} : { marginLeft: "38px" }}
-            >
-              <span
-                className={
-                  mode === item.mode
-                    ? `icon-${item.icon}  active-icon`
-                    : `icon-${item.icon}`
-                }
-                style={
-                  isCollapsed
-                    ? { position: "relative", marginLeft: "-9px" }
-                    : {}
-                }
-              ></span>
-            </div>
+  // One navigation row. In the narrow rail only the icon shows, with a tooltip.
+  const navButton = (opts: {
+    id: string;
+    icon: IconName;
+    label: string;
+    active?: boolean;
+    onClick: () => void;
+    dropHandlers?: ReturnType<typeof getBookDragHandlers>;
+    count?: number;
+  }) => (
+    <li key={opts.id}>
+      <button
+        type="button"
+        id={`sidebar-${opts.id}`}
+        className={
+          "app-nav__item" +
+          (opts.active ? " is-active" : "") +
+          (state.dropTargetShelf === opts.id ? " is-drop-target" : "")
+        }
+        aria-current={opts.active ? "page" : undefined}
+        aria-label={rail ? opts.label : undefined}
+        data-tooltip-id={rail ? "my-tooltip" : undefined}
+        data-tooltip-content={rail ? opts.label : undefined}
+        data-tooltip-place="right"
+        onClick={opts.onClick}
+        {...(opts.dropHandlers || {})}
+      >
+        <Icon name={opts.icon} size={20} />
+        {!rail && <span className="app-nav__label">{opts.label}</span>}
+        {!rail && opts.count !== undefined && (
+          <span className="app-nav__count">{opts.count}</span>
+        )}
+      </button>
+    </li>
+  );
 
-            <span
-              style={
-                isCollapsed
-                  ? { display: "none", width: "70%" }
-                  : { width: "60%" }
-              }
-            >
-              {t(item.name)}
-            </span>
-          </div>
-        </li>
-      );
-    });
-  };
-  const renderSideShelf = () => {
+  const renderShelves = () => {
     let sortedShelfList =
       ConfigService.getAllListConfig("sortedShelfList") || [];
     let shelfList = ConfigService.getAllMapConfig("shelfList");
     let shelfTitleList = Object.keys(shelfList);
     let isShowShelfBookCount =
       ConfigService.getReaderConfig("isShowShelfBookCount") === "yes";
-    // 书架数量只统计书库里当前存在的书：已永久删除、仅在回收站中，
-    // 以及同步/快照恢复残留的条目都不计入，与书架页面保持一致
+    // Only count books that are still in the library (not trashed or deleted).
     const libraryBookKeys = books
       ? new Set(books.map((book) => book.key))
       : null;
-
     return Array.from(new Set([...sortedShelfList, ...shelfTitleList])).map(
-      (item, index) => {
+      (item) => {
         const shelfBooks = Array.isArray(shelfList[item]) ? shelfList[item] : [];
-        // 书库还没加载完（books 为 null）时先按原始条目数展示
         const shelfBookCount = libraryBookKeys
           ? shelfBooks.filter((key: string) => libraryBookKeys.has(key)).length
           : shelfBooks.length;
-        return (
-          <li
-            key={item}
-            className={
-              (shelfTitle === item
-                ? "active side-menu-item"
-                : "side-menu-item") +
-              (state.dropTargetShelf === item ? " shelf-drop-target" : "")
-            }
-            id={`sidebar-${index}`}
-            onClick={() => {
-              handleShelf(item);
-              handleMode("shelf");
-              navigate("/manager/shelf");
-            }}
-            {...getBookDragHandlers(item, (event) => {
-              handleBookDrop(item, event);
-            })}
-            onMouseEnter={() => {
-              handleShelfHover(item);
-            }}
-            onMouseLeave={() => {
-              handleShelfHover("");
-            }}
-            style={isCollapsed ? { width: 40, marginLeft: 15 } : {}}
-          >
-            {shelfTitle === item ? (
-              <div className="side-menu-selector-container"></div>
-            ) : null}
-            {state.hoverShelfTitle === item ? (
-              <div className="side-menu-hover-container"></div>
-            ) : null}
-            <div
-              className={
-                shelfTitle === item
-                  ? "side-menu-selector active-selector"
-                  : "side-menu-selector "
-              }
-            >
-              <div
-                className="side-menu-icon"
-                style={isCollapsed ? {} : { marginLeft: "38px" }}
-              >
-                <span data-tooltip-id="my-tooltip" data-tooltip-content={item}>
-                  <span
-                    className={
-                      shelfTitle === item
-                        ? `icon-bookshelf-line  active-icon sidebar-shelf-icon`
-                        : `icon-bookshelf-line sidebar-shelf-icon`
-                    }
-                    style={
-                      isCollapsed
-                        ? { position: "relative", marginLeft: "-8px" }
-                        : {}
-                    }
-                  ></span>
-                </span>
-              </div>
-
-              <span
-                className="sidebar-shelf-content"
-                style={
-                  isCollapsed ? { display: "none", width: "70%" } : {}
-                }
-              >
-                <span className="sidebar-shelf-name">{t(item)}</span>
-                {isShowShelfBookCount && (
-                  <span className="sidebar-shelf-count">{shelfBookCount}</span>
-                )}
-              </span>
-            </div>
-          </li>
-        );
+        return navButton({
+          id: item,
+          icon: "shelf",
+          label: t(item),
+          active: mode === "shelf" && shelfTitle === item,
+          count: isShowShelfBookCount ? shelfBookCount : undefined,
+          onClick: () => {
+            handleShelf(item);
+            handleMode("shelf");
+            navigate("/manager/shelf");
+          },
+          dropHandlers: getBookDragHandlers(item, (event) => {
+            handleBookDrop(item, event);
+          }),
+        });
       }
     );
   };
 
+  const isNight =
+    ConfigService.getReaderConfig("appSkin") === "night" ||
+    (ConfigService.getReaderConfig("appSkin") === "system" &&
+      ConfigService.getReaderConfig("isOSNight") === "yes");
+
   return (
-    <>
-      <div className="sidebar">
-        <div
-          className="sidebar-list-icon"
-          onClick={() => {
-            handleCollapseSidebar(!isCollapsed);
-          }}
-        >
-          <span className="icon-menu sidebar-list"></span>
+    <nav
+      className={"app-nav" + (rail ? " is-rail" : "")}
+      aria-label={t("Main navigation")}
+    >
+      <div className="app-nav__top">
+        {!rail && (
+          <img
+            src={
+              isNight
+                ? isAuthed
+                  ? logoDarkPro
+                  : logoDark
+                : isAuthed
+                ? logoLightPro
+                : logoLight
+            }
+            alt="Koodo Reader"
+            onClick={() => {
+              handleJump(getWebsiteUrl());
+            }}
+            className="app-nav__logo"
+          />
+        )}
+        {!isTablet && (
+          <IconButton
+            icon="sidebar"
+            size="sm"
+            label={isCollapsed ? t("Expand sidebar") : t("Collapse sidebar")}
+            onClick={() => {
+              handleCollapseSidebar(!isCollapsed);
+            }}
+          />
+        )}
+      </div>
+
+      <div className="app-nav__scroll">
+        <ul className="app-nav__list">
+          {navButton({
+            id: "discover",
+            icon: "compass",
+            label: t("Discover"),
+            onClick: () => handleOPDSDialog(true),
+          })}
+        </ul>
+
+        <div className="app-nav__group">
+          {!rail && <div className="app-nav__group-title">{t("Library")}</div>}
+          <ul className="app-nav__list">
+            {navButton({
+              id: "home",
+              icon: "library",
+              label: t("Books"),
+              active: mode === "home",
+              onClick: () => handleSidebar("home"),
+            })}
+            {navButton({
+              id: "favorite",
+              icon: "heart",
+              label: t("Favorites"),
+              active: mode === "favorite",
+              onClick: () => handleSidebar("favorite"),
+              dropHandlers: getBookDragHandlers("favorite", handleFavoriteDrop),
+            })}
+            {navButton({
+              id: "trash",
+              icon: "trash",
+              label: t("Deleted Books"),
+              active: mode === "trash",
+              onClick: () => handleSidebar("trash"),
+              dropHandlers: getBookDragHandlers("trash", handleTrashDrop),
+            })}
+          </ul>
         </div>
 
-        <img
-          src={
-            ConfigService.getReaderConfig("appSkin") === "night" ||
-            (ConfigService.getReaderConfig("appSkin") === "system" &&
-              ConfigService.getReaderConfig("isOSNight") === "yes")
-              ? isAuthed
-                ? logoDarkPro
-                : logoDark
-              : isAuthed
-              ? logoLightPro
-              : logoLight
-          }
-          alt=""
-          onClick={() => {
-            handleJump(getWebsiteUrl());
-          }}
-          style={isCollapsed ? { display: "none" } : {}}
-          className="logo"
-        />
-        <div
-          className="side-menu-container-parent"
-          style={isCollapsed ? { width: "70px" } : {}}
-        >
-          <ul className="side-menu-container">{renderSideMenu()}</ul>
-          <div
-            className="side-shelf-title-container"
-            style={
-              isCollapsed
-                ? { display: "none" }
-                : state.isCollpaseShelf
-                ? {}
-                : { border: "none" }
-            }
-          >
-            <div className="side-shelf-title">
-              <Trans>Shelf</Trans>
-            </div>
-            <span
-              className="icon-dropdown side-shelf-title-icon"
-              onClick={() => {
-                setState((prev) => ({
-                  ...prev,
-                  isCollpaseShelf: !prev.isCollpaseShelf,
-                }));
-              }}
-              style={
-                state.isCollpaseShelf ? { transform: "rotate(-90deg)" } : {}
-              }
-            ></span>
-          </div>
-          {isCollapsed ? null : !state.isCreateShelf ? (
-            <div className={"side-menu-selector"} style={{ cursor: "pointer" }}>
-              <div
-                className="side-menu-icon"
-                style={{
-                  borderRadius: "5px",
-                  backgroundColor: "rgba(0, 0, 0, 0.06)",
-                  padding: "4px 0px",
-                  width: "24px",
-                  height: "14px",
-                  marginLeft: "20px",
-                  marginRight: "15px",
-                }}
-              >
-                <span
-                  className={`icon-add sidebar-shelf-icon`}
-                  style={{ fontSize: "11px" }}
-                ></span>
-              </div>
+        <div className="app-nav__group">
+          {!rail && <div className="app-nav__group-title">{t("Journal")}</div>}
+          <ul className="app-nav__list">
+            {navButton({
+              id: "note",
+              icon: "note",
+              label: t("Notes"),
+              active: mode === "note",
+              onClick: () => handleSidebar("note"),
+            })}
+            {navButton({
+              id: "highlight",
+              icon: "highlighter",
+              label: t("Highlights"),
+              active: mode === "highlight",
+              onClick: () => handleSidebar("highlight"),
+            })}
+            {navButton({
+              id: "stats",
+              icon: "chart",
+              label: t("Reading Stats"),
+              onClick: () => navigate("/stats"),
+            })}
+          </ul>
+        </div>
 
-              <span
-                style={
-                  isCollapsed
-                    ? { display: "none", width: "70%" }
-                    : { width: "60%" }
-                }
+        {!rail && (
+          <div className="app-nav__group">
+            <div className="app-nav__group-title">
+              <button
+                type="button"
+                className="app-nav__group-toggle"
+                aria-expanded={!state.isCollpaseShelf}
                 onClick={() => {
-                  setState((prev) => ({ ...prev, isCreateShelf: true }));
-                }}
-              >
-                {t("New shelf")}
-              </span>
-            </div>
-          ) : (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <input
-                ref={newShelfInput}
-                type="text"
-                name="newShelf"
-                id="sidebar-new-shelf"
-                className="tag-list-item-new"
-                onChange={(event) => {
-                  // Remove special characters from the shelf name
-                  const sanitizedValue = event.target.value.replace(
-                    /[\[\]{}",:\/\\|<>*?]/g,
-                    ""
-                  );
                   setState((prev) => ({
                     ...prev,
-                    newShelfName: sanitizedValue,
+                    isCollpaseShelf: !prev.isCollpaseShelf,
                   }));
                 }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    handleCreateShelf();
-                  }
-                }}
-              />
-              <span
-                className={`icon-check sidebar-shelf-icon`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  handleCreateShelf();
-                }}
-                style={{
-                  cursor: "pointer",
-                  marginRight: "30px",
-                  marginTop: "5px",
-                }}
-              ></span>
-            </div>
-          )}
-          {!isCollapsed && (
-            <div
-              className={"side-menu-selector"}
-              style={{ cursor: "pointer" }}
-              onClick={() => {
-                handleSortShelfDialog(true);
-              }}
-            >
-              <div
-                className="side-menu-icon"
-                style={{
-                  borderRadius: "5px",
-                  backgroundColor: "rgba(0, 0, 0, 0.06)",
-                  padding: "4px 0px",
-                  width: "24px",
-                  height: "14px",
-                  marginLeft: "20px",
-                  marginRight: "15px",
-                }}
               >
-                <span
-                  className={`icon-edit-line sidebar-shelf-icon`}
-                  style={{ fontSize: "17px" }}
-                ></span>
-              </div>
-
-              <span
-                style={
-                  isCollapsed
-                    ? { display: "none", width: "70%" }
-                    : { width: "60%" }
-                }
-              >
-                {t("Manage shelf")}
+                {t("Shelf")}
+                <Icon
+                  name={state.isCollpaseShelf ? "chevron-right" : "chevron-down"}
+                  size={14}
+                />
+              </button>
+              <span className="app-nav__group-actions">
+                <IconButton
+                  icon="plus"
+                  size="sm"
+                  label={t("New shelf")}
+                  onClick={() => {
+                    setState((prev) => ({ ...prev, isCreateShelf: true }));
+                  }}
+                />
+                <IconButton
+                  icon="edit"
+                  size="sm"
+                  label={t("Manage shelf")}
+                  onClick={() => {
+                    handleSortShelfDialog(true);
+                  }}
+                />
               </span>
             </div>
-          )}
-          {!state.isCollpaseShelf && (
-            <ul className="side-shelf-container">{renderSideShelf()}</ul>
-          )}
-        </div>
-        {/* Stats button at the bottom */}
-        <div className="side-menu-about" style={{ paddingBottom: 8 }}>
-          <div
-            className={"side-menu-selector"}
-            style={{ cursor: "pointer" }}
-            onClick={() => {
-              navigate("/stats");
-            }}
-          >
-            <div
-              className="side-menu-icon"
-              style={
-                isCollapsed
-                  ? {}
-                  : { marginLeft: "20px", marginRight: "15px" }
-              }
-            >
-              <span
-                className="icon-chart sidebar-shelf-icon"
-                style={
-                  isCollapsed
-                    ? {
-                        position: "relative",
-                        marginLeft: "-0px",
-                        fontSize: 14,
-                      }
-                    : { fontSize: 14 }
-                }
-              ></span>
-            </div>
-            <span
-              style={
-                isCollapsed
-                  ? { display: "none", width: "70%" }
-                  : { width: "61%" }
-              }
-            >
-              {t("Reading Stats")}
-            </span>
+            {state.isCreateShelf && (
+              <div className="app-nav__new-shelf">
+                <input
+                  ref={newShelfInput}
+                  type="text"
+                  name="newShelf"
+                  id="sidebar-new-shelf"
+                  aria-label={t("New shelf")}
+                  placeholder={t("New shelf")}
+                  onChange={(event) => {
+                    // Remove characters that are not allowed in shelf names
+                    const sanitizedValue = event.target.value.replace(
+                      /[\[\]{}",:\/\\|<>*?]/g,
+                      ""
+                    );
+                    setState((prev) => ({
+                      ...prev,
+                      newShelfName: sanitizedValue,
+                    }));
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      handleCreateShelf();
+                    } else if (event.key === "Escape") {
+                      setState((prev) => ({
+                        ...prev,
+                        isCreateShelf: false,
+                        newShelfName: "",
+                      }));
+                    }
+                  }}
+                />
+                <IconButton
+                  icon="check"
+                  size="sm"
+                  label={t("Confirm")}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleCreateShelf();
+                  }}
+                />
+              </div>
+            )}
+            {!state.isCollpaseShelf && (
+              <ul className="app-nav__list">{renderShelves()}</ul>
+            )}
           </div>
-        </div>
+        )}
       </div>
-    </>
+
+      <div className="app-nav__bottom">
+        <ul className="app-nav__list">
+          {navButton({
+            id: "settings",
+            icon: "settings",
+            label: t("Setting"),
+            onClick: () => handleSetting(true),
+          })}
+        </ul>
+      </div>
+    </nav>
   );
 };
 

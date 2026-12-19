@@ -5,6 +5,7 @@ import React from "react";
 const paths = {
   "chevron-left": <path d="M15 5l-7 7 7 7" />,
   "chevron-right": <path d="M9 5l7 7-7 7" />,
+  "chevron-down": <path d="M5 9l7 7 7-7" />,
   "arrow-right": <path d="M5 12h14M13 6l6 6-6 6" />,
   home: (
     <>
@@ -53,6 +54,42 @@ const paths = {
     <path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.4 2.6-5 3.4-8.4 1.8 1.2 2.6 3 2.6 4.6 1-.8 1.6-2 1.6-3.4 2.4 1.8 4.4 4.4 4.4 7.2 0 3.2-2.4 5.6-6 5.6z" />
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  heart: (
+    <path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0112 7.6a3.9 3.9 0 017 2.3c0 5.3-7 9.6-7 9.6z" />
+  ),
+  trash: (
+    <>
+      <path d="M5 7h14M10 7V5h4v2" />
+      <path d="M7 7l1 12h8l1-12" />
+    </>
+  ),
+  note: (
+    <>
+      <path d="M5 5h14v10l-4 4H5z" />
+      <path d="M15 19v-4h4M8.5 9h7M8.5 12h4" />
+    </>
+  ),
+  highlighter: (
+    <>
+      <path d="M14.5 4.5l5 5-8 8H6.5v-5z" />
+      <path d="M4 20h9" />
+    </>
+  ),
+  chart: <path d="M5 19V11M10 19V5M15 19v-6M20 19V9M3.5 19.5h17" />,
+  shelf: (
+    <>
+      <path d="M4 19.5h16" />
+      <path d="M6 19V8h3v11M10 19V6h3v13" />
+      <path d="M14.4 9.2l2.9-.8 2.6 10.3" />
+    </>
+  ),
+  sidebar: (
+    <>
+      <rect x="4" y="5" width="16" height="14" rx="1.5" />
+      <path d="M9.5 5v14" />
+    </>
+  ),
+  edit: <path d="M5 19l1-4 9.5-9.5 3 3L9 18z" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   more: (

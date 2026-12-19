@@ -1258,5 +1258,11 @@
   "Reading calendar": "Reading calendar",
   "No reading": "No reading",
   "{{count}} min read": "{{count}} min read",
-  "See all": "See all"
+  "See all": "See all",
+  "Library": "Library",
+  "Journal": "Journal",
+  "Discover": "Discover",
+  "Collapse sidebar": "Collapse sidebar",
+  "Expand sidebar": "Expand sidebar",
+  "Main navigation": "Main navigation"
 }

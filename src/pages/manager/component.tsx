@@ -2,7 +2,10 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import "./manager.css";
+import "./appShell.css";
 import Sidebar from "../../containers/sidebar";
+import BottomNav from "../../containers/bottomNav";
+import { TABLET_QUERY, useMediaQuery } from "../../utils/hooks/useMediaQuery";
 import Header from "../../containers/header";
 import DeleteDialog from "../../components/dialogs/deleteDialog";
 import EditDialog from "../../components/dialogs/editDialog";
@@ -118,6 +121,8 @@ const Manager = () => {
   const handleShowPopupNote = useAppStore((s) => s.handleShowPopupNote);
   const handleSortShelfDialog = useAppStore((s) => s.handleSortShelfDialog);
   const handleSetting = useAppStore((s) => s.handleSetting);
+  const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
+  const isTablet = useMediaQuery(TABLET_QUERY);
   const handleCollectionDialog = useAppStore((s) => s.handleCollectionDialog);
   const handleCollectionDetailDialog = useAppStore(
     (s) => s.handleCollectionDetailDialog
@@ -266,7 +271,9 @@ const Manager = () => {
   };
   return (
     <div
-      className="manager"
+      className={
+        "manager app-shell" + (isCollapsed || isTablet ? " is-rail" : "")
+      }
       onDragEnter={(e) => {
         if (isExternalFileDragEvent(e)) {
           handleDrag(true);
@@ -482,17 +489,20 @@ const Manager = () => {
       {isOpenCollectionDialog && <CollectionDialog />}
       {isOpenCollectionDetailDialog && <CollectionDetailDialog />}
       {isOpenAddCollectionDialog && <AddCollectionDialog />}
-      {(!books || books.length === 0) && state.totalBooks ? null : (
-        <Routes>
-          {routes.map((ele) => (
-            <Route
-              element={<ele.component />}
-              key={ele.path}
-              path={ele.path}
-            />
-          ))}
-        </Routes>
-      )}
+      <main className="app-shell__main">
+        {(!books || books.length === 0) && state.totalBooks ? null : (
+          <Routes>
+            {routes.map((ele) => (
+              <Route
+                element={<ele.component />}
+                key={ele.path}
+                path={ele.path}
+              />
+            ))}
+          </Routes>
+        )}
+      </main>
+      <BottomNav />
       <Footer />
     </div>
   );
