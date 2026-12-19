@@ -62,10 +62,14 @@
   gap: 4px;
 }
 .book-manage-title {
-  font-size: 15px;
-  font-weight: 500;
-  padding: 6px 10px;
-  border-radius: 5px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  transition: background var(--duration-fast) var(--ease);
+}
+.book-manage-title:hover {
+  background: var(--surface-2);
 }
 .book-list-page-navigator {
   display: flex;
@@ -104,35 +108,37 @@
   display: flex;
   align-items: center;
 }
+/* Cover-size slider in the library header. */
 .book-card-scale-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 120px !important;
   height: 4px;
+  margin: 0;
   border-radius: 2px;
+  background: var(--surface-3) !important;
   outline: none;
   cursor: pointer;
-  margin-right: 10px;
-  opacity: 1;
-  transition: opacity 0.2s;
-}
-.book-card-scale-slider:hover {
-  opacity: 1;
 }
 .book-card-scale-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 16px !important;
   height: 16px !important;
+  border: 2px solid var(--surface-1);
   border-radius: 50%;
+  background: var(--accent) !important;
+  box-shadow: 0 1px 3px rgba(43, 32, 20, 0.3);
   cursor: pointer;
-  margin-top: 2px;
 }
 .book-card-scale-slider::-moz-range-thumb {
-  width: 16px !important;
-  height: 16px !important;
+  width: 14px !important;
+  height: 14px !important;
+  border: 2px solid var(--surface-1);
   border-radius: 50%;
-  border: none;
+  background: var(--accent) !important;
   cursor: pointer;
-  margin-top: 2px;
+}
+.book-card-scale-slider:focus-visible {
+  box-shadow: var(--focus-ring);
 }

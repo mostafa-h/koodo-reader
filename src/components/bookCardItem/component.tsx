@@ -1,7 +1,10 @@
 import React from "react";
 import "./bookCardItem.css";
 import ActionDialog from "../dialogs/actionDialog";
-import EmptyCover from "../emptyCover";
+import BookCover from "../ui/bookCover";
+import Icon from "../ui/icon";
+import BookProgress from "../bookProgress";
+import { useTranslation } from "react-i18next";
 import BookCoverFrame from "../bookCoverFrame";
 import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
 import { useBookItem } from "../bookItem/useBookItem";
@@ -26,6 +29,7 @@ export interface BookCardProps {
 declare var window: any;
 
 const BookCardItem: React.FC<BookCardProps> = (props) => {
+  const { t } = useTranslation();
   const isOpenActionDialog = useAppStore((s) => s.book.isOpenActionDialog);
   const currentBook = useAppStore((s) => s.book.currentBook);
   const isSelectBook = useAppStore((s) => s.manager.isSelectBook);
@@ -113,94 +117,65 @@ const BookCardItem: React.FC<BookCardProps> = (props) => {
     onDragLeave: handleBookDropDragLeave,
     onDrop: handleBookBookDrop,
   };
+  const scale =
+    props.cardScale ??
+    parseFloat(ConfigService.getReaderConfig("cardScale") || "1");
+  const isDisableCrop = ConfigService.getReaderConfig("isDisableCrop") === "yes";
+  const title =
+    ConfigService.getReaderConfig("isUseOriginalName") === "yes"
+      ? getFileNameWithoutExtension(props.book.path, props.book.name)
+      : props.book.name;
+  const showGenerated =
+    !isCoverExist ||
+    (props.book.format === "PDF" &&
+      ConfigService.getReaderConfig("isDisablePDFCover") === "yes");
   return (
     <>
       <div
         className={
-          "book-list-item" + (isDropTarget ? " book-drop-target" : "")
+          "book-list-item" +
+          (isDropTarget ? " book-drop-target" : "") +
+          (props.isSelected ? " is-selected" : "")
         }
         draggable
         onDragStart={handleBookDragStart}
         onContextMenu={(event) => {
           handleMoreAction(event);
         }}
+        onMouseEnter={() => setIsHover(true)}
+        onMouseLeave={() => setIsHover(false)}
         {...dropHandlers}
       >
         <div
-          className="book-item-cover"
+          className={
+            "book-item-cover" +
+            (showGenerated ? " is-generated" : "") +
+            (isDisableCrop && !showGenerated ? " is-uncropped" : "")
+          }
+          role="button"
+          tabIndex={0}
+          aria-label={title + (props.book.author ? ", " + props.book.author : "")}
           onClick={(event) => {
             handleJump(event);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") handleJump(event as any);
           }}
           onMouseDown={(event) => {
             if (event.shiftKey) {
               event.preventDefault();
             }
           }}
-          onMouseEnter={() => {
-            setIsHover(true);
+          style={{
+            height: `${(isDisableCrop ? 168 : 150) * scale}px`,
           }}
-          onMouseLeave={() => {
-            setIsHover(false);
-          }}
-          style={
-            ConfigService.getReaderConfig("isDisableCrop") === "yes"
-              ? {
-                  height: `${168 * (props.cardScale ?? parseFloat(ConfigService.getReaderConfig("cardScale") || "1"))}px`,
-                  alignItems: "flex-end",
-                  background: "rgba(255, 255,255, 0)",
-                  boxShadow: "0px 0px 5px rgba(0, 0, 0, 0)",
-                }
-              : {
-                  height: `${150 * (props.cardScale ?? parseFloat(ConfigService.getReaderConfig("cardScale") || "1"))}px`,
-                  alignItems: "center",
-                  overflow: "hidden",
-                }
-          }
         >
-          {!isCoverExist ||
-          (props.book.format === "PDF" &&
-            ConfigService.getReaderConfig("isDisablePDFCover") === "yes") ? (
-            <div
-              style={{
-                width:
-                  105 *
-                  (props.cardScale ??
-                    parseFloat(
-                      ConfigService.getReaderConfig("cardScale") || "1"
-                    )),
-                height:
-                  150 *
-                  (props.cardScale ??
-                    parseFloat(
-                      ConfigService.getReaderConfig("cardScale") || "1"
-                    )),
-              }}
-            >
-              <EmptyCover
-                {...{
-                  format: props.book.format,
-                  title:
-                    ConfigService.getReaderConfig("isUseOriginalName") === "yes"
-                      ? getFileNameWithoutExtension(
-                          props.book.path,
-                          props.book.name
-                        )
-                      : props.book.name,
-                  author: props.book.author,
-                  scale:
-                    1 *
-                    (props.cardScale ??
-                      parseFloat(
-                        ConfigService.getReaderConfig("cardScale") || "1"
-                      )),
-                }}
-              />
-            </div>
+          {showGenerated ? (
+            <BookCover title={title} author={props.book.author} width={105 * scale} />
           ) : (
             <BookCoverFrame
               style={
-                direction === "horizontal" ||
-                ConfigService.getReaderConfig("isDisableCrop") === "yes"
+                direction === "horizontal" || isDisableCrop
                   ? { width: "100%" }
                   : { alignSelf: "stretch" }
               }
@@ -211,8 +186,7 @@ const BookCardItem: React.FC<BookCardProps> = (props) => {
                 draggable={false}
                 className="book-item-image"
                 style={
-                  direction === "horizontal" ||
-                  ConfigService.getReaderConfig("isDisableCrop") === "yes"
+                  direction === "horizontal" || isDisableCrop
                     ? { width: "100%" }
                     : { height: "100%" }
                 }
@@ -231,62 +205,55 @@ const BookCardItem: React.FC<BookCardProps> = (props) => {
           )}
         </div>
         {isSelectBook || isHover ? (
-          <span
-            className="icon-message book-selected-icon"
-            onMouseEnter={() => {
-              setIsHover(true);
-            }}
+          <button
+            type="button"
+            className={
+              "book-selected-icon" + (props.isSelected ? " is-checked" : "")
+            }
+            aria-pressed={!!props.isSelected}
+            aria-label={t("Select")}
             onClick={(event) => {
               handleSelectIconClick(event);
             }}
-            style={
-              props.isSelected
-                ? { opacity: 1 }
-                : {
-                    color: "#eee",
-                  }
-            }
-          ></span>
+          >
+            <Icon name="check" size={14} />
+          </button>
         ) : null}
 
-        <p className="book-item-title">
-          {!isBookOffline && (
-            <span className="icon-cloud book-download-action"></span>
+        <div className="book-item-meta">
+          <p className="book-item-title" title={title}>
+            {!isBookOffline && (
+              <Icon name="cloud" size={13} className="book-download-action" />
+            )}
+            {title}
+          </p>
+          {props.book.author && (
+            <p className="book-item-author">{props.book.author}</p>
           )}
-          {ConfigService.getReaderConfig("isUseOriginalName") === "yes"
-            ? getFileNameWithoutExtension(props.book.path, props.book.name)
-            : props.book.name}
-        </p>
-        <div className="reading-progress-icon">
-          <div style={{ position: "relative", left: "4px" }}>
-            {percentage && !isNaN(parseFloat(percentage))
-              ? percentage === "0"
-                ? "New"
-                : percentage === "1"
-                  ? "Done"
-                  : (parseFloat(percentage) * 100).toFixed(2)
-              : "0"}
-            {percentage &&
-              !isNaN(parseFloat(percentage)) &&
-              percentage !== "0" &&
-              percentage !== "1" && <span>%</span>}
+          <div className="book-item-status">
+            <BookProgress percentage={percentage} />
+            {(isFavoriteBook() || isTopBook()) && (
+              <span className="book-status-actions">
+                {isFavoriteBook() && (
+                  <Icon name="heart" size={13} className="book-heart-action" label={t("Favorites")} />
+                )}
+                {isTopBook() && (
+                  <Icon name="pin" size={13} className="book-top-action" label={t("Pinned")} />
+                )}
+              </span>
+            )}
+            <button
+              type="button"
+              className="book-more-action"
+              aria-label={t("More actions")}
+              onClick={(event) => {
+                handleMoreAction(event);
+              }}
+            >
+              <Icon name="more" size={18} />
+            </button>
           </div>
         </div>
-
-        <span
-          className="icon-more book-more-action"
-          onClick={(event) => {
-            handleMoreAction(event);
-          }}
-        ></span>
-        {(isFavoriteBook() || isTopBook()) && (
-          <span className="book-status-actions">
-            {isFavoriteBook() && (
-              <span className="icon-heart book-heart-action"></span>
-            )}
-            {isTopBook() && <span className="icon-pin book-top-action"></span>}
-          </span>
-        )}
       </div>
 
       {isOpenActionDialog && props.book.key === currentBook.key ? (

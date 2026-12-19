@@ -90,6 +90,15 @@ const paths = {
     </>
   ),
   edit: <path d="M5 19l1-4 9.5-9.5 3 3L9 18z" />,
+  grid: (
+    <path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" />
+  ),
+  list: <path d="M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.5M4 12h.5M4 17.5h.5" />,
+  "list-detail": (
+    <path d="M4 5h5v6H4zM4 13h5v6H4zM12 6h8M12 9.5h5M12 14h8M12 17.5h5" />
+  ),
+  cloud: <path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z" />,
+  pin: <path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   more: (

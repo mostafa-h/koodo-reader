@@ -2,15 +2,11 @@
   cursor: pointer;
   margin-left: 20px;
 }
-.booklist-delete-container {
-  border: 2px solid rgb(231, 69, 69);
-  text-align: center;
-  height: 30px;
-  line-height: 30px;
-  color: rgb(231, 69, 69);
-  cursor: pointer;
-  border-radius: 5px;
-  padding-left: 10px;
-  padding-right: 10px;
-  margin-bottom: 5px;
+.ui-button.booklist-delete-all {
+  color: #a8432f;
+  border-color: rgba(168, 67, 47, 0.45);
+}
+[data-theme="dark"] .ui-button.booklist-delete-all {
+  color: #e28b74;
+  border-color: rgba(226, 139, 116, 0.45);
 }

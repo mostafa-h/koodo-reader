@@ -138,6 +138,7 @@ yarn rebuild
 - 状态统一使用 `useAppStore` 字段级 selector；禁止新增 Redux / connect 相关代码
 - 翻译统一使用 `useTranslation`；路由统一使用 `useNavigate` / `useLocation`，禁止新增 `withTranslation` / `withRouter` HOC
 - 组件 CSS 必须在 `component.tsx` 或 `index.tsx` 中显式导入，不要依赖其他路由文件的副作用导入
+- 可以使用 Tailwind v4（`src/assets/styles/tailwind.css`）：类名一律带 `tw:` 前缀（如 `tw:flex`、`tw:md:grid`）；未启用 preflight；颜色、字体、字号、圆角、阴影只用设计令牌（`tw:bg-surface-2`、`tw:text-muted`、`tw:font-display`），默认调色板已关闭。设计令牌定义在 `public/assets/styles/theme.css`
 - 不要从渲染进程直接操作 SQLite，所有数据库操作通过 `database-command` IPC
 - 新增 i18n key 需在 `src/assets/locales/en.json` 中添加
 - Reader 工具函数（`src/utils/reader/`）会影响 iframe 中书籍渲染，修改后需手动回归测试

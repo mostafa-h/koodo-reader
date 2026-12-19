@@ -1291,5 +1291,12 @@
   "books": "books",
   "days": "days",
   "{{count}} books": "{{count}} books",
-  "{{done}} of {{goal}} minutes": "{{done}} of {{goal}} minutes"
+  "{{done}} of {{goal}} minutes": "{{done}} of {{goal}} minutes",
+  "Cover size": "Cover size",
+  "Pinned": "Pinned",
+  "Reading status": "Reading status",
+  "Search results": "Search results",
+  "Trash": "Trash",
+  "{{count}} books_one": "{{count}} book",
+  "Go to library": "Go to library"
 }

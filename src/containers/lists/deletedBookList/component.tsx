@@ -5,8 +5,9 @@ import BookCoverItem from "../../../components/bookCoverItem";
 import BookListItem from "../../../components/bookListItem";
 import CollectionItem from "../../../components/collectionItem";
 import BookModel from "../../../models/Book";
-import { Trans } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import ViewMode from "../../../components/viewMode";
+import Button from "../../../components/ui/button";
 import DatabaseService from "../../../utils/storage/databaseService";
 import {
   ConfigService,
@@ -23,7 +24,7 @@ const collectionUtil = new CollectionUtil(ConfigService);
 
 const BookList = () => {
   const deletedBooks = useAppStore((s) => s.manager.deletedBooks);
-  const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
+  const { t } = useTranslation();
   const viewMode = useAppStore((s) => s.manager.viewMode);
   const selectedBooks = useAppStore((s) => s.manager.selectedBooks);
   const handleDeleteDialog = useAppStore((s) => s.handleDeleteDialog);
@@ -132,14 +133,7 @@ const BookList = () => {
   return (
     <>
       {fullBooksData.length > 0 ? (
-        <div
-          className="book-list-container-parent"
-          style={
-            isCollapsed
-              ? { width: "calc(100vw - 70px)", left: "70px" }
-              : {}
-          }
-        >
+        <div className="book-list-container-parent">
           <div className="book-list-container">
             <ul
               className={
@@ -155,25 +149,31 @@ const BookList = () => {
         <EmptyPage />
       )}
       {fullBooksData.length > 0 ? (
-        <div
-          className="book-list-header"
-          style={
-            isCollapsed
-              ? { width: "calc(100% - 70px)", left: "70px" }
-              : {}
-          }
-        >
-          <div></div>
-          <div
-            className="booklist-delete-container"
-            onClick={() => {
-              handleDeleteDialog(true);
-            }}
-            style={isCollapsed ? { left: "calc(50% - 60px)" } : {}}
-          >
-            <Trans>Delete all books</Trans>
+        <div className="book-list-header">
+          <div className="tw:flex tw:items-start tw:justify-between tw:gap-4">
+            <div className="tw:min-w-0">
+              <h1 className="tw:m-0 tw:font-display tw:font-normal tw:text-xl tw:text-strong">
+                {t("Trash")}
+              </h1>
+              <p className="tw:m-0 tw:mt-1 tw:text-sm tw:text-muted">
+                {t("{{count}} books", { count: fullBooksData.length })}
+              </p>
+            </div>
+            <div className="tw:flex tw:items-center tw:gap-4 tw:shrink-0">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon="trash"
+                className="booklist-delete-all"
+                onClick={() => {
+                  handleDeleteDialog(true);
+                }}
+              >
+                {t("Delete all books")}
+              </Button>
+              <ViewMode />
+            </div>
           </div>
-          <ViewMode />
         </div>
       ) : null}
     </>

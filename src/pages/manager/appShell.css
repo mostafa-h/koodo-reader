@@ -55,24 +55,40 @@
   left: 0 !important;
   width: 100% !important;
 }
-.app-shell__main .book-list-container-parent {
-  height: calc(100% - 48px) !important;
-}
 .app-shell__main .note-list-container-parent,
 .app-shell__main .card-list-container-parent,
 .app-shell__main .empty-page-container {
   height: 100% !important;
 }
-/* Library toolbar (select, count, filter, view mode) along the bottom. */
+/* Book lists (library, favorites, shelves, trash): a page header on top and
+   the scrolling grid below it, stacked in a column. */
+.app-shell__main:has(> .book-list-header) {
+  display: flex;
+  flex-direction: column;
+}
 .app-shell__main .book-list-header {
-  left: 0 !important;
-  width: 100% !important;
-  height: 48px;
-  padding: 0 var(--space-4);
-  box-sizing: border-box;
-  border-top: 1px solid var(--divider);
-  background: var(--app-bg);
+  position: relative !important;
+  order: -1;
+  flex: none;
+  display: block;
+  left: auto !important;
+  bottom: auto !important;
+  width: auto !important;
+  height: auto;
+  padding: var(--space-5) var(--space-6) var(--space-4);
   font-size: var(--fs-sm);
+}
+.app-shell__main:has(> .book-list-header) > .book-list-container-parent {
+  position: relative !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto !important;
+}
+.book-list-filters {
+  scrollbar-width: none;
+}
+.book-list-filters::-webkit-scrollbar {
+  display: none;
 }
 
 /* ---------- Header bar ---------- */
@@ -243,7 +259,7 @@
     bottom: calc(var(--bottom-nav-h) + 16px);
   }
   .app-shell__main .book-list-header {
-    padding: 0 var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-3);
   }
 }
 @media (max-width: 767px) {

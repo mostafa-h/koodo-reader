@@ -1,9 +1,11 @@
 import React from "react";
 import "./bookCoverItem.css";
 import ActionDialog from "../dialogs/actionDialog";
-import EmptyCover from "../emptyCover";
+import BookCover from "../ui/bookCover";
+import Icon from "../ui/icon";
+import BookProgress from "../bookProgress";
 import BookCoverFrame from "../bookCoverFrame";
-import { Trans } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
 import { useBookItem } from "../bookItem/useBookItem";
 import { getFileNameWithoutExtension } from "../../utils/common";
@@ -26,6 +28,7 @@ export interface BookCoverProps {
 declare var window: any;
 
 const BookCoverItem: React.FC<BookCoverProps> = (props) => {
+  const { t } = useTranslation();
   const isOpenActionDialog = useAppStore((s) => s.book.isOpenActionDialog);
   const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
   const currentBook = useAppStore((s) => s.book.currentBook);
@@ -124,105 +127,51 @@ const BookCoverItem: React.FC<BookCoverProps> = (props) => {
     !isCoverExist ||
     (props.book.format === "PDF" &&
       ConfigService.getReaderConfig("isDisablePDFCover") === "yes");
+  const isDisableCrop = ConfigService.getReaderConfig("isDisableCrop") === "yes";
+  const title =
+    ConfigService.getReaderConfig("isUseOriginalName") === "yes"
+      ? getFileNameWithoutExtension(props.book.path, props.book.name)
+      : props.book.name;
 
   return (
     <>
       <div
         className={
-          "book-list-cover-item" + (isDropTarget ? " book-drop-target" : "")
+          "book-list-cover-item" +
+          (isDropTarget ? " book-drop-target" : "") +
+          (props.isSelected ? " is-selected" : "")
         }
         draggable
         onDragStart={handleBookDragStart}
         onContextMenu={(event) => {
           handleMoreAction(event);
         }}
+        onMouseEnter={() => setIsHover(true)}
+        onMouseLeave={() => setIsHover(false)}
         {...dropHandlers}
       >
-        <div className="book-cover-item-header">
-          <div className="reading-progress-icon">
-            <div style={{ position: "relative", left: "4px" }}>
-              {percentage && !isNaN(parseFloat(percentage))
-                ? percentage === "0"
-                  ? "New"
-                  : percentage === "1"
-                    ? "Done"
-                    : (parseFloat(percentage) * 100).toFixed(2)
-                : "0"}
-              {percentage &&
-                !isNaN(parseFloat(percentage)) &&
-                percentage !== "0" &&
-                percentage !== "1" && <span>%</span>}
-            </div>
-          </div>
-          <span
-            className="icon-more book-more-action"
-            onClick={(event) => {
-              handleMoreAction(event);
-            }}
-          ></span>
-          {(isFavoriteBook() || isTopBook()) && (
-            <span className="book-cover-status-actions">
-              {isFavoriteBook() && (
-                <span className="icon-heart book-heart-action"></span>
-              )}
-              {isTopBook() && (
-                <span className="icon-pin book-top-action"></span>
-              )}
-            </span>
-          )}
-        </div>
-
         <div
-          className="book-cover-item-cover"
+          className={
+            "book-cover-item-cover" +
+            (isEmptyCover ? " is-generated" : "") +
+            (isDisableCrop && !isEmptyCover ? " is-uncropped" : "")
+          }
+          role="button"
+          tabIndex={0}
+          aria-label={title + (props.book.author ? ", " + props.book.author : "")}
           onClick={(event) => {
             handleJump(event);
           }}
-          onMouseEnter={() => {
-            setIsHover(true);
+          onKeyDown={(event) => {
+            if (event.key === "Enter") handleJump(event as any);
           }}
-          onMouseLeave={() => {
-            setIsHover(false);
-          }}
-          style={
-            ConfigService.getReaderConfig("isDisableCrop") === "yes"
-              ? {
-                  height: isEmptyCover ? "171px" : "195px",
-                  alignItems: "flex-start",
-                  background: "rgba(255, 255,255, 0)",
-                  boxShadow: "0px 0px 5px rgba(0, 0, 0, 0)",
-                }
-              : {
-                  height: isEmptyCover ? "171px" : "170px",
-                  alignItems: "center",
-                  overflow: "hidden",
-                }
-          }
         >
           {isEmptyCover ? (
-            <div
-              className="book-item-image"
-              style={{ width: "120px", height: "171px" }}
-            >
-              <EmptyCover
-                {...{
-                  format: props.book.format,
-                  title:
-                    ConfigService.getReaderConfig("isUseOriginalName") === "yes"
-                      ? getFileNameWithoutExtension(
-                          props.book.path,
-                          props.book.name
-                        )
-                      : props.book.name,
-                  author: props.book.author,
-                  scale: 1.14,
-                }}
-              />
-            </div>
+            <BookCover title={title} author={props.book.author} width={112} />
           ) : (
             <BookCoverFrame
               style={
-                direction === "horizontal" ||
-                ConfigService.getReaderConfig("isDisableCrop") === "yes"
+                direction === "horizontal" || isDisableCrop
                   ? { width: "100%" }
                   : { alignSelf: "stretch" }
               }
@@ -232,8 +181,7 @@ const BookCoverItem: React.FC<BookCoverProps> = (props) => {
                 alt=""
                 draggable={false}
                 style={
-                  direction === "horizontal" ||
-                  ConfigService.getReaderConfig("isDisableCrop") === "yes"
+                  direction === "horizontal" || isDisableCrop
                     ? { width: "100%" }
                     : { height: "100%" }
                 }
@@ -241,7 +189,7 @@ const BookCoverItem: React.FC<BookCoverProps> = (props) => {
                 onLoad={(res: any) => {
                   if (
                     res.target.naturalHeight / res.target.naturalWidth >
-                    170 / 120
+                    168 / 112
                   ) {
                     setDirection("horizontal");
                   } else {
@@ -251,55 +199,59 @@ const BookCoverItem: React.FC<BookCoverProps> = (props) => {
               />
             </BookCoverFrame>
           )}
-          {isSelectBook || isHover ? (
-            <span
-              className="icon-message book-selected-icon"
-              onMouseEnter={() => {
-                setIsHover(true);
-              }}
-              onClick={(event) => {
-                handleSelectIconClick(event);
-              }}
-              style={
-                props.isSelected
-                  ? {
-                      right: "272px",
-                      top: "30px",
-                      opacity: 1,
-                    }
-                  : {
-                      right: "272px",
-                      top: "30px",
-                      color: "#eee",
-                    }
-              }
-            ></span>
-          ) : null}
         </div>
+        {isSelectBook || isHover ? (
+          <button
+            type="button"
+            className={
+              "book-selected-icon" + (props.isSelected ? " is-checked" : "")
+            }
+            aria-pressed={!!props.isSelected}
+            aria-label={t("Select")}
+            onClick={(event) => {
+              handleSelectIconClick(event);
+            }}
+          >
+            <Icon name="check" size={14} />
+          </button>
+        ) : null}
 
-        <p className="book-cover-item-title">
-          {!isBookOffline && (
-            <span
-              className="icon-cloud book-download-action"
-              style={{ fontWeight: "bold" }}
-            ></span>
+        <div className="book-cover-item-info">
+          <p className="book-cover-item-title" title={title}>
+            {!isBookOffline && (
+              <Icon name="cloud" size={14} className="book-download-action" />
+            )}
+            {title}
+          </p>
+          <p className="book-cover-item-author">
+            {props.book.author || t("Unknown author")}
+            {props.book.publisher ? " · " + props.book.publisher : ""}
+          </p>
+          {textContent && (
+            <p className="book-cover-item-desc">{textContent}</p>
           )}
-          {ConfigService.getReaderConfig("isUseOriginalName") === "yes"
-            ? getFileNameWithoutExtension(props.book.path, props.book.name)
-            : props.book.name}
-        </p>
-        <p className="book-cover-item-author">
-          <Trans>Author</Trans>:&nbsp;
-          <Trans>{props.book.author || "Unknown author"}</Trans>
-        </p>
-        <p className="book-cover-item-author">
-          <Trans>Publisher</Trans>:&nbsp;
-          <Trans>{props.book.publisher}</Trans>
-        </p>
-        <div className="book-cover-item-desc">
-          <Trans>Description</Trans>:&nbsp;
-          <div className="book-cover-item-desc-detail">
-            {props.book.description ? textContent : <Trans>Empty</Trans>}
+          <div className="book-item-status">
+            <BookProgress percentage={percentage} />
+            {(isFavoriteBook() || isTopBook()) && (
+              <span className="book-status-actions">
+                {isFavoriteBook() && (
+                  <Icon name="heart" size={13} className="book-heart-action" label={t("Favorites")} />
+                )}
+                {isTopBook() && (
+                  <Icon name="pin" size={13} className="book-top-action" label={t("Pinned")} />
+                )}
+              </span>
+            )}
+            <button
+              type="button"
+              className="book-more-action"
+              aria-label={t("More actions")}
+              onClick={(event) => {
+                handleMoreAction(event);
+              }}
+            >
+              <Icon name="more" size={18} />
+            </button>
           </div>
         </div>
       </div>

@@ -1,63 +1,59 @@
 import "./emptyPage.css";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { emptyList } from "../../constants/emptyList";
-import { Trans } from "react-i18next";
-import emptyDark from "../../assets/images/empty-dark.svg";
-import emptyLight from "../../assets/images/empty-light.svg";
 import { useAppStore } from "../../store/useAppStore";
+import Icon, { IconName } from "../../components/ui/icon";
+import Button from "../../components/ui/button";
 
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+const icons: Record<string, IconName> = {
+  home: "library",
+  favorite: "heart",
+  bookmark: "bookmark",
+  note: "note",
+  highlight: "highlighter",
+  shelf: "shelf",
+  trash: "trash",
+};
 
+/** Shown when the current list (library, favorites, shelf, notes...) is empty. */
 const EmptyPage = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const mode = useAppStore((s) => s.sidebar.mode);
-  const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
-  const renderEmptyList = () => {
-    return emptyList.map((item) => {
-      return (
-        <div
-          className="empty-page-info-container"
-          key={item.mode}
-          style={mode === item.mode ? {} : { visibility: "hidden" }}
-        >
-          <div className="empty-page-info-main">
-            <Trans>{item.main}</Trans>
-          </div>
-          <div className="empty-page-info-sub">
-            <Trans>{item.sub}</Trans>
-          </div>
-        </div>
-      );
-    });
-  };
-  return (
-    <>
-      <div
-        className="empty-page-container"
-        style={
-          isCollapsed
-            ? { width: "calc(100vw - 100px)", left: "100px" }
-            : {}
-        }
-      >
-        <div
-          className="empty-illustration-container"
-          style={{ width: "calc(100% - 50px)" }}
-        >
-          <img
-            src={
-              ConfigService.getReaderConfig("appSkin") === "night" ||
-              (ConfigService.getReaderConfig("appSkin") === "system" &&
-                ConfigService.getReaderConfig("isOSNight") === "yes")
-                ? emptyDark
-                : emptyLight
-            }
-            alt=""
-            className="empty-page-illustration"
-          />
-        </div>
+  const handleMode = useAppStore((s) => s.handleMode);
+  const handleShelf = useAppStore((s) => s.handleShelf);
+  const item = emptyList.find((i) => i.mode === mode) || emptyList[0];
+  const showLibraryLink = ["favorite", "shelf", "trash"].includes(item.mode);
 
-        {renderEmptyList()}
+  return (
+    <div className="empty-page-container tw:flex tw:items-center tw:justify-center tw:p-6">
+      <div className="tw:flex tw:flex-col tw:items-center tw:text-center tw:max-w-[420px] tw:-mt-16">
+        <span className="tw:flex tw:items-center tw:justify-center tw:size-16 tw:rounded-pill tw:bg-surface-2 tw:text-accent">
+          <Icon name={icons[item.mode] || "library"} size={28} />
+        </span>
+        <h1 className="tw:mt-5 tw:mb-0 tw:font-display tw:font-normal tw:text-xl tw:text-strong">
+          {t(item.main)}
+        </h1>
+        <p className="tw:mt-2 tw:mb-0 tw:text-md tw:leading-normal tw:text-muted">
+          {t(item.sub)}
+        </p>
+        {showLibraryLink && (
+          <Button
+            variant="secondary"
+            icon="library"
+            className="tw:mt-6"
+            onClick={() => {
+              handleShelf("");
+              handleMode("home");
+              navigate("/manager/home");
+            }}
+          >
+            {t("Go to library")}
+          </Button>
+        )}
       </div>
-    </>
+    </div>
   );
 };
 

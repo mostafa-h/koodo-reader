@@ -1,0 +1,79 @@
+/*
+ * Tailwind, added alongside the existing CSS.
+ *
+ * - No preflight: Koodo keeps its own reset (reset.css), so older screens are
+ *   unchanged.
+ * - Every class has the "tw:" prefix (tw:flex, tw:md:grid, tw:hover:bg-surface-2)
+ *   so no Tailwind class can clash with an existing class name such as
+ *   "hidden" or "container".
+ * - Utilities win over a plain-CSS rule of the same or lower specificity
+ *   when they are loaded later; this file loads after the global styles.
+ * - The theme is our design tokens (public/assets/styles/theme.css), so
+ *   utilities follow light/dark mode and the user's accent colour. Tailwind's
+ *   default colour palette is turned off: use the token colours below.
+ */
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+/* Not in a cascade layer: Koodo's CSS has no layers, and unlayered rules
+   always beat layered ones, so layered utilities would lose to reset.css
+   (which zeroes margin and padding on every element). */
+@import "tailwindcss/utilities.css" prefix(tw);
+
+@source "../..";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-app: var(--app-bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-strong: var(--text-strong);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-light: var(--accent-light);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-taupe: var(--taupe);
+  --color-divider: var(--divider);
+
+  --font-*: initial;
+  --font-display: var(--font-display);
+  --font-ui: var(--font-ui);
+  --font-reading: var(--font-reading);
+
+  --text-xs: var(--fs-xs);
+  --text-sm: var(--fs-sm);
+  --text-md: var(--fs-md);
+  --text-lg: var(--fs-lg);
+  --text-xl: var(--fs-xl);
+  --text-2xl: var(--fs-2xl);
+  --text-xs--line-height: var(--lh-normal);
+  --text-sm--line-height: var(--lh-normal);
+  --text-md--line-height: var(--lh-normal);
+  --text-lg--line-height: var(--lh-tight);
+  --text-xl--line-height: var(--lh-tight);
+  --text-2xl--line-height: var(--lh-tight);
+
+  --radius-*: initial;
+  --radius-cover: var(--radius-cover);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-*: initial;
+  --shadow-cover: var(--shadow-cover);
+  --shadow-pop: var(--shadow-pop);
+
+  --ease-standard: var(--ease);
+
+  /* Same breakpoints as the app shell (phone < 768, tablet < 1024). */
+  --breakpoint-*: initial;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}

@@ -20,12 +20,12 @@ import {
 import { Navigate } from "react-router-dom";
 import ViewMode from "../../../components/viewMode";
 import SelectBook from "../../../components/selectBook";
-import { Trans } from "react-i18next";
 import Book from "../../../models/Book";
 import { isElectron } from "react-device-detect";
 import DatabaseService from "../../../utils/storage/databaseService";
 import { throttle } from "../../../utils/common";
 import { useAppStore } from "../../../store/useAppStore";
+import Chip from "../../../components/ui/chip";
 import {
   buildRowOffsets,
   getAveragePitch,
@@ -79,7 +79,6 @@ const BookList = () => {
   const mode = useAppStore((s) => s.sidebar.mode);
   const selectedBooks = useAppStore((s) => s.manager.selectedBooks);
   const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
-  const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
   const searchResults = useAppStore((s) => s.manager.searchResults);
   const isSearch = useAppStore((s) => s.manager.isSearch);
   const isSelectBook = useAppStore((s) => s.manager.isSelectBook);
@@ -734,72 +733,77 @@ const BookList = () => {
     return <Navigate to="/manager/empty" replace />;
   }
   const totalBookCount = listData.totalBookCount;
+  const pageTitle = isSearch
+    ? t("Search results")
+    : mode === "favorite"
+      ? t("Favorites")
+      : mode === "shelf" && shelfTitle
+        ? t(shelfTitle)
+        : t("Library");
   return (
     <>
-      <div
-        className="book-list-header"
-        style={isCollapsed ? { width: "calc(100% - 70px)", left: "70px" } : {}}
-      >
-        <SelectBook />
-
-        <div
-          style={isSelectBook ? { display: "none" } : {}}
-          className="book-list-header-right"
-        >
-          {viewMode === "card" && (
-            <input
-              type="range"
-              min="0.6"
-              max="2"
-              step="0.05"
-              value={state.cardScale}
-              onChange={handleCardScaleChange}
-              className="book-card-scale-slider"
-              title="Adjust cover size"
-            />
-          )}
-          <div className="book-list-total-page">
-            <Trans i18nKey="Total books" count={totalBookCount}>
-              {"Total " + totalBookCount + " books"}
-            </Trans>
-          </div>
-          <select
-            className="lang-setting-dropdown"
-            value={state.readingStatusFilter}
-            onChange={(e) => {
-              const value = e.target.value;
-              setState((prevState) => ({
-                ...prevState,
-                readingStatusFilter: value,
-              }));
-            }}
-            style={{
-              marginRight: "10px",
-              width: "70px",
-              borderWidth: "0px",
-              backgroundColor: "transparent",
-            }}
+      <div className="book-list-header">
+        <div className="tw:flex tw:items-start tw:justify-between tw:gap-4 tw:min-w-0">
+          <div
+            className="tw:min-w-0"
+            style={isSelectBook ? { display: "none" } : {}}
           >
-            <option value="" className="lang-setting-option">
-              {t("All")}
-            </option>
-            <option value="unread" className="lang-setting-option">
-              {t("Unread")}
-            </option>
-            <option value="reading" className="lang-setting-option">
-              {t("CurrentlyReading")}
-            </option>
-            <option value="finished" className="lang-setting-option">
-              {t("Finished")}
-            </option>
-          </select>
-          <ViewMode />
+            <h1 className="tw:m-0 tw:font-display tw:font-normal tw:text-xl tw:text-strong tw:truncate">
+              {pageTitle}
+            </h1>
+            <p className="tw:m-0 tw:mt-1 tw:text-sm tw:text-muted">
+              {t("{{count}} books", { count: totalBookCount })}
+            </p>
+          </div>
+          <SelectBook />
+          <div
+            style={isSelectBook ? { display: "none" } : {}}
+            className="book-list-header-right tw:flex tw:items-center tw:gap-4 tw:shrink-0"
+          >
+            {viewMode === "card" && (
+              <input
+                type="range"
+                min="0.6"
+                max="2"
+                step="0.05"
+                value={state.cardScale}
+                onChange={handleCardScaleChange}
+                className="book-card-scale-slider"
+                aria-label={t("Cover size")}
+                title={t("Cover size")}
+              />
+            )}
+            <ViewMode />
+          </div>
+        </div>
+        <div
+          className="book-list-filters tw:flex tw:gap-2 tw:mt-4 tw:overflow-x-auto"
+          role="group"
+          aria-label={t("Reading status")}
+          style={isSelectBook ? { display: "none" } : {}}
+        >
+          {[
+            ["", t("All")],
+            ["reading", t("CurrentlyReading")],
+            ["unread", t("Unread")],
+            ["finished", t("Finished")],
+          ].map(([value, label]) => (
+            <Chip
+              key={value}
+              selected={state.readingStatusFilter === value}
+              onClick={() =>
+                setState((prevState) => ({
+                  ...prevState,
+                  readingStatusFilter: value,
+                }))
+              }
+            >
+              {label}
+            </Chip>
+          ))}
         </div>
       </div>
-      <div
-        className="book-list-container-parent"
-        style={isCollapsed ? { width: "calc(100vw - 70px)", left: "70px" } : {}}
-      >
+      <div className="book-list-container-parent">
         <div className="book-list-container">
           <ul
             className={
