@@ -6,10 +6,12 @@ const syncNote = vi.fn();
 
 vi.stubGlobal("window", {});
 
-vi.mock("../../assets/lib/kookit-extra-browser.min", () => ({
+vi.mock("../core", () => ({
   ConfigService: {
     getObjectConfig: () => ({ percentage: "0.5" }),
   },
+}));
+vi.mock("../../assets/lib/kookit-extra-browser.min", () => ({
   NoteSyncManager: class {
     syncNote = syncNote;
   },

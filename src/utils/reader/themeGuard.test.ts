@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = { saved: "rgba(232,225,212,1)", shown: "rgb(43, 39, 34)" };
 
-vi.mock("../../assets/lib/kookit-extra-browser.min", () => ({
+vi.mock("../core", () => ({
   ConfigService: { getReaderConfig: () => state.saved },
 }));
 vi.mock("./docUtil", () => ({
