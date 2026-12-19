@@ -27,6 +27,7 @@ import { throttle } from "../../../utils/common";
 import { useAppStore } from "../../../store/useAppStore";
 import Chip from "../../../components/ui/chip";
 import Button from "../../../components/ui/button";
+import LibrarySwitcher from "../../../components/librarySwitcher";
 import {
   buildRowOffsets,
   getAveragePitch,
@@ -767,6 +768,7 @@ const BookList = () => {
   return (
     <>
       <div className="book-list-header">
+        {!isSelectBook && !isSearch && <LibrarySwitcher />}
         <div className="tw:flex tw:items-start tw:justify-between tw:gap-4 tw:min-w-0">
           <div
             className="tw:min-w-0"

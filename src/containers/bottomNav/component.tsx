@@ -25,7 +25,7 @@ const BottomNav: React.FC = () => {
     navigate(`/manager/${target}`);
   };
 
-  const inLibrary = ["home", "favorite", "trash", "shelf"].includes(mode);
+  const inLibrary = ["home", "favorite", "trash", "shelf", "wishlist", "read"].includes(mode);
   const inJournal = ["journal", "note", "highlight"].includes(mode);
 
   const items: {

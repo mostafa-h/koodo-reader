@@ -1,0 +1,200 @@
+.add-book__tabs {
+  display: flex;
+  gap: var(--space-5);
+  border-bottom: 1px solid var(--divider);
+}
+.add-book__tab {
+  position: relative;
+  padding: var(--space-2) 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.add-book__tab:hover {
+  color: var(--text-strong);
+}
+.add-book__tab[data-state="active"] {
+  color: var(--text-strong);
+}
+.add-book__tab[data-state="active"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.add-book__tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+.add-book__panel {
+  padding-top: var(--space-5);
+  outline: none;
+}
+.add-book__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 4px 0 var(--space-3);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--text-muted);
+}
+.add-book__search:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.add-book__search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--fs-sm);
+  outline: none;
+}
+.add-book__hint {
+  margin: var(--space-2) var(--space-1) 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.add-book__status {
+  margin: var(--space-5) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.add-book__error {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+}
+.add-book__error p {
+  margin: 0 0 var(--space-1);
+}
+.add-book__error-detail {
+  color: var(--text-muted);
+  margin-bottom: var(--space-3) !important;
+}
+.add-book__results {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.add-book__result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--divider);
+}
+.add-book__result > :first-child {
+  flex-shrink: 0;
+}
+.add-book__result-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.add-book__result-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.add-book__result-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.add-book__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.add-book__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  min-width: 0;
+}
+.add-book__field input {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font: inherit;
+}
+.add-book__field input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.add-book__field input[aria-invalid="true"] {
+  border-color: #a33a2c;
+}
+.add-book__field-error {
+  color: #a33a2c;
+  font-size: var(--fs-xs);
+}
+[data-theme="dark"] .add-book__field-error {
+  color: #e48a7c;
+}
+.add-book__row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-3);
+}
+.add-book__copies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.add-book__copies legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.add-book__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.add-book__check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.add-book__actions {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -1,0 +1,57 @@
+.copy-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.copy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-strong);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+  white-space: nowrap;
+}
+.copy-badges--compact .copy-badge {
+  padding: 1px 7px;
+  font-size: 11px;
+}
+.copy-badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.copy-badge--library .copy-badge__dot {
+  background: var(--accent);
+}
+.copy-badge--print .copy-badge__dot {
+  background: #8a6a3c;
+}
+.copy-badge--ebook .copy-badge__dot {
+  background: #4f6b8a;
+}
+.copy-badge--audio .copy-badge__dot {
+  background: #6b5a85;
+}
+[data-theme="dark"] .copy-badge--print .copy-badge__dot {
+  background: #c9a26b;
+}
+[data-theme="dark"] .copy-badge--ebook .copy-badge__dot {
+  background: #8fb0d4;
+}
+[data-theme="dark"] .copy-badge--audio .copy-badge__dot {
+  background: #b5a3d1;
+}
+.copy-badge--none {
+  background: transparent;
+  border: 1px dashed var(--divider);
+  color: var(--text-muted);
+}

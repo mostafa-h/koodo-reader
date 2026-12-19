@@ -355,6 +355,20 @@ const Sidebar = () => {
               onClick: () => handleSidebar("home"),
             })}
             {navButton({
+              id: "wishlist",
+              icon: "bookmark",
+              label: t("Wishlist"),
+              active: mode === "wishlist",
+              onClick: () => handleSidebar("wishlist"),
+            })}
+            {navButton({
+              id: "read",
+              icon: "check",
+              label: t("Read"),
+              active: mode === "read",
+              onClick: () => handleSidebar("read"),
+            })}
+            {navButton({
               id: "favorite",
               icon: "heart",
               label: t("Favorites"),

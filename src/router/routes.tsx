@@ -5,6 +5,7 @@ import EmptyPage from "../containers/emptyPage";
 import Home from "../containers/home";
 import Journal from "../containers/journal";
 import Discover from "../containers/discover";
+import { ReadBooks, Wishlist } from "../containers/readingList";
 
 export const routes = [
   { path: "dashboard", component: Home },
@@ -16,6 +17,8 @@ export const routes = [
   { path: "home", component: BookList },
   { path: "shelf", component: BookList },
   { path: "favorite", component: BookList },
+  { path: "wishlist", component: Wishlist },
+  { path: "read", component: ReadBooks },
   { path: "trash", component: DeletedBookList },
 ];
 

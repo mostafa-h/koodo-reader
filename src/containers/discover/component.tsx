@@ -33,6 +33,8 @@ import {
   sortDownloadLinks,
 } from "../../utils/opds/opdsClient";
 import { plainText } from "../home/useHomeData";
+import { saveCatalogBook, useCatalogBooks } from "../../utils/catalog/catalogStore";
+import { isSameBook } from "../../utils/catalog/matching";
 import "./discover.css";
 
 type Auth = Pick<OPDSCatalog, "username" | "password"> | null;
@@ -116,6 +118,7 @@ const Discover: React.FC = () => {
   const [selected, setSelected] = React.useState<OPDSEntry | null>(null);
   const [downloading, setDownloading] = React.useState("");
   const [added, setAdded] = React.useState<Set<string>>(() => new Set());
+  const catalogBooks = useCatalogBooks();
   const [form, setForm] = React.useState<typeof emptyForm | null>(null);
   const [formHint, setFormHint] = React.useState("");
   const [isTesting, setIsTesting] = React.useState(false);
@@ -744,6 +747,26 @@ const Discover: React.FC = () => {
     const links = sortDownloadLinks(getDownloadLinks(entry));
     const [primary, ...others] = links;
     const isAdded = added.has(entry.id || entry.title);
+    const author = entry.authors.join(", ");
+    const listed = catalogBooks.find((record) =>
+      isSameBook(record, { title: entry.title, author })
+    );
+    const wantToRead = () => {
+      saveCatalogBook({
+        title: entry.title,
+        author,
+        publisher: entry.publisher || undefined,
+        year: entry.pubDate ? entry.pubDate.slice(0, 4) : undefined,
+        subjects: entry.categories.length ? entry.categories.slice(0, 6) : undefined,
+        // Covers behind a login can't be shown outside the catalog.
+        cover: auth ? undefined : entry.coverUrl || entry.thumbnailUrl || undefined,
+        status: "want",
+        copies: [],
+        source: "discover",
+        sourceId: entry.id || undefined,
+      });
+      toast.success(t("Added to Wishlist"));
+    };
     const meta: [string, string][] = (
       [
         ["Publisher", entry.publisher],
@@ -804,6 +827,18 @@ const Discover: React.FC = () => {
                     {t("No download in a format this app can open.")}
                   </p>
                 )}
+                <Button
+                  variant="secondary"
+                  icon={listed ? "check" : "bookmark"}
+                  onClick={wantToRead}
+                  disabled={!!listed}
+                >
+                  {listed
+                    ? listed.status === "want"
+                      ? t("In wishlist")
+                      : t("Already read")
+                    : t("Want to read")}
+                </Button>
                 {primary && (
                   <span className="discover-sheet__format">
                     {getLinkFormat(primary).toUpperCase()}
