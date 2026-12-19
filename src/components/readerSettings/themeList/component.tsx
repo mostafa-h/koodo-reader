@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { ensureReaderTextColor } from "../../../utils/reader/themeGuard";
 import { useReducer, useState } from "react";
 import {
   backgroundList,
@@ -97,6 +98,7 @@ const ThemeList = () => {
       ConfigService.setReaderConfig("textColor", "rgba(0,0,0,1)");
     }
     renderBookFunc();
+    ensureReaderTextColor(renderBookFunc);
   };
 
   const handlePreviewBgColor = (color: string) => {
@@ -172,6 +174,7 @@ const ThemeList = () => {
     });
     ConfigService.setReaderConfig("textColor", color);
     renderBookFunc();
+    ensureReaderTextColor(renderBookFunc);
   };
 
   const handleChoosePreset = (preset: {
@@ -194,6 +197,7 @@ const ThemeList = () => {
       textColorInput: normalizePickerColor(preset.textColor, "#000000"),
     });
     renderBookFunc();
+    ensureReaderTextColor(renderBookFunc);
   };
 
   const renderBackgroundColorList = () => {
