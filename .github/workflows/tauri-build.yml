@@ -1,0 +1,129 @@
+name: Tauri build
+
+# Builds the Tauri version of Koodo Reader for Windows and Android.
+# Start it from the Actions tab ("Run workflow"), or push to the
+# tauri-koodo-reader branch. Download the results from the run's
+# "Artifacts" section.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [tauri-koodo-reader]
+
+concurrency:
+  group: tauri-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: yarn
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # --ignore-scripts skips the Electron-only native rebuild (better-sqlite3),
+      # which Tauri does not use.
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-scripts --network-timeout 600000
+
+      - name: Build Tauri app
+        run: yarn tauri build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: koodo-reader-windows
+          path: |
+            src-tauri/target/release/bundle/msi/*.msi
+            src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      # Optional signing secrets (Settings > Secrets and variables > Actions).
+      # Without them a debug APK is built, which installs fine for personal use.
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: yarn
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # The runner already has the Android SDK and NDK installed.
+      - name: Point Tauri at the Android NDK
+        run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+
+      # aarch64 covers almost every phone made in the last ~8 years.
+      # Add armv7-linux-androideabi here (and --target armv7 below) for older phones.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-scripts --network-timeout 600000
+
+      # The Android project (src-tauri/gen/android) is generated fresh on each run.
+      - name: Generate Android project
+        run: yarn tauri android init --ci
+
+      - name: Build APK
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            yarn tauri android build --apk --target aarch64
+          else
+            echo "No signing secrets set: building a debug APK."
+            yarn tauri android build --apk --debug --target aarch64
+          fi
+
+      - name: Sign release APK
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        run: |
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          UNSIGNED=$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release-unsigned.apk' | head -1)
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
+          mkdir -p dist-android
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$RUNNER_TEMP/release.keystore" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out dist-android/koodo-reader-release.apk \
+            "$RUNNER_TEMP/aligned.apk"
+          rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Collect debug APK
+        if: env.ANDROID_KEYSTORE_BASE64 == ''
+        run: |
+          mkdir -p dist-android
+          find src-tauri/gen/android/app/build/outputs/apk -name '*-debug.apk' -exec cp {} dist-android/koodo-reader-debug.apk \;
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: koodo-reader-android
+          path: dist-android/*.apk
+          if-no-files-found: error
