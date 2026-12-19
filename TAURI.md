@@ -18,12 +18,16 @@ Electron is untouched: `yarn dev` and `yarn release` still work as before.
 
 ### Web view only (fastest, works on any OS)
 
-Needs: **Node.js 22.12+**, **Yarn 1** (`npm install -g yarn`), **Git**.
+Needs: **Node.js 22.12+** and **Git**. The project pins **Yarn 1** in `package.json`; run
+`corepack enable` once and Corepack fetches the right Yarn version automatically.
 
 ```bash
-yarn install
+corepack enable
+yarn install --ignore-scripts
 yarn start
 ```
+
+`--ignore-scripts` skips the Electron-only native rebuild, which needs Visual Studio.
 
 Open http://127.0.0.1:3000 in Chrome or Edge. Changes reload instantly.
 
