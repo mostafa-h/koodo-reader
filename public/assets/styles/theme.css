@@ -1,57 +1,126 @@
+/*
+ * Design tokens — single source of truth for the app's look.
+ * Warm "personal library" palette: parchment, charcoal, muted olive.
+ * Older variable names below are kept so existing components follow along.
+ * Contrast (WCAG AA, 4.5:1 for text) is checked for every text/background pair.
+ */
 :root {
-  --app-bg: rgba(255, 255, 255, 1);
-  --text-color: rgba(75, 75, 75, 1);
-  --text-weak: rgba(75, 75, 75, 0.8);
-  --link-color: blue;
-  --hover-bg: rgba(75, 75, 75, 0.05);
-  --input-bg: rgba(75, 75, 75, 0.1);
-  --scrollbar-bg: rgba(75, 75, 75, 0.3);
-  --control-bg: rgba(75, 75, 75, 1);
-  --on-control: rgba(255, 255, 255, 1);
-  --accent-bg: rgba(75, 75, 75, 1);
-  --filled-bg: rgba(75, 75, 75, 1);
-  --on-filled: rgba(255, 255, 255, 1);
-  --panel-bg: rgba(255, 255, 255, 1);
-  --cover-bg: rgba(255, 255, 255, 1);
-  --drag-bg: hsla(0, 0%, 0%, 0.4);
-  --sidebar-divider: rgba(0, 0, 0, 0.07);
-  --active-item-bg: rgba(75, 75, 75, 1);
-  --tab-active-bg: rgba(0, 0, 0, 0.08);
-  --float-shadow: 0px 0px 12px rgba(0, 0, 0, 0.3);
-  --header-shadow: 0px 0px 5px rgba(0, 0, 0, 0.18);
-  --soft-shadow: 0px 0px 2px rgba(0, 0, 0, 0.18);
-  --spine-border: 1px solid rgba(191, 191, 191, 1);
-  --divider: rgba(75, 75, 75, 0.1);
-  --option-border: 2px solid rgba(75, 75, 75, 1);
-  --card-border: 2px solid rgba(75, 75, 75, 0.15);
+  /* Typography */
+  --font-display: "DM Serif Display", "Lora Variable", Georgia, "Times New Roman", serif;
+  --font-ui: "DM Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", sans-serif;
+  --font-reading: "Lora Variable", Georgia, "Times New Roman", serif;
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+  --fs-2xl: 40px;
+  --lh-tight: 1.2;
+  --lh-normal: 1.5;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape */
+  --radius-cover: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration: 200ms;
+
+  /* Palette */
+  --surface-1: #fbf8f2; /* warm off-white */
+  --surface-2: #efe7d8; /* soft beige */
+  --surface-3: #e6dccb;
+  --text-strong: #2b2722; /* charcoal */
+  --text-muted: #6e6356; /* gray-brown */
+  --accent: #5c6b3c; /* muted olive (text and buttons) */
+  --accent-hover: #4d5a32;
+  --accent-light: #6b7a4b; /* olive for non-text: progress, indicators */
+  --accent-soft: rgba(92, 107, 60, 0.12);
+  --on-accent: #fbf8f2;
+  --taupe: #a39382; /* decorative only (2.6:1) */
+  --focus-ring: 0 0 0 2px var(--app-bg), 0 0 0 4px var(--accent);
+  --shadow-cover: 0 1px 2px rgba(43, 32, 20, 0.12), 0 6px 16px rgba(43, 32, 20, 0.14);
+  --shadow-pop: 0 2px 6px rgba(43, 32, 20, 0.08), 0 12px 32px rgba(43, 32, 20, 0.14);
+  --disabled-opacity: 0.45;
+
+  /* Legacy names, mapped to the palette */
+  --app-bg: #f6f1e7; /* parchment */
+  --text-color: var(--text-strong);
+  --text-weak: var(--text-muted);
+  --link-color: var(--accent);
+  --hover-bg: rgba(43, 39, 34, 0.05);
+  --input-bg: rgba(43, 39, 34, 0.06);
+  --scrollbar-bg: rgba(43, 39, 34, 0.22);
+  --control-bg: var(--text-strong);
+  --on-control: var(--surface-1);
+  --accent-bg: var(--accent);
+  --filled-bg: var(--accent);
+  --on-filled: var(--on-accent);
+  --panel-bg: var(--surface-1);
+  --cover-bg: var(--surface-2);
+  --drag-bg: rgba(43, 32, 20, 0.35);
+  --sidebar-divider: rgba(43, 39, 34, 0.08);
+  --active-item-bg: var(--text-strong);
+  --tab-active-bg: rgba(43, 39, 34, 0.08);
+  --float-shadow: var(--shadow-pop);
+  --header-shadow: 0 1px 0 rgba(43, 39, 34, 0.08);
+  --soft-shadow: 0 1px 2px rgba(43, 32, 20, 0.12);
+  --spine-border: 1px solid rgba(43, 39, 34, 0.15);
+  --divider: rgba(43, 39, 34, 0.1);
+  --option-border: 2px solid var(--text-strong);
+  --card-border: 1px solid rgba(43, 39, 34, 0.12);
 }
 
 :root[data-theme="dark"] {
-  --app-bg: rgba(47, 52, 55, 1);
-  --text-color: rgba(235, 235, 235, 1);
-  --text-weak: rgba(235, 235, 235, 0.8);
-  --link-color: lightskyblue;
-  --hover-bg: rgba(235, 235, 235, 0.035);
-  --input-bg: rgba(235, 235, 235, 0.1);
-  --scrollbar-bg: rgba(235, 235, 235, 0.5);
-  --control-bg: rgba(71, 76, 80, 1);
-  --on-control: rgba(235, 235, 235, 1);
-  --accent-bg: rgba(235, 235, 235, 0.5);
-  --filled-bg: rgba(235, 235, 235, 1);
-  --on-filled: rgba(47, 52, 55, 1);
-  --panel-bg: rgba(47, 52, 55, 1);
-  --cover-bg: rgba(235, 235, 235, 0.1);
-  --drag-bg: hsla(0, 0%, 100%, 0.2);
-  --sidebar-divider: rgba(255, 255, 255, 0.07);
-  --active-item-bg: rgba(255, 255, 255, 0.1);
-  --tab-active-bg: rgba(255, 255, 255, 0.12);
-  --float-shadow: 0px 0px 12px rgba(75, 75, 75, 1);
-  --header-shadow: 0px 0px 5px rgba(30, 30, 30, 1);
-  --soft-shadow: 0px 0px 2px rgba(235, 235, 235, 0.18);
-  --spine-border: 1px solid rgba(191, 191, 191, 0.3);
-  --divider: rgba(235, 235, 235, 0.1);
-  --option-border: 1.5px solid rgba(235, 235, 235, 1);
-  --card-border: 1px solid rgba(235, 235, 235, 0.1);
+  --surface-1: #2a2621;
+  --surface-2: #332e28;
+  --surface-3: #3d3730;
+  --text-strong: #ede6da;
+  --text-muted: #a89c8c;
+  --accent: #a3b27e;
+  --accent-hover: #b4c290;
+  --accent-light: #a3b27e;
+  --accent-soft: rgba(163, 178, 126, 0.14);
+  --on-accent: #1f1c18;
+  --taupe: #8c7e6e;
+  --shadow-cover: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  --app-bg: #1f1c18;
+  --hover-bg: rgba(237, 230, 218, 0.05);
+  --input-bg: rgba(237, 230, 218, 0.08);
+  --scrollbar-bg: rgba(237, 230, 218, 0.3);
+  --control-bg: var(--surface-3);
+  --on-control: var(--text-strong);
+  --cover-bg: rgba(237, 230, 218, 0.08);
+  --drag-bg: rgba(237, 230, 218, 0.18);
+  --sidebar-divider: rgba(237, 230, 218, 0.08);
+  --active-item-bg: rgba(237, 230, 218, 0.1);
+  --tab-active-bg: rgba(237, 230, 218, 0.12);
+  --header-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  --soft-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --spine-border: 1px solid rgba(237, 230, 218, 0.15);
+  --divider: rgba(237, 230, 218, 0.1);
+  --option-border: 1.5px solid var(--text-strong);
+  --card-border: 1px solid rgba(237, 230, 218, 0.1);
 }
 
 body {

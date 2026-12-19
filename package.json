@@ -19,6 +19,9 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.564.0",
+    "@fontsource-variable/dm-sans": "^5",
+    "@fontsource-variable/lora": "^5",
+    "@fontsource/dm-serif-display": "^5",
     "@mozilla/readability": "^0.6.0",
     "@tauri-apps/api": "^2",
     "@web-ppt/core": "0.4.5",

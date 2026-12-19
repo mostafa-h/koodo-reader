@@ -35,8 +35,13 @@
   border-radius: 50%;
   margin: 2px;
 }
+/* Hide the focus outline for mouse/touch, keep a clear ring for keyboard users. */
 *:focus {
   outline: none;
+}
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 .woot-widget-bubble {
   bottom: 40px !important;
