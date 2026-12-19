@@ -1,4 +1,4 @@
-﻿import { useEffect } from "react";
+﻿import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, HashRouter } from "react-router-dom";
 import { changeLanguage } from "../i18n";
 import { ConfigService } from "../assets/lib/kookit-extra-browser.min";
@@ -7,6 +7,11 @@ import Login from "../pages/login";
 import Stats from "../pages/stats";
 import HtmlReader from "../pages/reader";
 import _Redirect from "../pages/redirect";
+
+// Component gallery for development only; not included in production builds.
+const UiPreview = import.meta.env.DEV
+  ? lazy(() => import("../pages/uiPreview"))
+  : null;
 
 const Router = () => {
   useEffect(() => {
@@ -178,6 +183,16 @@ const Router = () => {
         <Route element={<HtmlReader />} path="/mhtml/*" />
         <Route element={<HtmlReader />} path="/href/*" />
         <Route element={<HtmlReader />} path="/pdf/*" />
+        {UiPreview && (
+          <Route
+            element={
+              <Suspense fallback={null}>
+                <UiPreview />
+              </Suspense>
+            }
+            path="/ui-preview"
+          />
+        )}
         <Route element={<_Redirect />} path="/" />
       </Routes>
     </HashRouter>

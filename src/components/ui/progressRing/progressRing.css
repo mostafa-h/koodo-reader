@@ -1,0 +1,28 @@
+.ui-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ui-ring svg {
+  position: absolute;
+  inset: 0;
+}
+.ui-ring__track {
+  fill: none;
+  stroke: var(--divider);
+}
+.ui-ring__fill {
+  fill: none;
+  stroke: var(--accent-light);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--duration) var(--ease);
+}
+.ui-ring__label {
+  position: relative;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}

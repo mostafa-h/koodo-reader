@@ -1,0 +1,33 @@
+.ui-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.ui-stat__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.ui-stat__value {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  line-height: 1.1;
+  color: var(--text-strong);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.ui-stat__unit {
+  margin-left: 4px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.ui-stat__hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}

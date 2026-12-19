@@ -1,0 +1,51 @@
+.ui-rail {
+  position: relative;
+  min-width: 0;
+}
+.ui-rail__track {
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+  /* Room for cover shadows and the hover lift, without clipping. */
+  padding: 6px 2px 12px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 2px;
+  scrollbar-width: none;
+}
+.ui-rail__track::-webkit-scrollbar {
+  display: none;
+}
+.ui-rail__item {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+.ui-rail__arrow {
+  position: absolute;
+  top: calc(50% - 40px);
+  z-index: 1;
+  background: var(--surface-1) !important;
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  transition: opacity var(--duration) var(--ease);
+}
+.ui-rail__arrow--prev {
+  left: -12px;
+}
+.ui-rail__arrow--next {
+  right: -12px;
+}
+@media (hover: hover) {
+  .ui-rail:hover .ui-rail__arrow,
+  .ui-rail:focus-within .ui-rail__arrow {
+    opacity: 1;
+  }
+}
+/* Touch screens scroll by swiping; no arrows. */
+@media (hover: none) {
+  .ui-rail__arrow {
+    display: none;
+  }
+}
