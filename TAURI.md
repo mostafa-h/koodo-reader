@@ -1,4 +1,4 @@
-# Koodo Reader on Tauri 2
+# ebuck readeer (Koodo Reader fork) on Tauri 2
 
 This branch (`tauri-koodo-reader`) adds a [Tauri 2](https://tauri.app) shell next to the
 existing Electron app, so the same React code can ship to Windows, macOS, Linux and Android.

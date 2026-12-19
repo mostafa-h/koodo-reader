@@ -1,231 +1,350 @@
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import "./updateInfo.css";
+import React, { useEffect, useRef, useState } from "react";
+import "./detailDialog.css";
 import { useAppStore } from "../../../store/useAppStore";
-import { Trans } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import Parser from "html-react-parser";
-import EmptyCover from "../../emptyCover";
 import CoverUtil from "../../../utils/file/coverUtil";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import BookUtil from "../../../utils/file/bookUtil";
+import DatabaseService from "../../../utils/storage/databaseService";
+import {
+  ConfigService,
+  ReadingTimeUtil,
+} from "../../../assets/lib/kookit-extra-browser.min";
 import {
   formatDateToDay,
   formatTimestamp,
   sanitizeUnsafeHtml,
 } from "../../../utils/common";
+import {
+  getBookRecordLocation,
+  isFavoriteKey,
+} from "../../../utils/reader/bookConfigCache";
 import copy from "copy-text-to-clipboard";
 import toast from "react-hot-toast";
-import i18n from "../../../i18n";
+import BookCover from "../../ui/bookCover";
+import Button from "../../ui/button";
+import IconButton from "../../ui/iconButton";
+import ProgressBar from "../../ui/progressBar";
+import Icon from "../../ui/icon";
 
+/** Book details: cover, actions, reading stats, description, shelves and file info. */
 const DetailDialog = () => {
+  const { t } = useTranslation();
   const currentBook = useAppStore((s) => s.book.currentBook);
   const handleDetailDialog = useAppStore((s) => s.handleDetailDialog);
+  const handleReadingBook = useAppStore((s) => s.handleReadingBook);
+  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleShelf = useAppStore((s) => s.handleShelf);
   const handleMode = useAppStore((s) => s.handleMode);
   const navigate = useNavigate();
-  const [cover, setCover] = useState("");
-  const [isCoverExist, setIsCoverExist] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const [cover, setCover] = useState<string | undefined>();
   const [shelfLocation, setShelfLocation] = useState<string[]>([]);
+  const [noteCount, setNoteCount] = useState({ notes: 0, highlights: 0 });
+  const [isFavorite, setIsFavorite] = useState(() =>
+    isFavoriteKey(currentBook.key)
+  );
+  const [showFullDesc, setShowFullDesc] = useState(false);
 
   useEffect(() => {
+    let alive = true;
     (async () => {
-      setCover(await CoverUtil.getCover(currentBook));
-      setIsCoverExist(await CoverUtil.isCoverExist(currentBook));
-      let shelfList = ConfigService.getAllMapConfig("shelfList");
-      let nextShelfLocation: string[] = [];
-      for (let shelf in shelfList) {
-        if (shelfList[shelf].indexOf(currentBook.key) > -1) {
-          nextShelfLocation.push(shelf);
-        }
+      const [exists, url] = await Promise.all([
+        CoverUtil.isCoverExist(currentBook),
+        CoverUtil.getCover(currentBook),
+      ]);
+      if (alive) setCover(exists && url ? url : undefined);
+      const shelfList = ConfigService.getAllMapConfig("shelfList") || {};
+      if (alive)
+        setShelfLocation(
+          Object.keys(shelfList).filter(
+            (shelf) => (shelfList[shelf] || []).indexOf(currentBook.key) > -1
+          )
+        );
+      try {
+        const notes = await DatabaseService.getRecordsByBookKey(
+          currentBook.key,
+          "notes"
+        );
+        const withText = notes.filter((n) => n.notes && n.notes.trim()).length;
+        if (alive)
+          setNoteCount({ notes: withText, highlights: notes.length - withText });
+      } catch {
+        // The counts stay at zero.
       }
-      setShelfLocation(nextShelfLocation);
     })();
-  }, []);
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentBook.key]);
 
   const handleClose = () => {
     handleDetailDialog(false);
   };
+
+  // Escape closes the dialog; focus moves into it when it opens.
+  useEffect(() => {
+    dialogRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") handleClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleShelfClick = (shelfTitle: string) => {
     handleDetailDialog(false);
     handleShelf(shelfTitle);
     handleMode("shelf");
     navigate("/manager/shelf");
   };
-
-  const renderShelfLocation = (shelfLocationList: string[]) => {
-    return shelfLocationList.map((item: any) => {
-      return (
-        <li
-          key={item}
-          className={"tag-list-item"}
-          style={{ borderWidth: 1.5 }}
-          onClick={() => {
-            handleShelfClick(item);
-          }}
-        >
-          <div className="center">
-            <Trans>{item}</Trans>
-          </div>
-        </li>
-      );
-    });
+  const handleRead = () => {
+    handleDetailDialog(false);
+    handleReadingBook(currentBook);
+    BookUtil.redirectBook(currentBook);
   };
+  const toggleFavorite = () => {
+    if (isFavorite) {
+      ConfigService.deleteListConfig(currentBook.key, "favoriteBooks");
+      toast.success(t("Cancellation successful"));
+    } else {
+      ConfigService.setListConfig(currentBook.key, "favoriteBooks");
+      toast.success(t("Addition successful"));
+    }
+    setIsFavorite(!isFavorite);
+    handleFetchBooks();
+  };
+
+  const record = getBookRecordLocation(currentBook.key);
+  const progress = Math.min(
+    1,
+    Math.max(0, parseFloat(record?.percentage || "0") || 0)
+  );
+  const readSeconds =
+    (
+      new ReadingTimeUtil(ConfigService, {
+        registerUnloadHandler: () => () => {},
+      }).getBookTotals() as Record<string, number>
+    )[currentBook.key] || 0;
+
   const fileSize = currentBook.size
     ? currentBook.size / 1024 / 1024 > 1
-      ? parseFloat(currentBook.size / 1024 / 1024 + "").toFixed(2) + "Mb"
-      : parseInt(currentBook.size / 1024 + "") + "Kb"
-    : "0Kb";
+      ? (currentBook.size / 1024 / 1024).toFixed(2) + " MB"
+      : Math.round(currentBook.size / 1024) + " KB"
+    : "-";
   const infoFields: { label: string; value: string }[] = [
-    {
-      label: "Publisher",
-      value: currentBook.publisher || "-",
-    },
+    { label: "Format", value: currentBook.format || "-" },
+    { label: "File size", value: fileSize },
+    { label: "Publisher", value: currentBook.publisher || "-" },
     {
       label: "Published date",
       value: formatDateToDay(currentBook.published) || "-",
     },
+    { label: "Language", value: currentBook.language || "-" },
+    { label: "Added on", value: formatTimestamp(parseInt(currentBook.key)) },
     {
       label: "Modified date",
       value: formatDateToDay(currentBook.modified) || "-",
     },
-    {
-      label: "Language",
-      value: currentBook.language || "-",
-    },
-    {
-      label: "Rights",
-      value: currentBook.rights || "-",
-    },
-    { label: "File size", value: fileSize },
-    {
-      label: "Added on",
-      value: formatTimestamp(parseInt(currentBook.key)),
-    },
-    {
-      label: "Format",
-      value: currentBook.format || "-",
-    },
-  ];
+    { label: "Rights", value: currentBook.rights || "-" },
+  ].filter((item) => item.value !== "-");
   const metadataFields: { label: string; value: string }[] = [
     { label: "Identifier", value: currentBook.identifier },
-    { label: "Subject", value: currentBook.subject },
     { label: "ISBN", value: currentBook.isbn },
+    { label: "Subject", value: currentBook.subject },
     { label: "Layout", value: currentBook.layout },
   ].filter((item) => item.value);
 
+  const description = currentBook.description
+    ? Parser(sanitizeUnsafeHtml(currentBook.description))
+    : null;
+  const descLength = currentBook.description
+    ? currentBook.description.replace(/<[^>]+>/g, "").length
+    : 0;
+  const pct = Math.round(progress * 100);
+  const inProgress = pct > 0 && pct < 100;
+
+  const stats: { label: string; value: React.ReactNode }[] = [
+    {
+      label: t("Progress"),
+      value: pct >= 100 ? t("Finished") : pct > 0 ? pct + "%" : t("New"),
+    },
+    {
+      label: t("Time read"),
+      value:
+        readSeconds >= 60 ? ReadingTimeUtil.formatDuration(readSeconds) : "–",
+    },
+    { label: t("Notes"), value: noteCount.notes },
+    { label: t("Highlights"), value: noteCount.highlights },
+  ];
+
   return (
-    <div className="download-desk-container">
+    <div
+      className="detail-dialog-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
       <div
-        className="detail-dialog-book-info"
-        style={{
-          paddingTop: "20",
-          paddingBottom: "20",
-          height: "430px",
-        }}
+        className="detail-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detail-dialog-title"
+        tabIndex={-1}
+        ref={dialogRef}
       >
-        <div style={{ position: "relative" }}>
-          <div className="detail-cover-container">
-            {isCoverExist ? (
-              <img src={cover} alt="" className="detail-cover" />
-            ) : (
-              <div
-                className="detail-cover"
-                style={{ width: "125px", height: "180px" }}
+        <IconButton
+          icon="close"
+          label={t("Close")}
+          className="detail-dialog__close"
+          onClick={handleClose}
+        />
+
+        <div className="detail-dialog__scroll">
+          <header className="detail-dialog__hero">
+            <div className="detail-dialog__cover">
+              <BookCover
+                src={cover}
+                title={currentBook.name}
+                author={currentBook.author}
+                width={168}
+              />
+            </div>
+            <div className="tw:min-w-0 tw:flex tw:flex-col tw:items-start tw:gap-2">
+              {currentBook.format && (
+                <p className="tw:m-0 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-accent">
+                  {currentBook.format}
+                </p>
+              )}
+              <h2
+                id="detail-dialog-title"
+                className="tw:m-0 tw:font-display tw:font-normal tw:text-xl tw:text-strong"
               >
-                <EmptyCover
-                  {...{
-                    format: currentBook.format,
-                    title: currentBook.name,
-                    author: currentBook.author,
-                    scale: 1.2,
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        </div>
-
-        <p className="detail-dialog-book-title">{currentBook.name}</p>
-        <p className="detail-dialog-book-author">
-          <Trans>{currentBook.author || "Unknown author"}</Trans>
-        </p>
-
-        <div className="detail-sub-info">
-          {infoFields.map((item) => (
-            <div className="detail-sub-info-item" key={item.label}>
-              <p className="detail-sub-title">
-                <Trans>{item.label}</Trans>
+                {currentBook.name}
+              </h2>
+              <p className="tw:m-0 tw:text-md tw:text-muted">
+                {currentBook.author || t("Unknown author")}
               </p>
-              <div className="detail-sub-content-container">
-                <p className="detail-sub-content">{item.value}</p>
+              {inProgress && (
+                <ProgressBar
+                  value={progress}
+                  label={t("Reading progress")}
+                  showValue
+                  className="tw:w-full tw:max-w-[320px] tw:mt-1"
+                />
+              )}
+              <div className="tw:flex tw:flex-wrap tw:gap-3 tw:mt-3">
+                <Button icon="arrow-right" iconPosition="end" onClick={handleRead}>
+                  {inProgress ? t("Continue reading") : t("Start reading")}
+                </Button>
+                <Button
+                  variant="secondary"
+                  icon="heart"
+                  aria-pressed={isFavorite}
+                  className={
+                    "detail-dialog__fav" + (isFavorite ? " is-on" : "")
+                  }
+                  onClick={toggleFavorite}
+                >
+                  {isFavorite ? t("In favorites") : t("Add to favorite")}
+                </Button>
               </div>
             </div>
-          ))}
-        </div>
-        {metadataFields.length > 0 && (
-          <div className="detail-metadata-section">
-            <p className="detail-dialog-book-desc">
-              <Trans>Metadata</Trans>:
-            </p>
-            <div className="detail-metadata-grid">
-              {metadataFields.map((item) => (
-                <div className="detail-metadata-item" key={item.label}>
-                  <div className="detail-metadata-label">
-                    <Trans>{item.label}</Trans>
-                  </div>
-                  <div className="detail-metadata-value-row">
-                    <div className="detail-metadata-value" title={item.value}>
-                      {item.value}
-                    </div>
-                    {(item.label === "Identifier" || item.label === "ISBN") && (
-                      <button
-                        className="detail-metadata-copy-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          copy(item.value);
-                          toast(i18n.t("Copying successful"));
-                        }}
-                      >
-                        <span className="icon-copy"></span>
-                      </button>
-                    )}
-                  </div>
+          </header>
+
+          <dl className="detail-dialog__stats">
+            {stats.map((s) => (
+              <div key={s.label} className="detail-dialog__stat">
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <section className="detail-dialog__section">
+            <h3 className="detail-dialog__heading">{t("Description")}</h3>
+            {description ? (
+              <>
+                <div
+                  className={
+                    "detail-dialog__desc" + (showFullDesc ? " is-open" : "")
+                  }
+                >
+                  {description}
+                </div>
+                {descLength > 360 && (
+                  <button
+                    type="button"
+                    className="detail-dialog__more"
+                    onClick={() => setShowFullDesc(!showFullDesc)}
+                    aria-expanded={showFullDesc}
+                  >
+                    {showFullDesc ? t("Show less") : t("Show more")}
+                    <Icon name="chevron-down" size={16} />
+                  </button>
+                )}
+              </>
+            ) : (
+              <p className="tw:m-0 tw:text-sm tw:text-muted">
+                {t("No description")}
+              </p>
+            )}
+          </section>
+
+          {shelfLocation.length > 0 && (
+            <section className="detail-dialog__section">
+              <h3 className="detail-dialog__heading">{t("Shelves")}</h3>
+              <div className="tw:flex tw:flex-wrap tw:gap-2">
+                {shelfLocation.map((shelf) => (
+                  <button
+                    type="button"
+                    key={shelf}
+                    className="ui-chip"
+                    onClick={() => handleShelfClick(shelf)}
+                  >
+                    <Icon name="shelf" size={14} />
+                    {t(shelf)}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="detail-dialog__section">
+            <h3 className="detail-dialog__heading">{t("Details")}</h3>
+            <dl className="detail-dialog__info">
+              {infoFields.map((item) => (
+                <div key={item.label}>
+                  <dt>{t(item.label)}</dt>
+                  <dd title={item.value}>{item.value}</dd>
                 </div>
               ))}
-            </div>
-          </div>
-        )}
-        {shelfLocation.length > 0 && (
-          <div>
-            <p className="detail-dialog-book-desc">
-              <Trans>Shelf location</Trans>:
-            </p>
-            <div className="detail-dialog-shelf-location">
-              {renderShelfLocation(shelfLocation)}
-            </div>
-          </div>
-        )}
-        <div>
-          <p className="detail-dialog-book-desc">
-            <Trans>Description</Trans>:
-          </p>
-          <div className="detail-dialog-book-detail">
-            {currentBook.description ? (
-              Parser(sanitizeUnsafeHtml(currentBook.description))
-            ) : (
-              <Trans>Empty</Trans>
-            )}
-          </div>
-        </div>
-      </div>
-      <div style={{ display: "flex", justifyContent: "center" }}>
-        <div
-          className="new-version-open"
-          onClick={() => {
-            handleClose();
-          }}
-          style={{ marginTop: "10px", position: "absolute", bottom: "10px" }}
-        >
-          <Trans>Close</Trans>
+              {metadataFields.map((item) => (
+                <div key={item.label} className="is-wide">
+                  <dt>{t(item.label)}</dt>
+                  <dd className="tw:flex tw:items-center tw:gap-1">
+                    <span className="tw:truncate" title={item.value}>
+                      {item.value}
+                    </span>
+                    {(item.label === "Identifier" || item.label === "ISBN") && (
+                      <IconButton
+                        icon="copy"
+                        size="sm"
+                        label={t("Copy")}
+                        onClick={() => {
+                          copy(item.value);
+                          toast(t("Copying successful"));
+                        }}
+                      />
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </div>
       </div>
     </div>

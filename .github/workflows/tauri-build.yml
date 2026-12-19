@@ -1,6 +1,6 @@
 name: Tauri build
 
-# Builds the Tauri version of Koodo Reader for Windows and Android.
+# Builds the Tauri version of ebuck readeer (a Koodo Reader fork) for Windows and Android.
 # Manual only: start it from the Actions tab (Tauri build > Run workflow).
 # Download the results from the run's "Artifacts" section.
 
@@ -38,7 +38,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: koodo-reader-windows
+          name: ebuck-readeer-windows
           path: |
             src-tauri/target/release/bundle/msi/*.msi
             src-tauri/target/release/bundle/nsis/*.exe
@@ -109,7 +109,7 @@ jobs:
             --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
             --ks-key-alias "$ANDROID_KEY_ALIAS" \
             --key-pass env:ANDROID_KEY_PASSWORD \
-            --out dist-android/koodo-reader-release.apk \
+            --out dist-android/ebuck-readeer-release.apk \
             "$RUNNER_TEMP/aligned.apk"
           rm -f "$RUNNER_TEMP/release.keystore"
 
@@ -117,10 +117,10 @@ jobs:
         if: env.ANDROID_KEYSTORE_BASE64 == ''
         run: |
           mkdir -p dist-android
-          find src-tauri/gen/android/app/build/outputs/apk -name '*-debug.apk' -exec cp {} dist-android/koodo-reader-debug.apk \;
+          find src-tauri/gen/android/app/build/outputs/apk -name '*-debug.apk' -exec cp {} dist-android/ebuck-readeer-debug.apk \;
 
       - uses: actions/upload-artifact@v4
         with:
-          name: koodo-reader-android
+          name: ebuck-readeer-android
           path: dist-android/*.apk
           if-no-files-found: error

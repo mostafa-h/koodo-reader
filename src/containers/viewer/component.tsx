@@ -1,4 +1,5 @@
 import { useLatest } from "../../utils/hooks/useLatest";
+import { APP_NAME } from "../../constants/brand";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import BookUtil from "../../utils/file/bookUtil";
@@ -643,7 +644,7 @@ const Viewer = (props: ViewerProps) => {
       collectionUtil.getRecentBookKey(propsRef.current.currentBook.key),
       "recentBooks"
     );
-    document.title = name + " - Koodo Reader";
+    document.title = name + " - " + APP_NAME;
   };
 
   const handleRest = async (rendition: any) => {

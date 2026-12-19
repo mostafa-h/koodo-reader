@@ -23,12 +23,41 @@
   margin-bottom: var(--space-5);
 }
 .app-nav.is-rail .app-nav__top {
+  flex-direction: column;
   justify-content: center;
+  gap: var(--space-2);
   padding: 0;
 }
-.app-nav__logo {
-  width: 104px;
+/* Logo: the traced artwork, inline SVG filled with the text colour. */
+.app-nav__brand {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-strong);
   cursor: pointer;
+}
+.app-nav__brand:hover {
+  color: var(--accent);
+}
+.app-nav__logo,
+.app-nav__mark {
+  display: block;
+}
+.app-nav__logo svg,
+.app-nav__mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.app-nav__logo {
+  width: 128px;
+  height: 60px;
+}
+.app-nav__mark {
+  width: 26px;
+  height: 43px;
 }
 .app-nav__scroll {
   flex: 1;

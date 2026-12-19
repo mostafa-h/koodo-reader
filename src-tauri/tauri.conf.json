@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Koodo Reader",
+  "productName": "ebuck readeer",
   "version": "../package.json",
   "identifier": "io.github.mostafah.koodoreader",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Koodo Reader",
+        "title": "ebuck readeer",
         "width": 1050,
         "height": 660,
         "minWidth": 400,

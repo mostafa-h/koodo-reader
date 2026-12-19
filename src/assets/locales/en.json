@@ -1298,5 +1298,11 @@
   "Search results": "Search results",
   "Trash": "Trash",
   "{{count}} books_one": "{{count}} book",
-  "Go to library": "Go to library"
+  "Go to library": "Go to library",
+  "In favorites": "In favorites",
+  "No description": "No description",
+  "Shelves": "Shelves",
+  "Show less": "Show less",
+  "Show more": "Show more",
+  "Time read": "Time read"
 }

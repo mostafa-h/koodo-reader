@@ -2,6 +2,8 @@ import { useLatest } from "../../../utils/hooks/useLatest";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import "./opdsDialog.css";
+// Book info styles (moved here from the old details dialog).
+import "./bookDetail.css";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
 import CryptoJS from "crypto-js";

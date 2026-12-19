@@ -3,12 +3,10 @@ import { useNavigate } from "react-router-dom";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./sidebar.css";
 import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
-import { getWebsiteUrl, openInBrowser } from "../../utils/common";
 import toast from "react-hot-toast";
-import logoDark from "../../assets/images/logo-dark.png";
-import logoDarkPro from "../../assets/images/logo-dark-pro.png";
-import logoLight from "../../assets/images/logo-light.png";
-import logoLightPro from "../../assets/images/logo-light-pro.png";
+import brandLogo from "../../assets/images/brand/ebuck-logo.svg?raw";
+import brandMark from "../../assets/images/brand/ebuck-mark.svg?raw";
+import { APP_NAME } from "../../constants/brand";
 import {
   addBooksToFavorite,
   addBooksToShelf,
@@ -37,7 +35,6 @@ const Sidebar = () => {
   const mode = useAppStore((s) => s.sidebar.mode);
   const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
   const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
-  const isAuthed = useAppStore((s) => s.manager.isAuthed);
   const isOpenSortShelfDialog = useAppStore(
     (s) => s.backupPage.isOpenSortShelfDialog
   );
@@ -115,9 +112,6 @@ const Sidebar = () => {
     setState((prev) => ({ ...prev, isCollapsed }));
     handleCollapse(isCollapsed);
     ConfigService.setReaderConfig("isCollapsed", isCollapsed ? "yes" : "no");
-  };
-  const handleJump = (url: string) => {
-    openInBrowser(url);
   };
   const handleCreateShelf = () => {
     if (!state.newShelfName) {
@@ -301,35 +295,26 @@ const Sidebar = () => {
     );
   };
 
-  const isNight =
-    ConfigService.getReaderConfig("appSkin") === "night" ||
-    (ConfigService.getReaderConfig("appSkin") === "system" &&
-      ConfigService.getReaderConfig("isOSNight") === "yes");
-
   return (
     <nav
       className={"app-nav" + (rail ? " is-rail" : "")}
       aria-label={t("Main navigation")}
     >
       <div className="app-nav__top">
-        {!rail && (
-          <img
-            src={
-              isNight
-                ? isAuthed
-                  ? logoDarkPro
-                  : logoDark
-                : isAuthed
-                ? logoLightPro
-                : logoLight
-            }
-            alt="Koodo Reader"
-            onClick={() => {
-              handleJump(getWebsiteUrl());
-            }}
-            className="app-nav__logo"
+        <button
+          type="button"
+          className="app-nav__brand"
+          onClick={() => handleSidebar("dashboard")}
+          aria-label={APP_NAME + " – " + t("Home")}
+        >
+          <span
+            className={rail ? "app-nav__mark" : "app-nav__logo"}
+            aria-hidden="true"
+            // Our own static artwork (fill="currentColor"), inlined so it
+            // follows the text colour in light and dark mode.
+            dangerouslySetInnerHTML={{ __html: rail ? brandMark : brandLogo }}
           />
-        )}
+        </button>
         {!isTablet && (
           <IconButton
             icon="sidebar"
