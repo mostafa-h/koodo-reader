@@ -3,10 +3,7 @@ import { getCloudConfig, upgradeConfig, upgradeStorage } from "./common";
 import localforage from "localforage";
 import SqlUtil from "./sqlUtil";
 import DatabaseService from "../storage/databaseService";
-import {
-  CommonTool,
-  ConfigService,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { CommonTool, ConfigService } from "../core";
 import toast from "react-hot-toast";
 import i18n from "../../i18n";
 import { isElectron } from "react-device-detect";

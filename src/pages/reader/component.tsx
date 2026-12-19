@@ -5,10 +5,7 @@ import SettingPanel from "../../containers/panels/settingPanel";
 import NavigationPanel from "../../containers/panels/navigationPanel";
 import { Toaster } from "react-hot-toast";
 import ReaderBottomToolbar from "../../components/readerBottomToolbar";
-import {
-  ConfigService,
-  ReadingTimeUtil,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, ReadingTimeUtil } from "../../utils/core";
 import Viewer from "../../containers/viewer";
 import { Tooltip } from "react-tooltip";
 import "./index.css";

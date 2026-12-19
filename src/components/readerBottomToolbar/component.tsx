@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import _ from "underscore";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../utils/core";
 import { scrollContents } from "../../utils/common";
 import { useAppStore } from "../../store/useAppStore";
 import "./readerBottomToolbar.css";

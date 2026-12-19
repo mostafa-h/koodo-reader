@@ -51,10 +51,7 @@ import {
   throttle,
 } from "../../utils/common";
 import _ from "underscore";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../utils/core";
 import * as Kookit from "../../assets/lib/kookit.min";
 import PopupRefer from "../../components/popups/popupRefer";
 import DatabaseService from "../../utils/storage/databaseService";

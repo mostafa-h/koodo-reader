@@ -5,10 +5,7 @@ import { Buffer } from "buffer";
 import SyncService from "../storage/syncService";
 import DatabaseService from "../storage/databaseService";
 import Book from "../../models/Book";
-import {
-  CommonTool,
-  ConfigService,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { CommonTool, ConfigService } from "../core";
 import { getCloudConfig } from "./common";
 import { LocalFileManager } from "./localFile";
 import TokenService from "../storage/tokenService";

@@ -4,10 +4,7 @@ import "./collectionDetailDialog.css";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
 import BookCardItem from "../../bookCardItem";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../../utils/core";
 import DatabaseService from "../../../utils/storage/databaseService";
 import BookModel from "../../../models/Book";
 import { useAppStore } from "../../../store/useAppStore";

@@ -11,9 +11,9 @@ import {
 import type { AICustomRequestParams } from "../../../utils/request/common";
 import SwitchRow from "../../../components/readerSettings/switchRow";
 import {
-  ConfigService,
   KookitConfig,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import { useAppStore } from "../../../store/useAppStore";
 
 export interface AIModelConfig extends AICustomRequestParams {

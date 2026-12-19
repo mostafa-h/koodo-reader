@@ -1,9 +1,6 @@
 import { isElectron } from "react-device-detect";
 import { v4 as uuidv4 } from "uuid";
-import {
-  CommonTool,
-  ConfigService,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { CommonTool, ConfigService } from "../core";
 export default class TokenService {
   static async saveAllToken(token: string): Promise<void> {
     if (!token) return;

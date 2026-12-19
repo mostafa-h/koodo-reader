@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import "./popupDict.css";
 import {
-  ConfigService,
   KookitConfig,
   WordSyncManager,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import Parser from "html-react-parser";
 import axios from "axios";
 import DictHistory from "../../../models/DictHistory";

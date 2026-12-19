@@ -4,7 +4,7 @@ import "./deleteIcon.css";
 import DeleteDialog from "../dialogs/deleteDialog";
 import toast from "react-hot-toast";
 import DatabaseService from "../../utils/storage/databaseService";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../utils/core";
 import ConfigUtil from "../../utils/file/configUtil";
 import { useAppStore } from "../../store/useAppStore";
 

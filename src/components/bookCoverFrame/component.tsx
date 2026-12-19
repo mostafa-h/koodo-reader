@@ -1,6 +1,6 @@
 import React from "react";
 import "./bookCoverFrame.css";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../utils/core";
 
 export interface BookCoverFrameProps {
   style?: React.CSSProperties;

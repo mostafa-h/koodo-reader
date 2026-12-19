@@ -1,6 +1,6 @@
 import React from "react";
 import "./modeControl.css";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import { isPaginatedBook } from "../../../utils/common";
 import { Trans } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";

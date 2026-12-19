@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import BookModel from "../../models/Book";
 import BookUtil from "../../utils/file/bookUtil";
 import CoverUtil from "../../utils/file/coverUtil";
-import { ConfigService, CollectionUtil } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../utils/core";
 import {
   getBookRecordLocation,
   isFavoriteKey,

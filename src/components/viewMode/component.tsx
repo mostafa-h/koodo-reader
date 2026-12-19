@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import "./viewMode.css";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../utils/core";
 import { viewMode as viewModeList } from "../../constants/viewMode";
 import { useAppStore } from "../../store/useAppStore";
 import Icon, { IconName } from "../ui/icon";

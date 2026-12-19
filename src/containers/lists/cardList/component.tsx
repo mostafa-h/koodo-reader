@@ -8,7 +8,7 @@ import { Navigate } from "react-router-dom";
 import BookUtil from "../../../utils/file/bookUtil";
 import toast from "react-hot-toast";
 import BookModel from "../../../models/Book";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import DatabaseService from "../../../utils/storage/databaseService";
 import Note from "../../../models/Note";
 import NoteContent from "../../../components/noteContent";

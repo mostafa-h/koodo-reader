@@ -1,9 +1,9 @@
 import toast from "react-hot-toast";
 import {
-  ConfigService,
   KookitConfig,
   ThirdpartyRequest,
 } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 import i18n from "../../i18n";
 import { handleExitApp } from "./common";
 import { getServerRegion } from "../common";

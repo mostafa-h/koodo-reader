@@ -1,9 +1,5 @@
 import SyncService from "../storage/syncService";
-import {
-  ConfigService,
-  CommonTool,
-  SqlStatement,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CommonTool, SqlStatement } from "../core";
 import DatabaseService from "../storage/databaseService";
 import SqlUtil from "./sqlUtil";
 import { isElectron } from "react-device-detect";

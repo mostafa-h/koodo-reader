@@ -9,7 +9,7 @@ import {
   sanitizeUnsafeHtml,
 } from "../../../utils/common";
 import Parser from "html-react-parser";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import toast from "react-hot-toast";
 import { useAppStore } from "../../../store/useAppStore";
 

@@ -11,10 +11,7 @@ import { isElectron } from "react-device-detect";
 import BookUtil from "../../utils/file/bookUtil";
 import toast from "react-hot-toast";
 import DOMPurify from "dompurify";
-import {
-  CommonTool,
-  ConfigService,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { CommonTool, ConfigService } from "../../utils/core";
 import CoverUtil from "../../utils/file/coverUtil";
 import { Readability } from "@mozilla/readability";
 import {

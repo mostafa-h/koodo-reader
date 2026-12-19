@@ -14,11 +14,10 @@ import {
   vexComfirmAsync,
 } from "../../../utils/common";
 import {
-  CommonTool,
-  ConfigService,
   KookitConfig,
   LoginHelper,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { CommonTool, ConfigService } from "../../../utils/core";
 import { loginList, proFeatures } from "../../../constants/loginList";
 import {
   getTempToken,

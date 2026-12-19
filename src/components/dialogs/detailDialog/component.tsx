@@ -7,10 +7,7 @@ import Parser from "html-react-parser";
 import CoverUtil from "../../../utils/file/coverUtil";
 import BookUtil from "../../../utils/file/bookUtil";
 import DatabaseService from "../../../utils/storage/databaseService";
-import {
-  ConfigService,
-  ReadingTimeUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, ReadingTimeUtil } from "../../../utils/core";
 import {
   formatDateToDay,
   formatTimestamp,

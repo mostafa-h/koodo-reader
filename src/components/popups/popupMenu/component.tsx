@@ -5,10 +5,7 @@ import { isFixedLayoutBook, isPaginatedBook } from "../../../utils/common";
 import PopupOption from "../popupOption";
 import ColorOption from "../../colorOption";
 import { getIframeDoc } from "../../../utils/reader/docUtil";
-import {
-  ConfigService,
-  HighlightUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, HighlightUtil } from "../../../utils/core";
 import {
   getSelection,
   getSelectionSentence,

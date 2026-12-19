@@ -1,6 +1,6 @@
 import { isElectron } from "react-device-detect";
 import { getServerRegion, getStorageLocation } from "../common";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 import { LocalFileManager } from "./localFile";
 import localforage from "localforage";
 import { Buffer } from "buffer";

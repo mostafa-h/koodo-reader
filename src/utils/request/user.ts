@@ -6,10 +6,10 @@ import {
   osVersion,
 } from "react-device-detect";
 import {
-  ConfigService,
   KookitConfig,
   UserRequest,
 } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 import packageJson from "../../../package.json";
 import toast from "react-hot-toast";
 import i18n from "../../i18n";

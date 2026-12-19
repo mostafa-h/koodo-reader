@@ -1,6 +1,6 @@
 import { isElectron } from "react-device-detect";
 import { getStorageLocation } from "../common";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 import toast from "react-hot-toast";
 import i18n from "../../i18n";
 

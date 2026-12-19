@@ -2,9 +2,9 @@ import Note from "../../models/Note";
 import { isReadingRawPDF } from "../common";
 import DatabaseService from "../storage/databaseService";
 import {
-  ConfigService,
   NoteSyncManager,
 } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 import { getIframeDoc } from "./docUtil";
 
 export interface DigestParams {

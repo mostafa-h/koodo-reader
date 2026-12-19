@@ -18,11 +18,10 @@ import {
   removeSearchParams,
 } from "../../utils/common";
 import {
-  CommonTool,
-  ConfigService,
   KookitConfig,
   LoginHelper,
 } from "../../assets/lib/kookit-extra-browser.min";
+import { CommonTool, ConfigService } from "../../utils/core";
 import { isElectron } from "react-device-detect";
 import { driveList } from "../../constants/driveList";
 import {

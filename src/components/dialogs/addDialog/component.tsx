@@ -4,10 +4,7 @@ import { Trans } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
 import "./addDialog.css";
 import toast from "react-hot-toast";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../../utils/core";
 
 const collectionUtil = new CollectionUtil(ConfigService);
 

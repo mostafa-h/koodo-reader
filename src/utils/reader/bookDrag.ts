@@ -1,4 +1,4 @@
-import { ConfigService, CollectionUtil } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../core";
 import i18n from "../../i18n";
 
 const collectionUtil = new CollectionUtil(ConfigService);

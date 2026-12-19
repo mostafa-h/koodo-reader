@@ -3,10 +3,9 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import { speedList } from "../../constants/dropdownList";
 import {
-  ConfigService,
-  HighlightUtil,
   KookitConfig,
 } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, HighlightUtil } from "../../utils/core";
 import {
   checkReachPageEnd,
   getAllVoices,

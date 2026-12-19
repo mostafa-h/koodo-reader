@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./fontSetting.css";
 import { Trans } from "react-i18next";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import toast from "react-hot-toast";
 import FontUtil, {
   translateFontName,

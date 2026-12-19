@@ -1,10 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import "./searchBox.css";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../utils/core";
 import ConfigUtil from "../../utils/file/configUtil";
 import BookUtil from "../../utils/file/bookUtil";
 import { useAppStore } from "../../store/useAppStore";

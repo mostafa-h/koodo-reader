@@ -5,11 +5,10 @@ import "./header.css";
 import SearchBox from "../../components/searchBox";
 import ImportLocal from "../../components/importLocal";
 import {
-  ConfigService,
   KookitConfig,
   KOReaderUtil,
-  CollectionUtil,
 } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../utils/core";
 import UpdateInfo from "../../components/dialogs/updateDialog";
 import { generateSnapshot } from "../../utils/file/backup";
 import chatWidget from "../../assets/images/chat-widget.png";

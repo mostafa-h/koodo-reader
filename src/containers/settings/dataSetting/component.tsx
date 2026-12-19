@@ -19,9 +19,9 @@ import toast from "react-hot-toast";
 import { isElectron } from "react-device-detect";
 import { LocalFileManager } from "../../../utils/file/localFile";
 import {
-  ConfigService,
   KOReaderUtil,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import { changeLibrary, changePath } from "../../../utils/file/common";
 import SwitchRow from "../../../components/readerSettings/switchRow";
 import { getSnapshots } from "../../../utils/file/backup";

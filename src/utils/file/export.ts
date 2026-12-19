@@ -4,10 +4,7 @@ import Note, { normalizeNoteType } from "../../models/Note";
 import BookUtil from "./bookUtil";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
-import {
-  ConfigService,
-  HighlightUtil,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, HighlightUtil } from "../core";
 import { isElectron } from "react-device-detect";
 import { Buffer } from "buffer";
 import i18n from "../../i18n";

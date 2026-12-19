@@ -1,11 +1,11 @@
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 import { isElectron } from "react-device-detect";
 import localforage from "localforage";
 import BookModel from "../../models/Book";
 import toast from "react-hot-toast";
 import { getStorageLocation, showDownloadProgress } from "../common";
 import SyncService from "../storage/syncService";
-import { CommonTool } from "../../assets/lib/kookit-extra-browser.min";
+import { CommonTool } from "../core";
 import DatabaseService from "../storage/databaseService";
 import Book from "../../models/Book";
 import i18n from "../../i18n";

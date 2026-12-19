@@ -32,11 +32,11 @@ import { driveInputConfig, driveList } from "../../../constants/driveList";
 import { backup } from "../../../utils/file/backup";
 import { restore } from "../../../utils/file/restore";
 import {
-  ConfigService,
   KookitConfig,
   SyncHelper,
   SyncUtil,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import {
   encryptToken,
   onSyncCallback,

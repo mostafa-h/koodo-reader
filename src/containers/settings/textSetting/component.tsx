@@ -3,10 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
 import {
-  ConfigService,
   KookitConfig,
-  HighlightUtil,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, HighlightUtil } from "../../../utils/core";
 import BookUtil from "../../../utils/file/bookUtil";
 import { useAppStore } from "../../../store/useAppStore";
 

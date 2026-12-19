@@ -7,11 +7,9 @@ import HtmlBookModel from "../models/HtmlBook";
 import Note from "../models/Note";
 import Bookmark from "../models/Bookmark";
 import {
-  ConfigService,
-  HighlightUtil,
   KookitConfig,
-  CollectionUtil,
 } from "../assets/lib/kookit-extra-browser.min";
+import { ConfigService, HighlightUtil, CollectionUtil } from "../utils/core";
 import DatabaseService from "../utils/storage/databaseService";
 import {
   fetchUserInfo,

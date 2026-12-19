@@ -2,10 +2,7 @@ import BookUtil from "./bookUtil";
 import { isElectron } from "react-device-detect";
 import { checkMissingBook, getStorageLocation } from "../common";
 import CoverUtil from "./coverUtil";
-import {
-  CommonTool,
-  ConfigService,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { CommonTool, ConfigService } from "../core";
 import { getCloudConfig } from "./common";
 import DatabaseService from "../storage/databaseService";
 import { saveAs } from "file-saver";

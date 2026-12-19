@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from "react-i18next";
-import { ReadingTimeUtil } from "../../../assets/lib/kookit-extra-browser.min";
+import { ReadingTimeUtil } from "../../../utils/core";
 import "./readingHeatmap.css";
 
 const getHeatmapColor = (seconds: number, isDarkMode: boolean): string => {

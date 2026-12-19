@@ -1,4 +1,4 @@
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 
 export type ShortcutBinding = {
   keyCode: number;

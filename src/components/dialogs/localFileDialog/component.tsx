@@ -7,7 +7,7 @@ import { useAppStore } from "../../../store/useAppStore";
 import LazyLottie from "../../lazyLottie";
 import toast from "react-hot-toast";
 import { isElectron } from "react-device-detect";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import {
   exportToLocalFile,
   LocalFileManager,

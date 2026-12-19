@@ -1,9 +1,6 @@
 import { getStorageLocation, prepareThirdConfig } from "../common";
 import CoverUtil from "./coverUtil";
-import {
-  CommonTool,
-  ConfigService,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { CommonTool, ConfigService } from "../core";
 import DatabaseService from "../storage/databaseService";
 import localforage from "localforage";
 import Book from "../../models/Book";

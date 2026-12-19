@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import {
-  ConfigService,
-  ReadingTimeUtil,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, ReadingTimeUtil } from "../../utils/core";
 import DatabaseService from "../../utils/storage/databaseService";
 import CoverUtil from "../../utils/file/coverUtil";
 import Book from "../../models/Book";

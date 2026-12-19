@@ -13,10 +13,7 @@ import BookListItem from "../../../components/bookListItem";
 import BookCoverItem from "../../../components/bookCoverItem";
 import CollectionItem from "../../../components/collectionItem";
 import BookModel from "../../../models/Book";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../../utils/core";
 import { Navigate } from "react-router-dom";
 import ViewMode from "../../../components/viewMode";
 import SelectBook from "../../../components/selectBook";

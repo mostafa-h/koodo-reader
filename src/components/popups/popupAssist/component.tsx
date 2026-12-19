@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./popupAssist.css";
 import {
-  ConfigService,
   KookitConfig,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import Parser from "html-react-parser";
 import { Trans } from "react-i18next";
 import {

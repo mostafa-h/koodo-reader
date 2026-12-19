@@ -1,9 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  CollectionUtil,
-  ConfigService,
-  ReadingTimeUtil,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { CollectionUtil, ConfigService, ReadingTimeUtil } from "../../utils/core";
 import BookModel from "../../models/Book";
 import CoverUtil from "../../utils/file/coverUtil";
 import { getBookRecordLocation } from "../../utils/reader/bookConfigCache";

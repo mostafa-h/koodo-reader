@@ -4,10 +4,9 @@ import { Trans } from "react-i18next";
 import { isElectron } from "react-device-detect";
 import toast from "react-hot-toast";
 import {
-  ConfigService,
-  HighlightUtil,
   KookitConfig,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, HighlightUtil } from "../../../utils/core";
 import {
   appearanceSettingList,
   skinList,

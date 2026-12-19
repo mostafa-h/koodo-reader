@@ -1,7 +1,7 @@
 import {
-  ConfigService,
   SyncUtil,
 } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 import { isTokenExpired } from "../common";
 import { getCloudConfig } from "../file/common";
 

@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import * as Slider from "@radix-ui/react-slider";
 import "./sliderList.css";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import { useAppStore } from "../../../store/useAppStore";
 
 export interface SliderListProps {

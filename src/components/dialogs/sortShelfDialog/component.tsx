@@ -4,7 +4,7 @@ import "./sortShelfDialog.css";
 import { Trans } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
 import { ReactSortable } from "react-sortablejs";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import toast from "react-hot-toast";
 import DeleteDialog from "../deleteDialog";
 

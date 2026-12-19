@@ -22,10 +22,7 @@ import LoadingDialog from "../../components/dialogs/loadingDialog";
 import { Toaster } from "react-hot-toast";
 import DetailDialog from "../../components/dialogs/detailDialog";
 import { Tooltip } from "react-tooltip";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../utils/core";
 import SortShelfDialog from "../../components/dialogs/sortShelfDialog";
 import CollectionDialog from "../../components/dialogs/collectionDialog";
 import CollectionDetailDialog from "../../components/dialogs/collectionDetailDialog";

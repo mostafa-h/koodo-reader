@@ -1,5 +1,5 @@
 import Collection from "../../models/Collection";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 
 /**
  * recordLocation / favoriteBooks / topBooks 在 localStorage 里都是「整张表一个键」：

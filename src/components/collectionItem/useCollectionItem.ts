@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 import CollectionModel from "../../models/Collection";
 import BookModel from "../../models/Book";
-import { ConfigService, CollectionUtil } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../utils/core";
 import toast from "react-hot-toast";
 import i18n from "../../i18n";
 import {

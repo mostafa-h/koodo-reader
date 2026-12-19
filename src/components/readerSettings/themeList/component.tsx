@@ -9,9 +9,9 @@ import {
 import "./themeList.css";
 import { Trans } from "react-i18next";
 import {
-  ConfigService,
   KookitConfig,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import { HexColorPicker } from "react-colorful";
 import toast from "react-hot-toast";
 import { normalizePickerColor, parseColorInput } from "../../../utils/common";

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import "./noteTag.css";
 import DeleteIcon from "../deleteIcon";
 import { Trans } from "react-i18next";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../utils/core";
 import { useAppStore } from "../../store/useAppStore";
 
 export interface NoteTagProps {

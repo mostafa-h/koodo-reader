@@ -3,7 +3,7 @@ import "./collectionItem.css";
 import ActionDialog from "../dialogs/actionDialog";
 import CollectionCover from "../collectionCover";
 import { Trans } from "react-i18next";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../utils/core";
 import { useCollectionItem } from "./useCollectionItem";
 import {
   clampMenuPosition,

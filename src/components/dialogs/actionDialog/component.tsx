@@ -7,10 +7,7 @@ import { useAppStore } from "../../../store/useAppStore";
 import toast from "react-hot-toast";
 import MoreAction from "../moreAction";
 import MarkAction from "../markAction";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../../utils/core";
 import {
   CONTEXT_MENU_WIDTH,
   shouldSubmenuOpenLeft,

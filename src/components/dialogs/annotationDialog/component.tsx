@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAppStore } from "../../../store/useAppStore";
 import "./annotationDialog.css";
 import "../../readerSettings/dropdownList/dropdownList.css";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import {
   ANNOTATION_LINE_STYLES,
   BRUSH_COLORS,

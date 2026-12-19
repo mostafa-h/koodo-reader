@@ -13,10 +13,7 @@ import {
 } from "../../utils/file/export";
 import BookUtil from "../../utils/file/bookUtil";
 import { filterNonCollectionKeys } from "../../utils/reader/bookDrag";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../utils/core";
 import DatabaseService from "../../utils/storage/databaseService";
 import { preCacheAllBooks } from "../../utils/common";
 import { useAppStore } from "../../store/useAppStore";

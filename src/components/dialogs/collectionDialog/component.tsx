@@ -3,10 +3,7 @@ import React, { useEffect, useState } from "react";
 import "./collectionDialog.css";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../../utils/core";
 import { useAppStore } from "../../../store/useAppStore";
 
 const collectionUtil = new CollectionUtil(ConfigService);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 
 /**
  * Books the user tracks without needing a file in the library: a wishlist

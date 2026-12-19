@@ -1,4 +1,4 @@
-import { ReadingTimeUtil } from "../../assets/lib/kookit-extra-browser.min";
+import { ReadingTimeUtil } from "../../utils/core";
 
 /** Localized label for a `YYYY-MM-DD` key, e.g. `May 1, 2025`. */
 export const formatDayLabel = (dateKey: string, lang: string): string => {

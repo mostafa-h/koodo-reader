@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ReadingTimeUtil } from "../../../assets/lib/kookit-extra-browser.min";
+import { ReadingTimeUtil } from "../../../utils/core";
 import { Preset, ReadingRange } from "../types";
 import { formatDayLabel } from "../utils";
 import "./rangeFilter.css";

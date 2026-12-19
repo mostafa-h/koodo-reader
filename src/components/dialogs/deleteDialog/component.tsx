@@ -9,10 +9,7 @@ import BookUtil from "../../../utils/file/bookUtil";
 import toast from "react-hot-toast";
 import CoverUtil from "../../../utils/file/coverUtil";
 import DatabaseService from "../../../utils/storage/databaseService";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../../utils/core";
 import { isElectron } from "react-device-detect";
 import { removeCollectionToTrash } from "../../../utils/common";
 

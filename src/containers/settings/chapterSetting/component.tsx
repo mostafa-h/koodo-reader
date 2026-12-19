@@ -4,9 +4,9 @@ import "./chapterSetting.css";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
 import {
-  ConfigService,
   KookitConfig,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 
 export interface TxtParser {
   label: string;

@@ -10,9 +10,9 @@ import ModeControl from "../../../components/readerSettings/modeControl";
 import SettingSwitch from "../../../components/readerSettings/settingSwitch";
 import { Trans } from "react-i18next";
 import {
-  ConfigService,
   KookitConfig,
 } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import { sliderConfigs, dropdownList } from "../../../constants/dropdownList";
 import { readerSettingList } from "../../../constants/settingList";
 import toast from "react-hot-toast";

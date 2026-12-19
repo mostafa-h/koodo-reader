@@ -1,9 +1,8 @@
 import "./colorOption.css";
 import {
-  ConfigService,
-  HighlightUtil,
   KookitConfig,
 } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, HighlightUtil } from "../../utils/core";
 import { useAppStore } from "../../store/useAppStore";
 
 import Note from "../../models/Note";

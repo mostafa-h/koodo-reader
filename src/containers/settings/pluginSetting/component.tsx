@@ -12,7 +12,7 @@ import {
 } from "../../../utils/common";
 
 import DatabaseService from "../../../utils/storage/databaseService";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import { isElectron } from "react-device-detect";
 import {
   getBuiltinPluginDefinition,

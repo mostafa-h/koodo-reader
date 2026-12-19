@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./sidebar.css";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../utils/core";
 import toast from "react-hot-toast";
 import brandLogo from "../../assets/images/brand/ebuck-logo.svg?raw";
 import brandMark from "../../assets/images/brand/ebuck-mark.svg?raw";

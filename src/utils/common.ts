@@ -2,12 +2,10 @@
 import { isElectron } from "react-device-detect";
 import CryptoJS from "crypto-js";
 import {
-  CommonTool,
-  ConfigService,
   KookitConfig,
   SyncUtil,
-  CollectionUtil,
 } from "../assets/lib/kookit-extra-browser.min";
+import { CommonTool, ConfigService, CollectionUtil } from "./core";
 import Book from "../models/Book";
 import BookUtil from "./file/bookUtil";
 import * as Kookit from "../assets/lib/kookit.min";

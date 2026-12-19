@@ -6,7 +6,7 @@ import Icon from "../ui/icon";
 import BookProgress from "../bookProgress";
 import BookCoverFrame from "../bookCoverFrame";
 import { useTranslation } from "react-i18next";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../utils/core";
 import { useBookItem } from "../bookItem/useBookItem";
 import { getFileNameWithoutExtension } from "../../utils/common";
 import {

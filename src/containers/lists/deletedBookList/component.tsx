@@ -9,10 +9,7 @@ import { useTranslation } from "react-i18next";
 import ViewMode from "../../../components/viewMode";
 import Button from "../../../components/ui/button";
 import DatabaseService from "../../../utils/storage/databaseService";
-import {
-  ConfigService,
-  CollectionUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService, CollectionUtil } from "../../../utils/core";
 import EmptyPage from "../../emptyPage";
 import { useAppStore } from "../../../store/useAppStore";
 

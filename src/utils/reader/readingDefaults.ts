@@ -1,4 +1,4 @@
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../core";
 import loraUrl from "@fontsource-variable/lora/files/lora-latin-wght-normal.woff2?url";
 import loraItalicUrl from "@fontsource-variable/lora/files/lora-latin-wght-italic.woff2?url";
 

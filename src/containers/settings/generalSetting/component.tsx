@@ -10,7 +10,7 @@ import {
 } from "../../../constants/settingList";
 
 import toast from "react-hot-toast";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 import SwitchRow from "../../../components/readerSettings/switchRow";
 
 export interface SettingInfoState {

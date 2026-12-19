@@ -2,10 +2,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import i18n from "../../i18n";
 import { SSE } from "sse.js";
-import {
-  CommonTool,
-  ConfigService,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { CommonTool, ConfigService } from "../core";
 import { getServerRegion, reloadManager } from "../common";
 import { resetReaderRequest } from "./reader";
 import { resetUserRequest } from "./user";

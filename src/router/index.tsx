@@ -1,7 +1,7 @@
 ﻿import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, HashRouter } from "react-router-dom";
 import { changeLanguage } from "../i18n";
-import { ConfigService } from "../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../utils/core";
 import Manager from "../pages/manager";
 import Login from "../pages/login";
 import Stats from "../pages/stats";

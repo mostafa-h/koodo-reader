@@ -1,4 +1,4 @@
-import { CommonTool } from "../../assets/lib/kookit-extra-browser.min";
+import { CommonTool } from "../core";
 import { runInSandbox, runOcrInSandbox } from "./pluginSandbox";
 import type {
   CustomRendererPluginRecord,

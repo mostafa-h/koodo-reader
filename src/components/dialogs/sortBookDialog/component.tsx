@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./sortDialog.css";
 import { Trans } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
-import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../../utils/core";
 
 const SortDialog = () => {
   const bookSortCode = useAppStore((s) => s.manager.bookSortCode);

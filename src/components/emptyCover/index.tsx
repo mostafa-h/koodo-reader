@@ -1,7 +1,7 @@
 import React from "react";
 import "./emptyCover.css";
 import { useTranslation } from "react-i18next";
-import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
+import { ConfigService } from "../../utils/core";
 import { coverColors, getCoverTheme } from "../../constants/coverTheme";
 import coverArt from "../../assets/images/cover.png";
 
