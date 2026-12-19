@@ -2,8 +2,10 @@
 import DeletedBookList from "../containers/lists/deletedBookList";
 import NoteList from "../containers/lists/noteList";
 import EmptyPage from "../containers/emptyPage";
+import Home from "../containers/home";
 
 export const routes = [
+  { path: "dashboard", component: Home },
   { path: "empty", component: EmptyPage },
   { path: "note", component: NoteList },
   { path: "highlight", component: NoteList },

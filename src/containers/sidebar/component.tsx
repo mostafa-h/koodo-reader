@@ -345,6 +345,13 @@ const Sidebar = () => {
       <div className="app-nav__scroll">
         <ul className="app-nav__list">
           {navButton({
+            id: "dashboard",
+            icon: "home",
+            label: t("Home"),
+            active: mode === "dashboard",
+            onClick: () => handleSidebar("dashboard"),
+          })}
+          {navButton({
             id: "discover",
             icon: "compass",
             label: t("Discover"),

@@ -1,0 +1,286 @@
+/* Home: greeting, the book to continue, rails, shelves, reading overview. */
+.home {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+}
+.home__inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-7) var(--space-8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+}
+@media (min-width: 1280px) {
+  .home__inner {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+  .home__aside {
+    position: sticky;
+    top: var(--space-6);
+  }
+}
+.home__main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+/* Greeting */
+.home__date {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+.home__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+.home__summary {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+/* Featured book */
+.home__featured {
+  display: flex;
+  gap: var(--space-6);
+  align-items: flex-end;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.home__featured-cover {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--radius-cover);
+  transition: transform var(--duration) var(--ease);
+}
+.home__featured-cover:hover {
+  transform: translateY(-2px);
+}
+.home__featured-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.home__eyebrow {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.home__featured-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+.home__featured-author {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+}
+.home__featured-desc {
+  margin: var(--space-1) 0 0;
+  max-width: 62ch;
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.home__featured-progress {
+  width: min(100%, 360px);
+  margin-top: var(--space-2);
+}
+.home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* Shelves */
+.home__shelves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+.home__shelf {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease);
+}
+.home__shelf:hover {
+  background: var(--surface-2);
+  border-color: var(--taupe);
+}
+.home__shelf-stack {
+  display: flex;
+  align-items: flex-end;
+  height: 104px;
+  margin-bottom: var(--space-2);
+}
+.home__shelf-stack > * + * {
+  margin-left: -20px;
+}
+.home__shelf-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+}
+.home__shelf-count {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* Reading overview */
+.home__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .home__aside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.home__panel {
+  padding: var(--space-5);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.home__goal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.home__goal-text {
+  flex: 1;
+  min-width: 0;
+}
+.home__goal-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+.home__goal-sub {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.home__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+.home__stats-link {
+  margin-top: var(--space-4);
+}
+
+/* Empty library */
+.home__inner.home__inner--empty {
+  max-width: 720px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.home__empty {
+  padding: var(--space-7);
+  border: 1px dashed var(--taupe);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.home__empty-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-xl);
+}
+.home__empty-text {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: var(--lh-normal);
+}
+
+/* Phone */
+@media (max-width: 767px) {
+  .home__inner {
+    padding: var(--space-5) var(--space-4) var(--space-7);
+    gap: var(--space-6);
+  }
+  .home__main {
+    gap: var(--space-6);
+  }
+  .home__title {
+    font-size: var(--fs-xl);
+  }
+  .home__featured {
+    gap: var(--space-4);
+    padding: var(--space-4);
+    align-items: center;
+  }
+  .home__featured-title {
+    font-size: var(--fs-lg);
+  }
+  .home__actions .ui-button {
+    flex: 1 1 auto;
+  }
+  .home__panel {
+    padding: var(--space-4);
+  }
+  .home__shelves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+  .home__shelf {
+    padding: var(--space-3);
+  }
+  .home__shelf-stack {
+    height: 84px;
+  }
+  .home__shelf-stack > * + * {
+    margin-left: -28px;
+  }
+}

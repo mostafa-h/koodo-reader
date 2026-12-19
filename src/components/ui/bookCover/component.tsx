@@ -39,7 +39,7 @@ const hash = (s: string) => {
 };
 
 export const GeneratedCover: React.FC<{ title: string; author?: string }> = ({
-  title,
+  title = "",
   author,
 }) => {
   const h = hash(title + "|" + (author || ""));

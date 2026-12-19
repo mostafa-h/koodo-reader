@@ -37,6 +37,13 @@ const BottomNav: React.FC = () => {
     onClick: () => void;
   }[] = [
     {
+      id: "dashboard",
+      icon: "home",
+      label: t("Home"),
+      active: mode === "dashboard",
+      onClick: () => go("dashboard"),
+    },
+    {
       id: "library",
       icon: "library",
       label: t("Library"),
@@ -55,12 +62,6 @@ const BottomNav: React.FC = () => {
       icon: "compass",
       label: t("Discover"),
       onClick: () => handleOPDSDialog(true),
-    },
-    {
-      id: "stats",
-      icon: "chart",
-      label: t("Reading Stats"),
-      onClick: () => navigate("/stats"),
     },
     {
       id: "settings",

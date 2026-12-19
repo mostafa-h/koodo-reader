@@ -136,7 +136,7 @@ const AuthFlow = () => {
         <div
           className="empty-page-info-sub"
           onClick={() => {
-            navigate("/manager/home");
+            navigate("/manager/dashboard");
           }}
           style={{ marginTop: 10, cursor: "pointer" }}
         >
@@ -181,7 +181,7 @@ const Redirect = () => {
     !params.access_token &&
     (!hash || hash === "#" || hash === "#/")
   ) {
-    return <Navigate to="/manager/home" replace />;
+    return <Navigate to="/manager/dashboard" replace />;
   }
   return <AuthFlow />;
 };
