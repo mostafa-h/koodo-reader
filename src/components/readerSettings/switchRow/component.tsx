@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useId } from "react";
+import "./switchRow.css";
 
 export type SwitchRowVariant = "dialog" | "setting" | "panel";
 
@@ -11,6 +12,10 @@ export interface SwitchRowProps {
   titleStyle?: React.CSSProperties;
 }
 
+/**
+ * A labelled on/off switch. The switch itself is the focusable control
+ * (role="switch"); the title labels it and is clickable too.
+ */
 const SwitchRow = ({
   title,
   isEnabled,
@@ -19,29 +24,44 @@ const SwitchRow = ({
   style,
   titleStyle,
 }: SwitchRowProps) => {
-  const isDialog = variant === "dialog";
+  const labelId = useId();
+  const toggle = (event: React.SyntheticEvent) => {
+    event.stopPropagation();
+    onClick();
+  };
   const switchNode = (
     <span
-      className="single-control-switch"
-      onClick={isDialog ? undefined : onClick}
-      style={isEnabled ? {} : { opacity: 0.6 }}
+      role="switch"
+      tabIndex={0}
+      aria-checked={isEnabled}
+      aria-labelledby={labelId}
+      className={"single-control-switch ui-switch" + (isEnabled ? " is-on" : "")}
+      onClick={toggle}
+      onKeyDown={(event) => {
+        if (event.key === " " || event.key === "Enter") {
+          event.preventDefault();
+          toggle(event);
+        }
+      }}
     >
-      <span
-        className="single-control-button"
-        style={{
-          transform: isEnabled ? "translateX(20px)" : "translateX(0px)",
-          transition: "transform 0.5s ease",
-        }}
-      ></span>
+      <span className="single-control-button ui-switch__knob"></span>
+    </span>
+  );
+  const titleNode = (className: string) => (
+    <span
+      id={labelId}
+      className={className}
+      style={titleStyle}
+      onClick={toggle}
+    >
+      {title}
     </span>
   );
 
-  if (isDialog) {
+  if (variant === "dialog") {
     return (
-      <div className="scale-page-fit-switch" style={style} onClick={onClick}>
-        <span className="scale-page-fit-switch-title" style={titleStyle}>
-          {title}
-        </span>
+      <div className="scale-page-fit-switch" style={style}>
+        {titleNode("scale-page-fit-switch-title")}
         {switchNode}
       </div>
     );
@@ -50,19 +70,15 @@ const SwitchRow = ({
   if (variant === "panel") {
     return (
       <div className="single-control-switch-container" style={style}>
-        <span className="single-control-switch-title" style={titleStyle}>
-          {title}
-        </span>
+        {titleNode("single-control-switch-title")}
         {switchNode}
       </div>
     );
   }
 
   return (
-    <div className="setting-dialog-new-title" style={style}>
-      <span style={{ width: "calc(100% - 100px)", ...titleStyle }}>
-        {title}
-      </span>
+    <div className="setting-dialog-new-title setting-switch-row" style={style}>
+      {titleNode("setting-switch-row__title")}
       {switchNode}
     </div>
   );

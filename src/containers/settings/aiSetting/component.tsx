@@ -442,8 +442,8 @@ const AISetting = () => {
       <div
         className="voice-add-new-container"
         style={{
-          marginLeft: "25px",
-          width: "calc(100% - 50px)",
+          marginLeft: "var(--setting-gutter)",
+          width: "calc(100% - 2 * var(--setting-gutter))",
           fontWeight: 500,
         }}
       >
@@ -668,7 +668,7 @@ const AISetting = () => {
           fontWeight: "bold",
           textAlign: "left",
           marginBottom: "20px",
-          marginLeft: "20px",
+          marginLeft: "var(--setting-gutter)",
           marginTop: "20px",
         }}
       >
@@ -743,7 +743,7 @@ const AISetting = () => {
           fontWeight: "bold",
           textAlign: "left",
           marginBottom: "20px",
-          marginLeft: "20px",
+          marginLeft: "var(--setting-gutter)",
           marginTop: "20px",
         }}
       >

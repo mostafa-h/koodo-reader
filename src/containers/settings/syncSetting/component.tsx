@@ -724,8 +724,8 @@ const SyncSetting = () => {
           className="account-login-grid"
           style={{
             gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-            marginLeft: "25px",
-            marginRight: "25px",
+            marginLeft: "var(--setting-gutter)",
+            marginRight: "var(--setting-gutter)",
             fontWeight: 500,
             marginBottom: "20px",
           }}
@@ -776,8 +776,8 @@ const SyncSetting = () => {
         <div
           className="voice-add-new-container"
           style={{
-            marginLeft: "25px",
-            width: "calc(100% - 50px)",
+            marginLeft: "var(--setting-gutter)",
+            width: "calc(100% - 2 * var(--setting-gutter))",
             fontWeight: 500,
           }}
         >

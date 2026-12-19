@@ -300,8 +300,8 @@ const TextSetting = () => {
       <div
         className="voice-add-new-container"
         style={{
-          marginLeft: "25px",
-          width: "calc(100% - 50px)",
+          marginLeft: "var(--setting-gutter)",
+          width: "calc(100% - 2 * var(--setting-gutter))",
           fontWeight: 500,
         }}
       >
@@ -521,7 +521,7 @@ const TextSetting = () => {
             className="setting-dialog-new-title"
             key={rule.id}
             style={{
-              marginLeft: "20px",
+              marginLeft: "var(--setting-gutter)",
               display: "flex",
               flexDirection: "column",
               lineHeight: 1.25,
@@ -634,7 +634,7 @@ const TextSetting = () => {
           fontWeight: "bold",
           textAlign: "left",
           marginBottom: "20px",
-          marginLeft: "20px",
+          marginLeft: "var(--setting-gutter)",
           marginTop: "20px",
         }}
       >
@@ -647,7 +647,7 @@ const TextSetting = () => {
           fontWeight: "bold",
           textAlign: "left",
           marginBottom: "20px",
-          marginLeft: "20px",
+          marginLeft: "var(--setting-gutter)",
           marginTop: "20px",
         }}
       >
@@ -660,7 +660,7 @@ const TextSetting = () => {
           fontWeight: "bold",
           textAlign: "left",
           marginBottom: "20px",
-          marginLeft: "20px",
+          marginLeft: "var(--setting-gutter)",
           marginTop: "20px",
         }}
       >

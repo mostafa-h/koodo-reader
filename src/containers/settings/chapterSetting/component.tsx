@@ -152,8 +152,8 @@ const ChapterSetting = () => {
       <div
         className="voice-add-new-container"
         style={{
-          marginLeft: "25px",
-          width: "calc(100% - 50px)",
+          marginLeft: "var(--setting-gutter)",
+          width: "calc(100% - 2 * var(--setting-gutter))",
           fontWeight: 500,
         }}
       >
@@ -210,7 +210,7 @@ const ChapterSetting = () => {
           fontWeight: "bold",
           textAlign: "left",
           marginBottom: "20px",
-          marginLeft: "20px",
+          marginLeft: "var(--setting-gutter)",
           marginTop: "20px",
         }}
       >
@@ -222,7 +222,7 @@ const ChapterSetting = () => {
           className="setting-dialog-new-title"
           key={parser.label}
           style={{
-            marginLeft: "20px",
+            marginLeft: "var(--setting-gutter)",
             display: "flex",
             flexDirection: "column",
           }}
@@ -265,7 +265,7 @@ const ChapterSetting = () => {
           fontWeight: "bold",
           textAlign: "left",
           marginBottom: "20px",
-          marginLeft: "20px",
+          marginLeft: "var(--setting-gutter)",
           marginTop: "20px",
         }}
       >
@@ -295,7 +295,7 @@ const ChapterSetting = () => {
           <div
             className="setting-dialog-new-title"
             key={parserLabel}
-            style={{ marginLeft: "20px" }}
+            style={{ marginLeft: "var(--setting-gutter)" }}
           >
             <span>
               <span className="setting-plugin-name">{parserLabel}</span>

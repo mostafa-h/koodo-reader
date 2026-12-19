@@ -269,8 +269,8 @@ const SettingDialog = () => {
         <div
           className="voice-add-new-container"
           style={{
-            marginLeft: "25px",
-            width: "calc(100% - 50px)",
+            marginLeft: "var(--setting-gutter)",
+            width: "calc(100% - 2 * var(--setting-gutter))",
             fontWeight: 500,
           }}
         >
@@ -408,7 +408,7 @@ const SettingDialog = () => {
           fontWeight: "bold",
           textAlign: "left",
           marginBottom: "20px",
-          marginLeft: "30px",
+          marginLeft: "var(--setting-gutter)",
           marginTop: "20px",
         }}
       >
@@ -461,7 +461,7 @@ const SettingDialog = () => {
           fontWeight: "bold",
           textAlign: "left",
           marginBottom: "20px",
-          marginLeft: "30px",
+          marginLeft: "var(--setting-gutter)",
           marginTop: "20px",
         }}
       >
@@ -620,7 +620,7 @@ const SettingDialog = () => {
               {isExpanded && (
                 <div
                   style={{
-                    marginLeft: "30px",
+                    marginLeft: "var(--setting-gutter)",
                     marginRight: "30px",
                     marginBottom: "12px",
                     borderRadius: "8px",
@@ -700,7 +700,7 @@ const SettingDialog = () => {
             <Trans>How to custom plugin</Trans>
           </span>
           <span
-            style={{ marginLeft: "20px", fontWeight: "bold" }}
+            style={{ marginLeft: "var(--setting-gutter)", fontWeight: "bold" }}
             onClick={async () => {
               handleOpenAddNew(true);
             }}

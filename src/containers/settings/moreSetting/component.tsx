@@ -556,8 +556,8 @@ const MoreSetting = () => {
           {proxyEditing && (
             <div
               style={{
-                marginLeft: "25px",
-                marginRight: "25px",
+                marginLeft: "var(--setting-gutter)",
+                marginRight: "var(--setting-gutter)",
               }}
             >
               <div key="proxy-host">
