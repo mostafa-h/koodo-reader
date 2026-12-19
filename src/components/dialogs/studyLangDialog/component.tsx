@@ -138,9 +138,7 @@ const StudyLangDialog = () => {
     } else {
       if (!isAuthed) {
         mergeState({ fullTranslationModeValue: "no" });
-        toast(t("Please upgrade to Pro to use this feature"));
-        handleSetting(true);
-        handleSettingMode("account");
+        toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
         ConfigService.setReaderConfig("fullTranslationMode", "no");
         return;
       }
@@ -166,9 +164,7 @@ const StudyLangDialog = () => {
     const next = !stateRef.current.isWordDefinition;
     if (next) {
       if (!isAuthed) {
-        toast(t("Please upgrade to Pro to use this feature"));
-        handleSetting(true);
-        handleSettingMode("account");
+        toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
         return;
       }
       if (ConfigService.getReaderConfig("isBionic") === "yes") {

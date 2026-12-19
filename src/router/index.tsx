@@ -3,7 +3,6 @@ import { Route, Routes, HashRouter } from "react-router-dom";
 import { changeLanguage } from "../i18n";
 import { ConfigService } from "../utils/core";
 import Manager from "../pages/manager";
-import Login from "../pages/login";
 import Stats from "../pages/stats";
 import HtmlReader from "../pages/reader";
 import _Redirect from "../pages/redirect";
@@ -151,7 +150,6 @@ const Router = () => {
     <HashRouter>
       <Routes>
         <Route element={<Manager />} path="/manager/*" />
-        <Route element={<Login />} path="/login" />
         <Route element={<Stats />} path="/stats" />
         <Route element={<HtmlReader />} path="/epub/*" />
         <Route element={<HtmlReader />} path="/mobi/*" />

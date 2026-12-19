@@ -138,9 +138,7 @@ const ConvertDialog = () => {
                 return;
               }
               if (event.target.value === "official-ai-ocr" && !isAuthed) {
-                toast(t("Please upgrade to Pro to use this feature"));
-                handleSetting(true);
-                handleSettingMode("account");
+                toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
                 return;
               }
               ConfigService.setReaderConfig(

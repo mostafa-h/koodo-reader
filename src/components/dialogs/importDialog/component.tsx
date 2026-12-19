@@ -91,9 +91,7 @@ const ImportDialog = () => {
       driveList.find((item) => item.value === event.target.value)?.isPro &&
       !isAuthed
     ) {
-      toast(t("Please upgrade to Pro to use this feature"));
-      handleSetting(true);
-      handleSettingMode("account");
+      toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
       return;
     }
     if (event.target.value === "add") {
@@ -423,10 +421,8 @@ const ImportDialog = () => {
                   onClick={() => {
                     if (item.isPro && !isAuthed) {
                       toast(
-                        t("Please upgrade to Pro to use this feature")
+                        t("This needs Koodo's paid online service, which ebuck readeer doesn't use")
                       );
-                      handleSetting(true);
-                      handleSettingMode("account");
                       return;
                     }
 

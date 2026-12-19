@@ -62,9 +62,7 @@ const ReadingSetting = () => {
 
   const handleToggleSetting = (stateName: string) => {
     if (stateName === "isLemmatizeWord" && !isAuthed) {
-      toast.error(t("Please upgrade to Pro to use this feature"));
-      handleSetting(true);
-      handleSettingMode("account");
+      toast.error(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
       return;
     }
     setState((prev) => ({ ...prev, [stateName]: !prev[stateName] }));

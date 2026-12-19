@@ -301,9 +301,7 @@ const TextToSpeech = () => {
   const handleMultiRoleToggle = (enabled: boolean) => {
     if (enabled) {
       if (!isAuthed) {
-        toast(t("Please upgrade to Pro to use this feature"));
-        handleSetting(true);
-        handleSettingMode("account");
+        toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
         return;
       }
       ConfigService.setListConfig(currentBook.key, "multiRoleVoiceBooks");
@@ -371,7 +369,7 @@ const TextToSpeech = () => {
 
     if (engine === "official-ai-voice-plugin") {
       if (!isAuthed) {
-        toast(t("Please upgrade to Pro to use this feature"));
+        toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
         return;
       }
       await fetchUserInfo();
@@ -596,7 +594,7 @@ const TextToSpeech = () => {
 
     // 鉴权检查（AI 语音）
     if (newVoiceEngine === "official-ai-voice-plugin" && !isAuthed) {
-      toast(t("Please upgrade to Pro to use this feature"));
+      toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
       return;
     }
 
@@ -1268,9 +1266,7 @@ const TextToSpeech = () => {
               }
               const newEngine = voice.plugin || "system";
               if (newEngine === "official-ai-voice-plugin" && !isAuthed) {
-                toast(t("Please upgrade to Pro to use this feature"));
-                handleSetting(true);
-                handleSettingMode("account");
+                toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
                 return;
               }
               ConfigService.setReaderConfig("voiceName", voiceName);

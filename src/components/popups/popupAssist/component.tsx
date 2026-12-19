@@ -520,9 +520,7 @@ const PopupAssist = (props: PopupAssistProps) => {
   };
   const handleChangeAiService = (aiService: string) => {
     if (aiService === "official-ai-assistant-plugin" && !isAuthed) {
-      toast(t("Please upgrade to Pro to use this feature"));
-      handleSetting(true);
-      handleSettingMode("account");
+      toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
       return;
     }
     let plugin = plugins.find((item) => item.key === aiService);

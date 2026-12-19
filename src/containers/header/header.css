@@ -227,3 +227,20 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   transform: scale(1.05) translateY(-3px);
 }
+
+/* Sync button: reset native button look so it matches the icon row. */
+.header-sync-button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.header-sync-button:disabled {
+  cursor: default;
+}
+.header-sync-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-md);
+}

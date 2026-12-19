@@ -316,9 +316,7 @@ const PopupTrans = (props: PopupTransProps) => {
 
   const handleChangeService = (target: string) => {
     if (target === "official-ai-trans-plugin" && !isAuthed) {
-      toast(t("Please upgrade to Pro to use this feature"));
-      handleSetting(true);
-      handleSettingMode("account");
+      toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
       return;
     }
     setState((prev) => ({ ...prev, transService: target }));

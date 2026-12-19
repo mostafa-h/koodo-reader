@@ -4,7 +4,6 @@ import { useAppStore } from "../../../store/useAppStore";
 import { Trans, useTranslation } from "react-i18next";
 import GeneralSetting from "../../../containers/settings/generalSetting";
 import SyncSetting from "../../../containers/settings/syncSetting";
-import AccountSetting from "../../../containers/settings/accountSetting";
 import PluginSetting from "../../../containers/settings/pluginSetting";
 import ReadingSetting from "../../../containers/settings/readingSetting";
 import AppearanceSetting from "../../../containers/settings/appearanceSetting";
@@ -31,7 +30,6 @@ interface SettingSection {
 }
 
 const PREFERENCES: SettingSection[] = [
-  { mode: "account", icon: "icon-user", label: "Account", render: () => <AccountSetting /> },
   { mode: "general", icon: "icon-setting", label: "General", render: () => <GeneralSetting /> },
   { mode: "reading", icon: "icon-bookshelf-line", label: "Reading", render: () => <ReadingSetting /> },
   { mode: "appearance", icon: "icon-highlight-line", label: "Appearance", render: () => <AppearanceSetting /> },
