@@ -93,14 +93,8 @@ const SettingSwitch = (props: SettingSwitchProps) => {
     <>
       {isMoreGroup && (
         <>
-          <div style={{ margin: "20px", textAlign: "center" }}>
-            <span
-              style={{
-                textDecoration: "underline",
-                cursor: "pointer",
-                textAlign: "center",
-              }}
-            >
+          <div className="reader-panel-note">
+            <span>
               <Trans>
                 {
                   "Full text translation, word definitions, auto reading, paragraph mode, reading ruler and speed reading have been moved to the top right corner of the book page"

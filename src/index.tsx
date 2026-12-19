@@ -22,10 +22,12 @@ import {
 } from "./utils/reader/launchUtil";
 import { initExternalLinkGuard, migrateConfig } from "./utils/common";
 import { applyReadingDefaults } from "./utils/reader/readingDefaults";
+import { installInputModality } from "./utils/ui/inputModality";
 initTheme();
 initSystemFont();
 migrateConfig();
 applyReadingDefaults();
+installInputModality();
 initExternalLinkGuard();
 applyCustomSystemCSS();
 applyAppBackgroundImage();

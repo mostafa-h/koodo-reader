@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import * as Switch from "@radix-ui/react-switch";
 import "./switchRow.css";
 
 export type SwitchRowVariant = "dialog" | "setting" | "panel";
@@ -13,8 +14,8 @@ export interface SwitchRowProps {
 }
 
 /**
- * A labelled on/off switch. The switch itself is the focusable control
- * (role="switch"); the title labels it and is clickable too.
+ * A labelled on/off switch built on Radix Switch: a real button with
+ * role="switch"; the title is its <label>, so clicking it toggles too.
  */
 const SwitchRow = ({
   title,
@@ -24,38 +25,27 @@ const SwitchRow = ({
   style,
   titleStyle,
 }: SwitchRowProps) => {
-  const labelId = useId();
-  const toggle = (event: React.SyntheticEvent) => {
-    event.stopPropagation();
-    onClick();
-  };
+  const switchId = useId();
   const switchNode = (
-    <span
-      role="switch"
-      tabIndex={0}
-      aria-checked={isEnabled}
-      aria-labelledby={labelId}
+    <Switch.Root
+      id={switchId}
+      checked={isEnabled}
+      onCheckedChange={() => onClick()}
+      onClick={(event) => event.stopPropagation()}
       className={"single-control-switch ui-switch" + (isEnabled ? " is-on" : "")}
-      onClick={toggle}
-      onKeyDown={(event) => {
-        if (event.key === " " || event.key === "Enter") {
-          event.preventDefault();
-          toggle(event);
-        }
-      }}
     >
-      <span className="single-control-button ui-switch__knob"></span>
-    </span>
+      <Switch.Thumb className="single-control-button ui-switch__knob" />
+    </Switch.Root>
   );
   const titleNode = (className: string) => (
-    <span
-      id={labelId}
+    <label
+      htmlFor={switchId}
       className={className}
       style={titleStyle}
-      onClick={toggle}
+      onClick={(event) => event.stopPropagation()}
     >
       {title}
-    </span>
+    </label>
   );
 
   if (variant === "dialog") {

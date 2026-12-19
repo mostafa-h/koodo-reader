@@ -7,7 +7,12 @@
   align-items: center;
   width: 40px;
   height: 24px;
+  margin: 0;
+  padding: 0;
+  border: none;
   border-radius: 999px;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
   background: var(--surface-3);
   box-shadow: inset 0 0 0 1px var(--divider);
   opacity: 1;

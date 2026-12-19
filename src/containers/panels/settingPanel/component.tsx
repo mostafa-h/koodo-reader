@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
+import * as Tabs from "@radix-ui/react-tabs";
 import "./settingPanel.css";
 import { isReadingRawPDF } from "../../../utils/common";
 import ThemeList from "../../../components/readerSettings/themeList";
@@ -194,35 +195,46 @@ const SettingPanel = () => {
       <div className="setting-panel-title">
         <Trans>Reading option</Trans>
       </div>
-      <div className="setting-panel-tabs" role="tablist">
-        <div
-          className="setting-panel-tabs-indicator"
-          style={{
-            width: `calc((100% - 6px) / ${availableTabs.length})`,
-            transform: `translateX(${activeIndex * 100}%)`,
-          }}
-        ></div>
-        {availableTabs.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={currentTab === item.key}
-            className={
-              currentTab === item.key
-                ? "setting-panel-tab active"
-                : "setting-panel-tab"
-            }
-            onClick={() => {
-              handleTabChange(item.key);
+      <Tabs.Root
+        className="setting-panel-tabs-root"
+        value={currentTab}
+        onValueChange={(value) => handleTabChange(value)}
+      >
+        <Tabs.List className="setting-panel-tabs" aria-label={t("Reading option")}>
+          <div
+            className="setting-panel-tabs-indicator"
+            aria-hidden="true"
+            style={{
+              width: `calc((100% - 6px) / ${availableTabs.length})`,
+              transform: `translateX(${activeIndex * 100}%)`,
             }}
+          ></div>
+          {availableTabs.map((item) => (
+            <Tabs.Trigger
+              key={item.key}
+              value={item.key}
+              className={
+                currentTab === item.key
+                  ? "setting-panel-tab active"
+                  : "setting-panel-tab"
+              }
+            >
+              <Trans>{item.title}</Trans>
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+        {availableTabs.map((item) => (
+          <Tabs.Content
+            key={item.key}
+            value={item.key}
+            className="setting-panel"
+            tabIndex={-1}
           >
-            <Trans>{item.title}</Trans>
-          </button>
+            {currentTab === item.key && renderTabContent(item.key)}
+          </Tabs.Content>
         ))}
-      </div>
-      <div className="setting-panel" key={currentTab}>
-        {renderTabContent(currentTab)}
+      </Tabs.Root>
+      <div className="setting-panel-actions">
         <div className="setting-panel-menu" style={{ marginTop: "5px" }}>
           <button
             type="button"

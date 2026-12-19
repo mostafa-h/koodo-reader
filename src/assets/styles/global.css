@@ -142,3 +142,17 @@ input[type="range"]::-ms-thumb {
   box-sizing: border-box;
   background: rgba(255, 255, 255, 1);
 }
+/* Custom controls whose focus can be moved by script after a click: show
+   their ring only when the user is navigating with the keyboard. */
+html[data-input-modality="pointer"] .setting-panel-tab:focus-visible,
+html[data-input-modality="pointer"] .reader-slider__thumb:focus-visible,
+html[data-input-modality="pointer"] .reader-mode-control__option:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+html[data-input-modality="pointer"] .single-control-switch.ui-switch:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--divider);
+}
+html[data-input-modality="pointer"] .single-control-switch.ui-switch.is-on:focus-visible {
+  box-shadow: none;
+}

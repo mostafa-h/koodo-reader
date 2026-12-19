@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Trans } from "react-i18next";
+import { useEffect, useId, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import * as Slider from "@radix-ui/react-slider";
 import "./sliderList.css";
 import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
 import { useAppStore } from "../../../store/useAppStore";
@@ -10,6 +11,7 @@ export interface SliderListProps {
 }
 
 const SliderList = (props: SliderListProps) => {
+  const { t } = useTranslation();
   const renderBookFunc = useAppStore((s) => s.book.renderBookFunc);
   const scale = useAppStore((s) => s.reader.scale);
   const htmlBook = useAppStore((s) => s.reader.htmlBook);
@@ -118,9 +120,6 @@ const SliderList = (props: SliderListProps) => {
     setState((prev) => ({ ...prev, inputValue: nextValue }));
     applyValue(mode, nextValue);
   };
-  const onValueInput = (event: any, mode: string) => {
-    setState((prev) => ({ ...prev, [mode]: event.target.value }));
-  };
   const updateValueByStep = (
     step: number,
     mode: string,
@@ -142,102 +141,102 @@ const SliderList = (props: SliderListProps) => {
     updateValueByStep(step, mode, 1);
   };
 
-  return (
-    <div className="font-size-setting">
-      <div className="font-size-title">
-        <span style={{ marginRight: "10px" }}>
-          <Trans>{props.item.title}</Trans>
-        </span>
+  const inputId = useId();
+  const mode = props.item.mode;
+  const numericValue = parseFloat(state[mode]);
+  const commitTyped = (event: any) => {
+    onValueChange(event, mode, true);
+    setState((prev) => ({ ...prev, isTyping: false }));
+    handleRest(mode);
+  };
 
-        <input
-          className="input-value"
-          value={
-            state.isTyping
-              ? state.inputValue
-              : getDisplayNumber(state[props.item.mode])
-          }
-          type="number"
-          step={
-            props.item.title === "Page width"
-              ? "10"
-              : props.item.title === "Brightness"
-                ? "0.1"
-                : "1"
-          }
-          onInput={(event: any) => {
-            let fieldVal = event.target.value;
-            setState((prev) => ({ ...prev, inputValue: fieldVal }));
-          }}
-          onChange={(event) => {
-            let fieldVal = event.target.value;
-            setState((prev) => ({ ...prev, inputValue: fieldVal }));
-          }}
-          onFocus={() => {
-            setState((prev) => ({
-              ...prev,
-              isTyping: true,
-              inputValue: getDisplayNumber(state[props.item.mode]),
-            }));
-          }}
-          onBlur={(event) => {
-            if (!state.isEntered) {
-              let fieldVal = event.target.value;
-              if (!fieldVal) return;
-              onValueChange(event, props.item.mode, true);
-              setState((prev) => ({ ...prev, isTyping: false }));
-              handleRest(props.item.mode);
-            } else {
-              setState((prev) => ({ ...prev, isEntered: false }));
-            }
-          }}
-          onKeyDown={(event: any) => {
-            if (event.key === "Enter") {
-              setState((prev) => ({ ...prev, isEntered: true }));
-              let fieldVal = event.target.value;
-              if (!fieldVal) return;
-              onValueChange(event, props.item.mode, true);
-              setState((prev) => ({ ...prev, isTyping: false }));
-              handleRest(props.item.mode);
-            }
-          }}
-        />
-        <span style={{ marginLeft: "10px" }}>
-          {getDisplayValue(state[props.item.mode])}
-        </span>
-      </div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-around",
-          gap: "10px",
-        }}
-      >
-        <span className="ultra-small-size">{props.item.minLabel}</span>
-        <div className="font-size-selector">
+  return (
+    <div className="font-size-setting reader-slider">
+      <div className="reader-slider__head">
+        <label className="reader-slider__label" htmlFor={inputId}>
+          <Trans>{props.item.title}</Trans>
+        </label>
+        <span className="reader-slider__value">
           <input
-            className="input-progress"
-            value={state[props.item.mode]}
-            type="range"
-            max={props.item.maxValue}
-            min={props.item.minValue}
-            step={props.item.step}
-            onInput={(event) => {
-              onValueChange(event, props.item.mode);
-            }}
+            id={inputId}
+            className="input-value reader-slider__input"
+            value={
+              state.isTyping ? state.inputValue : getDisplayNumber(state[mode])
+            }
+            type="number"
+            inputMode="decimal"
+            step={
+              props.item.title === "Page width"
+                ? "10"
+                : props.item.title === "Brightness"
+                  ? "0.1"
+                  : "1"
+            }
             onChange={(event) => {
-              onValueInput(event, props.item.mode);
+              const fieldVal = event.target.value;
+              // Typing again after Enter (still focused) keeps editing.
+              setState((prev) => ({
+                ...prev,
+                isTyping: true,
+                inputValue: fieldVal,
+              }));
             }}
-            onMouseUp={() => {
-              handleRest(props.item.mode);
+            onFocus={() => {
+              setState((prev) => ({
+                ...prev,
+                isTyping: true,
+                inputValue: getDisplayNumber(state[mode]),
+              }));
             }}
-            style={{
-              position: "absolute",
-              bottom: "11px",
-              width: "100%",
+            onBlur={(event) => {
+              if (!state.isEntered) {
+                if (!event.target.value) {
+                  setState((prev) => ({ ...prev, isTyping: false }));
+                  return;
+                }
+                commitTyped(event);
+              } else {
+                setState((prev) => ({ ...prev, isEntered: false }));
+              }
+            }}
+            onKeyDown={(event: any) => {
+              if (event.key === "Enter") {
+                setState((prev) => ({ ...prev, isEntered: true }));
+                if (!event.target.value) return;
+                commitTyped(event);
+              }
             }}
           />
-        </div>
-        <span className="ultra-large-size" style={{ fontSize: "16px" }}>
+          {isPercentMode() && <span aria-hidden="true">%</span>}
+        </span>
+      </div>
+      <div className="reader-slider__row">
+        <span className="reader-slider__bound" aria-hidden="true">
+          {props.item.minLabel}
+        </span>
+        <Slider.Root
+          className="reader-slider__root"
+          min={parseFloat(props.item.minValue)}
+          max={parseFloat(props.item.maxValue)}
+          step={parseFloat(props.item.step) || 1}
+          value={[Number.isNaN(numericValue) ? 0 : numericValue]}
+          onValueChange={([next]) => {
+            onValueChange({ target: { value: String(next) } }, mode);
+          }}
+          onValueCommit={() => {
+            handleRest(mode);
+          }}
+        >
+          <Slider.Track className="reader-slider__track">
+            <Slider.Range className="reader-slider__range" />
+          </Slider.Track>
+          <Slider.Thumb
+            className="reader-slider__thumb"
+            aria-label={t(props.item.title)}
+            aria-valuetext={getDisplayValue(state[mode])}
+          />
+        </Slider.Root>
+        <span className="reader-slider__bound" aria-hidden="true">
           {props.item.maxLabel}
         </span>
       </div>
