@@ -3,7 +3,7 @@ import "./navigationPanel.css";
 import { isReadingRawPDF, sanitizeUnsafeHtml } from "../../../utils/common";
 import ContentList from "../../lists/contentList";
 import BookNavList from "../../lists/navList";
-import { Trans } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import SearchBox from "../../../components/searchBox";
 import Parser from "html-react-parser";
 import EmptyCover from "../../../components/emptyCover";
@@ -96,6 +96,7 @@ export const groupSearchResults = (searchList: any[]): SearchResultGroup[] => {
 };
 
 const NavigationPanel = (props: NavigationPanelProps) => {
+  const { t } = useTranslation();
   const currentBook = useAppStore((s) => s.book.currentBook);
   const htmlBook = useAppStore((s) => s.reader.htmlBook);
   const backgroundColor = useAppStore((s) => s.reader.backgroundColor);
@@ -335,8 +336,8 @@ const NavigationPanel = (props: NavigationPanelProps) => {
 
   const searchProps = {
     mode: state.searchState ? "" : "nav",
-    width: "100px",
-    height: "35px",
+    width: "100%",
+    height: "36px",
     isNavSearch: state.searchState,
     handleNavSearchState,
     handleSearchList,
@@ -346,9 +347,7 @@ const NavigationPanel = (props: NavigationPanelProps) => {
       className="navigation-panel"
       style={{
         backgroundColor: isNavLocked ? backgroundColor : "",
-        color: isNavLocked
-          ? ConfigService.getReaderConfig("textColor")
-          : "",
+        color: isNavLocked ? ConfigService.getReaderConfig("textColor") : "",
       }}
       onMouseLeave={(event) => {
         if (state.searchState && state.searchState !== "done") {
@@ -392,83 +391,77 @@ const NavigationPanel = (props: NavigationPanelProps) => {
       ) : (
         <>
           <div className="navigation-header">
-            <span
+            <button
+              type="button"
               className={
                 isNavLocked
                   ? "icon-lock nav-lock-icon"
                   : "icon-unlock nav-lock-icon"
               }
+              aria-label={t("Pin panel")}
+              aria-pressed={isNavLocked}
               onClick={() => {
                 handleLock();
               }}
-            ></span>
+            ></button>
 
-            {state.isCoverExist ? (
-              <img className="book-cover" src={state.cover} alt="" />
-            ) : (
-              <div className="book-cover" style={{ height: "129px" }}>
-                <EmptyCover
-                  {...{
-                    format: currentBook.format,
-                    title: currentBook.name,
-                    author: currentBook.author,
-                    scale: 0.86,
-                  }}
-                />
+            <div className="nav-book">
+              {state.isCoverExist ? (
+                <img className="book-cover" src={state.cover} alt="" />
+              ) : (
+                <div className="book-cover">
+                  <EmptyCover
+                    {...{
+                      format: currentBook.format,
+                      title: currentBook.name,
+                      author: currentBook.author,
+                      scale: 0.6,
+                    }}
+                  />
+                </div>
+              )}
+              <div className="nav-book__meta">
+                <p className="book-title" title={currentBook.name}>
+                  {currentBook.name}
+                </p>
+                <p className="book-arthur">
+                  <Trans>{currentBook.author || "Unknown author"}</Trans>
+                </p>
+                <span className="reading-duration">
+                  <Trans>Reading time</Trans>:{" "}
+                  {Math.floor(props.totalDuration / 60)} min
+                </span>
               </div>
-            )}
-
-            <p className="book-title">{currentBook.name}</p>
-            <p className="book-arthur">
-              <Trans>Author</Trans>:{" "}
-              <Trans>{currentBook.author || "Unknown author"}</Trans>
-            </p>
-            <span className="reading-duration">
-              <Trans>Reading time</Trans>:{" "}
-              {Math.floor(props.totalDuration / 60)}
-              &nbsp; min
-            </span>
+            </div>
             <div className="navigation-search-box">
               <SearchBox {...(searchProps as any)} />
             </div>
 
-            <div className="navigation-navigation">
-              <span
-                className="book-bookmark-title"
-                onClick={() => {
-                  handleChangeTab("contents");
-                }}
-                style={state.currentTab === "contents" ? {} : { opacity: 0.5 }}
-              >
-                <Trans>Content</Trans>
-              </span>
-              <span
-                className="book-bookmark-title"
-                style={state.currentTab === "bookmarks" ? {} : { opacity: 0.5 }}
-                onClick={() => {
-                  handleChangeTab("bookmarks");
-                }}
-              >
-                <Trans>Bookmark</Trans>
-              </span>
-              <span
-                className="book-bookmark-title"
-                style={state.currentTab === "notes" ? {} : { opacity: 0.5 }}
-                onClick={() => {
-                  handleChangeTab("notes");
-                }}
-              >
-                <Trans>Note</Trans>
-              </span>
-              <span
-                className="book-bookmark-title"
-                style={state.currentTab === "highlights" ? {} : { opacity: 0.5 }}
-                onClick={() => {
-                  handleChangeTab("highlights");
-                }}
-              >
-                <Trans>Highlight</Trans>
-              </span>
+            <div className="navigation-navigation" role="tablist">
+              {[
+                { id: "contents", label: "Content" },
+                { id: "bookmarks", label: "Bookmark" },
+                { id: "notes", label: "Note" },
+                { id: "highlights", label: "Highlight" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={state.currentTab === tab.id}
+                  className={
+                    "book-bookmark-title" +
+                    (state.currentTab === tab.id
+                      ? " book-bookmark-title--active"
+                      : "")
+                  }
+                  onClick={() => {
+                    handleChangeTab(tab.id);
+                  }}
+                >
+                  <Trans>{tab.label}</Trans>
+                </button>
+              ))}
             </div>
           </div>
           <div className="navigation-body-parent">

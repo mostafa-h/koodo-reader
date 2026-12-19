@@ -179,21 +179,22 @@ const SettingPanel = () => {
           : "",
       }}
     >
-      <span
+      <button
+        type="button"
         className={
-          isSettingLocked
-            ? "icon-lock lock-icon"
-            : "icon-unlock lock-icon"
+          isSettingLocked ? "icon-lock lock-icon" : "icon-unlock lock-icon"
         }
+        aria-label={t("Pin panel")}
+        aria-pressed={isSettingLocked}
         onClick={() => {
           handleLock();
         }}
-      ></span>
+      ></button>
 
       <div className="setting-panel-title">
         <Trans>Reading option</Trans>
       </div>
-      <div className="setting-panel-tabs">
+      <div className="setting-panel-tabs" role="tablist">
         <div
           className="setting-panel-tabs-indicator"
           style={{
@@ -202,8 +203,11 @@ const SettingPanel = () => {
           }}
         ></div>
         {availableTabs.map((item) => (
-          <div
+          <button
             key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={currentTab === item.key}
             className={
               currentTab === item.key
                 ? "setting-panel-tab active"
@@ -214,19 +218,21 @@ const SettingPanel = () => {
             }}
           >
             <Trans>{item.title}</Trans>
-          </div>
+          </button>
         ))}
       </div>
       <div className="setting-panel" key={currentTab}>
         {renderTabContent(currentTab)}
         <div className="setting-panel-menu" style={{ marginTop: "5px" }}>
-          <span
+          <button
+            type="button"
             className="icon-more menu-icon"
+            aria-label={t("More")}
+            aria-expanded={isShowMenu}
             onClick={() => {
               setIsShowMenu((prev) => !prev);
             }}
-            style={{ fontSize: "15px" }}
-          ></span>
+          ></button>
         </div>
         <div
           className="action-dialog-container"

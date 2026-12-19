@@ -1,6 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { useReducer, useState } from "react";
-import { backgroundList, textList } from "../../../constants/themeList";
+import {
+  backgroundList,
+  readingThemes,
+  textList,
+} from "../../../constants/themeList";
 import "./themeList.css";
 import { Trans } from "react-i18next";
 import {
@@ -263,8 +267,46 @@ const ThemeList = () => {
       });
   };
 
+  const currentBg = ConfigService.getReaderConfig("backgroundColor") || "";
+  const currentText = ConfigService.getReaderConfig("textColor") || "";
+
   return (
     <div className="background-color-setting">
+      <div
+        className="reading-theme-picker"
+        role="radiogroup"
+        aria-label={t("Reading theme")}
+      >
+        {readingThemes.map((theme) => {
+          const isActive =
+            currentBg === theme.backgroundColor &&
+            currentText === theme.textColor;
+          return (
+            <button
+              key={theme.id}
+              type="button"
+              role="radio"
+              aria-checked={isActive}
+              className={
+                "reading-theme-option" +
+                (isActive ? " reading-theme-option--active" : "")
+              }
+              style={{
+                backgroundColor: theme.backgroundColor,
+                color: theme.textColor,
+              }}
+              onClick={() => handleChoosePreset(theme)}
+            >
+              <span className="reading-theme-option__sample" aria-hidden="true">
+                Aa
+              </span>
+              <span className="reading-theme-option__label">
+                {t(theme.title)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
       <div
         className="background-color-text"
         style={{

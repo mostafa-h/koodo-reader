@@ -3,6 +3,10 @@ import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
 import { applyThemeColor, removeThemeColor } from "./themeUtil";
 import { StyleHelper } from "../../assets/lib/kookit.min";
 import FontUtil from "../file/fontUtil";
+import {
+  BUNDLED_READING_FONT,
+  injectBundledReadingFont,
+} from "./readingDefaults";
 
 class styleUtil {
   // add default css for iframe
@@ -55,6 +59,17 @@ class styleUtil {
     // A font the renderer refuses to load (corrupted/invalid file) must not
     // abort the rendering pipeline, otherwise the book stays blank. Fall back
     // to the next font in the list instead.
+    if (
+      [fontName, subFontName].includes(BUNDLED_READING_FONT) &&
+      !FontUtil.isCustomFont(BUNDLED_READING_FONT)
+    ) {
+      try {
+        injectBundledReadingFont(rendition.getDocument?.());
+      } catch (error) {
+        console.error("Failed to apply the bundled reading font", error);
+      }
+    }
+
     for (const name of [fontName, subFontName]) {
       if (!name || !FontUtil.isCustomFont(name)) continue;
       try {

@@ -23,3 +23,26 @@ export const themeList = [
   { id: 9, color: "#0EA5E9", title: "Sky" },
   { id: 10, color: "#64748B", title: "Slate" },
 ];
+
+// The three reading themes offered first in the reader. Dark keeps Koodo's
+// dark background value, which other code checks to detect dark reading.
+export const readingThemes = [
+  {
+    id: "light",
+    title: "Light",
+    backgroundColor: "rgba(251,248,242,1)",
+    textColor: "rgba(43,39,34,1)",
+  },
+  {
+    id: "sepia",
+    title: "Sepia",
+    backgroundColor: "rgba(241,229,207,1)",
+    textColor: "rgba(77,60,40,1)",
+  },
+  {
+    id: "dark",
+    title: "Dark",
+    backgroundColor: "rgba(44,47,49,1)",
+    textColor: "rgba(232,225,212,1)",
+  },
+];

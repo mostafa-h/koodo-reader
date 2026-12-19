@@ -5,6 +5,10 @@ import { LocalFileManager } from "./localFile";
 import localforage from "localforage";
 import { Buffer } from "buffer";
 import i18n from "../../i18n";
+import {
+  BUNDLED_READING_FONT,
+  BUNDLED_READING_FONT_LABEL,
+} from "../reader/readingDefaults";
 
 declare var window: any;
 
@@ -234,7 +238,8 @@ class FontUtil {
 
     return [
       { label: "Built-in font", value: "Built-in font" },
-      ...customOptions,
+      { label: BUNDLED_READING_FONT_LABEL, value: BUNDLED_READING_FONT },
+      ...customOptions.filter((item) => item.value !== BUNDLED_READING_FONT),
       ...systemFonts,
     ];
   }

@@ -608,7 +608,10 @@ export const scrollContents = (chapterTitle: string, chapterHref: string) => {
       top: Math.max(0, targetTop - contentBody.clientHeight * 0.35),
       behavior: "smooth",
     });
-    target.setAttribute("style", "color:red; font-weight: bold");
+    target.setAttribute(
+      "style",
+      "color: var(--accent); font-weight: 600"
+    );
   }
 };
 export const handleFullScreen = () => {

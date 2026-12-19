@@ -89,6 +89,7 @@ const Reader = () => {
   const currentBook = useAppStore((s) => s.book.currentBook);
   const htmlBook = useAppStore((s) => s.reader.htmlBook);
   const readerMode = useAppStore((s) => s.reader.readerMode);
+  const readerBackground = useAppStore((s) => s.reader.backgroundColor);
   const isNavLocked = useAppStore((s) => s.reader.isNavLocked);
   const isConvertOpen = useAppStore((s) => s.reader.isConvertOpen);
   const isScaleOpen = useAppStore((s) => s.reader.isScaleOpen);
@@ -725,6 +726,20 @@ const Reader = () => {
   return (
     <div
       className={"viewer" + (state.isNearEdge ? " quick-buttons-shown" : "")}
+      style={
+        {
+          // The reading theme's colours, for the toolbars and panels.
+          "--reader-bg":
+            readerBackground && readerBackground !== "rgba(0,0,0,0)"
+              ? readerBackground
+              : "var(--surface-1)",
+          "--reader-fg":
+            ConfigService.getReaderConfig("textColor") ||
+            (readerBackground === "rgba(44,47,49,1)"
+              ? "rgba(232,225,212,1)"
+              : "var(--text-strong)"),
+        } as React.CSSProperties
+      }
     >
       <Tooltip id="my-tooltip" style={{ zIndex: 25 }} />
       {isSeparateElectronWindow && (

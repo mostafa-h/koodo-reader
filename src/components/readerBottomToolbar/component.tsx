@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import _ from "underscore";
 import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
@@ -170,12 +170,12 @@ const ReaderBottomToolbar = (props: ReaderBottomToolbarProps) => {
 
   return (
     <div
-      className="reader-quick-buttons reader-bottom-toolbar"
+      className="reader-quick-buttons reader-bottom-toolbar reader-bar"
       onMouseEnter={props.showQuickButtons}
       onMouseLeave={props.hideQuickButtons}
       style={{
         position: "absolute",
-        bottom: 0,
+        bottom: 12,
         left: isNavLocked ? 315 : 15,
         right: isSettingLocked || isDockedRight ? 315 : 15,
         zIndex: 9,
@@ -183,7 +183,6 @@ const ReaderBottomToolbar = (props: ReaderBottomToolbarProps) => {
         alignItems: "center",
         justifyContent: "space-between",
         gap: 12,
-        paddingBottom: 8,
         opacity: props.isNearEdge ? 1 : 0,
         visibility: props.isNearEdge ? "visible" : "hidden",
         transition: "opacity 0.3s ease, visibility 0.3s ease",
@@ -191,43 +190,39 @@ const ReaderBottomToolbar = (props: ReaderBottomToolbarProps) => {
       }}
     >
       <div className="reader-bottom-toolbar-left">
-        <div
-          className="previous-chapter"
+        <button
+          type="button"
+          className="previous-chapter reader-footer-btn"
+          aria-label={t("Previous page")}
+          data-tooltip-id="my-tooltip"
+          data-tooltip-content={t("Previous page")}
           onClick={() => {
             handlePrevPage();
           }}
-          style={{
-            width: 40,
-            height: 40,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
         >
           <span className="icon-dropdown previous-chapter-icon"></span>
-        </div>
-        <div
-          className="previous-chapter previous-chapter-double"
+        </button>
+        <button
+          type="button"
+          className="previous-chapter previous-chapter-double reader-footer-btn"
           aria-label={t("Previous chapter")}
           data-tooltip-id="my-tooltip"
           data-tooltip-content={t("Previous chapter")}
           onClick={() => {
             prevChapter();
           }}
-          style={{
-            width: 30,
-            height: 30,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 12,
-          }}
         >
           <span className="icon-dropdown previous-chapter-icon"></span>
           <span className="icon-dropdown previous-chapter-icon"></span>
-        </div>
+        </button>
         <input
           className="input-progress"
+          aria-label={t("Reading progress")}
+          style={
+            {
+              "--progress": `${state.currentPercentage || 0}%`,
+            } as React.CSSProperties
+          }
           value={state.currentPercentage}
           type="range"
           max="100"
@@ -250,7 +245,9 @@ const ReaderBottomToolbar = (props: ReaderBottomToolbarProps) => {
       <div className="reader-bottom-toolbar-right">
         <span className="reader-bottom-toolbar-info">
           <span>
-            <Trans>Progress</Trans>: {state.currentPercentage}%
+            <span className="reader-footer-percent">
+              {state.currentPercentage}%
+            </span>
           </span>
           <span className="reader-bottom-toolbar-field">
             <Trans>Pages</Trans>
@@ -326,41 +323,31 @@ const ReaderBottomToolbar = (props: ReaderBottomToolbarProps) => {
             <span>/ {htmlBook.flattenChapters.length}</span>
           </span>
         </span>
-        <div
-          className="next-chapter next-chapter-double"
+        <button
+          type="button"
+          className="next-chapter next-chapter-double reader-footer-btn"
           aria-label={t("Next chapter")}
           data-tooltip-id="my-tooltip"
           data-tooltip-content={t("Next chapter")}
           onClick={() => {
             nextChapter();
           }}
-          style={{
-            width: 30,
-            height: 30,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 12,
-          }}
         >
           <span className="icon-dropdown next-chapter-icon"></span>
           <span className="icon-dropdown next-chapter-icon"></span>
-        </div>
-        <div
-          className="next-chapter"
+        </button>
+        <button
+          type="button"
+          className="next-chapter reader-footer-btn"
+          aria-label={t("Next page")}
+          data-tooltip-id="my-tooltip"
+          data-tooltip-content={t("Next page")}
           onClick={() => {
             handleNextPage();
           }}
-          style={{
-            width: 40,
-            height: 40,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
         >
           <span className="icon-dropdown next-chapter-icon"></span>
-        </div>
+        </button>
       </div>
     </div>
   );

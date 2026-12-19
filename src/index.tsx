@@ -21,9 +21,11 @@ import {
   applyAppBackgroundImage,
 } from "./utils/reader/launchUtil";
 import { initExternalLinkGuard, migrateConfig } from "./utils/common";
+import { applyReadingDefaults } from "./utils/reader/readingDefaults";
 initTheme();
 initSystemFont();
 migrateConfig();
+applyReadingDefaults();
 initExternalLinkGuard();
 applyCustomSystemCSS();
 applyAppBackgroundImage();

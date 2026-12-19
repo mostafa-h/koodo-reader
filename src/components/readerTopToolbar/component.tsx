@@ -14,6 +14,7 @@ import {
 } from "../../utils/common";
 import { useAppStore } from "../../store/useAppStore";
 import WindowControls from "../windowControls";
+import "./readerTopToolbar.css";
 
 export interface ReaderTopToolbarProps {
   isNearEdge: boolean;
@@ -216,6 +217,15 @@ const ReaderTopToolbar = (props: ReaderTopToolbarProps) => {
   const showMacWindowControls =
     props.isSeparateElectronWindow && props.isMacOS && !props.isMergeWord;
 
+  // The toolbar buttons are divs (the hover helpers expect div events), so
+  // give them the keyboard behaviour of a button.
+  const activateOnKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      (event.currentTarget as HTMLDivElement).click();
+    }
+  };
+
   return (
     <>
       {showMacWindowControls && (
@@ -237,10 +247,11 @@ const ReaderTopToolbar = (props: ReaderTopToolbarProps) => {
       )}
       {htmlBook && (
         <div
+          className="reader-bar-group reader-bar-group--left"
           style={{
             ...DRAG_REGION_STYLE,
             position: "absolute",
-            top: 0,
+            top: 10,
             left:
               (props.isMacOS &&
               !props.isMergeWord &&
@@ -248,9 +259,8 @@ const ReaderTopToolbar = (props: ReaderTopToolbarProps) => {
                 ? 125
                 : 15) + (isNavLocked ? 300 : 0),
             zIndex: 9,
-            height: 28,
             display: "flex",
-            alignItems: "flex-start",
+            alignItems: "center",
             opacity: props.isNearEdge ? 1 : 0,
             visibility: props.isNearEdge ? "visible" : "hidden",
             transition: "opacity 0.3s ease, visibility 0.3s ease",
@@ -258,67 +268,64 @@ const ReaderTopToolbar = (props: ReaderTopToolbarProps) => {
           }}
         >
           <div
-            className="reader-setting-icon-container"
+            className="reader-bar"
             style={props.isNearEdge ? NO_DRAG_REGION_STYLE : undefined}
-            aria-label={t("Exit")}
-            data-tooltip-id="my-tooltip"
-            data-tooltip-content={t("Exit")}
-            onClick={() => {
-              handleExit();
-            }}
           >
-            <span
-              className="icon-exit reader-setting-icon"
-              style={{ fontSize: 18 }}
-            ></span>
+            <div
+              className="reader-setting-icon-container"
+              role="button"
+              tabIndex={0}
+              onKeyDown={activateOnKey}
+              aria-label={t("Exit")}
+              data-tooltip-id="my-tooltip"
+              data-tooltip-content={t("Exit")}
+              onClick={() => {
+                handleExit();
+              }}
+            >
+              <span
+                className="icon-exit reader-setting-icon"
+                style={{ fontSize: 18 }}
+              ></span>
+            </div>
+            <div
+              className="reader-setting-icon-container reader-toolbar-bookmark"
+              role="button"
+              tabIndex={0}
+              onKeyDown={activateOnKey}
+              aria-label={t("Bookmark")}
+              data-tooltip-id="my-tooltip"
+              data-tooltip-content={t("Bookmark")}
+              onClick={() => {
+                handleAddBookmark();
+              }}
+            >
+              <span
+                className="icon-bookmark-line reader-setting-icon"
+                style={{ fontSize: 19 }}
+              ></span>
+            </div>
+            <div
+              className="reader-setting-icon-container"
+              role="button"
+              tabIndex={0}
+              onKeyDown={activateOnKey}
+              aria-label={t(isFullscreen ? "Exit full screen" : "Full screen")}
+              data-tooltip-id="my-tooltip"
+              data-tooltip-content={t(
+                isFullscreen ? "Exit full screen" : "Full screen"
+              )}
+              onClick={() => {
+                handleScreen();
+              }}
+            >
+              <span
+                className="icon-fullscreen-line reader-setting-icon"
+                style={{ fontSize: 17 }}
+              ></span>
+            </div>
           </div>
-          <div
-            className="reader-setting-icon-container reader-toolbar-bookmark"
-            style={props.isNearEdge ? NO_DRAG_REGION_STYLE : undefined}
-            aria-label={t("Bookmark")}
-            data-tooltip-id="my-tooltip"
-            data-tooltip-content={t("Bookmark")}
-            onClick={() => {
-              handleAddBookmark();
-            }}
-          >
-            <span
-              className="icon-bookmark-line reader-setting-icon"
-              style={{ fontSize: 19 }}
-            ></span>
-          </div>
-          <div
-            className="reader-setting-icon-container"
-            style={props.isNearEdge ? NO_DRAG_REGION_STYLE : undefined}
-            aria-label={t(isFullscreen ? "Exit full screen" : "Full screen")}
-            data-tooltip-id="my-tooltip"
-            data-tooltip-content={t(
-              isFullscreen ? "Exit full screen" : "Full screen"
-            )}
-            onClick={() => {
-              handleScreen();
-            }}
-          >
-            <span
-              className="icon-fullscreen-line reader-setting-icon"
-              style={{ fontSize: 17 }}
-            ></span>
-          </div>
-          <span
-            className="reader-top-toolbar-time"
-            style={{
-              ...DRAG_REGION_STYLE,
-              height: 28,
-              display: "flex",
-              alignItems: "center",
-              fontSize: 13,
-              lineHeight: "28px",
-              whiteSpace: "nowrap",
-              opacity: 0.9,
-              marginTop: 12,
-              marginLeft: 12,
-            }}
-          >
+          <span className="reader-top-toolbar-time" style={DRAG_REGION_STYLE}>
             <Trans
               i18nKey="Current reading time"
               count={Math.floor(
@@ -352,7 +359,7 @@ const ReaderTopToolbar = (props: ReaderTopToolbarProps) => {
         onMouseLeave={props.hideQuickButtons}
         style={{
           position: "absolute",
-          top: "0px",
+          top: 10,
           right: isSettingLocked || isDockedRight ? 300 : 15,
           zIndex: 14,
           width: "max-content",
@@ -367,13 +374,7 @@ const ReaderTopToolbar = (props: ReaderTopToolbarProps) => {
             : "",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-end",
-          }}
-        >
+        <div className="reader-bar">
           {currentBook && !isReadingRawPDF(currentBook) && (
             <>
               <div
