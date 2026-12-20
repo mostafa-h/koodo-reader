@@ -14,7 +14,6 @@ import DictHistory from "../../../models/DictHistory";
 import { Trans } from "react-i18next";
 import {
   getFullTranslationTarget,
-  getWebsiteUrl,
   openExternalUrl,
   sanitizeUnsafeHtml,
 } from "../../../utils/common";
@@ -415,7 +414,7 @@ const PopupDict = (props: PopupDictProps) => {
     let moreElement = document.querySelector(".dict-learn-more");
     if (moreElement) {
       moreElement.addEventListener("click", () => {
-        openExternalUrl(window.learnMoreUrl || getWebsiteUrl());
+        if (window.learnMoreUrl) openExternalUrl(window.learnMoreUrl);
       });
     }
   }, [state.dictText]);

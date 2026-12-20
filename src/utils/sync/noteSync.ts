@@ -4,10 +4,9 @@
  *
  * Open replacement for Koodo's closed NoteSyncManager. Each service is
  * switched on with `isEnable<Name>Sync` and keeps its settings in
- * `thirdpartyToken.<name>SyncConfig`, exactly as before. The names written
- * to the services (the "Koodo Reader" SiYuan notebook, Readwise's
- * source_type) are kept too, so new notes land next to the old ones.
- * Failures are logged and never interrupt reading.
+ * `thirdpartyToken.<name>SyncConfig`, exactly as before. Notes go to an
+ * "ebuck readeer" notebook in SiYuan and are tagged "ebuck-readeer" in
+ * Readwise. Failures are logged and never interrupt reading.
  */
 import CryptoJS from "crypto-js";
 import { ConfigService } from "../core";
@@ -37,7 +36,7 @@ const NOTION_VERSION = "2022-06-28";
 const YUQUE_API = "https://www.yuque.com/api/v2";
 const READWISE_API = "https://readwise.io/api/v2";
 const IMA_API = "https://ima.qq.com/openapi/note/v1";
-const SIYUAN_NOTEBOOK = "Koodo Reader";
+const SIYUAN_NOTEBOOK = "ebuck readeer";
 
 // ---- shared helpers ----
 
@@ -256,7 +255,7 @@ const syncToReadwise: ServiceSync = async (note, bookName, author) => {
     text: note.text || "",
     title: bookName,
     author: author || "Unknown",
-    source_type: "koodo-reader",
+    source_type: "ebuck-readeer",
     category: "books",
     highlighted_at: formatNoteDate(note.date),
   };
@@ -343,7 +342,7 @@ const syncToIma: ServiceSync = async (note, bookName) => {
   return !!created?.data?.note_id;
 };
 
-// ---- SiYuan: a "Koodo Reader" notebook, one doc per book ----
+// ---- SiYuan: an "ebuck readeer" notebook, one doc per book ----
 
 const siyuanCall = async (serverUrl: string, token: string, path: string, body: unknown) => {
   const response = await fetch(`${serverUrl}/api/${path}`, {

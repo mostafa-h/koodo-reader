@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../common", () => ({
-  getServerRegion: () => "global",
   reloadManager: () => {},
 }));
 vi.mock("../storage/tokenService", () => ({ default: {} }));

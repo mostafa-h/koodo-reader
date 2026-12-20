@@ -7,7 +7,6 @@ declare var window: any;
 const OCR_CORE_VERSIONS = {
   tesseractCore: "https://unpkg.com/tesseract.js-core@6.1.2",
   tessdata: "https://tessdata.projectnaptha.com/4.0.0_best",
-  onnxruntime: "https://unpkg.com/onnxruntime-web@1.23.2/dist/",
 };
 
 const INIT_TIMEOUT_MS = 120000;
@@ -40,13 +39,7 @@ const fetchWithTimeout = async (url: string, ms: number) => {
   return response;
 };
 
-const getStorageDomain = (serverRegion: string) =>
-  serverRegion === "china"
-    ? "storage.koodoreader.cn"
-    : "storage.koodoreader.com";
-
 const tesseractWorkerCache: Record<string, Promise<any>> = {};
-const paddleWorkerCache: Record<string, Promise<any>> = {};
 
 const getTesseractWorker = (ocrLang: string, isElectronEnv: boolean) => {
   const cacheKey = ocrLang || "chi_sim";
@@ -81,74 +74,15 @@ const getTesseractWorker = (ocrLang: string, isElectronEnv: boolean) => {
   return tesseractWorkerCache[cacheKey];
 };
 
-const getPaddleWorker = (ocrLang: string, serverRegion: string) => {
-  const lang = ocrLang || "standard_v5_mobile";
-  const cacheKey = `${lang}|${serverRegion}`;
-  if (!paddleWorkerCache[cacheKey]) {
-    paddleWorkerCache[cacheKey] = withTimeout(
-      (async () => {
-        const domain = getStorageDomain(serverRegion);
-        const [dictStr, detBuffer, recBuffer] = await Promise.all([
-          (
-            await fetchWithTimeout(
-              `https://${domain}/paddleocr/models/${lang}/${lang}_dict.txt`,
-              INIT_TIMEOUT_MS
-            )
-          ).text(),
-          (
-            await fetchWithTimeout(
-              `https://${domain}/paddleocr/models/${lang}/${lang}_det.onnx`,
-              INIT_TIMEOUT_MS
-            )
-          ).arrayBuffer(),
-          (
-            await fetchWithTimeout(
-              `https://${domain}/paddleocr/models/${lang}/${lang}_rec.onnx`,
-              INIT_TIMEOUT_MS
-            )
-          ).arrayBuffer(),
-        ]);
-        // 设置 WASM 文件路径（必须！）并启用 Proxy Worker（自动 offload 到后台 Worker）
-        window.ort.env.wasm.wasmPaths = OCR_CORE_VERSIONS.onnxruntime;
-        window.ort.env.wasm.proxy = true;
-        const localOCR: any = await window["esearch-ocr"].init({
-          det: {
-            // 传入 ArrayBuffer 而不是 URL，绕开 ort 内部 fetch，避免 Worker 内二次请求挂死
-            input: detBuffer,
-            ratio: 0.75,
-          },
-          rec: {
-            input: recBuffer,
-            decodeDic: dictStr, // 需要传入字典内容而不是路径
-          },
-          ort: window.ort,
-          ortOption: {
-            executionProviders: [{ name: "webgpu" }, { name: "wasm" }],
-          },
-        });
-        return localOCR;
-      })(),
-      INIT_TIMEOUT_MS,
-      "paddle engine init"
-    );
-    // 初始化失败时清除缓存，允许下次重新创建
-    paddleWorkerCache[cacheKey].catch(() => {
-      delete paddleWorkerCache[cacheKey];
-    });
-  }
-  return paddleWorkerCache[cacheKey];
-};
-
 /**
- * 为内置 OCR 引擎（tesseract/paddle）构造 externalWorker，
+ * 为内置 OCR 引擎（tesseract）构造 externalWorker，
  * 契约与 kookit 的 externalWorker 一致：
  * recognize(imageDataURL) => Promise<string>，返回纯文本
  * （kookit 侧会统一做结果解析与 CJK 空格清理）
  */
 export const getBuiltinEngineOcrWorker = (
-  engine: "tesseract" | "paddle",
+  engine: "tesseract",
   ocrLang: string,
-  serverRegion: string,
   isElectronEnv: boolean
 ) => ({
   recognize: async (imageURL: string) => {
@@ -160,17 +94,6 @@ export const getBuiltinEngineOcrWorker = (
         "tesseract recognize"
       );
       return (result && result.data && result.data.text) || "";
-    } else if (engine === "paddle") {
-      const localOCR = await getPaddleWorker(ocrLang, serverRegion);
-      // kookit 侧保证 externalWorker 的调用是串行的（preProcessNextChapters 逐章等待）
-      const result: any = await withTimeout(
-        localOCR.ocr(imageURL),
-        RECOG_TIMEOUT_MS,
-        "paddle recognize"
-      );
-      return ((result && result.parragraphs) || [])
-        .map((p: any) => p.text)
-        .join("\n");
     }
     throw new Error(`Unsupported builtin OCR engine: ${engine}`);
   },

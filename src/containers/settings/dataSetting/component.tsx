@@ -4,11 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import {
   clearAllData,
-  confirmBrowserExtensionAsync,
   generateSyncRecord,
   getStorageLocation,
-  getWebsiteLang,
-  getWebsiteUrl,
   reloadManager,
   vexComfirmAsync,
   vexOpenAsync,
@@ -18,7 +15,6 @@ import {
 import toast from "react-hot-toast";
 import { isElectron } from "react-device-detect";
 import { LocalFileManager } from "../../../utils/file/localFile";
-import { verifyAndBuildKOReaderSyncConfig } from "../../../utils/sync/koreader";
 import { ConfigService } from "../../../utils/core";
 import { changeLibrary, changePath } from "../../../utils/file/common";
 import SwitchRow from "../../../components/readerSettings/switchRow";
@@ -49,7 +45,6 @@ export interface SettingInfoState {
   exportHighlightsFormat: string;
   exportWordsFormat: string;
   isEnableDiscordRPC: boolean;
-  isEnableKoReaderSync: boolean;
   isEnableNotionSync: boolean;
   isEnableYuqueSync: boolean;
   isEnableReadwiseSync: boolean;
@@ -77,8 +72,6 @@ const DataSetting = () => {
     exportWordsFormat: "",
     isEnableDiscordRPC:
       ConfigService.getReaderConfig("isEnableDiscordRPC") === "yes",
-    isEnableKoReaderSync:
-      ConfigService.getReaderConfig("isEnableKoReaderSync") === "yes",
     isEnableNotionSync:
       ConfigService.getReaderConfig("isEnableNotionSync") === "yes",
     isEnableYuqueSync:
@@ -187,109 +180,7 @@ const DataSetting = () => {
     toast.success(t("Change successful"));
   };
 
-  const handleKOReaderSyncSetting = async () => {
-    const currentlyEnabled = stateRef.current.isEnableKoReaderSync;
-    if (currentlyEnabled) {
-      setState({ isEnableKoReaderSync: false });
-      ConfigService.setReaderConfig("isEnableKoReaderSync", "no");
-      toast.success(t("Change successful"));
-      return;
-    }
-
-    if (!isElectron) {
-      if (!(await confirmBrowserExtensionAsync())) {
-        return;
-      }
-    }
-
-    const savedConfig =
-      ConfigService.getObjectConfig(
-        "koReaderSyncConfig",
-        "thirdpartyToken",
-        {}
-      ) || {};
-    const labels = {
-      serverUrl: t("Server address"),
-      username: t("Username"),
-      password: t("Password"),
-    };
-    const result = await vexOpenAsync(
-      {
-        serverUrl: {
-          value: savedConfig.serverUrl || "",
-          placeholder: "https://sync.koreader.rocks",
-          type: "text",
-        },
-        username: {
-          value: savedConfig.username || "",
-          placeholder: t("Enter username"),
-          type: "text",
-        },
-        password: {
-          value: "",
-          placeholder:
-            savedConfig.passwordHash && savedConfig.username
-              ? t("Leave blank to keep the current password")
-              : t("Enter password"),
-          type: "password",
-        },
-      },
-      "",
-      labels,
-      getWebsiteUrl() + getWebsiteLang() + "/add-thirdparty"
-    );
-
-    if (!result) {
-      return;
-    }
-
-    if (!result.serverUrl || !result.username) {
-      toast.error(t("Please fill in all fields"));
-      return;
-    }
-    if (!result.password && !savedConfig.passwordHash) {
-      toast.error(t("Please fill in all fields"));
-      return;
-    }
-
-    try {
-      toast.loading(t("Validating server info..."), {
-        id: "ko-reader-sync",
-      });
-      const verifiedConfig = await verifyAndBuildKOReaderSyncConfig({
-          serverUrl: result.serverUrl,
-          username: result.username,
-          password: result.password,
-          passwordHash:
-            !result.password && savedConfig.username === result.username
-              ? savedConfig.passwordHash
-              : "",
-        });
-      ConfigService.setObjectConfig(
-        "koReaderSyncConfig",
-        verifiedConfig,
-        "thirdpartyToken"
-      );
-      setState({ isEnableKoReaderSync: true });
-      ConfigService.setReaderConfig("isEnableKoReaderSync", "yes");
-      toast.success(t("Validation successful"), {
-        id: "ko-reader-sync",
-      });
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : t("Validation failed"),
-        {
-          id: "ko-reader-sync",
-        }
-      );
-    }
-  };
-
   const handleDataSetting = async (item: any) => {
-    if (item.propName === "isEnableKoReaderSync") {
-      await handleKOReaderSyncSetting();
-      return;
-    }
     handleSetting(item.propName);
   };
 
@@ -297,12 +188,6 @@ const DataSetting = () => {
     const currentlyEnabled = stateRef.current[item.propName];
 
     if (!currentlyEnabled && item.requiresAuth) {
-      if (!isElectron) {
-        if (!(await confirmBrowserExtensionAsync())) {
-          return;
-        }
-      }
-
       // Special case: Markdown sync uses a folder picker in Electron
       if (item.propName === "isEnableMarkdownSync" && isElectron) {
         const ipcRenderer = window.electronAPI;
@@ -345,8 +230,7 @@ const DataSetting = () => {
       const result = await vexOpenAsync(
         defaultValues,
         "",
-        labelsMap,
-        getWebsiteUrl() + getWebsiteLang() + "/add-thirdparty"
+        labelsMap
       );
 
       if (!result) {

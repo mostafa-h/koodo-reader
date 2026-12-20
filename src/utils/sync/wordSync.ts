@@ -6,11 +6,12 @@
  * switched on with `isEnable<Name>Sync` and keeps its login in
  * `thirdpartyToken.<name>SyncConfig`, exactly as before, so existing
  * settings keep working. Errors are logged and never interrupt reading.
+ * The Anki note type is called "ebuck readeer Word".
  */
 import axios from "axios";
 import { ConfigService } from "../core";
 
-const ANKI_MODEL = "Koodo Reader Word";
+const ANKI_MODEL = "ebuck readeer Word";
 const EUDIC_API = "https://api.frdic.com/api/open/v1/studylist";
 const MAIMEMO_API = "https://open.maimemo.com/open/api/v1/memo/notepads";
 

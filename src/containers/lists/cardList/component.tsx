@@ -269,27 +269,6 @@ const CardList = (props: CardListProps) => {
                   }}
                 ></span>
               </span>
-
-              <span
-                data-tooltip-id="my-tooltip"
-                data-tooltip-content={t("Copy note link")}
-              >
-                <span
-                  className="icon-copy-line"
-                  style={{
-                    fontSize: "18px",
-                    marginLeft: "15px",
-                    position: "relative",
-                    top: "2px",
-                  }}
-                  onClick={() => {
-                    const link = `koodo-reader://open-note?noteKey=${item.key}`;
-                    navigator.clipboard.writeText(link).then(() => {
-                      toast(t("Copied"));
-                    });
-                  }}
-                ></span>
-              </span>
             </div>
           </div>
         </li>

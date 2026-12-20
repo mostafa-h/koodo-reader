@@ -356,13 +356,9 @@ const Viewer = (props: ViewerProps) => {
       recognize:
         rawOcrEngine === "system-ocr"
           ? parseWithSystemOCR
-          : rawOcrEngine === "tesseract" || rawOcrEngine === "paddle"
-            ? getBuiltinEngineOcrWorker(
-                rawOcrEngine,
-                ocrLang,
-                serverRegion,
-                isElectron
-              ).recognize
+          : rawOcrEngine === "tesseract"
+            ? getBuiltinEngineOcrWorker(rawOcrEngine, ocrLang, isElectron)
+                .recognize
             : parseWithSystemOCR,
     };
 
@@ -372,8 +368,7 @@ const Viewer = (props: ViewerProps) => {
       Boolean(builtinOcr) ||
       (rawOcrEngine !== "official-ai-ocr" &&
         rawOcrEngine !== "system-ocr" &&
-        rawOcrEngine !== "tesseract" &&
-        rawOcrEngine !== "paddle");
+        rawOcrEngine !== "tesseract");
     if (isOcrPluginEngine) {
       const record = await DatabaseService.getRecord(rawOcrEngine, "plugins");
       const plugin = record ? await resolveStoredPlugin(record) : undefined;
@@ -400,19 +395,16 @@ const Viewer = (props: ViewerProps) => {
         };
         ocrEngine = "plugin-ocr";
       } else {
-        ocrEngine = isScannedBook ? "paddle" : "system-ocr";
+        // The chosen plugin is missing: use the default engine instead.
+        ocrEngine = isScannedBook ? "tesseract" : "system-ocr";
         ocrCacheEngine = ocrEngine;
-        ocrLang = ocrEngine === "paddle" ? "standard_v5_mobile" : "auto";
+        ocrLang = ocrEngine === "tesseract" ? "eng" : "auto";
         externalWorker = {
           recognize:
-            ocrEngine === "system-ocr"
-              ? parseWithSystemOCR
-              : getBuiltinEngineOcrWorker(
-                  ocrEngine,
-                  ocrLang,
-                  serverRegion,
-                  isElectron
-                ).recognize,
+            ocrEngine === "tesseract"
+              ? getBuiltinEngineOcrWorker("tesseract", ocrLang, isElectron)
+                  .recognize
+              : parseWithSystemOCR,
         };
       }
     }
@@ -495,8 +487,6 @@ const Viewer = (props: ViewerProps) => {
             "0.6"
         ),
         pageGap: ConfigService.getReaderConfig("pageGap"),
-        isEnableKoReaderSync:
-          ConfigService.getReaderConfig("isEnableKoReaderSync") === "yes",
         password: getPdfPassword(propsRef.current.currentBook),
         pdfCrop,
         scale: parseFloat(propsRef.current.scale),
@@ -676,28 +666,21 @@ const Viewer = (props: ViewerProps) => {
       {}
     );
     if (chapterDocs.length > 0) {
-      if (
-        ConfigService.getReaderConfig("isEnableKoReaderSync") === "yes" &&
-        bookLocation.xpath
-      ) {
-        await rendition.goToXpath(bookLocation.xpath);
-      } else {
-        await rendition.goToPosition(
-          JSON.stringify({
-            text: bookLocation.text || "",
-            chapterTitle: bookLocation.chapterTitle || "",
-            page: bookLocation.page || "",
-            chapterDocIndex: bookLocation.chapterDocIndex || 0,
-            chapterHref: bookLocation.chapterHref || "",
-            count: bookLocation.hasOwnProperty("cfi")
-              ? "ignore"
-              : bookLocation.count || 0,
-            percentage: bookLocation.percentage,
-            cfi: bookLocation.cfi,
-            isFirst: true,
-          })
-        );
-      }
+      await rendition.goToPosition(
+        JSON.stringify({
+          text: bookLocation.text || "",
+          chapterTitle: bookLocation.chapterTitle || "",
+          page: bookLocation.page || "",
+          chapterDocIndex: bookLocation.chapterDocIndex || 0,
+          chapterHref: bookLocation.chapterHref || "",
+          count: bookLocation.hasOwnProperty("cfi")
+            ? "ignore"
+            : bookLocation.count || 0,
+          percentage: bookLocation.percentage,
+          cfi: bookLocation.cfi,
+          isFirst: true,
+        })
+      );
     }
     rendition.on("rendered", async () => {
       handleLocation();

@@ -3,8 +3,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
 import {
-  getWebsiteLang,
-  getWebsiteUrl,
   handleContextMenu,
   openExternalUrl,
   vexComfirmAsync,
@@ -166,8 +164,11 @@ const SettingDialog = () => {
     );
     mergeState({ availablePlugins: pluginList });
   };
+  // The plugin format is documented in Koodo Reader's open plugin repository.
   const getPluginTutorialUrl = () =>
-    getWebsiteUrl() + getWebsiteLang() + "/plugin";
+    ConfigService.getReaderConfig("lang")?.startsWith("zh")
+      ? "https://github.com/koodo-reader/plugins/blob/main/README_CN.md"
+      : "https://github.com/koodo-reader/plugins/blob/main/README.md";
   const handleOpenAddNew = async (scrollToTop = false) => {
     if (window.electronAPI?.runtime?.windowsStore) {
       return;
@@ -682,20 +683,7 @@ const SettingDialog = () => {
         <div className="setting-dialog-new-plugin">
           <span
             style={{ textDecoration: "underline" }}
-            onClick={() => {
-              if (
-                ConfigService.getReaderConfig("lang") &&
-                ConfigService.getReaderConfig("lang").startsWith("zh")
-              ) {
-                openExternalUrl(
-                  "https://github.com/koodo-reader/plugins/blob/main/README_CN.md"
-                );
-              } else {
-                openExternalUrl(
-                  "https://github.com/koodo-reader/plugins/blob/main/README.md"
-                );
-              }
-            }}
+            onClick={() => openExternalUrl(getPluginTutorialUrl())}
           >
             <Trans>How to custom plugin</Trans>
           </span>

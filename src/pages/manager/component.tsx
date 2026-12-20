@@ -33,7 +33,6 @@ import {
   isBookDragEvent,
   isExternalFileDragEvent,
 } from "../../utils/reader/bookDrag";
-import Footer from "../../components/footer";
 import ProtectionOverlay from "../../components/protection";
 import { useAppStore } from "../../store/useAppStore";
 
@@ -487,7 +486,6 @@ const Manager = () => {
         )}
       </main>
       <BottomNav />
-      <Footer />
     </div>
   );
 };

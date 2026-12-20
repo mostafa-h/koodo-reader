@@ -16,6 +16,7 @@ describe("clearKoodoServiceConfig", () => {
         voiceEngine: "official-ai-voice-plugin",
         textOcrEngine: "official-ai-ocr",
         scannedOcrEngine: "paddle",
+        scannedOcrLang: "standard_v5_mobile",
         fullTranslationMode: "yes",
         fontSize: "18",
       })
@@ -23,6 +24,11 @@ describe("clearKoodoServiceConfig", () => {
     localStorage.setItem("defaultSyncOption", "dropbox");
     localStorage.setItem("dataSourceList", JSON.stringify(["dropbox"]));
     localStorage.setItem("fullTranslationBooks", JSON.stringify(["book1"]));
+    localStorage.setItem("koreaderBooks", JSON.stringify({ b: { document: "d" } }));
+    localStorage.setItem(
+      "thirdpartyToken",
+      JSON.stringify({ koReaderSyncConfig: { username: "a" }, notionSyncConfig: { token: "n" } })
+    );
 
     clearKoodoServiceConfig();
 
@@ -31,13 +37,19 @@ describe("clearKoodoServiceConfig", () => {
       dictService: "my-dict",
       voiceEngine: "",
       textOcrEngine: "",
-      scannedOcrEngine: "paddle",
+      textOcrLang: "",
+      scannedOcrEngine: "",
+      scannedOcrLang: "",
       fullTranslationMode: "",
       fontSize: "18",
     });
     expect(localStorage.getItem("defaultSyncOption")).toBeNull();
     expect(localStorage.getItem("dataSourceList")).toBeNull();
     expect(localStorage.getItem("fullTranslationBooks")).toBe("[]");
+    expect(localStorage.getItem("koreaderBooks")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("thirdpartyToken")!)).toEqual({
+      notionSyncConfig: { token: "n" },
+    });
     // Nothing is queued for sync by the cleanup.
     expect(localStorage.getItem("syncRecord")).toBeNull();
   });

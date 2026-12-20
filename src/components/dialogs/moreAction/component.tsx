@@ -457,22 +457,6 @@ const MoreAction = (
               <Trans>Delete pre-cache</Trans>
             </p>
           </div>
-          <div
-            className="action-dialog-edit"
-            style={{ paddingLeft: "0px" }}
-            onClick={() => {
-              const link = `koodo-reader://open-book?bookKey=${currentBook.key}`;
-              navigator.clipboard.writeText(link).then(() => {
-                toast.success(t("Copied"));
-              });
-              props.handleMoreAction(false);
-              handleActionDialog(false);
-            }}
-          >
-            <p className="action-name">
-              <Trans>Copy book link</Trans>
-            </p>
-          </div>
           {isElectron && (
             <div
               className="action-dialog-edit"

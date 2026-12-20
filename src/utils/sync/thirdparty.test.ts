@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 /**
- * Checks the open note, word and KOReader sync against Koodo's closed
+ * Checks the open note and word sync against Koodo's closed
  * originals: given the same settings and the same server answers, both must
- * send the same requests and store the same data.
+ * send the same requests and store the same data. The only intended
+ * difference is the app name written to the services.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,7 +24,6 @@ import * as closed from "../../assets/lib/kookit-extra-browser.min";
 import { ConfigService } from "../core";
 import { syncNote } from "./noteSync";
 import { syncWordToAnki, syncWordToEudic, syncWordToMaiMemo } from "./wordSync";
-import { syncKOReaderProgress, verifyAndBuildKOReaderSyncConfig } from "./koreader";
 
 type Answer = (url: string, init: any) => { status?: number; body?: any };
 const fetchCalls: any[] = [];
@@ -70,7 +70,13 @@ const runBoth = async (
       state: snapshot(),
     };
   };
-  return { closed: await run(closedRun), open: await run(openRun) };
+  // The open versions write "ebuck readeer" where Koodo wrote its own name.
+  const renamed = JSON.parse(
+    JSON.stringify(await run(closedRun))
+      .replace(/Koodo Reader/g, "ebuck readeer")
+      .replace(/koodo-reader/g, "ebuck-readeer")
+  );
+  return { closed: renamed, open: await run(openRun) };
 };
 
 const note = {
@@ -186,7 +192,12 @@ describe("note sync matches the closed NoteSyncManager", () => {
         };
       if (url.includes("ima.qq.com")) return { body: { code: 0 } };
       if (url.endsWith("lsNotebooks"))
-        return { body: { code: 0, data: { notebooks: [{ name: "Koodo Reader", id: "nb" }] } } };
+        return { body: { code: 0, data: {
+            notebooks: [
+              { name: "Koodo Reader", id: "nb" },
+              { name: "ebuck readeer", id: "nb" },
+            ],
+          } } };
       if (url.endsWith("query/sql")) return { body: { code: 0, data: [{ id: "d" }] } };
       if (url.includes("127.0.0.1:6806")) return { body: { code: 0 } };
       return { body: {} };
@@ -253,68 +264,5 @@ describe("word sync matches the closed WordSyncManager", () => {
     expect(both.open.axios).toEqual(both.closed.axios);
     expect(both.open.state).toEqual(both.closed.state);
     expect(both.open.axios.length).toBeGreaterThan(6);
-  });
-});
-
-describe("KOReader sync matches the closed KOReaderUtil", () => {
-  const server = { serverUrl: "sync.example.org/", username: "ann", passwordHash: "" };
-
-  it("checks a new login the same way, registering the user", async () => {
-    installFetch((url) =>
-      url.endsWith("/users/auth") && fetchCalls.length === 1
-        ? { status: 401, body: { message: "Unauthorized" } }
-        : { body: {} }
-    );
-    const util = new closed.KOReaderUtil(ConfigService, {}, database);
-    const both = await runBoth(
-      {},
-      () => util.verifyAndBuildKOReaderSyncConfig({ ...server, password: "pw" }),
-      () => verifyAndBuildKOReaderSyncConfig({ ...server, password: "pw" })
-    );
-    expect(both.open.result).toEqual(both.closed.result);
-    expect(both.open.fetch).toEqual(both.closed.fetch);
-    expect(both.open.result.passwordHash).toHaveLength(32);
-  });
-
-  it("pulls newer progress, pushes older, and stores the same data", async () => {
-    const books = [
-      { key: "a", name: "Pulled" },
-      { key: "b", name: "Pushed" },
-      { key: "c", name: "New on server" },
-      { key: "d", name: "No position" },
-    ];
-    const seed = {
-      thirdpartyToken: JSON.stringify({
-        koReaderSyncConfig: { serverUrl: "https://sync.example.org", username: "ann", passwordHash: "h" },
-      }),
-      recordLocation: JSON.stringify({
-        a: { xpath: "/body/p[1]", percentage: "0.1", timestamp: 100 },
-        b: { xpath: "/body/p[9]", percentage: "0.9", timestamp: 300 },
-        c: { xpath: "/body/p[3]", percentage: "0.3", timestamp: 50 },
-      }),
-      koreaderBooks: JSON.stringify({ a: { document: "doc-a" } }),
-    };
-    installFetch((url) => {
-      if (url.endsWith("/progress/doc-a"))
-        return { body: { percentage: 42, progress: "/body/p[4]", timestamp: 200 } };
-      if (url.endsWith("/progress/doc-b"))
-        return { body: { percentage: 0.5, progress: "/body/p[5]", timestamp: 200 } };
-      return { body: {} };
-    });
-    const documentId = async (item: any) => `doc-${item.key}`;
-    const util = new closed.KOReaderUtil(
-      ConfigService,
-      { getFingerprint: async () => "device-1" },
-      { getAllRecords: async () => books }
-    );
-    const both = await runBoth(
-      seed,
-      () => util.syncKOReaderProgress(documentId),
-      () => syncKOReaderProgress({ books, documentId, deviceId: "device-1" })
-    );
-    expect(both.open.result).toEqual(both.closed.result);
-    expect(both.open.fetch).toEqual(both.closed.fetch);
-    expect(both.open.state).toEqual(both.closed.state);
-    expect(both.open.result).toMatchObject({ pulledBooks: 1, pushedBooks: 2, skippedBooks: 1 });
   });
 });

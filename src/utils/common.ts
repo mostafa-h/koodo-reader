@@ -13,7 +13,6 @@ import localforage from "localforage";
 import { languageCNMap, languageENMap } from "../constants/ttsList";
 import { BookHelper } from "../assets/lib/kookit.min";
 import {
-  getOcrPaddleLangList,
   ocrTesseractLangList,
 } from "../constants/dropdownList";
 import { getBuiltinPluginDefinition } from "./plugins/catalog";
@@ -226,88 +225,12 @@ export const confirmBrowserStorageWarningAsync = async (
       "I understand"
     );
     if (confirmed) {
-      openExternalUrl(
-        getWebsiteUrl() + getWebsiteLang() + "/download?version=stable"
-      );
+      openExternalUrl(RELEASES_URL);
     }
   }
   ConfigService.setItem("isStorageWarningShown", "yes");
   return true;
 };
-const NAMESPACE = "__KOODO_EXTENSION__";
-
-export type KoodoExtensionInfo = {
-  installed: boolean;
-  /** Extension version from chrome.runtime.getManifest().version, when known. */
-  version?: string;
-};
-export const confirmBrowserExtensionAsync = async (): Promise<boolean> => {
-  const extensionInfo = await detectKoodoExtension();
-  if (extensionInfo.installed) {
-    return true;
-  }
-  const result = await vexComfirmAsync(
-    "Due to browser security restrictions, you may not be able to use this data source properly. If you encounter any issues, you can resolve them by installing our browser extension.",
-    "Confirm",
-    "Install extension"
-  );
-  if (!result) {
-    openExternalUrl(getWebsiteUrl() + getWebsiteLang() + "/use-extension");
-    return false;
-  }
-  return true;
-};
-export function detectKoodoExtension(
-  timeoutMs = 500
-): Promise<KoodoExtensionInfo> {
-  return new Promise((resolve) => {
-    let id = 0;
-    // Increment until unused so concurrent probes don't steal each other's RES.
-    const probes = (window as { __koodoProbeId?: number }).__koodoProbeId ?? 0;
-    id = probes + 1;
-    (window as { __koodoProbeId?: number }).__koodoProbeId = id;
-
-    let settled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    const cleanup = () => {
-      if (timer) clearTimeout(timer);
-      window.removeEventListener("message", onMessage);
-    };
-
-    const finish = (info: KoodoExtensionInfo) => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      resolve(info);
-    };
-
-    function onMessage(event: MessageEvent) {
-      if (
-        event.source !== window ||
-        !event.data ||
-        event.data.__ns !== NAMESPACE ||
-        event.data.__type !== "RES" ||
-        event.data.__id !== id
-      )
-        return;
-
-      const payload = event.data.payload;
-      if (payload && payload.type === "PONG") {
-        finish({ installed: true, version: payload.version });
-      }
-    }
-
-    window.addEventListener("message", onMessage);
-
-    timer = setTimeout(() => finish({ installed: false }), timeoutMs);
-
-    window.postMessage(
-      { __ns: NAMESPACE, __type: "REQ", __id: id, payload: { type: "PING" } },
-      "*"
-    );
-  });
-}
 export const vexOpenAsync = (
   config: Record<string, any>,
   message: string,
@@ -1218,53 +1141,8 @@ export const getDefaultTransTarget = (langList) => {
   );
   return langMap[langTarget || "English"];
 };
-export const WEBSITE_URL = "https://koodoreader.com/";
-export const CN_WEBSITE_URL = "https://koodoreader.com/";
-export const WEB_APP_URL = "https://web.koodoreader.com/";
-export const CN_WEB_APP_URL = "https://web.koodoreader.com/";
-export const WEBSITE_LANGS = [
-  "zh",
-  "en",
-  "ja",
-  "ko",
-  "fr",
-  "de",
-  "es",
-  "pt",
-  "ru",
-];
-export const getServerRegion = () => {
-  const savedRegion = ConfigService.getItem("serverRegion");
-  if (savedRegion) {
-    return savedRegion === "china" ? "china" : "global";
-  }
-  // 本地推断是同步的，一旦推断出来就立刻落盘，让首次调用成为唯一的决策点。
-  // 之前这里只推断不落盘，落盘发生在 handleFetchAuthed / handleFetchPlugins
-  // 的 await 之后、且硬编码为 "global"：token 还在但 ConfigService 被清空时，
-  // 按 locale 推断成 china 之后又被改写成 global，拿中国区签发的 refresh_token
-  // 去请求全球区接口，直接 401 invalid refresh token。
-  let isUseCN = false;
-  if (navigator.language && navigator.language === "zh-CN") {
-    isUseCN = true;
-  }
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  if (timeZone && ["Asia/Shanghai", "Asia/Urumqi"].includes(timeZone)) {
-    isUseCN = true;
-  }
-  const region = isUseCN ? "china" : "global";
-  ConfigService.setItem("serverRegion", region);
-  return region;
-};
-export const getWebsiteUrl = () => {
-  return getServerRegion() === "china" ? CN_WEBSITE_URL : WEBSITE_URL;
-};
-export const getWebAppUrl = () => {
-  return getServerRegion() === "china" ? CN_WEB_APP_URL : WEB_APP_URL;
-};
-export const getWebsiteLang = () => {
-  const lang = ConfigService.getReaderConfig("lang") || "en";
-  return WEBSITE_LANGS.find((code) => lang.startsWith(code)) || "en";
-};
+/** Where ebuck readeer's downloads are published. */
+export const RELEASES_URL = "https://github.com/mostafa-h/koodo-reader/releases";
 export const formatTimestamp = (timestamp) => {
   if (!timestamp) return "";
 
@@ -1709,57 +1587,6 @@ export const langToName = (lang: string) => {
     );
   }
 };
-export const getBookPartialMd5 = async (book: Book) => {
-  if (isElectron) {
-    const filePath = BookUtil.getBookPath(book);
-    if (!filePath || !window.electronAPI?.crypto) return null;
-    try {
-      return await window.electronAPI.crypto.partialMd5(filePath);
-    } catch (error) {
-      return;
-    }
-  } else {
-    function partialMD5(arrayBuffer) {
-      if (!arrayBuffer) return;
-
-      const step = 1024;
-      const size = 1024;
-      const fileSize = arrayBuffer.byteLength;
-      const hash = CryptoJS.algo.MD5.create();
-
-      for (let i = -1; i <= 10; i++) {
-        const position = step << (2 * i);
-
-        if (position >= fileSize) {
-          break;
-        }
-
-        const endPosition = Math.min(position + size, fileSize);
-        const chunk = arrayBuffer.slice(position, endPosition);
-
-        if (chunk.byteLength > 0) {
-          // 将 ArrayBuffer 转换为 WordArray
-          const wordArray = CryptoJS.lib.WordArray.create(
-            new Uint8Array(chunk)
-          );
-          hash.update(wordArray);
-        } else {
-          break;
-        }
-      }
-
-      return hash.finalize().toString();
-    }
-    let bookBuffer = await BookUtil.fetchBook(
-      book.key,
-      book.format.toLowerCase(),
-      true,
-      book.path
-    );
-    const md5 = partialMD5(bookBuffer);
-    return md5;
-  }
-};
 // Old name → new hex color mapping for config migration
 const LEGACY_COLOR_MAP: Record<string, string> = {
   blue: "#0179CA",
@@ -1828,10 +1655,11 @@ export const getDefaultOcrEngine = (currentBook: any) => {
   const engine = ConfigService.getReaderConfig(
     isScanned ? "scannedOcrEngine" : "textOcrEngine"
   );
-  // Koodo's paid OCR is gone; a stored choice of it falls back to the default.
-  if (engine && engine !== "official-ai-ocr") return engine;
+  // Koodo's paid OCR and Paddle OCR (its models came from Koodo's server)
+  // are gone; a stored choice of them falls back to the default.
+  if (engine && engine !== "official-ai-ocr" && engine !== "paddle") return engine;
   if (isScanned) {
-    return "paddle";
+    return "tesseract";
   } else {
     return "system-ocr";
   }
@@ -1880,7 +1708,7 @@ export const getOcrLangList = (engine: string, plugin?: Plugin) => {
       },
     ];
   } else {
-    list = getOcrPaddleLangList();
+    list = [];
   }
   return list;
 };
@@ -1919,8 +1747,6 @@ export const getDefaultOcrLang = (
     );
   } else if (engine === "system-ocr") {
     return "auto";
-  } else if (engine === "paddle") {
-    return "standard_v5_mobile";
   }
 };
 export const CONTEXT_MENU_WIDTH = 200;
