@@ -72,6 +72,12 @@ export const generalSettingList = [
   },
   {
     isElectron: false,
+    title: "Open books in the new reader (preview)",
+    desc: "Open EPUB, MOBI, AZW, FB2, CBZ and PDF books in the open reader. Notes, highlights, search and read aloud are not in it yet",
+    propName: "isUseOpenReader",
+  },
+  {
+    isElectron: false,
     title: "Export books with original name",
     propName: "isExportOriginalName",
   },

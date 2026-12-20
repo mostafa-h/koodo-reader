@@ -5,6 +5,7 @@ import { ConfigService } from "../utils/core";
 import Manager from "../pages/manager";
 import Stats from "../pages/stats";
 import HtmlReader from "../pages/reader";
+import OpenReader from "../pages/openReader";
 import _Redirect from "../pages/redirect";
 
 // Component gallery for development only; not included in production builds.
@@ -151,6 +152,7 @@ const Router = () => {
       <Routes>
         <Route element={<Manager />} path="/manager/*" />
         <Route element={<Stats />} path="/stats" />
+        <Route element={<OpenReader />} path="/read/:key" />
         <Route element={<HtmlReader />} path="/epub/*" />
         <Route element={<HtmlReader />} path="/mobi/*" />
         <Route element={<HtmlReader />} path="/cbr/*" />

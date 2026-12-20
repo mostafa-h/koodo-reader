@@ -41,6 +41,7 @@ import {
 } from "../../utils/common";
 import { getOuterDoc } from "../../utils/reader/docUtil";
 import { useAppStore } from "../../store/useAppStore";
+import { createReadingPlatform } from "../../utils/reader/readingPlatform";
 
 const QUICK_BUTTON_EDGE_DISTANCE = 40;
 
@@ -189,32 +190,7 @@ const Reader = () => {
   if (!readingTimeUtilRef.current) {
     readingTimeUtilRef.current = new ReadingTimeUtil(
       ConfigService,
-      isElectron
-        ? {
-            registerUnloadHandler(callback: () => void): () => void {
-              const ipcRenderer = window.electronAPI;
-              // Separate reader window close
-              ipcRenderer.on("before-reader-close", callback);
-              // In-app tab (WebContentsView) close
-              ipcRenderer.on("before-tab-close", callback);
-              return () => {
-                ipcRenderer.removeListener("before-reader-close", callback);
-                ipcRenderer.removeListener("before-tab-close", callback);
-              };
-            },
-            onBeforeClose(): void {
-              const ipcRenderer = window.electronAPI;
-              // Reply to whichever close signal is active
-              ipcRenderer.send("reader-close-ready");
-              ipcRenderer.send("tab-close-ready");
-            },
-          }
-        : {
-            registerUnloadHandler(callback: () => void): () => void {
-              window.addEventListener("beforeunload", callback);
-              return () => window.removeEventListener("beforeunload", callback);
-            },
-          }
+      createReadingPlatform()
     );
   }
 

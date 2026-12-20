@@ -47,6 +47,59 @@ const makeZipLoader = async (file: Blob) => {
   };
 };
 
+/** Blocks scripts, plugins and <base> in a book page. */
+const CSP_META =
+  '<meta http-equiv="Content-Security-Policy" ' +
+  "content=\"script-src 'none'; object-src 'none'; base-uri 'none'\"/>";
+
+const HTML_TYPES = ["application/xhtml+xml", "text/html"];
+
+/** Adds the Content-Security-Policy to an (X)HTML page. */
+export const addContentSecurityPolicy = (markup: string) => {
+  const head = markup.match(/<head(\s[^>]*)?>/i);
+  if (head) {
+    const at = head.index! + head[0].length;
+    return markup.slice(0, at) + CSP_META + markup.slice(at);
+  }
+  const html = markup.match(/<html(\s[^>]*)?>/i);
+  if (html) {
+    const at = html.index! + html[0].length;
+    return `${markup.slice(0, at)}<head>${CSP_META}</head>${markup.slice(at)}`;
+  }
+  return CSP_META + markup;
+};
+
+/** Removes scripts and event-handler attributes from an SVG page. */
+const stripSvgScripts = (markup: string) =>
+  markup
+    .replace(/<script[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/<script[^>]*\/>/gi, "")
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, "");
+
+/**
+ * Keeps book scripts from running. Book pages are same-origin frames, so a
+ * script in a book could otherwise reach the app's data. Frames already
+ * get no script permission outside WebKit (see foliate/paginator.js); this
+ * covers WebKit for the formats that let pages be rewritten (EPUB, KF8).
+ */
+const secure = (book: FoliateBook) => {
+  const target: EventTarget | undefined = book.transformTarget;
+  target?.addEventListener("data", (event) => {
+    const detail = (event as CustomEvent).detail;
+    const type = String(detail.type || "");
+    if (HTML_TYPES.includes(type)) {
+      detail.data = Promise.resolve(detail.data).then((data) =>
+        typeof data === "string" ? addContentSecurityPolicy(data) : data
+      );
+    } else if (type === "image/svg+xml") {
+      detail.data = Promise.resolve(detail.data).then((data) =>
+        typeof data === "string" ? stripSvgScripts(data) : data
+      );
+    }
+  });
+  return book;
+};
+
 /**
  * Opens a book from its bytes. `fileName` decides between look-alike
  * formats (a CBZ and an EPUB are both ZIP files).
@@ -74,7 +127,7 @@ export const openBook = async (
     }
     const { EPUB } = await import("./foliate/epub.js");
     // `sha1` is left out: foliate-js then uses the browser's Web Crypto.
-    return new (EPUB as any)(loader).init();
+    return secure(await new (EPUB as any)(loader).init());
   }
   if (await isPDF(file)) {
     throw new UnsupportedBookError("Open PDF files with openPDF");
@@ -82,7 +135,7 @@ export const openBook = async (
   const { isMOBI, MOBI } = await import("./foliate/mobi.js");
   if (await isMOBI(file)) {
     const fflate = await import("./foliate/vendor/fflate.js");
-    return new MOBI({ unzlib: fflate.unzlibSync }).open(file);
+    return secure(await new MOBI({ unzlib: fflate.unzlibSync }).open(file));
   }
   if (lowerName.endsWith(".fb2")) {
     const { makeFB2 } = await import("./foliate/fb2.js");

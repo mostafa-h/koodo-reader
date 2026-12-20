@@ -1,17 +1,35 @@
 /**
  * PDF support through Mozilla's pdf.js (the pdfjs-dist package).
  *
- * Only what importing needs so far: book details, the "scanned PDF" check
- * and a cover image. Page rendering comes with the reader step.
+ * Book details, the "scanned PDF" check and a cover image for importing.
+ * Pages are shown by ./pdfBook.ts.
  */
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
-type PdfJs = typeof import("pdfjs-dist");
+export type PdfJs = typeof import("pdfjs-dist");
+
+/**
+ * Where pdf.js's character maps, standard fonts, image decoders and colour
+ * profiles are served. The build copies them from pdfjs-dist
+ * (see `pdfjsAssets` in vite.config.mts).
+ */
+export const pdfjsAssetUrl = (path: string) =>
+  new URL(`lib/pdfjs-dist/${path}`, document.baseURI).href;
+
+const assetOptions = () =>
+  typeof document === "undefined"
+    ? {}
+    : {
+        cMapUrl: pdfjsAssetUrl("cmaps/"),
+        standardFontDataUrl: pdfjsAssetUrl("standard_fonts/"),
+        wasmUrl: pdfjsAssetUrl("wasm/"),
+        iccUrl: pdfjsAssetUrl("iccs/"),
+      };
 
 let pdfjsPromise: Promise<PdfJs> | null = null;
 
 /** Loads pdf.js once, with its worker served by Vite. */
-const loadPdfJs = (): Promise<PdfJs> => {
+export const loadPdfJs = (): Promise<PdfJs> => {
   if (!pdfjsPromise) {
     pdfjsPromise = (async () => {
       const pdfjs = await import("pdfjs-dist");
@@ -46,6 +64,8 @@ export const openPDF = async (
       data: new Uint8Array(data.slice(0)),
       password: options.password,
       isEvalSupported: false,
+      // Tests pass their own pdf.js and have no served files.
+      ...(options.pdfjs ? {} : assetOptions()),
     }).promise;
   } catch (error: any) {
     if (error?.name === "PasswordException") {

@@ -1,0 +1,118 @@
+/**
+ * Reader settings for the open reader. They use the same stored keys as the
+ * old reader, so font, size and theme carry over between the two.
+ */
+
+export interface ReaderSettings {
+  fontSize: number;
+  lineHeight: number;
+  /** "" keeps the book's own font. */
+  fontFamily: string;
+  textAlign: string;
+  paraSpacing: number;
+  letterSpacing: number;
+  /** Extra side margin in pixels; the old reader's range is -40 to 80. */
+  margin: number;
+  backgroundColor: string;
+  textColor: string;
+  /** "single", "double" or "scroll". */
+  readerMode: string;
+  /** Text-free page turns for PDFs and comics. */
+  pdfReaderMode: string;
+}
+
+export const DEFAULT_SETTINGS: ReaderSettings = {
+  fontSize: 17,
+  lineHeight: 1.5,
+  fontFamily: "",
+  textAlign: "",
+  paraSpacing: 0,
+  letterSpacing: 0,
+  margin: 0,
+  backgroundColor: "rgba(251,248,242,1)",
+  textColor: "rgba(43,39,34,1)",
+  readerMode: "single",
+  pdfReaderMode: "single",
+};
+
+const num = (value: unknown, fallback: number) => {
+  const parsed = parseFloat(String(value ?? ""));
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
+/** Reads the settings; `get` is ConfigService.getReaderConfig. */
+export const loadSettings = (get: (key: string) => any): ReaderSettings => {
+  const family = String(get("fontFamily") || "");
+  return {
+    fontSize: num(get("fontSize"), DEFAULT_SETTINGS.fontSize),
+    lineHeight: num(get("lineHeight"), DEFAULT_SETTINGS.lineHeight),
+    fontFamily: family === "Built-in font" ? "" : family,
+    textAlign: String(get("textAlign") || ""),
+    paraSpacing: num(get("paraSpacing"), 0),
+    letterSpacing: num(get("letterSpacing"), 0),
+    margin: num(get("margin"), 0),
+    backgroundColor: String(
+      get("backgroundColor") || DEFAULT_SETTINGS.backgroundColor
+    ),
+    textColor: String(get("textColor") || DEFAULT_SETTINGS.textColor),
+    readerMode: ["single", "double", "scroll"].includes(get("readerMode"))
+      ? get("readerMode")
+      : "single",
+    pdfReaderMode: ["single", "double", "scroll"].includes(get("pdfReaderMode"))
+      ? get("pdfReaderMode")
+      : "single",
+  };
+};
+
+/** Stored values for a changed setting, in the old reader's format. */
+export const storedValue = (key: keyof ReaderSettings, value: unknown) =>
+  key === "fontFamily" && !value ? "Built-in font" : String(value);
+
+/** A font name as a CSS font-family value. */
+const cssFamily = (family: string) =>
+  /^[\w-]+$/.test(family) ? family : `"${family.replace(/"/g, "")}"`;
+
+/** CSS put into each page of a reflowable book. */
+export const bookCSS = (s: ReaderSettings) => `
+@namespace epub "http://www.idpf.org/2007/ops";
+html {
+  color-scheme: light dark;
+  color: ${s.textColor};
+  background: transparent;
+  font-size: ${s.fontSize}px;
+  ${s.letterSpacing ? `letter-spacing: ${s.letterSpacing}px;` : ""}
+}
+body {
+  ${s.fontFamily ? `font-family: ${cssFamily(s.fontFamily)} !important;` : ""}
+}
+${s.fontFamily ? `body * { font-family: inherit !important; }` : ""}
+p, li, blockquote, dd {
+  line-height: ${s.lineHeight};
+  ${s.textAlign ? `text-align: ${s.textAlign} !important;` : ""}
+  ${s.paraSpacing ? `margin-block-end: ${s.paraSpacing}px;` : ""}
+}
+a:any-link { color: inherit; }
+pre { white-space: pre-wrap !important; }
+aside[epub|type~="footnote"] { display: none; }
+`;
+
+export interface LayoutAttributes {
+  flow: "paginated" | "scrolled";
+  maxColumnCount: number;
+  margin: number;
+  gap: string;
+  maxInlineSize: number;
+}
+
+/** Attributes for foliate's paginator (reflowable books). */
+export const layoutAttributes = (s: ReaderSettings): LayoutAttributes => ({
+  flow: s.readerMode === "scroll" ? "scrolled" : "paginated",
+  maxColumnCount: s.readerMode === "double" ? 2 : 1,
+  margin: 48,
+  gap: `${Math.max(2, Math.min(15, 6 + s.margin / 8))}%`,
+  // Per column: two 720px columns fit side by side on wide windows.
+  maxInlineSize: 720,
+});
+
+/** Whether a fixed-layout book (PDF, comic) shows two pages side by side. */
+export const isSpread = (s: ReaderSettings) => s.pdfReaderMode === "double";

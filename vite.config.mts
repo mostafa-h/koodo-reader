@@ -3,12 +3,14 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 import { visualizer } from "rollup-plugin-visualizer";
+import { pdfjsAssets } from "./scripts/vitePdfjsAssets.mts";
 
 export default defineConfig(({ command }) => ({
   base: command === "build" ? "./" : "/",
   plugins: [
     react(),
     tailwindcss(),
+    pdfjsAssets(),
     nodePolyfills({
       globals: {
         Buffer: true,

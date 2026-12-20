@@ -1,3 +1,12 @@
+// ebuck readeer: book pages may run scripts only where WebKit needs it for
+// events (https://bugs.webkit.org/show_bug.cgi?id=218086); EPUB pages also
+// get a Content-Security-Policy that blocks scripts (src/engine/openBook.ts).
+const isWebKitOnly = typeof navigator !== 'undefined'
+    && /AppleWebKit/.test(navigator.userAgent)
+    && !/Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent)
+const sandboxFlags = isWebKitOnly
+    ? 'allow-same-origin allow-scripts' : 'allow-same-origin'
+
 const parseViewport = str => str
     ?.split(/[,;\s]/) // NOTE: technically, only the comma is valid
     ?.filter(x => x)
@@ -83,7 +92,7 @@ export class FixedLayout extends HTMLElement {
         })
         // `allow-scripts` is needed for events because of WebKit bug
         // https://bugs.webkit.org/show_bug.cgi?id=218086
-        iframe.setAttribute('sandbox', 'allow-same-origin allow-scripts')
+        iframe.setAttribute('sandbox', sandboxFlags)
         iframe.setAttribute('scrolling', 'no')
         iframe.setAttribute('part', 'filter')
         this.#root.append(element)

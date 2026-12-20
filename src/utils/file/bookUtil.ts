@@ -8,6 +8,14 @@ import DatabaseService from "../storage/databaseService";
 import Book from "../../models/Book";
 import i18n from "../../i18n";
 import { LocalFileManager } from "./localFile";
+import { isEngineFormat } from "../../engine/metadata";
+
+/** The route a book opens at: the open reader when chosen, else the old one. */
+const readerRoute = (book: BookModel) =>
+  ConfigService.getReaderConfig("isUseOpenReader") === "yes" &&
+  isEngineFormat(book.format)
+    ? "read"
+    : book.format.toLowerCase();
 declare var window: any;
 
 class BookUtil {
@@ -254,7 +262,7 @@ class BookUtil {
 
     BookUtil.startNextDownload();
 
-    let ref = book.format.toLowerCase();
+    let ref = readerRoute(book);
 
     if (isElectron) {
       const markdownSyncConfig = ConfigService.getObjectConfig(
@@ -300,7 +308,7 @@ class BookUtil {
     }
   }
   static getBookUrl(book: BookModel) {
-    let ref = book.format.toLowerCase();
+    let ref = readerRoute(book);
     return `/${ref}/${book.key}`;
   }
   static reloadBooks(currentBook: BookModel) {

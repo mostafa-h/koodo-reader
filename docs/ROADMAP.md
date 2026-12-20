@@ -74,11 +74,30 @@ working; kookit stays as the fallback until the last step.
    (about 0.5 s against 0.2 s, mostly loading pdf.js).
    Not covered yet: CBZ in the Electron build keeps its own import path;
    CBR/CBT/CB7, TXT, DOCX and the other formats still use the old engine.
-3. **Reader view.** Show books with foliate's `<foliate-view>` (paginated,
-   scrolled and fixed layout), and PDF with foliate's pdf.js wrapper
-   adapted to `pdfjs-dist` (copy its `cmaps` and `standard_fonts`).
-   Rebuild the reader settings (font, size, spacing, margins, themes,
-   backgrounds, columns) on foliate's renderer.
+3. **Reader view (done, preview).** Settings → General → "Open books in
+   the new reader (preview)" opens EPUB, MOBI/AZW/AZW3, FB2, CBZ and PDF
+   in a new reader page (`pages/openReader`, route `/read/:key`). It is off
+   by default; the old reader is unchanged. It uses `<foliate-view>`
+   (paginated, scrolled, one or two pages, fixed layout for comics) and,
+   for PDF, `engine/pdfBook.ts` on `pdfjs-dist`, with pdf.js's fonts,
+   cmaps and wasm files in `lib/pdfjs-dist/`. It has page turning (keys,
+   taps, page edges), contents, a progress slider, page in chapter, the
+   reader themes, font, font size, line height, alignment and margins.
+   Settings use the old reader's stored values, per-book styles included.
+   Reading time and recent books are recorded as in the old reader.
+   Book scripts never run: page frames are sandboxed without scripts and
+   each section gets a Content-Security-Policy.
+   Positions: the new reader saves a CFI in `recordLocation.open` and the
+   shared percentage. Each reader opens where it was last; the new one
+   follows the old one's percentage if that has moved on. A real shared
+   position comes in step 4.
+   Not in the new reader yet: notes and highlights (step 4), search and
+   read aloud (step 5), fonts the user added to the old reader, paragraph
+   and letter spacing, brightness, auto-scroll, reading ruler, dictionary
+   and translation popups (step 5 and 6).
+   WebKit gap: old-format MOBI (MOBI6) sections get no
+   Content-Security-Policy, and on WebKit the frames must allow scripts;
+   add an app-wide CSP in the Tauri build to close this.
 4. **Saved positions and notes.** Koodo stores a position as chapter
    index + text + count (and a CFI for some formats). Write a converter to
    EPUB CFI, run it once per book on first open, and keep the old value so

@@ -1,3 +1,12 @@
+// ebuck readeer: book pages may run scripts only where WebKit needs it for
+// events (https://bugs.webkit.org/show_bug.cgi?id=218086); EPUB pages also
+// get a Content-Security-Policy that blocks scripts (src/engine/openBook.ts).
+const isWebKitOnly = typeof navigator !== 'undefined'
+    && /AppleWebKit/.test(navigator.userAgent)
+    && !/Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent)
+const sandboxFlags = isWebKitOnly
+    ? 'allow-same-origin allow-scripts' : 'allow-same-origin'
+
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 const debounce = (f, wait, immediate) => {
@@ -203,6 +212,8 @@ const makeMarginals = (length, part) => Array.from({ length }, () => {
 })
 
 const setStylesImportant = (el, styles) => {
+    // ebuck readeer: a page still loading may have no <body> yet
+    if (!el) return
     const { style } = el
     for (const [k, v] of Object.entries(styles)) style.setProperty(k, v, 'important')
 }
@@ -241,7 +252,7 @@ class View {
         })
         // `allow-scripts` is needed for events because of WebKit bug
         // https://bugs.webkit.org/show_bug.cgi?id=218086
-        this.#iframe.setAttribute('sandbox', 'allow-same-origin allow-scripts')
+        this.#iframe.setAttribute('sandbox', sandboxFlags)
         this.#iframe.setAttribute('scrolling', 'no')
     }
     get element() {
