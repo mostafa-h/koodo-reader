@@ -1506,5 +1506,8 @@
   "Koodo Reader (original project)": "Koodo Reader (original project)",
   "Licence": "Licence",
   "ebuck readeer is based on Koodo Reader and, like it, is free software under the GNU AGPL 3.0 licence.": "ebuck readeer is based on Koodo Reader and, like it, is free software under the GNU AGPL 3.0 licence.",
-  "Translation failed": "Translation failed"
+  "Translation failed": "Translation failed",
+  "Read book details with the old engine": "Read book details with the old engine",
+  "New books are read with the open book engine. Turn this on to use Koodo's closed engine instead, if titles, authors or covers come out wrong": "New books are read with the open book engine. Turn this on to use Koodo's closed engine instead, if titles, authors or covers come out wrong",
+  "This PDF needs a password": "This PDF needs a password"
 }

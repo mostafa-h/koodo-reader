@@ -66,6 +66,12 @@ export const generalSettingList = [
   },
   {
     isElectron: false,
+    title: "Read book details with the old engine",
+    desc: "New books are read with the open book engine. Turn this on to use Koodo's closed engine instead, if titles, authors or covers come out wrong",
+    propName: "isUseOldEngine",
+  },
+  {
+    isElectron: false,
     title: "Export books with original name",
     propName: "isExportOriginalName",
   },

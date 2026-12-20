@@ -15,7 +15,8 @@ const loadPdfJs = (): Promise<PdfJs> => {
   if (!pdfjsPromise) {
     pdfjsPromise = (async () => {
       const pdfjs = await import("pdfjs-dist");
-      const { default: workerSrc } = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
+      const { default: workerSrc } =
+        await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
       pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
       return pdfjs;
     })();
@@ -48,7 +49,9 @@ export const openPDF = async (
     }).promise;
   } catch (error: any) {
     if (error?.name === "PasswordException") {
-      throw new PdfPasswordError(error.code === pdfjs.PasswordResponses.INCORRECT_PASSWORD);
+      throw new PdfPasswordError(
+        error.code === pdfjs.PasswordResponses.INCORRECT_PASSWORD
+      );
     }
     throw error;
   }
@@ -64,7 +67,8 @@ export const isScannedPDF = async (pdf: PDFDocumentProxy): Promise<boolean> => {
   try {
     const content = await page.getTextContent();
     const characters = content.items.reduce(
-      (sum, item: any) => sum + (typeof item.str === "string" ? item.str.trim().length : 0),
+      (sum, item: any) =>
+        sum + (typeof item.str === "string" ? item.str.trim().length : 0),
       0
     );
     return characters < 45;
@@ -75,7 +79,10 @@ export const isScannedPDF = async (pdf: PDFDocumentProxy): Promise<boolean> => {
 
 /** The book details pdf.js reads from the XMP metadata, else the info dictionary. */
 export const getPdfMetadata = async (pdf: PDFDocumentProxy) => {
-  const { metadata, info } = ((await pdf.getMetadata()) ?? {}) as { metadata: any; info: any };
+  const { metadata, info } = ((await pdf.getMetadata()) ?? {}) as {
+    metadata: any;
+    info: any;
+  };
   const xmp = (key: string) => metadata?.get?.(key) ?? undefined;
   return {
     title: xmp("dc:title") ?? info?.Title,
@@ -92,18 +99,24 @@ export const getPdfMetadata = async (pdf: PDFDocumentProxy) => {
 };
 
 /** Renders the first page as a JPEG data URL, or "" where there is no canvas. */
-export const renderPdfCover = async (pdf: PDFDocumentProxy, width = 400): Promise<string> => {
+export const renderPdfCover = async (
+  pdf: PDFDocumentProxy,
+  width = 400
+): Promise<string> => {
   if (typeof document === "undefined" || pdf.numPages === 0) return "";
   const page = await pdf.getPage(1);
   try {
     const base = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({ scale: width / base.width });
+    // Capped at three times the width, for very tall first pages.
+    const scale = Math.min(width / base.width, (width * 3) / base.height);
+    const viewport = page.getViewport({ scale });
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(viewport.width);
     canvas.height = Math.round(viewport.height);
     const context = canvas.getContext("2d");
     if (!context) return "";
-    await page.render({ canvas, canvasContext: context, viewport } as any).promise;
+    await page.render({ canvas, canvasContext: context, viewport } as any)
+      .promise;
     return canvas.toDataURL("image/jpeg", 0.85);
   } catch (error) {
     console.error("Failed to render the PDF cover:", error);

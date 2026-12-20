@@ -7,7 +7,12 @@ import { describe, expect, it } from "vitest";
 import JSZip from "jszip";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
-import { createBookRecord, findIsbn, metadataText, readBookMetadata } from "./metadata";
+import {
+  createBookRecord,
+  findIsbn,
+  metadataText,
+  readBookMetadata,
+} from "./metadata";
 
 // jsdom's Blob has no arrayBuffer(); browsers and Node have it.
 globalThis.Blob = NodeBlob as any;
@@ -111,7 +116,9 @@ const makePdf = (text: string) => {
   });
   const xref = pdf.length;
   pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  pdf += offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("");
+  pdf += offsets
+    .map((o) => `${String(o).padStart(10, "0")} 00000 n \n`)
+    .join("");
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF`;
   return new TextEncoder().encode(pdf).buffer as ArrayBuffer;
 };
@@ -120,15 +127,20 @@ describe("metadataText", () => {
   it("flattens foliate-js values", () => {
     expect(metadataText("A")).toBe("A");
     expect(metadataText(["A", "B"])).toBe("A,B");
-    expect(metadataText([{ name: "Ann" }, { name: { en: "Bob" } }])).toBe("Ann,Bob");
+    expect(metadataText([{ name: "Ann" }, { name: { en: "Bob" } }])).toBe(
+      "Ann,Bob"
+    );
     expect(metadataText({ en: "Hello", fr: "Bonjour" })).toBe("Hello");
     expect(metadataText(undefined)).toBe("");
   });
 
-  it("finds the ISBN among identifiers", () => {
-    expect(findIsbn("urn:uuid:1", ["urn:isbn:9780141439518"])).toBe("9780141439518");
+  it("finds the ISBN", () => {
+    expect(findIsbn("", ["urn:uuid:1", "urn:isbn:9780141439518"])).toBe(
+      "9780141439518"
+    );
     expect(findIsbn("978-0-14-143947-1")).toBe("978-0-14-143947-1");
-    expect(findIsbn("urn:uuid:1234-5678")).toBe("");
+    // Identifiers count only when marked as an ISBN.
+    expect(findIsbn("", ["urn:uuid:1234-5678", "9780141439518"])).toBe("");
   });
 });
 
@@ -151,7 +163,11 @@ describe("readBookMetadata", () => {
 
   it("reads an FB2", async () => {
     const meta = await readBookMetadata(makeFb2(), "fb2", "file-name");
-    expect(meta).toMatchObject({ name: "Frankenstein", author: "Mary Shelley", language: "en" });
+    expect(meta).toMatchObject({
+      name: "Frankenstein",
+      author: "Mary Shelley",
+      language: "en",
+    });
     expect(meta.cover).toMatch(/^data:image\/png;base64,/);
   });
 
@@ -162,14 +178,19 @@ describe("readBookMetadata", () => {
   });
 
   it("reads a PDF and marks a page without text as scanned", async () => {
-    const text = "Call me Ishmael. Some years ago, never mind how long precisely.";
-    const withText = await readBookMetadata(makePdf(text), "pdf", "file", { pdfjs });
+    const text =
+      "Call me Ishmael. Some years ago, never mind how long precisely.";
+    const withText = await readBookMetadata(makePdf(text), "pdf", "file", {
+      pdfjs,
+    });
     expect(withText).toMatchObject({
       name: "Moby Dick",
       author: "Herman Melville",
       description: "Whales",
     });
-    const scanned = await readBookMetadata(makePdf(""), "pdf", "file", { pdfjs });
+    const scanned = await readBookMetadata(makePdf(""), "pdf", "file", {
+      pdfjs,
+    });
     expect(scanned.description).toBe("Whales\nscanned PDF");
   });
 

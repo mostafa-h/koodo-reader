@@ -32,6 +32,7 @@ import {
   importNoteRecords,
 } from "../../utils/file/import";
 import { useAppStore } from "../../store/useAppStore";
+import { readImportRecord } from "../../engine/importRecord";
 
 export interface ImportLocalProps {
   handleDrag: (isDrag: boolean) => void;
@@ -737,6 +738,17 @@ const ImportLocal = (props: ImportLocalProps) => {
     return rawRecords;
   };
 
+  const askPdfPassword = async (incorrect: boolean) => {
+    const answer = await vexPromptAsync(
+      incorrect
+        ? t("Incorrect password, please try again")
+        : t("This PDF needs a password"),
+      "",
+      ""
+    );
+    return typeof answer === "string" ? answer : "";
+  };
+
   // 从文件内容生成书籍元数据并入库（原 processBookContent 的核心逻辑）
   const importBookSource = async (
     bookName: string,
@@ -775,43 +787,62 @@ const ImportLocal = (props: ImportLocalProps) => {
         recordPath = "";
         isConverted = true;
       }
-      let rendition = BookHelper.getRendition(
-        file_content,
-        {
-          format: extension.toUpperCase(),
-          readerMode: "",
-          charset: "",
-          animation: ConfigService.getReaderConfig("animation") || "none",
-          convertChinese: ConfigService.getReaderConfig("convertChinese"),
-          bookLayout: ConfigService.getReaderConfig("bookLayout"),
-          textRules: getTextRules(),
-          codeHighlight: ConfigService.getReaderConfig("codeHighlight") || "",
-          fullTranslationMode: "no",
-          textOrientation: ConfigService.getReaderConfig("textOrientation"),
-          parserRegex: "",
-          isDarkMode: "no",
-          isMobile: "no",
-          password: "",
-          isScannedPDF: "no",
-          isKeepPDFBackground: "no",
-        },
-        Kookit
-      );
-      result = await BookHelper.generateBook(
-        bookName,
+      const content = file_content;
+      const makeRendition = () =>
+        BookHelper.getRendition(
+          content,
+          {
+            format: extension.toUpperCase(),
+            readerMode: "",
+            charset: "",
+            animation: ConfigService.getReaderConfig("animation") || "none",
+            convertChinese: ConfigService.getReaderConfig("convertChinese"),
+            bookLayout: ConfigService.getReaderConfig("bookLayout"),
+            textRules: getTextRules(),
+            codeHighlight: ConfigService.getReaderConfig("codeHighlight") || "",
+            fullTranslationMode: "no",
+            textOrientation: ConfigService.getReaderConfig("textOrientation"),
+            parserRegex: "",
+            isDarkMode: "no",
+            isMobile: "no",
+            password: "",
+            isScannedPDF: "no",
+            isKeepPDFBackground: "no",
+          },
+          Kookit
+        );
+      let rendition: any = null;
+      const record = await readImportRecord({
+        fileTitle: bookName,
         extension,
         md5,
-        fileSize,
-        recordPath,
-        file_content,
-        rendition
-      );
+        size: fileSize,
+        path: recordPath,
+        data: file_content,
+        askPassword: askPdfPassword,
+        useOpenEngine:
+          ConfigService.getReaderConfig("isUseOldEngine") !== "yes",
+        readWithOldEngine: () => {
+          rendition = makeRendition();
+          return BookHelper.generateBook(
+            bookName,
+            extension,
+            md5,
+            fileSize,
+            recordPath,
+            content,
+            rendition
+          );
+        },
+      });
+      result = record.book as BookModel;
 
       if (
         ConfigService.getReaderConfig("isPrecacheBook") === "yes" &&
         extension !== "pdf" &&
         !isFixedLayoutBook(result)
       ) {
+        rendition ??= makeRendition();
         let cache = await rendition.preCache(file_content);
         if (cache !== "err" || cache) {
           await BookUtil.addBook("cache-" + result.key, "zip", cache);

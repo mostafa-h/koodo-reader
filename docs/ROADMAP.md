@@ -54,16 +54,26 @@ foliate-js (EPUB, MOBI/AZW/AZW3, FB2/FBZ, CBZ) and pdf.js (`pdfjs-dist`).
 Work happens on the `stage4-engine` branch. Each step keeps the app
 working; kookit stays as the fallback until the last step.
 
-1. **Book parser (started).** `src/engine/`: foliate-js copied into
+1. **Book parser (done).** `src/engine/`: foliate-js copied into
    `src/engine/foliate/`, `openBook.ts`, `pdf.ts` (scanned and protected
    PDF detection, cover, details) and `metadata.ts`, whose
    `createBookRecord` builds the same library record as
-   `BookHelper.generateBook`. Tested in `src/engine/metadata.test.ts`.
-   Not used by the app yet.
-2. **Importer.** Use `createBookRecord` in `importLocal` for the formats
-   in `ENGINE_FORMATS`, falling back to kookit when it fails. Check that
-   the pdf.js worker (`?url` import) loads in the web build and in Tauri.
-   Compare imported details with kookit on a set of real books.
+   `BookHelper.generateBook`. Tested in `src/engine/*.test.ts`.
+2. **Importer (done).** `importLocal` reads EPUB, MOBI/AZW/AZW3, FB2,
+   CBZ and PDF with the open engine (`engine/importRecord.ts`) and falls
+   back to the old engine if it fails. Settings → General → "Read book
+   details with the old engine" switches back. Protected PDFs ask for the
+   password in the app's own dialog. pdf.js is its own build file, loaded
+   only when a PDF is imported.
+   Compared on 21 free sample books (EPUB 3 samples, pdf.js test PDFs, a
+   Project Gutenberg MOBI, a comic, a scanned PDF, an FB2): 19 give the
+   same record as the old engine; the other 2 are PDFs with an unknown
+   password, where both fail. Books imported this way open in the current
+   reader. Differences on purpose: the open engine reads a MOBI's own ISBN
+   field, which the old one skipped. The open engine is slower on PDFs
+   (about 0.5 s against 0.2 s, mostly loading pdf.js).
+   Not covered yet: CBZ in the Electron build keeps its own import path;
+   CBR/CBT/CB7, TXT, DOCX and the other formats still use the old engine.
 3. **Reader view.** Show books with foliate's `<foliate-view>` (paginated,
    scrolled and fixed layout), and PDF with foliate's pdf.js wrapper
    adapted to `pdfjs-dist` (copy its `cmaps` and `standard_fonts`).

@@ -7,7 +7,46 @@
  */
 import Book from "../models/Book";
 import { openBook, type FoliateBook } from "./openBook";
-import { getPdfMetadata, isScannedPDF, openPDF, renderPdfCover } from "./pdf";
+import {
+  PdfPasswordError,
+  getPdfMetadata,
+  isScannedPDF,
+  openPDF,
+  renderPdfCover,
+} from "./pdf";
+
+/**
+ * Asks for a PDF's password. `incorrect` is true after a wrong one.
+ * Return "" or null to give up.
+ */
+export type AskPassword = (
+  incorrect: boolean
+) => Promise<string | null | undefined>;
+
+export interface ReadOptions {
+  password?: string;
+  askPassword?: AskPassword;
+  /** Another build of pdf.js (tests). */
+  pdfjs?: any;
+}
+
+/** Opens a PDF, asking for its password until it opens or the user gives up. */
+const openPdfAsking = async (data: ArrayBuffer, options: ReadOptions) => {
+  let password = options.password || "";
+  for (;;) {
+    try {
+      return {
+        pdf: await openPDF(data, { password, pdfjs: options.pdfjs }),
+        password,
+      };
+    } catch (error) {
+      if (!(error instanceof PdfPasswordError) || !options.askPassword)
+        throw error;
+      password = (await options.askPassword(error.incorrect)) || "";
+      if (!password) throw error;
+    }
+  }
+};
 
 export interface BookMetadata {
   name: string;
@@ -27,12 +66,23 @@ export interface BookMetadata {
 }
 
 /** Formats the new engine reads; the rest still go through Koodo's engine. */
-export const ENGINE_FORMATS = ["epub", "mobi", "azw", "azw3", "fb2", "fbz", "cbz", "pdf"];
+export const ENGINE_FORMATS = [
+  "epub",
+  "mobi",
+  "azw",
+  "azw3",
+  "fb2",
+  "fbz",
+  "cbz",
+  "pdf",
+];
 export const isEngineFormat = (extension: string) =>
   ENGINE_FORMATS.includes(extension.toLowerCase());
 
 /** Comics keep the file name as their title, like Koodo did. */
 const COVER_ONLY_FORMATS = ["cbz"];
+/** Koodo's engine stores "reflowable" for these when no layout is given. */
+const REFLOWABLE_DEFAULT = ["epub", "mobi", "azw", "azw3"];
 
 /**
  * Flattens foliate-js metadata values to text: strings stay, lists are
@@ -42,8 +92,10 @@ const COVER_ONLY_FORMATS = ["cbz"];
 export const metadataText = (value: unknown): string => {
   if (value === undefined || value === null) return "";
   if (typeof value === "string") return value;
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
-  if (Array.isArray(value)) return value.map(metadataText).filter(Boolean).join(",");
+  if (typeof value === "number" || typeof value === "boolean")
+    return String(value);
+  if (Array.isArray(value))
+    return value.map(metadataText).filter(Boolean).join(",");
   if (typeof value === "object") {
     const object = value as Record<string, unknown>;
     if ("name" in object) return metadataText(object.name);
@@ -56,11 +108,16 @@ export const metadataText = (value: unknown): string => {
 
 /** An image's type from its first bytes, for blobs that come without one. */
 const sniffImageType = (bytes: Uint8Array) => {
-  const starts = (...head: number[]) => head.every((byte, i) => bytes[i] === byte);
+  const starts = (...head: number[]) =>
+    head.every((byte, i) => bytes[i] === byte);
   if (starts(0x89, 0x50, 0x4e, 0x47)) return "image/png";
   if (starts(0xff, 0xd8, 0xff)) return "image/jpeg";
   if (starts(0x47, 0x49, 0x46, 0x38)) return "image/gif";
-  if (starts(0x52, 0x49, 0x46, 0x46) && bytes[8] === 0x57 && bytes[9] === 0x45) {
+  if (
+    starts(0x52, 0x49, 0x46, 0x46) &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45
+  ) {
     return "image/webp";
   }
   return "application/octet-stream";
@@ -75,22 +132,38 @@ const blobToDataURL = async (blob: Blob): Promise<string> => {
   return `data:${blob.type || sniffImageType(bytes)};base64,${btoa(binary)}`;
 };
 
-/** The ISBN among a book's identifiers ("urn:isbn:…" or a bare ISBN). */
-export const findIsbn = (...values: unknown[]): string => {
-  for (const value of values.flat()) {
-    const text = metadataText(value).trim();
-    const urn = text.match(/^urn:isbn:(.+)$/i);
+/**
+ * The book's ISBN: its own ISBN field as written, or else an identifier in
+ * the form "urn:isbn:…".
+ */
+export const findIsbn = (isbnField: unknown, identifiers: unknown[] = []) => {
+  const own = metadataText(isbnField).trim();
+  if (own) return own.replace(/^urn:isbn:/i, "");
+  for (const value of identifiers) {
+    const urn = metadataText(value)
+      .trim()
+      .match(/^urn:isbn:(.+)$/i);
     if (urn) return urn[1].trim();
-    if (/^(97[89])?[\d-]{9,}[\dXx]$/.test(text) && text.replace(/-/g, "").length >= 10) {
-      return text;
-    }
   }
   return "";
 };
 
+/**
+ * The first image of an EPUB, for books that declare no cover. Koodo's
+ * engine does the same.
+ */
+const firstImage = async (book: FoliateBook): Promise<Blob | null> => {
+  const item = book.resources?.manifest?.find((entry: any) =>
+    entry.mediaType?.startsWith("image/")
+  );
+  if (!item || typeof book.loadBlob !== "function") return null;
+  const blob = await book.loadBlob(item.href);
+  return blob ? new Blob([blob], { type: item.mediaType }) : null;
+};
+
 const readCover = async (book: FoliateBook): Promise<string> => {
   try {
-    const blob = await book.getCover?.();
+    const blob = (await book.getCover?.()) ?? (await firstImage(book));
     return blob ? await blobToDataURL(blob) : "";
   } catch (error) {
     console.error("Failed to read the cover:", error);
@@ -98,7 +171,12 @@ const readCover = async (book: FoliateBook): Promise<string> => {
   }
 };
 
-const fromFoliate = async (book: FoliateBook, fileTitle: string, coverOnly: boolean) => {
+const fromFoliate = async (
+  book: FoliateBook,
+  fileTitle: string,
+  format: string
+) => {
+  const coverOnly = COVER_ONLY_FORMATS.includes(format);
   const metadata = book.metadata ?? {};
   const cover = await readCover(book);
   if (coverOnly) return { ...emptyMetadata(fileTitle), cover };
@@ -114,8 +192,13 @@ const fromFoliate = async (book: FoliateBook, fileTitle: string, coverOnly: bool
     language: metadataText(metadata.language) || "en",
     subject: metadataText(metadata.subject),
     rights: metadataText(metadata.rights),
-    isbn: findIsbn(metadata.isbn, metadata.identifier, metadata.altIdentifier ?? []),
-    layout: metadataText(metadata.layout ?? metadata.rendition?.layout),
+    isbn: findIsbn(metadata.isbn, [
+      metadata.identifier,
+      ...(metadata.altIdentifier ?? []),
+    ]),
+    layout:
+      metadataText(metadata.layout ?? book.rendition?.layout) ||
+      (REFLOWABLE_DEFAULT.includes(format) ? "reflowable" : ""),
   };
 };
 
@@ -143,11 +226,11 @@ export const readBookMetadata = async (
   data: ArrayBuffer,
   extension: string,
   fileTitle: string,
-  options: { password?: string; pdfjs?: any } = {}
+  options: ReadOptions = {}
 ): Promise<BookMetadata> => {
   const format = extension.toLowerCase();
   if (format === "pdf") {
-    const pdf = await openPDF(data, options);
+    const { pdf, password } = await openPdfAsking(data, options);
     try {
       const metadata = await getPdfMetadata(pdf);
       const scanned = await isScannedPDF(pdf);
@@ -155,7 +238,7 @@ export const readBookMetadata = async (
       const description =
         metadataText(metadata.description) +
         (scanned ? "\nscanned PDF" : "") +
-        (options.password ? `\nprotected PDF: #${options.password}#` : "");
+        (password ? `\nprotected PDF: #${password}#` : "");
       return {
         ...emptyMetadata(metadataText(metadata.title) || fileTitle),
         author: metadataText(metadata.author),
@@ -173,7 +256,7 @@ export const readBookMetadata = async (
   }
   const book = await openBook(data, `${fileTitle}.${format}`);
   try {
-    return await fromFoliate(book, fileTitle, COVER_ONLY_FORMATS.includes(format));
+    return await fromFoliate(book, fileTitle, format);
   } finally {
     book.destroy?.();
   }
@@ -188,12 +271,20 @@ export const createBookRecord = async (params: {
   path: string;
   data: ArrayBuffer;
   password?: string;
+  askPassword?: AskPassword;
 }): Promise<Book> => {
-  const meta = await readBookMetadata(params.data, params.extension, params.fileTitle, {
-    password: params.password,
-  });
+  const meta = await readBookMetadata(
+    params.data,
+    params.extension,
+    params.fileTitle,
+    {
+      password: params.password,
+      askPassword: params.askPassword,
+    }
+  );
   return new Book(
-    String(Date.now()),
+    // A random tail keeps keys apart when several small books import in the same millisecond.
+    `${Date.now()}${Math.floor(Math.random() * 1000)}`,
     meta.name,
     meta.author,
     meta.description,

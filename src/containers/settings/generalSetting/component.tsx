@@ -31,6 +31,7 @@ export interface SettingInfoState {
   isDisableAI: boolean;
   isUseOriginalName: boolean;
   isPrecacheBook: boolean;
+  isUseOldEngine: boolean;
   isUseBuiltIn: boolean;
   isDeleteOriginal: boolean;
 
@@ -68,6 +69,7 @@ const GeneralSetting = () => {
     isExportOriginalName:
       ConfigService.getReaderConfig("isExportOriginalName") === "yes",
     isPrecacheBook: ConfigService.getReaderConfig("isPrecacheBook") === "yes",
+    isUseOldEngine: ConfigService.getReaderConfig("isUseOldEngine") === "yes",
     isUseBuiltIn: ConfigService.getReaderConfig("isUseBuiltIn") === "yes",
     isDeleteOriginal:
       ConfigService.getReaderConfig("isDeleteOriginal") === "yes",

@@ -25,12 +25,12 @@ const startsWith = async (file: Blob, bytes: number[]) => {
 /** ZIP files start with "PK\x03\x04". */
 export const isZip = (file: Blob) => startsWith(file, [0x50, 0x4b, 0x03, 0x04]);
 /** PDF files start with "%PDF-". */
-export const isPDF = (file: Blob) => startsWith(file, [0x25, 0x50, 0x44, 0x46, 0x2d]);
+export const isPDF = (file: Blob) =>
+  startsWith(file, [0x25, 0x50, 0x44, 0x46, 0x2d]);
 
 const makeZipLoader = async (file: Blob) => {
-  const { configure, ZipReader, BlobReader, TextWriter, BlobWriter } = await import(
-    "./foliate/vendor/zip.js"
-  );
+  const { configure, ZipReader, BlobReader, TextWriter, BlobWriter } =
+    await import("./foliate/vendor/zip.js");
   configure({ useWebWorkers: false });
   const reader = new ZipReader(new BlobReader(file));
   const entries: any[] = await reader.getEntries();
