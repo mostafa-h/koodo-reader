@@ -2,19 +2,23 @@
  * The open reader (preview): shows EPUB, MOBI/AZW, FB2, CBZ and PDF with
  * foliate-js's <foliate-view> and pdf.js, instead of Koodo's closed engine.
  *
- * Covers reading, page turning, contents, progress and the main text and
- * theme settings. Notes, highlights, search, read aloud and the other
- * reader tools come in the next steps of stage 4 (docs/ROADMAP.md).
+ * Covers reading, page turning, contents, progress, the main text and theme
+ * settings, and highlights and notes (shared with the old reader). Search,
+ * read aloud and the other reader tools come in the next steps of stage 4
+ * (docs/ROADMAP.md).
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { isElectron } from "react-device-detect";
+import toast from "react-hot-toast";
 import "./openReader.css";
 import Book from "../../models/Book";
+import Note from "../../models/Note";
 import BookUtil from "../../utils/file/bookUtil";
 import DatabaseService from "../../utils/storage/databaseService";
 import {
+  AppConfig,
   CollectionUtil,
   ConfigService,
   ReadingTimeUtil,
@@ -37,12 +41,37 @@ import {
 import {
   nextRecord,
   startLocation,
+  type LegacyFields,
   type RelocateDetail,
+  type StartLocation,
 } from "../../engine/reader/position";
+import {
+  findLegacyBlock,
+  legacyPositionAt,
+  rangeAtStart,
+} from "../../engine/reader/legacy";
+import { Annotations, highlightUtil, type PageSelection } from "./annotations";
 
 declare var window: any;
 
 type Panel = "toc" | "settings" | null;
+type TocTab = "contents" | "highlights";
+
+/** A selection with where to show its menu (window coordinates). */
+interface SelectionMenu extends PageSelection {
+  x: number;
+  top: number;
+  bottom: number;
+}
+
+/** The note being written or edited. */
+interface NoteEditor {
+  note?: Note;
+  selection?: PageSelection;
+  text: string;
+  notes: string;
+  color: string;
+}
 
 interface TocItem {
   label: string;
@@ -60,6 +89,73 @@ interface Progress {
 const FONT_OPTIONS = ["", "serif", "sans-serif", "monospace"];
 const LINE_HEIGHTS = [1, 1.25, 1.5, 1.75, 2];
 const collectionUtil = new CollectionUtil(ConfigService);
+const BACKGROUNDS: string[] = AppConfig.HighlightPresetColors.background;
+const UNDERLINES: string[] = AppConfig.HighlightPresetColors.underline;
+
+/** Highlights over a dark page are drawn lighter and without darkening. */
+const isDark = (color: string) => {
+  const rgb = color.match(/\d+(\.\d+)?/g)?.map(Number);
+  let r = 255,
+    g = 255,
+    b = 255;
+  if (color.startsWith("#") && color.length >= 7) {
+    [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+  } else if (rgb && rgb.length >= 3) {
+    [r, g, b] = rgb;
+  }
+  return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+};
+
+/** The old reader's position fields for where the new reader is. */
+const legacyFields = (view: any, detail: any): LegacyFields | null => {
+  const index = detail?.section?.current;
+  if (!Number.isFinite(index)) return null;
+  const node: Node | undefined = detail.range?.startContainer;
+  const body = node?.ownerDocument?.body;
+  if (view?.isFixedLayout || !node || !body) {
+    return { chapterDocIndex: index, text: "", count: "" };
+  }
+  const at = legacyPositionAt(body, node);
+  return {
+    chapterDocIndex: index,
+    text: at?.text ?? "",
+    count: at?.count ?? "",
+  };
+};
+
+/** Opens a book where the old reader's position fields point. */
+const goToLegacy = async (
+  view: any,
+  start: Extract<StartLocation, { kind: "legacy" }>
+) => {
+  const sections = view.book?.sections ?? [];
+  const index = Math.min(start.index, Math.max(0, sections.length - 1));
+  if (view.isFixedLayout) return view.goTo(index);
+  // The old reader's order: a page number first (it keeps one inside very
+  // long blocks, and leaves `text` as it was), then the text, else the
+  // chapter's start.
+  const page = parseInt(start.page, 10);
+  if (page > 0) {
+    // Its layout differs, so this lands on the nearest page here.
+    await view.goTo(index);
+    const pages = Number(view.renderer?.pages) - 2;
+    if (
+      page > 1 &&
+      pages > 1 &&
+      view.renderer?.getAttribute?.("flow") !== "scrolled"
+    )
+      await view.renderer.scrollToAnchor(Math.min(1, (page - 1) / (pages - 1)));
+    return;
+  }
+  if (!start.text) return view.goTo(index);
+  const doc: Document | undefined = await sections[index]?.createDocument?.();
+  const block = doc?.body ? findLegacyBlock(doc.body, start) : null;
+  if (!doc || !block) return view.goTo(index);
+  return view.goTo(view.getCFI(index, rangeAtStart(doc, block)));
+};
+
+const plainNote = (note: Note) =>
+  note.type === "html" ? note.notes.replace(/<[^>]+>/g, " ") : note.notes;
 
 /**
  * "page / pages" within the current chapter of a paginated book. foliate
@@ -111,6 +207,9 @@ const OpenReader: React.FC = () => {
   const lastDetailRef = useRef<RelocateDetail | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timerRef = useRef<ReadingTimeUtil | null>(null);
+  const annotationsRef = useRef<Annotations | null>(null);
+  const annotationClickRef = useRef(0);
+  const selectionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading"
@@ -122,6 +221,10 @@ const OpenReader: React.FC = () => {
   const [panel, setPanel] = useState<Panel>(null);
   const [isChromeVisible, setChromeVisible] = useState(true);
   const [settings, setSettings] = useState(settingsRef.current);
+  const [tocTab, setTocTab] = useState<TocTab>("contents");
+  const [selection, setSelection] = useState<SelectionMenu | null>(null);
+  const [editor, setEditor] = useState<NoteEditor | null>(null);
+  const [, setNotesVersion] = useState(0);
   const [progress, setProgress] = useState<Progress>({
     fraction: 0,
     chapter: "",
@@ -139,7 +242,7 @@ const OpenReader: React.FC = () => {
     const record = ConfigService.getObjectConfig(key, "recordLocation", {});
     ConfigService.setObjectConfig(
       key,
-      nextRecord(record, detail),
+      nextRecord(record, detail, legacyFields(viewRef.current, detail)),
       "recordLocation"
     );
   }, [key]);
@@ -157,6 +260,50 @@ const OpenReader: React.FC = () => {
       String(layout.maxColumnCount)
     );
     view.renderer.setStyles?.(bookCSS(s));
+  }, []);
+
+  /** Colours highlights for the page's background. */
+  const applyHighlightLook = useCallback((view: any, s: ReaderSettings) => {
+    if (!view) return;
+    const dark = isDark(s.backgroundColor);
+    view.style.setProperty("--overlayer-highlight-opacity", dark ? ".4" : "1");
+    view.style.setProperty(
+      "--overlayer-highlight-blend-mode",
+      dark ? "normal" : "multiply"
+    );
+  }, []);
+
+  /** Shows the highlight menu for the selection in a page, if any. */
+  const checkSelection = useCallback((doc: Document, index: number) => {
+    const sel = doc.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount || !sel.toString().trim()) {
+      setSelection(null);
+      return;
+    }
+    const range = sel.getRangeAt(0).cloneRange();
+    const rect = range.getBoundingClientRect();
+    const frame = (
+      doc.defaultView?.frameElement as HTMLElement | null
+    )?.getBoundingClientRect();
+    setSelection({
+      doc,
+      index,
+      range,
+      x: (frame?.left ?? 0) + rect.left + rect.width / 2,
+      top: (frame?.top ?? 0) + rect.top,
+      bottom: (frame?.top ?? 0) + rect.bottom,
+    });
+  }, []);
+
+  const openNote = useCallback((note: Note) => {
+    annotationClickRef.current = Date.now();
+    setSelection(null);
+    setEditor({
+      note,
+      text: note.text,
+      notes: note.notes,
+      color: note.color || highlightUtil.getNoteHighlightString(),
+    });
   }, []);
 
   const onRelocate = useCallback(
@@ -201,8 +348,11 @@ const OpenReader: React.FC = () => {
       else if (event.key === "ArrowRight") turn("right");
       else if (event.key === "PageUp") turn("prev");
       else if (event.key === "PageDown" || event.key === " ") turn("next");
-      else if (event.key === "Escape") setPanel(null);
-      else return;
+      else if (event.key === "Escape") {
+        setPanel(null);
+        setSelection(null);
+        setEditor(null);
+      } else return;
       event.preventDefault();
     },
     [turn]
@@ -217,6 +367,24 @@ const OpenReader: React.FC = () => {
       const doc = (event.target as Node | null)?.ownerDocument;
       if (!doc) return;
       if (doc.getSelection()?.toString()) return;
+      // A click on a highlight opens its note instead.
+      if (Date.now() - annotationClickRef.current < 400) return;
+      if (
+        doc !== document &&
+        annotationsRef.current?.isOnHighlight(doc, event.clientX, event.clientY)
+      )
+        return;
+      const pdfNote =
+        doc !== document &&
+        annotationsRef.current?.pdfNoteAt(doc, event.clientX, event.clientY);
+      if (pdfNote) {
+        openNote(pdfNote);
+        return;
+      }
+      if (editor) {
+        setEditor(null);
+        return;
+      }
       if ((event.target as Element).closest?.("a[href]")) return;
       const frame =
         doc === document
@@ -229,7 +397,7 @@ const OpenReader: React.FC = () => {
       else if (x > third * 2) turn("right");
       else setChromeVisible((visible) => !visible);
     },
-    [panel, turn]
+    [editor, openNote, panel, turn]
   );
   const onPageClickRef = useRef(onPageClick);
   onPageClickRef.current = onPageClick;
@@ -248,7 +416,11 @@ const OpenReader: React.FC = () => {
       const format = book.format.toLowerCase();
       const foliateBook =
         format === "pdf"
-          ? await makePDF(data, { password: getPdfPassword(book) })
+          ? await makePDF(data, {
+              password: getPdfPassword(book),
+              onPageRendered: (index, doc) =>
+                annotationsRef.current?.drawPdfPage(index, doc),
+            })
           : await openBook(data, `${book.name}.${format}`);
       if (foliateBook.rendition?.layout === "pre-paginated") {
         // Single pages unless two pages were chosen.
@@ -264,11 +436,38 @@ const OpenReader: React.FC = () => {
       view.className = "open-reader-view";
       host.append(view);
       viewRef.current = view;
+      applyHighlightLook(view, settingsRef.current);
+      const annotations = new Annotations(view, key, format === "pdf", () =>
+        setNotesVersion((v) => v + 1)
+      );
+      annotationsRef.current = annotations;
+      await annotations.load().catch((err) => {
+        console.error("Could not load highlights", err);
+      });
       view.addEventListener("relocate", onRelocate);
       view.addEventListener("load", (event: CustomEvent) => {
         const doc: Document = event.detail.doc;
+        const index: number = event.detail.index;
         doc.addEventListener("keydown", onKey);
         doc.addEventListener("click", (e) => onPageClickRef.current(e));
+        doc.addEventListener("selectionchange", () => {
+          if (selectionTimerRef.current)
+            clearTimeout(selectionTimerRef.current);
+          selectionTimerRef.current = setTimeout(
+            () => checkSelection(doc, index),
+            300
+          );
+        });
+      });
+      view.addEventListener("create-overlay", (event: CustomEvent) => {
+        annotations.showSection(event.detail.index).catch((err) => {
+          console.error("Could not draw highlights", err);
+        });
+      });
+      view.addEventListener("draw-annotation", annotations.onDraw);
+      view.addEventListener("show-annotation", (event: CustomEvent) => {
+        const note = annotations.noteForValue(event.detail.value);
+        if (note) openNote(note);
       });
       view.addEventListener("external-link", (event: CustomEvent) => {
         event.preventDefault();
@@ -290,16 +489,24 @@ const OpenReader: React.FC = () => {
           );
       try {
         if (start.kind === "cfi") await view.init({ lastLocation: start.cfi });
+        else if (start.kind === "legacy") await goToLegacy(view, start);
         else if (start.kind === "fraction")
           await view.goToFraction(start.fraction);
-        else if (start.kind === "section") await view.goTo(start.index);
         else await view.next();
       } catch (err) {
         console.warn("Could not restore the position", err);
         await view.next();
       }
     },
-    [applyLayout, key, onKey, onRelocate]
+    [
+      applyHighlightLook,
+      applyLayout,
+      checkSelection,
+      key,
+      onKey,
+      onRelocate,
+      openNote,
+    ]
   );
 
   useEffect(() => {
@@ -401,12 +608,143 @@ const OpenReader: React.FC = () => {
     ConfigService.setReaderConfig("backgroundColor", theme.backgroundColor);
     ConfigService.setReaderConfig("textColor", theme.textColor);
     applyLayout(viewRef.current, next);
+    applyHighlightLook(viewRef.current, next);
   };
 
   const goToHref = async (href: string) => {
     await viewRef.current?.goTo(href);
     setPanel(null);
   };
+
+  const chapterInfo = () => {
+    const detail: any = lastDetailRef.current;
+    return {
+      label: detail?.tocItem?.label?.trim() ?? "",
+      href: detail?.tocItem?.href ?? "",
+      fraction: Number.isFinite(detail?.fraction) ? detail.fraction : 0,
+    };
+  };
+
+  const clearSelection = (sel: PageSelection) => {
+    sel.doc.getSelection()?.removeAllRanges();
+    setSelection(null);
+  };
+
+  const highlightSelection = async (color: string) => {
+    const sel = selection;
+    if (!sel) return;
+    clearSelection(sel);
+    try {
+      await annotationsRef.current?.create(sel, color, "", chapterInfo());
+    } catch (err) {
+      console.error(err);
+      toast.error(t("Could not save the highlight"));
+    }
+  };
+
+  const noteSelection = () => {
+    const sel = selection;
+    if (!sel) return;
+    setSelection(null);
+    setEditor({
+      selection: sel,
+      text: sel.range.toString(),
+      notes: "",
+      color: highlightUtil.getNoteHighlightString(),
+    });
+  };
+
+  const copySelection = async () => {
+    const sel = selection;
+    if (!sel) return;
+    const text = sel.range.toString();
+    clearSelection(sel);
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(t("Copied"));
+    } catch {
+      toast.error(t("Could not copy the text"));
+    }
+  };
+
+  const saveEditor = async () => {
+    const current = editor;
+    const annotations = annotationsRef.current;
+    if (!current || !annotations) return;
+    setEditor(null);
+    try {
+      if (current.note) {
+        await annotations.update(current.note, {
+          notes: current.notes,
+          color: current.color,
+        });
+      } else if (current.selection) {
+        current.selection.doc.getSelection()?.removeAllRanges();
+        await annotations.create(
+          current.selection,
+          current.color,
+          current.notes,
+          chapterInfo()
+        );
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error(t("Could not save the highlight"));
+    }
+  };
+
+  const deleteEditorNote = async () => {
+    const note = editor?.note;
+    if (!note) return;
+    setEditor(null);
+    await annotationsRef.current?.remove(note);
+  };
+
+  const annotations = annotationsRef.current;
+  const sortedNotes = annotations
+    ? [...annotations.notes].sort(
+        (a, b) =>
+          (annotations.sectionOf(a) ?? 0) - (annotations.sectionOf(b) ?? 0) ||
+          parseFloat(a.percentage) - parseFloat(b.percentage) ||
+          Number(a.key) - Number(b.key)
+      )
+    : [];
+
+  const swatchColor = (value: string) =>
+    highlightUtil.getHighlightValue(value).color;
+
+  const renderSwatches = (current: string, onPick: (value: string) => void) => (
+    <div className="open-reader-swatches">
+      {BACKGROUNDS.map((color) => {
+        const value = `background-${color}`;
+        return (
+          <button
+            key={value}
+            type="button"
+            className="open-reader-swatch"
+            style={{ background: color }}
+            aria-label={`${t("Highlight")} ${color}`}
+            aria-pressed={current === value}
+            onClick={() => onPick(value)}
+          />
+        );
+      })}
+      {UNDERLINES.map((color) => {
+        const value = `underline-${color}`;
+        return (
+          <button
+            key={value}
+            type="button"
+            className="open-reader-swatch open-reader-swatch--line"
+            style={{ borderBottomColor: color }}
+            aria-label={`${t("Underline")} ${color}`}
+            aria-pressed={current === value}
+            onClick={() => onPick(value)}
+          />
+        );
+      })}
+    </div>
+  );
 
   const renderToc = (items: TocItem[], depth = 0): React.ReactNode => (
     <ul className="open-reader-toc-list">
@@ -491,8 +829,11 @@ const OpenReader: React.FC = () => {
           icon="list"
           label={t("Contents")}
           active={panel === "toc"}
-          disabled={!toc.length}
-          onClick={() => setPanel(panel === "toc" ? null : "toc")}
+          disabled={status !== "ready"}
+          onClick={() => {
+            if (panel !== "toc" && !toc.length) setTocTab("highlights");
+            setPanel(panel === "toc" ? null : "toc");
+          }}
         />
         <IconButton
           icon="settings"
@@ -578,9 +919,160 @@ const OpenReader: React.FC = () => {
           className="open-reader-panel open-reader-panel--left"
           aria-label={t("Contents")}
         >
-          <h2 className="open-reader-panel-title">{t("Contents")}</h2>
-          <nav className="open-reader-panel-body">{renderToc(toc)}</nav>
+          <div className="open-reader-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tocTab === "contents"}
+              onClick={() => setTocTab("contents")}
+            >
+              {t("Contents")}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tocTab === "highlights"}
+              onClick={() => setTocTab("highlights")}
+            >
+              {t("Highlights")}
+              {sortedNotes.length ? ` (${sortedNotes.length})` : ""}
+            </button>
+          </div>
+          {tocTab === "contents" ? (
+            <nav className="open-reader-panel-body" role="tabpanel">
+              {toc.length ? (
+                renderToc(toc)
+              ) : (
+                <p className="open-reader-empty">{t("No contents")}</p>
+              )}
+            </nav>
+          ) : (
+            <div className="open-reader-panel-body" role="tabpanel">
+              {sortedNotes.length ? (
+                <ul className="open-reader-toc-list">
+                  {sortedNotes.map((note) => (
+                    <li key={note.key}>
+                      <button
+                        type="button"
+                        className="open-reader-note-item"
+                        onClick={async () => {
+                          setPanel(null);
+                          await annotations?.goTo(note);
+                        }}
+                      >
+                        <span
+                          className="open-reader-note-mark"
+                          style={{ background: swatchColor(note.color) }}
+                          aria-hidden="true"
+                        />
+                        <span className="open-reader-note-body">
+                          <span className="open-reader-note-quote">
+                            {note.text}
+                          </span>
+                          {note.notes && (
+                            <span className="open-reader-note-comment">
+                              {plainNote(note)}
+                            </span>
+                          )}
+                          {note.chapter && (
+                            <span className="open-reader-note-chapter">
+                              {note.chapter}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="open-reader-empty">
+                  {annotations?.canHighlight
+                    ? t("Select text in the book to highlight it.")
+                    : t("No highlights yet")}
+                </p>
+              )}
+            </div>
+          )}
         </aside>
+      )}
+
+      {selection && (
+        <div
+          className="open-reader-selection-menu"
+          role="toolbar"
+          aria-label={t("Selected text")}
+          style={{
+            left: Math.min(
+              Math.max(selection.x - 150, 8),
+              window.innerWidth - 308
+            ),
+            top:
+              selection.top - 60 > 8
+                ? selection.top - 60
+                : selection.bottom + 8,
+          }}
+        >
+          {annotations?.canHighlight && (
+            <>
+              {BACKGROUNDS.map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  className="open-reader-swatch"
+                  style={{ background: color }}
+                  aria-label={`${t("Highlight")} ${color}`}
+                  onClick={() => highlightSelection(`background-${color}`)}
+                />
+              ))}
+              <button type="button" onClick={noteSelection}>
+                {t("Note")}
+              </button>
+            </>
+          )}
+          <button type="button" onClick={copySelection}>
+            {t("Copy")}
+          </button>
+        </div>
+      )}
+
+      {editor && (
+        <div
+          className="open-reader-note-editor"
+          role="dialog"
+          aria-label={t("Note")}
+        >
+          <blockquote className="open-reader-note-quote">
+            {editor.text}
+          </blockquote>
+          <textarea
+            aria-label={t("Note")}
+            placeholder={t("Add a note")}
+            value={editor.notes}
+            autoFocus
+            onChange={(e) => setEditor({ ...editor, notes: e.target.value })}
+          />
+          {renderSwatches(editor.color, (color) =>
+            setEditor({ ...editor, color })
+          )}
+          <div className="open-reader-note-actions">
+            {editor.note && (
+              <button
+                type="button"
+                className="is-danger"
+                onClick={deleteEditorNote}
+              >
+                {t("Delete")}
+              </button>
+            )}
+            <span className="open-reader-spacer" />
+            <button type="button" onClick={() => setEditor(null)}>
+              {t("Cancel")}
+            </button>
+            <button type="button" className="is-primary" onClick={saveEditor}>
+              {t("Save")}
+            </button>
+          </div>
+        </div>
       )}
 
       {panel === "settings" && (
@@ -722,7 +1214,7 @@ const OpenReader: React.FC = () => {
             )}
             <p className="open-reader-note">
               {t(
-                "Notes, highlights, search and read aloud are not in the new reader yet. Turn it off in Settings to use them."
+                "Search and read aloud are not in the new reader yet. Turn it off in Settings to use them."
               )}
             </p>
           </div>

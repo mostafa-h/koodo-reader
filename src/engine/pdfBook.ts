@@ -10,6 +10,17 @@ import type { FoliateBook } from "./openBook";
 
 /** The image URL shown in each page document, freed when it is redrawn. */
 const pageImages = new WeakMap<Document, string>();
+/** The viewport each page document was last drawn with. */
+const pageViewports = new WeakMap<Document, PageViewport>();
+
+export type PageViewport = ReturnType<PDFPageProxy["getViewport"]>;
+
+/**
+ * The pdf.js viewport a page document was drawn with. Its units are the
+ * page document's own CSS pixels (the page image is that many pixels wide),
+ * so it converts between those and PDF page coordinates.
+ */
+export const pageViewport = (doc: Document) => pageViewports.get(doc) ?? null;
 
 /** Draws a page, its selectable text and its links into a section document. */
 const render = async (
@@ -23,6 +34,7 @@ const render = async (
   doc.documentElement.style.transformOrigin = "top left";
   doc.documentElement.style.setProperty("--scale-factor", String(scale));
   const viewport = page.getViewport({ scale });
+  pageViewports.set(doc, viewport);
 
   // The canvas must belong to the main document, where pdf.js loads fonts.
   const canvas = document.createElement("canvas");
@@ -120,7 +132,8 @@ ${viewerCSS}
 </style>
 <div id="canvas"></div>
 <div class="textLayer"></div>
-<div class="annotationLayer"></div>`,
+<div class="annotationLayer"></div>
+<div class="noteLayer" style="position:absolute;inset:0;pointer-events:none"></div>`,
       ],
       { type: "text/html" }
     )
@@ -143,7 +156,11 @@ const pageIndexOf = async (pdf: PDFDocumentProxy, href: string) => {
 /** Opens a PDF as a foliate-js book. `password` comes from the book record. */
 export const makePDF = async (
   data: ArrayBuffer,
-  options: { password?: string } = {}
+  options: {
+    password?: string;
+    /** Called after a page is drawn (again), e.g. to draw highlights. */
+    onPageRendered?: (index: number, doc: Document) => void;
+  } = {}
 ): Promise<FoliateBook> => {
   const pdfjs = await loadPdfJs();
   const pdf = await openPDF(data, { password: options.password });
@@ -167,9 +184,11 @@ export const makePDF = async (
         const section = {
           src,
           onZoom: ({ doc, scale }: { doc: Document; scale: number }) =>
-            render(pdfjs, page, doc, scale).catch((error) => {
-              console.error("Failed to draw PDF page", i + 1, error);
-            }),
+            render(pdfjs, page, doc, scale)
+              .then(() => options.onPageRendered?.(i, doc))
+              .catch((error) => {
+                console.error("Failed to draw PDF page", i + 1, error);
+              }),
         };
         cache.set(i, section);
         return section;

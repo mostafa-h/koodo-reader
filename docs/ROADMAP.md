@@ -87,22 +87,43 @@ working; kookit stays as the fallback until the last step.
    Reading time and recent books are recorded as in the old reader.
    Book scripts never run: page frames are sandboxed without scripts and
    each section gets a Content-Security-Policy.
-   Positions: the new reader saves a CFI in `recordLocation.open` and the
-   shared percentage. Each reader opens where it was last; the new one
-   follows the old one's percentage if that has moved on. A real shared
-   position comes in step 4.
-   Not in the new reader yet: notes and highlights (step 4), search and
-   read aloud (step 5), fonts the user added to the old reader, paragraph
-   and letter spacing, brightness, auto-scroll, reading ruler, dictionary
-   and translation popups (step 5 and 6).
+   Not in the new reader yet: search and read aloud (step 5), bookmarks,
+   fonts the user added to the old reader, paragraph and letter spacing,
+   brightness, auto-scroll, reading ruler, dictionary and translation
+   popups (steps 5 and 6).
    WebKit gap: old-format MOBI (MOBI6) sections get no
    Content-Security-Policy, and on WebKit the frames must allow scripts;
    add an app-wide CSP in the Tauri build to close this.
-4. **Saved positions and notes.** Koodo stores a position as chapter
-   index + text + count (and a CFI for some formats). Write a converter to
-   EPUB CFI, run it once per book on first open, and keep the old value so
-   nothing is lost. The same for highlights and notes. This is the riskiest
-   step: test it on books with many notes before switching anyone over.
+4. **Saved positions and notes (done).** Nothing is converted or rewritten
+   in bulk: both readers read and write the same records, so either can be
+   used at any time, on any device.
+   The old reader's chapters are the sections of the same foliate-js book
+   objects (kookit uses foliate's EPUB, MOBI, FB2, comic and PDF parsers),
+   so its `chapterDocIndex` is a section index in the new reader too.
+   `engine/reader/legacy.ts` reads and writes its formats:
+   - Position: the first 200 characters of a block (`text`) and the block's
+     place in the chapter (`count`), or a page number inside very long
+     blocks. The new reader writes `text` and `count` as well, and keeps its
+     own CFI under `open` with a signature of those fields; when another
+     reader or device changes them, it converts them instead.
+   - Highlights and notes: the same `notes` records. Text highlights store
+     a rangy character range in the chapter (the same rangy 1.3.0 the old
+     reader uses), PDF highlights store rectangles in PDF page coordinates.
+     The new reader finds old highlights by their range, or by their text
+     near it when the documents differ, and also keeps its own CFI in the
+     note's `cfi` JSON. Notes opened from the notes list open at the
+     highlight in either reader.
+   The new reader makes highlights in the old reader's four styles and
+   colours, edits and deletes notes, and lists the book's highlights next
+   to its contents.
+   Tested on real books between the two readers: EPUB, MOBI and FB2
+   positions both ways; EPUB, MOBI and PDF highlights made in each reader
+   and shown in the other over the same words.
+   Limits: a page number from the old reader is approximate here, because
+   the two readers lay out pages differently; the new reader always writes
+   exact positions. Comics and fixed-layout EPUBs have no highlights. With
+   "start from an even page" in two-page mode, the old reader numbers PDF
+   and comic pages one higher; those positions are off by one page.
 5. **Search, read aloud and text hooks** (translation, dictionary, AI,
    OCR selection) on foliate's `search.js`, `tts.js` and the view's
    selection events.
@@ -115,7 +136,7 @@ working; kookit stays as the fallback until the last step.
    OFD, XPS and CAJ: drop, or plan separately if anyone needs them.
 8. **Remove `kookit.min`** and its `serverRegion` setting.
 
-Known risks: losing positions or notes in step 4, PDF speed on phones,
+Known risks: PDF speed on phones,
 and right-to-left and vertical text in the new renderer.
 
 ## Dropped features and alternatives

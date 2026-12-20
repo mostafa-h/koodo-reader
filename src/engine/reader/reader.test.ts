@@ -1,65 +1,128 @@
 import { describe, expect, it } from "vitest";
-import { nextRecord, startLocation } from "./position";
+import {
+  legacySignature,
+  nextRecord,
+  noteCFI,
+  notePosition,
+  startLocation,
+} from "./position";
 import { bookCSS, layoutAttributes, loadSettings } from "./settings";
 
 describe("open reader positions", () => {
-  it("opens at its own spot", () => {
-    const record = {
-      percentage: "0.4",
-      open: { cfi: "epubcfi(/6/4!/4)", fraction: 0.4 },
-    };
-    expect(startLocation(record)).toEqual({
+  const legacy = { chapterDocIndex: "1", text: "Call me Ishmael.", count: "4" };
+  const own = (record: any) => ({
+    ...record,
+    open: {
+      cfi: "epubcfi(/6/4!/4)",
+      fraction: 0.4,
+      updatedAt: 1,
+      sig: legacySignature(record),
+    },
+  });
+
+  it("opens at its own spot while the old fields are unchanged", () => {
+    expect(startLocation(own(legacy))).toEqual({
       kind: "cfi",
       cfi: "epubcfi(/6/4!/4)",
     });
   });
 
-  it("follows the old reader when it moved on", () => {
-    const record = {
-      percentage: "0.7",
-      open: { cfi: "epubcfi(/6/4!/4)", fraction: 0.4 },
-    };
-    expect(startLocation(record)).toEqual({ kind: "fraction", fraction: 0.7 });
+  it("converts the old fields when another reader changed them", () => {
+    const record = { ...own(legacy), text: "It was a dark night.", count: "9" };
+    expect(startLocation(record)).toEqual({
+      kind: "legacy",
+      index: 1,
+      text: "It was a dark night.",
+      count: "9",
+      page: "",
+    });
   });
 
-  it("uses the shared percentage, then the chapter, then the start", () => {
+  it("reads records from the first preview by percentage", () => {
+    const old = { open: { cfi: "epubcfi(/6/4!/4)", fraction: 0.4 } };
+    expect(startLocation({ ...old, percentage: "0.41" })).toMatchObject({
+      kind: "cfi",
+    });
+    expect(
+      startLocation({ ...old, ...legacy, percentage: "0.7" })
+    ).toMatchObject({ kind: "legacy", index: 1 });
+  });
+
+  it("falls back to a full CFI, the percentage, then the start", () => {
+    expect(startLocation({ cfi: "epubcfi(/6/2!/4/2:3)" })).toEqual({
+      kind: "cfi",
+      cfi: "epubcfi(/6/2!/4/2:3)",
+    });
     expect(startLocation({ percentage: "0.25" })).toEqual({
       kind: "fraction",
       fraction: 0.25,
-    });
-    expect(startLocation({ chapterDocIndex: "3" })).toEqual({
-      kind: "section",
-      index: 3,
     });
     expect(startLocation({})).toEqual({ kind: "start" });
     expect(startLocation(undefined)).toEqual({ kind: "start" });
   });
 
-  it("keeps the old reader's fields when saving", () => {
-    const old = {
-      text: "Call me",
-      count: "2",
-      chapterDocIndex: "1",
-      percentage: "0.1",
-    };
+  it("writes the old reader's fields and signs them", () => {
+    const old = { ...legacy, percentage: "0.1", cfi: "x", xpath: "/body" };
     const next = nextRecord(
       old,
       {
         cfi: "epubcfi(/6/8!/4/2)",
         fraction: 0.3,
-        tocItem: { label: " Chapter 2 " },
+        tocItem: { label: " Chapter 2 ", href: "ch2.xhtml#c2" },
       },
-      5
+      { chapterDocIndex: 3, text: "Chapter 2 text", count: 7 },
+      5000
     );
     expect(next).toEqual({
-      text: "Call me",
-      count: "2",
-      chapterDocIndex: "1",
+      chapterDocIndex: "3",
+      text: "Chapter 2 text",
+      count: "7",
+      page: "",
       percentage: "0.3",
       chapterTitle: "Chapter 2",
-      open: { cfi: "epubcfi(/6/8!/4/2)", fraction: 0.3, updatedAt: 5 },
+      chapterHref: "ch2.xhtml#c2",
+      timestamp: 5,
+      open: {
+        cfi: "epubcfi(/6/8!/4/2)",
+        fraction: 0.3,
+        updatedAt: 5000,
+        sig: "3|7|Chapter 2 text|",
+      },
+    });
+    expect(startLocation(next)).toEqual({
+      kind: "cfi",
+      cfi: "epubcfi(/6/8!/4/2)",
     });
     expect(old.percentage).toBe("0.1");
+  });
+
+  it("stores a note's position for both readers", () => {
+    const position = notePosition(
+      {
+        chapterDocIndex: 2,
+        text: "Some text",
+        count: 5,
+        chapterTitle: "II",
+        chapterHref: "c2.xhtml",
+        percentage: 0.2,
+      },
+      "epubcfi(/6/6!/4/10,/1:0,/1:9)"
+    );
+    expect(position).toMatchObject({
+      chapterDocIndex: "2",
+      text: "Some text",
+      count: "5",
+    });
+    // Opening the note from the notes list goes to the highlight.
+    expect(startLocation(position)).toEqual({
+      kind: "cfi",
+      cfi: "epubcfi(/6/6!/4/10,/1:0,/1:9)",
+    });
+    expect(noteCFI({ cfi: JSON.stringify(position) })).toBe(
+      "epubcfi(/6/6!/4/10,/1:0,/1:9)"
+    );
+    expect(noteCFI({ cfi: '{"text":"old"}' })).toBeNull();
+    expect(noteCFI({ cfi: "not json" })).toBeNull();
   });
 });
 

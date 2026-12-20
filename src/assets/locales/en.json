@@ -1523,9 +1523,16 @@
   "Smaller text": "Smaller text",
   "Larger text": "Larger text",
   "Text align": "Text align",
-  "Notes, highlights, search and read aloud are not in the new reader yet. Turn it off in Settings to use them.": "Notes, highlights, search and read aloud are not in the new reader yet. Turn it off in Settings to use them.",
   "Open books in the new reader (preview)": "Open books in the new reader (preview)",
-  "Open EPUB, MOBI, AZW, FB2, CBZ and PDF books in the open reader. Notes, highlights, search and read aloud are not in it yet": "Open EPUB, MOBI, AZW, FB2, CBZ and PDF books in the open reader. Notes, highlights, search and read aloud are not in it yet",
+  "Open EPUB, MOBI, AZW, FB2, CBZ and PDF books in the open reader. Search and read aloud are not in it yet": "Open EPUB, MOBI, AZW, FB2, CBZ and PDF books in the open reader. Search and read aloud are not in it yet",
   "Page": "Page",
-  "Page in this chapter": "Page in this chapter"
+  "Page in this chapter": "Page in this chapter",
+  "Could not save the highlight": "Could not save the highlight",
+  "Could not copy the text": "Could not copy the text",
+  "No contents": "No contents",
+  "Select text in the book to highlight it.": "Select text in the book to highlight it.",
+  "No highlights yet": "No highlights yet",
+  "Selected text": "Selected text",
+  "Add a note": "Add a note",
+  "Search and read aloud are not in the new reader yet. Turn it off in Settings to use them.": "Search and read aloud are not in the new reader yet. Turn it off in Settings to use them."
 }
