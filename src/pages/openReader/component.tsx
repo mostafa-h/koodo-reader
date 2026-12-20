@@ -3,15 +3,15 @@
  * foliate-js's <foliate-view> and pdf.js, instead of Koodo's closed engine.
  *
  * Covers reading, page turning, contents, progress, the main text and theme
- * settings, and highlights and notes (shared with the old reader). Search,
- * read aloud and the other reader tools come in the next steps of stage 4
- * (docs/ROADMAP.md).
+ * settings, highlights and notes (shared with the old reader), search, read
+ * aloud, and Translate, Dictionary and Ask AI for selected text. What is
+ * still missing is listed in docs/ROADMAP.md (stage 4).
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { isElectron } from "react-device-detect";
-import toast from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import "./openReader.css";
 import Book from "../../models/Book";
 import Note from "../../models/Note";
@@ -23,7 +23,9 @@ import {
   ConfigService,
   ReadingTimeUtil,
 } from "../../utils/core";
-import { getPdfPassword } from "../../utils/common";
+import { getPdfPassword, getTextRules } from "../../utils/common";
+import TTSUtil from "../../utils/reader/ttsUtil";
+import { useAppStore } from "../../store/useAppStore";
 import { createReadingPlatform } from "../../utils/reader/readingPlatform";
 import { readingThemes } from "../../constants/themeList";
 import { APP_NAME } from "../../constants/brand";
@@ -51,10 +53,38 @@ import {
   rangeAtStart,
 } from "../../engine/reader/legacy";
 import { Annotations, highlightUtil, type PageSelection } from "./annotations";
+import {
+  chosenVoice,
+  ReadAloud,
+  voiceOptions,
+  type ReadAloudState,
+  type VoiceOption,
+} from "./readAloud";
+import { SPEECH_RATES, speechRate } from "../../engine/reader/speech";
+import TextTools, {
+  closeTextTool,
+  openTextTool,
+  type TextTool,
+} from "./textTools";
 
 declare var window: any;
 
-type Panel = "toc" | "settings" | null;
+type Panel = "toc" | "search" | "settings" | null;
+
+interface SearchHit {
+  cfi: string;
+  excerpt: { pre: string; match: string; post: string };
+}
+interface SearchGroup {
+  label: string;
+  subitems: SearchHit[];
+}
+interface SearchStatus {
+  state: "idle" | "searching" | "done" | "error";
+  progress: number;
+}
+/** At most this many results are listed. */
+const SEARCH_LIMIT = 1000;
 type TocTab = "contents" | "highlights";
 
 /** A selection with where to show its menu (window coordinates). */
@@ -210,6 +240,8 @@ const OpenReader: React.FC = () => {
   const annotationsRef = useRef<Annotations | null>(null);
   const annotationClickRef = useRef(0);
   const selectionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchRunRef = useRef(0);
+  const readAloudRef = useRef<ReadAloud | null>(null);
 
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading"
@@ -225,6 +257,27 @@ const OpenReader: React.FC = () => {
   const [selection, setSelection] = useState<SelectionMenu | null>(null);
   const [editor, setEditor] = useState<NoteEditor | null>(null);
   const [, setNotesVersion] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchGroups, setSearchGroups] = useState<SearchGroup[]>([]);
+  const [searchStatus, setSearchStatus] = useState<SearchStatus>({
+    state: "idle",
+    progress: 0,
+  });
+  const [speech, setSpeech] = useState<ReadAloudState>("idle");
+  const [isSpeechBar, setSpeechBar] = useState(false);
+  const [voices, setVoices] = useState<VoiceOption[]>([]);
+  const [voice, setVoice] = useState<VoiceOption | null>(null);
+  const [rate, setRate] = useState(() =>
+    speechRate(ConfigService.getReaderConfig("voiceSpeed"))
+  );
+  const [sectionIndex, setSectionIndex] = useState(0);
+  const isToolOpen = useAppStore((s) => s.viewArea.isOpenMenu);
+  // A text tool pinned to the right takes that side of the window.
+  const isToolDocked = useAppStore(
+    (s) =>
+      s.reader.isDockedRight &&
+      ["trans", "dict", "assistant"].includes(s.viewArea.menuMode)
+  );
   const [progress, setProgress] = useState<Progress>({
     fraction: 0,
     chapter: "",
@@ -310,6 +363,8 @@ const OpenReader: React.FC = () => {
     (event: CustomEvent) => {
       const detail = event.detail;
       lastDetailRef.current = detail;
+      if (Number.isFinite(detail.section?.current))
+        setSectionIndex(detail.section.current);
       const view = viewRef.current;
       const total = view?.book?.sections?.length ?? 0;
       const page = view?.isFixedLayout
@@ -352,6 +407,7 @@ const OpenReader: React.FC = () => {
         setPanel(null);
         setSelection(null);
         setEditor(null);
+        closeTextTool();
       } else return;
       event.preventDefault();
     },
@@ -409,6 +465,10 @@ const OpenReader: React.FC = () => {
       const data = dataRef.current;
       const host = hostRef.current;
       if (!book || !data || !host) return;
+      readAloudRef.current?.stop();
+      searchRunRef.current++;
+      setSearchGroups([]);
+      setSearchStatus({ state: "idle", progress: 0 });
       viewRef.current?.close?.();
       viewRef.current?.remove();
       foliateRef.current?.destroy?.();
@@ -436,6 +496,19 @@ const OpenReader: React.FC = () => {
       view.className = "open-reader-view";
       host.append(view);
       viewRef.current = view;
+      readAloudRef.current = new ReadAloud(
+        view,
+        () => useAppStore.getState().manager.plugins,
+        setSpeech,
+        (reason) =>
+          toast.error(
+            reason === "voice"
+              ? t("Could not read aloud with this voice")
+              : reason === "text"
+                ? t("There is no text to read here")
+                : t("Audio loading failed, stopped playback")
+          )
+      );
       applyHighlightLook(view, settingsRef.current);
       const annotations = new Annotations(view, key, format === "pdf", () =>
         setNotesVersion((v) => v + 1)
@@ -506,6 +579,7 @@ const OpenReader: React.FC = () => {
       onKey,
       onRelocate,
       openNote,
+      t,
     ]
   );
 
@@ -569,6 +643,7 @@ const OpenReader: React.FC = () => {
       cancelled = true;
       savePosition();
       timerRef.current?.stop();
+      readAloudRef.current?.stop();
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("beforeunload", savePosition);
@@ -700,6 +775,126 @@ const OpenReader: React.FC = () => {
     await annotationsRef.current?.remove(note);
   };
 
+  /** The text on screen, for Ask AI without a selection. */
+  const screenText = useCallback(
+    async () =>
+      (viewRef.current?.renderer?.getContents?.() ?? [])
+        .map((c: any) => c.doc?.body?.innerText ?? "")
+        .join("\n")
+        .trim(),
+    []
+  );
+
+  // The selection stays while a text tool shows it, and goes when it closes.
+  useEffect(() => {
+    if (isToolOpen) return;
+    for (const c of viewRef.current?.renderer?.getContents?.() ?? []) {
+      const sel = c.doc?.getSelection?.();
+      if (sel && !sel.isCollapsed) sel.removeAllRanges();
+    }
+  }, [isToolOpen]);
+
+  const showTextTool = (tool: TextTool) => {
+    const sel = selection;
+    if (!sel) return;
+    setSelection(null);
+    openTextTool(tool, sel.range);
+  };
+
+  const runSearch = async (query: string) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const run = ++searchRunRef.current;
+    view.clearSearch?.();
+    setSearchGroups([]);
+    if (!query.trim()) {
+      setSearchStatus({ state: "idle", progress: 0 });
+      return;
+    }
+    setSearchStatus({ state: "searching", progress: 0 });
+    const groups: SearchGroup[] = [];
+    let count = 0;
+    try {
+      for await (const result of view.search({ query: query.trim() })) {
+        if (run !== searchRunRef.current) return;
+        if (result === "done") break;
+        if (Number.isFinite(result.progress)) {
+          setSearchStatus({ state: "searching", progress: result.progress });
+        }
+        if (result.subitems?.length && count < SEARCH_LIMIT) {
+          const subitems = result.subitems.slice(0, SEARCH_LIMIT - count);
+          count += subitems.length;
+          groups.push({ label: result.label?.trim() ?? "", subitems });
+          setSearchGroups([...groups]);
+        }
+      }
+      if (run === searchRunRef.current)
+        setSearchStatus({ state: "done", progress: 1 });
+    } catch (err) {
+      console.error(err);
+      if (run === searchRunRef.current)
+        setSearchStatus({ state: "error", progress: 0 });
+    }
+  };
+
+  const clearSearch = () => {
+    searchRunRef.current++;
+    viewRef.current?.clearSearch?.();
+    setSearchQuery("");
+    setSearchGroups([]);
+    setSearchStatus({ state: "idle", progress: 0 });
+  };
+
+  const goToHit = async (hit: SearchHit) => {
+    if (window.innerWidth < 720) setPanel(null);
+    await viewRef.current?.goTo(hit.cfi);
+  };
+
+  const loadVoices = async () => {
+    const list = await voiceOptions(useAppStore.getState().manager.plugins);
+    setVoices(list);
+    const chosen = chosenVoice(
+      list,
+      viewRef.current?.language?.canonical ?? ""
+    );
+    setVoice(chosen);
+    return chosen;
+  };
+
+  const startReading = async (from?: Range) => {
+    setSpeechBar(true);
+    TTSUtil.setTextRules(getTextRules(key));
+    const current = voices.length ? voice : await loadVoices();
+    await readAloudRef.current?.start(current, from);
+  };
+
+  const stopReading = () => {
+    readAloudRef.current?.stop();
+    setSpeechBar(false);
+  };
+
+  const readSelection = () => {
+    const sel = selection;
+    if (!sel) return;
+    clearSelection(sel);
+    startReading(sel.range);
+  };
+
+  const changeVoice = (value: string) => {
+    const next = voices.find((v) => `${v.engine}\u0000${v.name}` === value);
+    if (!next) return;
+    setVoice(next);
+    ConfigService.setReaderConfig("voiceName", next.name);
+    ConfigService.setReaderConfig("voiceEngine", next.engine);
+    readAloudRef.current?.changeVoice(next);
+  };
+
+  const changeRate = (value: number) => {
+    setRate(value);
+    ConfigService.setReaderConfig("voiceSpeed", String(value));
+    readAloudRef.current?.changeVoice(voice);
+  };
+
   const annotations = annotationsRef.current;
   const sortedNotes = annotations
     ? [...annotations.notes].sort(
@@ -796,7 +991,9 @@ const OpenReader: React.FC = () => {
   return (
     <div
       className={
-        "open-reader" + (isChromeVisible || panel ? " is-chrome-visible" : "")
+        "open-reader" +
+        (isChromeVisible || panel ? " is-chrome-visible" : "") +
+        (isToolDocked ? " is-tool-docked" : "")
       }
       style={
         {
@@ -834,6 +1031,20 @@ const OpenReader: React.FC = () => {
             if (panel !== "toc" && !toc.length) setTocTab("highlights");
             setPanel(panel === "toc" ? null : "toc");
           }}
+        />
+        <IconButton
+          icon="search"
+          label={t("Search")}
+          active={panel === "search"}
+          disabled={status !== "ready"}
+          onClick={() => setPanel(panel === "search" ? null : "search")}
+        />
+        <IconButton
+          icon="headphones"
+          label={t("Read aloud")}
+          active={isSpeechBar}
+          disabled={status !== "ready"}
+          onClick={() => (isSpeechBar ? stopReading() : startReading())}
         />
         <IconButton
           icon="settings"
@@ -996,21 +1207,106 @@ const OpenReader: React.FC = () => {
         </aside>
       )}
 
+      {panel === "search" && (
+        <aside
+          className="open-reader-panel open-reader-panel--left"
+          aria-label={t("Search")}
+        >
+          <form
+            className="open-reader-search"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              runSearch(searchQuery);
+            }}
+          >
+            <input
+              type="search"
+              aria-label={t("Search in the book")}
+              placeholder={t("Search in the book")}
+              value={searchQuery}
+              autoFocus
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (!e.target.value) clearSearch();
+              }}
+            />
+            <button type="submit" disabled={!searchQuery.trim()}>
+              {t("Search")}
+            </button>
+          </form>
+          <p className="open-reader-search-status" role="status">
+            {searchStatus.state === "searching"
+              ? `${t("Searching")}… ${Math.round(searchStatus.progress * 100)}%`
+              : searchStatus.state === "error"
+                ? t("Search failed")
+                : searchStatus.state === "done"
+                  ? searchGroups.length
+                    ? t(
+                        searchGroups.reduce(
+                          (n, g) => n + g.subitems.length,
+                          0
+                        ) >= SEARCH_LIMIT
+                          ? "First {{count}} results"
+                          : "{{count}} results",
+                        {
+                          count: searchGroups.reduce(
+                            (n, g) => n + g.subitems.length,
+                            0
+                          ),
+                        }
+                      )
+                    : t("No results")
+                  : ""}
+          </p>
+          <div className="open-reader-panel-body">
+            {searchGroups.map((group, i) => (
+              <section key={i} className="open-reader-search-group">
+                {group.label && <h3>{group.label}</h3>}
+                <ul className="open-reader-toc-list">
+                  {group.subitems.map((hit) => (
+                    <li key={hit.cfi}>
+                      <button
+                        type="button"
+                        className="open-reader-search-hit"
+                        onClick={() => goToHit(hit)}
+                      >
+                        {hit.excerpt.pre}
+                        <mark>{hit.excerpt.match}</mark>
+                        {hit.excerpt.post}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </aside>
+      )}
+
       {selection && (
         <div
           className="open-reader-selection-menu"
           role="toolbar"
           aria-label={t("Selected text")}
-          style={{
-            left: Math.min(
-              Math.max(selection.x - 150, 8),
-              window.innerWidth - 308
-            ),
-            top:
-              selection.top - 60 > 8
-                ? selection.top - 60
-                : selection.bottom + 8,
-          }}
+          style={
+            selection.top > 150
+              ? {
+                  left: Math.min(
+                    Math.max(selection.x - 180, 8),
+                    window.innerWidth - 368
+                  ),
+                  top: selection.top - 8,
+                  transform: "translateY(-100%)",
+                }
+              : {
+                  left: Math.min(
+                    Math.max(selection.x - 180, 8),
+                    window.innerWidth - 368
+                  ),
+                  top: selection.bottom + 8,
+                }
+          }
         >
           {annotations?.canHighlight && (
             <>
@@ -1032,8 +1328,105 @@ const OpenReader: React.FC = () => {
           <button type="button" onClick={copySelection}>
             {t("Copy")}
           </button>
+          <button type="button" onClick={() => showTextTool("trans")}>
+            {t("Translate")}
+          </button>
+          <button type="button" onClick={() => showTextTool("dict")}>
+            {t("Dictionary")}
+          </button>
+          <button type="button" onClick={() => showTextTool("assistant")}>
+            {t("Ask AI")}
+          </button>
+          <button type="button" onClick={readSelection}>
+            {t("Read aloud")}
+          </button>
         </div>
       )}
+
+      {isSpeechBar && (
+        <div
+          className="open-reader-speech"
+          role="toolbar"
+          aria-label={t("Read aloud")}
+        >
+          <IconButton
+            icon="skip-back"
+            label={t("Previous sentence")}
+            disabled={speech === "idle"}
+            onClick={() => readAloudRef.current?.skip(-1)}
+          />
+          {speech === "playing" || speech === "loading" ? (
+            <IconButton
+              icon="pause"
+              label={t("Pause")}
+              onClick={() => readAloudRef.current?.pause()}
+            />
+          ) : (
+            <IconButton
+              icon="play"
+              label={speech === "paused" ? t("Resume") : t("Play")}
+              onClick={() =>
+                speech === "paused"
+                  ? readAloudRef.current?.resume()
+                  : startReading()
+              }
+            />
+          )}
+          <IconButton
+            icon="skip-forward"
+            label={t("Next sentence")}
+            disabled={speech === "idle"}
+            onClick={() => readAloudRef.current?.skip(1)}
+          />
+          <select
+            aria-label={t("Voice")}
+            value={voice ? `${voice.engine}\u0000${voice.name}` : ""}
+            onChange={(e) => changeVoice(e.target.value)}
+          >
+            {!voices.length && <option value="">{t("Default voice")}</option>}
+            {voices.map((v) => (
+              <option
+                key={`${v.engine}\u0000${v.name}`}
+                value={`${v.engine}\u0000${v.name}`}
+              >
+                {v.lang ? `${v.label} (${v.lang})` : v.label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label={t("Speed")}
+            value={String(rate)}
+            onChange={(e) => changeRate(Number(e.target.value))}
+          >
+            {(SPEECH_RATES.includes(rate)
+              ? SPEECH_RATES
+              : [...SPEECH_RATES, rate].sort((a, b) => a - b)
+            ).map((value) => (
+              <option key={value} value={value}>
+                {value}×
+              </option>
+            ))}
+          </select>
+          <IconButton icon="stop" label={t("Stop")} onClick={stopReading} />
+        </div>
+      )}
+
+      <Toaster
+        toastOptions={{
+          style: {
+            padding: "8px 10px",
+            wordBreak: "break-word",
+            whiteSpace: "normal",
+          },
+        }}
+      />
+
+      <TextTools
+        book={status === "ready" ? bookRef.current : null}
+        chapterText={screenText}
+        chapter={progress.chapter}
+        sectionIndex={sectionIndex}
+      />
 
       {editor && (
         <div
@@ -1214,7 +1607,7 @@ const OpenReader: React.FC = () => {
             )}
             <p className="open-reader-note">
               {t(
-                "Search and read aloud are not in the new reader yet. Turn it off in Settings to use them."
+                "Some tools of the old reader are not in the new reader yet. Turn it off in Settings to use them."
               )}
             </p>
           </div>

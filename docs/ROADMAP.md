@@ -87,10 +87,10 @@ working; kookit stays as the fallback until the last step.
    Reading time and recent books are recorded as in the old reader.
    Book scripts never run: page frames are sandboxed without scripts and
    each section gets a Content-Security-Policy.
-   Not in the new reader yet: search and read aloud (step 5), bookmarks,
-   fonts the user added to the old reader, paragraph and letter spacing,
-   brightness, auto-scroll, reading ruler, dictionary and translation
-   popups (steps 5 and 6).
+   Not in the new reader yet: bookmarks, fonts the user added to the old
+   reader, paragraph and letter spacing, brightness, auto-scroll and the
+   reading ruler (step 6). Search, read aloud and the text tools came in
+   step 5.
    WebKit gap: old-format MOBI (MOBI6) sections get no
    Content-Security-Policy, and on WebKit the frames must allow scripts;
    add an app-wide CSP in the Tauri build to close this.
@@ -124,12 +124,35 @@ working; kookit stays as the fallback until the last step.
    exact positions. Comics and fixed-layout EPUBs have no highlights. With
    "start from an even page" in two-page mode, the old reader numbers PDF
    and comic pages one higher; those positions are off by one page.
-5. **Search, read aloud and text hooks** (translation, dictionary, AI,
-   OCR selection) on foliate's `search.js`, `tts.js` and the view's
-   selection events.
+5. **Search, read aloud and text tools (done).**
+   - Search: a search panel on foliate-js's `search.js` lists matches by
+     chapter with the words around them, marks them on the page and goes to
+     one when chosen. PDFs are searched through each page's text
+     (`pageTextDocument` in `engine/pdfBook.ts`). At most 1,000 results are
+     listed.
+   - Read aloud (`pages/openReader/readAloud.ts`): reads sentence by
+     sentence with foliate-js's `tts.js` (from the page shown, or from a
+     selection), highlights the sentence, turns pages and goes on into the
+     next chapter or PDF page. Play, pause, previous and next sentence,
+     voice and speed. System voices (`speechSynthesis`) work everywhere;
+     voice plugins work in the Electron build, as in the old reader. The
+     voice, speed and text rules are the old reader's settings, so both
+     readers share them. Pages without text (scans, comics) say so instead
+     of turning in silence.
+   - Translate, Dictionary and Ask AI in the selection menu open the old
+     reader's popups (`pages/openReader/textTools.tsx` gives them the book,
+     the selected text and its sentence through the store), including
+     pinning to the right.
+   Tested in the browser with a stand-in speech engine on EPUB, MOBI, FB2
+   and PDF (`engine/reader/speech.test.ts` for the parts without a page).
+   Not done: OCR of scanned pages, which the old engine draws into its own
+   pages. It needs a text layer made from OCR (the app's OCR engines) on
+   PDF and comic pages; planned with step 6. Search in comics finds
+   nothing, as they have no text. On Tauri, plugin voices need a native
+   replacement for the Electron `generate-tts` call.
 6. **Features only the closed engine had.** Rebuild or drop each:
    reading ruler, bionic reading, PDF crop, comic layouts (two pages,
-   right to left), drawing on pages, pre-caching. Rebuild the ones people
+   right to left), drawing on pages, pre-caching, OCR of scanned pages. Rebuild the ones people
    use; list the rest here.
 7. **Other formats.** TXT and Markdown (marked), DOCX (mammoth) and HTML
    converted to a simple book; CBR/CB7 with libarchive.js. UMD, CHM, DJVU,

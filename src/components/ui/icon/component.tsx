@@ -97,11 +97,24 @@ const paths = {
   "list-detail": (
     <path d="M4 5h5v6H4zM4 13h5v6H4zM12 6h8M12 9.5h5M12 14h8M12 17.5h5" />
   ),
-  cloud: <path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z" />,
+  cloud: (
+    <path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z" />
+  ),
   pin: <path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" />,
   copy: <path d="M9 9h10v10H9zM5 15V5h10" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  headphones: (
+    <>
+      <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+      <path d="M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z" />
+    </>
+  ),
+  play: <path d="M8 5.5v13l10-6.5z" />,
+  pause: <path d="M8.5 5.5v13M15.5 5.5v13" />,
+  stop: <path d="M7 7h10v10H7z" />,
+  "skip-back": <path d="M6 6v12M18 6l-9 6 9 6z" />,
+  "skip-forward": <path d="M18 6v12M6 6l9 6-9 6z" />,
   more: (
     <>
       <circle cx="6" cy="12" r="0.8" />

@@ -139,6 +139,32 @@ ${viewerCSS}
     )
   );
 
+/**
+ * A page's text as a document, in reading order, so foliate-js can search
+ * PDFs like other books. Lines are joined with spaces.
+ */
+export const pageTextDocument = (
+  items: { str?: string; hasEOL?: boolean }[]
+) => {
+  const doc = document.implementation.createHTMLDocument("");
+  const p = doc.createElement("p");
+  for (const item of items) {
+    if (typeof item.str !== "string") continue;
+    if (item.str) p.append(doc.createTextNode(item.str));
+    if (item.hasEOL) p.append(doc.createTextNode(" "));
+  }
+  doc.body.append(p);
+  return doc;
+};
+
+const pageText = async (pdf: PDFDocumentProxy, index: number) => {
+  const page = await pdf.getPage(index + 1);
+  const content = await page.getTextContent();
+  return pageTextDocument(
+    content.items as { str?: string; hasEOL?: boolean }[]
+  );
+};
+
 const makeTOCItem = (item: any): any => ({
   label: item.title,
   href: JSON.stringify(item.dest),
@@ -174,6 +200,8 @@ export const makePDF = async (
     sections: Array.from({ length: pdf.numPages }, (_, i) => ({
       id: i,
       size: 1000,
+      // The page's text, for search. Not drawn.
+      createDocument: () => pageText(pdf, i),
       load: async () => {
         const cached = cache.get(i);
         if (cached) return cached;

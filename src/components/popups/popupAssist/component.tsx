@@ -846,6 +846,7 @@ const PopupAssist = (props: PopupAssistProps) => {
                     .map((item) => {
                       return (
                         <div
+                          key={item.question}
                           className="popup-assist-shortcut"
                           onClick={() => {
                             handleNewQuestion(item.question);

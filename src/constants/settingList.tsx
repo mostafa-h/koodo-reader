@@ -73,7 +73,7 @@ export const generalSettingList = [
   {
     isElectron: false,
     title: "Open books in the new reader (preview)",
-    desc: "Open EPUB, MOBI, AZW, FB2, CBZ and PDF books in the open reader. Search and read aloud are not in it yet",
+    desc: "Open EPUB, MOBI, AZW, FB2, CBZ and PDF books in the open reader. Some tools of the old reader are not in it yet",
     propName: "isUseOpenReader",
   },
   {
