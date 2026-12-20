@@ -7,10 +7,10 @@ import DictUtil, {
   CloudDictItem,
   DictMeta,
 } from "../../../utils/file/dictUtil";
-import { KookitConfig } from "../../../assets/lib/kookit-extra-browser.min";
 import { useAppStore } from "../../../store/useAppStore";
 import { isElectron } from "react-device-detect";
 import { vexComfirmAsync } from "../../../utils/common";
+import { AppConfig } from "../../../utils/core";
 
 const DICT_KIND_LABEL: Record<string, string> = {
   mdict: "MDict",
@@ -160,7 +160,7 @@ const DictSetting = () => {
           <Trans>Download open dictionaries</Trans>
         </div>
         <div className="dict-cloud-list">
-          {KookitConfig.CloudDictList.map((dict) => {
+          {AppConfig.CloudDictList.map((dict) => {
             const installed = isCloudDictInstalled(dict.id);
             const isDownloading = downloadingId === dict.id;
             return (

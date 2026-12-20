@@ -2,10 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
-import {
-  KookitConfig,
-} from "../../../assets/lib/kookit-extra-browser.min";
-import { ConfigService, HighlightUtil } from "../../../utils/core";
+import { ConfigService, HighlightUtil, AppConfig } from "../../../utils/core";
 import BookUtil from "../../../utils/file/bookUtil";
 import { useAppStore } from "../../../store/useAppStore";
 
@@ -44,8 +41,8 @@ export interface TextSettingState {
   formHighlightColor: string;
 }
 
-const HIGHLIGHT_STYLE_TYPES = KookitConfig.HighlightStyleTypes;
-const HIGHLIGHT_PRESET_COLORS = KookitConfig.HighlightPresetColors;
+const HIGHLIGHT_STYLE_TYPES = AppConfig.HighlightStyleTypes;
+const HIGHLIGHT_PRESET_COLORS = AppConfig.HighlightPresetColors;
 
 const TextSetting = () => {
   const books = useAppStore((s) => s.manager.books);

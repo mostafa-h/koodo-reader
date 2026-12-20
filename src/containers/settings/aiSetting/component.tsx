@@ -10,10 +10,7 @@ import {
 } from "../../../utils/request/common";
 import type { AICustomRequestParams } from "../../../utils/request/common";
 import SwitchRow from "../../../components/readerSettings/switchRow";
-import {
-  KookitConfig,
-} from "../../../assets/lib/kookit-extra-browser.min";
-import { ConfigService } from "../../../utils/core";
+import { ConfigService, AppConfig } from "../../../utils/core";
 import { useAppStore } from "../../../store/useAppStore";
 
 export interface AIModelConfig extends AICustomRequestParams {
@@ -138,7 +135,7 @@ const AISetting = () => {
   };
 
   const handleProviderChange = (providerId: string) => {
-    const provider = KookitConfig.AiProviderList.find(
+    const provider = AppConfig.AiProviderList.find(
       (p) => p.id === providerId
     );
     const { isCustomAIRequestParams, customAIRequestParams } =
@@ -174,7 +171,7 @@ const AISetting = () => {
   };
 
   const handleFetchModels = async () => {
-    const provider = KookitConfig.AiProviderList.find(
+    const provider = AppConfig.AiProviderList.find(
       (p) => p.id === stateRef.current.selectedProvider
     );
     if (!provider || !provider.modelsEndpoint) {
@@ -317,7 +314,7 @@ const AISetting = () => {
         return;
       }
     }
-    const provider = KookitConfig.AiProviderList.find(
+    const provider = AppConfig.AiProviderList.find(
       (p) => p.id === selectedProvider
     );
     const config: AIModelConfig = {
@@ -418,7 +415,7 @@ const AISetting = () => {
   ) => {
     const configKey = type + "Prompt";
     const currentValue =
-      (stateRef.current as any)[configKey] || KookitConfig.DefaultPrompts[type];
+      (stateRef.current as any)[configKey] || AppConfig.DefaultPrompts[type];
     const result = await vexTextareaAsync(
       t("Edit prompt"),
       currentValue
@@ -432,7 +429,7 @@ const AISetting = () => {
   const renderAddForm = () => {
     const isCustom =
       !state.selectedProvider || state.selectedProvider === "custom";
-    const provider = KookitConfig.AiProviderList.find(
+    const provider = AppConfig.AiProviderList.find(
       (p) => p.id === state.selectedProvider
     );
     const hasModelsEndpoint = provider && provider.modelsEndpoint;
@@ -461,7 +458,7 @@ const AISetting = () => {
             <option value="" className="lang-setting-option">
               {t("Please select")}
             </option>
-            {KookitConfig.AiProviderList.map((p) => (
+            {AppConfig.AiProviderList.map((p) => (
               <option key={p.id} value={p.id} className="lang-setting-option">
                 {t(p.name)}
               </option>

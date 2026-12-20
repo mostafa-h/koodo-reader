@@ -3,10 +3,7 @@ import { Fragment, useEffect, useState } from "react";
 import { dropdownList } from "../../../constants/dropdownList";
 import "./dropdownList.css";
 import { Trans } from "react-i18next";
-import {
-  KookitConfig,
-} from "../../../assets/lib/kookit-extra-browser.min";
-import { ConfigService } from "../../../utils/core";
+import { ConfigService, AppConfig } from "../../../utils/core";
 import FontUtil from "../../../utils/file/fontUtil";
 import toast from "react-hot-toast";
 import { isReadingRawPDF } from "../../../utils/common";
@@ -59,7 +56,7 @@ const DropdownList = (props: DropdownListProps) => {
     }));
     updateState({
       txtParserOptions: [
-        ...KookitConfig.ContentRegxConfig,
+        ...AppConfig.ContentRegxConfig,
         ...customParserOptions,
       ],
     });

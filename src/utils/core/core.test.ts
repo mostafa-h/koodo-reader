@@ -226,3 +226,16 @@ describe("CommonTool and SqlStatement", () => {
     expect(sb.jsonToSqlite.words(word)).toEqual(sa.jsonToSqlite.words(word));
   });
 });
+
+describe("AppConfig", () => {
+  it("has the same reader data as KookitConfig", () => {
+    const original: any = (closed as any).KookitConfig;
+    for (const [key, value] of Object.entries(open.AppConfig)) {
+      expect(value, key).toEqual(original[key]);
+    }
+    // Koodo's own server and sign-in settings are left out on purpose.
+    for (const key of ["CloudConfig", "ThirdpartyConfig", "LoginAuthRequest", "CloudMode"]) {
+      expect(key in open.AppConfig).toBe(false);
+    }
+  });
+});

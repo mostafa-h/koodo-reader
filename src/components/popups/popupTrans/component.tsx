@@ -2,10 +2,7 @@ import { useLatest } from "../../../utils/hooks/useLatest";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useReducer, useRef, useState } from "react";
 import "./popupTrans.css";
-import {
-  KookitConfig,
-} from "../../../assets/lib/kookit-extra-browser.min";
-import { ConfigService } from "../../../utils/core";
+import { ConfigService, AppConfig } from "../../../utils/core";
 import axios from "axios";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
@@ -161,7 +158,7 @@ const PopupTrans = (props: PopupTransProps) => {
       }
       let systemPrompt =
         ConfigService.getReaderConfig("aiTranslatePrompt") ||
-        KookitConfig.DefaultPrompts.aiTranslate;
+        AppConfig.DefaultPrompts.aiTranslate;
       systemPrompt = systemPrompt.replace(
         "{from}",
         ConfigService.getReaderConfig("transSource") || "Automatic"

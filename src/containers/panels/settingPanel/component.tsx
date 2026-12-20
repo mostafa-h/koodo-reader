@@ -9,10 +9,7 @@ import DropdownList from "../../../components/readerSettings/dropdownList";
 import ModeControl from "../../../components/readerSettings/modeControl";
 import SettingSwitch from "../../../components/readerSettings/settingSwitch";
 import { Trans } from "react-i18next";
-import {
-  KookitConfig,
-} from "../../../assets/lib/kookit-extra-browser.min";
-import { ConfigService } from "../../../utils/core";
+import { ConfigService, AppConfig } from "../../../utils/core";
 import { sliderConfigs, dropdownList } from "../../../constants/dropdownList";
 import { readerSettingList } from "../../../constants/settingList";
 import toast from "react-hot-toast";
@@ -102,7 +99,7 @@ const SettingPanel = () => {
       );
     } else {
       const readerConfig = ConfigService.getAllObjectConfig("readerConfig");
-      KookitConfig.StyleKeys.forEach((key) => delete readerConfig[key]);
+      AppConfig.StyleKeys.forEach((key) => delete readerConfig[key]);
       ConfigService.setAllObjectConfig(readerConfig, "readerConfig");
     }
 

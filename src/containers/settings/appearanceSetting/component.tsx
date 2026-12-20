@@ -3,10 +3,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import { isElectron } from "react-device-detect";
 import toast from "react-hot-toast";
-import {
-  KookitConfig,
-} from "../../../assets/lib/kookit-extra-browser.min";
-import { ConfigService, HighlightUtil } from "../../../utils/core";
+import { ConfigService, HighlightUtil, AppConfig } from "../../../utils/core";
 import {
   appearanceSettingList,
   skinList,
@@ -174,7 +171,7 @@ const AppearanceSetting = () => {
   };
 
   const handleTtsStyleType = (styleType: string) => {
-    const color = KookitConfig.HighlightPresetColors[styleType][0];
+    const color = AppConfig.HighlightPresetColors[styleType][0];
     setState((prevState) => ({
       ...prevState,
       ttsHighlightStyleType: styleType,
@@ -185,7 +182,7 @@ const AppearanceSetting = () => {
 
   const handleTtsPresetColor = (index: number) => {
     const styleType = state.ttsHighlightStyleType;
-    const color = KookitConfig.HighlightPresetColors[styleType][index];
+    const color = AppConfig.HighlightPresetColors[styleType][index];
     setState((prevState) => ({
       ...prevState,
       ttsHighlightColor: color,
@@ -194,7 +191,7 @@ const AppearanceSetting = () => {
   };
 
   const handleSearchStyleType = (styleType: string) => {
-    const color = KookitConfig.HighlightPresetColors[styleType][0];
+    const color = AppConfig.HighlightPresetColors[styleType][0];
     setState((prevState) => ({
       ...prevState,
       searchHighlightStyleType: styleType,
@@ -205,7 +202,7 @@ const AppearanceSetting = () => {
 
   const handleSearchPresetColor = (index: number) => {
     const styleType = state.searchHighlightStyleType;
-    const color = KookitConfig.HighlightPresetColors[styleType][index];
+    const color = AppConfig.HighlightPresetColors[styleType][index];
     setState((prevState) => ({
       ...prevState,
       searchHighlightColor: color,
@@ -216,7 +213,7 @@ const AppearanceSetting = () => {
   const renderTtsHighlightSetting = () => {
     const styleType = state.ttsHighlightStyleType;
     const currentColor = state.ttsHighlightColor;
-    const presetColors = KookitConfig.HighlightPresetColors[styleType];
+    const presetColors = AppConfig.HighlightPresetColors[styleType];
 
     return (
       <>
@@ -229,11 +226,11 @@ const AppearanceSetting = () => {
           </Trans>
         </p>
         <ul className="tts-highlight-style-tabs">
-          {KookitConfig.HighlightStyleTypes.map((item) => {
+          {AppConfig.HighlightStyleTypes.map((item) => {
             const previewColor =
               item.value === styleType
                 ? currentColor
-                : KookitConfig.HighlightPresetColors[item.value][0];
+                : AppConfig.HighlightPresetColors[item.value][0];
             return (
               <li
                 key={item.value}
@@ -281,7 +278,7 @@ const AppearanceSetting = () => {
   const renderSearchHighlightSetting = () => {
     const styleType = state.searchHighlightStyleType;
     const currentColor = state.searchHighlightColor;
-    const presetColors = KookitConfig.HighlightPresetColors[styleType];
+    const presetColors = AppConfig.HighlightPresetColors[styleType];
 
     return (
       <>
@@ -292,11 +289,11 @@ const AppearanceSetting = () => {
           <Trans>Customize the highlight style when searching in books</Trans>
         </p>
         <ul className="tts-highlight-style-tabs">
-          {KookitConfig.HighlightStyleTypes.map((item) => {
+          {AppConfig.HighlightStyleTypes.map((item) => {
             const previewColor =
               item.value === styleType
                 ? currentColor
-                : KookitConfig.HighlightPresetColors[item.value][0];
+                : AppConfig.HighlightPresetColors[item.value][0];
             return (
               <li
                 key={item.value}

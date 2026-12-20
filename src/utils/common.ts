@@ -2,10 +2,9 @@
 import { isElectron } from "react-device-detect";
 import CryptoJS from "crypto-js";
 import {
-  KookitConfig,
   SyncUtil,
 } from "../assets/lib/kookit-extra-browser.min";
-import { CommonTool, ConfigService, CollectionUtil } from "./core";
+import { CommonTool, ConfigService, CollectionUtil, AppConfig } from "./core";
 import Book from "../models/Book";
 import BookUtil from "./file/bookUtil";
 import * as Kookit from "../assets/lib/kookit.min";
@@ -1219,7 +1218,7 @@ export const getFullTranslationTarget = (): string => {
     ConfigService.getReaderConfig("fullTranslationTarget") ||
     ConfigService.getReaderConfig("lang") ||
     "zhCN";
-  return KookitConfig.ConvertLangMap[langCode];
+  return AppConfig.ConvertLangMap[langCode];
 };
 export const getDefaultTransTarget = (langList) => {
   //reverse key and value
@@ -1231,7 +1230,7 @@ export const getDefaultTransTarget = (langList) => {
   const lang = ConfigService.getReaderConfig("lang");
   const langKeys = Object.keys(langMap);
   let langTarget = langKeys.find((key) =>
-    key.includes(KookitConfig.ConvertLangMap[lang])
+    key.includes(AppConfig.ConvertLangMap[lang])
   );
   return langMap[langTarget || "English"];
 };
@@ -1832,7 +1831,7 @@ export const getParserRegex = (extension: string, bookKey?: string) => {
       ...Object.values(ConfigService.getAllObjectConfig("txtParsers")).filter(
         (parser) => parser
       ),
-      ...KookitConfig.ContentRegxConfig,
+      ...AppConfig.ContentRegxConfig,
     ];
     let txtParser = txtParsers.find(
       (parser) => parser && parser.value === defaultTxtParser

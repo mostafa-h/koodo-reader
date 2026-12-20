@@ -2,10 +2,7 @@ import { useLatest } from "../../../utils/hooks/useLatest";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./popupAssist.css";
-import {
-  KookitConfig,
-} from "../../../assets/lib/kookit-extra-browser.min";
-import { ConfigService } from "../../../utils/core";
+import { ConfigService, AppConfig } from "../../../utils/core";
 import Parser from "html-react-parser";
 import { Trans } from "react-i18next";
 import {
@@ -364,7 +361,7 @@ const PopupAssist = (props: PopupAssistProps) => {
         }
         let systemPrompt =
           ConfigService.getReaderConfig("aiAssistancePrompt") ||
-          KookitConfig.DefaultPrompts.aiAssistance;
+          AppConfig.DefaultPrompts.aiAssistance;
         if (stateRef.current.mode === "ask") {
           systemPrompt = systemPrompt.replace("{text}", text);
         } else {

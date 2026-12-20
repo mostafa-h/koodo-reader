@@ -10,17 +10,11 @@ import { isElectron } from "react-device-detect";
 import { getCloudConfig } from "../../../utils/file/common";
 import SyncService from "../../../utils/storage/syncService";
 import {
-  getServerRegion,
   getStorageLocation,
   openExternalUrl,
-  openInBrowser,
   showDownloadProgress,
   supportedFormats,
 } from "../../../utils/common";
-import {
-  KookitConfig,
-  SyncUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
 import { GooglePickerUtil } from "../../../utils/file/googlePicker";
 
 export interface ImportDialogState {
@@ -427,35 +421,8 @@ const ImportDialog = () => {
                     }
 
                     if (!dataSourceList.includes(item.value)) {
-                      handleSetting(true);
-                      handleSettingMode("sync");
-                      handleSettingDrive(item.value);
-                      let settingDrive = item.value;
-                      if (
-                        settingDrive === "dropbox" ||
-                        settingDrive === "yandex" ||
-                        settingDrive === "yiyiwu" ||
-                        settingDrive === "dubox" ||
-                        settingDrive === "google" ||
-                        settingDrive === "boxnet" ||
-                        settingDrive === "pcloud" ||
-                        settingDrive === "adrive" ||
-                        settingDrive === "microsoft_exp" ||
-                        settingDrive === "microsoft"
-                      ) {
-                        openInBrowser(
-                          new SyncUtil(settingDrive, {}).getAuthUrl(
-                            getServerRegion() === "china" &&
-                              (settingDrive === "microsoft" ||
-                                settingDrive === "microsoft_exp" ||
-                                settingDrive === "dubox" ||
-                                settingDrive === "yiyiwu" ||
-                                settingDrive === "adrive")
-                              ? KookitConfig.ThirdpartyConfig.cnCallbackUrl
-                              : KookitConfig.ThirdpartyConfig.callbackUrl
-                          )
-                        );
-                      }
+                      // Connecting a new drive went through Koodo's servers.
+                      toast(t("Importing from this cloud storage isn't available"));
                       return;
                     }
                     if (item.value === "google") {

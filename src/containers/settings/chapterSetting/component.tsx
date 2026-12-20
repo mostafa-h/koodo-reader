@@ -3,10 +3,7 @@ import { useState } from "react";
 import "./chapterSetting.css";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
-import {
-  KookitConfig,
-} from "../../../assets/lib/kookit-extra-browser.min";
-import { ConfigService } from "../../../utils/core";
+import { ConfigService, AppConfig } from "../../../utils/core";
 
 export interface TxtParser {
   label: string;
@@ -217,7 +214,7 @@ const ChapterSetting = () => {
         <Trans>Built-in parsers</Trans>
       </div>
 
-      {KookitConfig.ContentRegxConfig.map((parser) => (
+      {AppConfig.ContentRegxConfig.map((parser) => (
         <div
           className="setting-dialog-new-title"
           key={parser.label}

@@ -1,8 +1,5 @@
 import "./colorOption.css";
-import {
-  KookitConfig,
-} from "../../assets/lib/kookit-extra-browser.min";
-import { ConfigService, HighlightUtil } from "../../utils/core";
+import { ConfigService, HighlightUtil, AppConfig } from "../../utils/core";
 import { useAppStore } from "../../store/useAppStore";
 
 import Note from "../../models/Note";
@@ -19,7 +16,7 @@ const ColorOption = (props: ColorProps) => {
   const highlight = useAppStore((s) => s.reader.highlight);
   const handleHighlight = useAppStore((s) => s.handleHighlight);
   const handleStyleType = (styleType: string) => {
-    const color = KookitConfig.HighlightPresetColors[styleType][0];
+    const color = AppConfig.HighlightPresetColors[styleType][0];
     const value = { styleType, color };
     handleHighlight(value);
     highlightUtil.saveNoteHighlightValue(value);
@@ -27,7 +24,7 @@ const ColorOption = (props: ColorProps) => {
 
   const handlePresetColor = (index: number) => {
     const styleType = highlight.styleType;
-    const color = KookitConfig.HighlightPresetColors[styleType][index];
+    const color = AppConfig.HighlightPresetColors[styleType][index];
     const value = { styleType, color };
     handleHighlight(value);
     highlightUtil.saveNoteHighlightValue(value);
@@ -39,7 +36,7 @@ const ColorOption = (props: ColorProps) => {
   };
 
   const { styleType, color } = highlight;
-  const presetColors = KookitConfig.HighlightPresetColors[styleType];
+  const presetColors = AppConfig.HighlightPresetColors[styleType];
 
   return (
     <div
@@ -50,11 +47,11 @@ const ColorOption = (props: ColorProps) => {
       }
     >
       <ul className="note-highlight-style-tabs">
-        {KookitConfig.HighlightStyleTypes.map((item) => {
+        {AppConfig.HighlightStyleTypes.map((item) => {
           const previewColor =
             item.value === styleType
               ? color
-              : KookitConfig.HighlightPresetColors[item.value][0];
+              : AppConfig.HighlightPresetColors[item.value][0];
           return (
             <li
               key={item.value}

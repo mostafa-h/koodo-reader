@@ -3,10 +3,9 @@ import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import "./popupDict.css";
 import {
-  KookitConfig,
   WordSyncManager,
 } from "../../../assets/lib/kookit-extra-browser.min";
-import { ConfigService } from "../../../utils/core";
+import { ConfigService, AppConfig } from "../../../utils/core";
 import Parser from "html-react-parser";
 import axios from "axios";
 import DictHistory from "../../../models/DictHistory";
@@ -203,7 +202,7 @@ const PopupDict = (props: PopupDictProps) => {
           getFullTranslationTarget();
         let systemPrompt =
           ConfigService.getReaderConfig("aiDictPrompt") ||
-          KookitConfig.DefaultPrompts.aiDict;
+          AppConfig.DefaultPrompts.aiDict;
         systemPrompt = systemPrompt.replace("{word}", text);
         systemPrompt = systemPrompt.replace("{to}", targetLang);
         let config: any = plugin.config || {};

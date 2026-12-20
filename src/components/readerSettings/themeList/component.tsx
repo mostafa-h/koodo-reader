@@ -8,10 +8,7 @@ import {
 } from "../../../constants/themeList";
 import "./themeList.css";
 import { Trans } from "react-i18next";
-import {
-  KookitConfig,
-} from "../../../assets/lib/kookit-extra-browser.min";
-import { ConfigService } from "../../../utils/core";
+import { ConfigService, AppConfig } from "../../../utils/core";
 import { HexColorPicker } from "react-colorful";
 import toast from "react-hot-toast";
 import { normalizePickerColor, parseColorInput } from "../../../utils/common";
@@ -76,7 +73,7 @@ const ThemeList = () => {
   };
 
   const getPresetIndex = (backgroundColor: string, textColor: string) => {
-    return KookitConfig.PresetThemeList.findIndex((item) => {
+    return AppConfig.PresetThemeList.findIndex((item) => {
       return (
         item.backgroundColor === backgroundColor && item.textColor === textColor
       );
@@ -457,7 +454,7 @@ const ThemeList = () => {
         <Trans>Theme</Trans>
       </div>
       <div className="preset-theme-list">
-        {KookitConfig.PresetThemeList.map((item) => {
+        {AppConfig.PresetThemeList.map((item) => {
           return (
             <div
               key={item.key}

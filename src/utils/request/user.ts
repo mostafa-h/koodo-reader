@@ -5,16 +5,12 @@ import {
   osName,
   osVersion,
 } from "react-device-detect";
-import {
-  KookitConfig,
-  UserRequest,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { UserRequest } from "../../assets/lib/kookit-extra-browser.min";
 import { ConfigService } from "../core";
-import packageJson from "../../../package.json";
 import toast from "react-hot-toast";
 import i18n from "../../i18n";
 import { handleExitApp } from "./common";
-import { getServerRegion, vexComfirmAsync } from "../common";
+import { getServerRegion } from "../common";
 import TokenService from "../storage/tokenService";
 declare var window: any;
 let userRequest: UserRequest | undefined;
@@ -64,60 +60,6 @@ export const getDeviceName = async (): Promise<string> => {
   return detectBrowser();
 };
 
-export const loginRegister = async (service: string, code: string) => {
-  let deviceName = await getDeviceName();
-  let userRequest = await getUserRequest();
-  let response = await userRequest.loginRegister({
-    code,
-    provider: service,
-    scope: KookitConfig.LoginAuthRequest[service].extraParams.scope,
-    redirect_uri:
-      getServerRegion() === "china" && service === "microsoft"
-        ? KookitConfig.ThirdpartyConfig.cnCallbackUrl
-        : KookitConfig.ThirdpartyConfig.callbackUrl,
-    device_name: deviceName,
-    device_type: isElectron ? "Desktop" : "Browser",
-    device_os: getOSName(),
-    locale: navigator.language,
-    os_version: getOsVersionNumber(),
-    device_uuid: await TokenService.getFingerprint(),
-    app_version: packageJson.version,
-  });
-  if (response.code === 200) {
-    await TokenService.setToken("is_authed", "yes");
-    await TokenService.setToken("access_token", response.data.access_token);
-    await TokenService.setToken("refresh_token", response.data.refresh_token);
-    ConfigService.setItem("serverRegion", getServerRegion());
-  }
-  if (response.code === 503) {
-    if (isElectron) {
-      const cloudUrl =
-        getServerRegion() === "china"
-          ? KookitConfig.CloudConfig.cloudCNUrl
-          : KookitConfig.CloudConfig.cloudUrl;
-      const diagnosis = await checkCloudUrlViaElectron(cloudUrl);
-      if (diagnosis) {
-        console.error("Cloud service check failed:", diagnosis);
-        toast.error(i18n.t("Service unavailable") + ": " + diagnosis);
-      }
-    }
-  }
-  if (response.code === 20010) {
-    vexComfirmAsync(
-      i18n.t(
-        "You have reached the device limit for your account. Please install the latest mobile version of Koodo Reader to remove unused device by visiting Settings - Account - Device Management. "
-      )
-    );
-  }
-  if (response.code === 10007) {
-    vexComfirmAsync(
-      i18n.t(
-        "This version of Koodo Reader is too old. Please go to Settings - About - Check for Updates to update Koodo Reader to the latest version and try again."
-      )
-    );
-  }
-  return response;
-};
 export const getTempToken = async () => {
   let userRequest = await getUserRequest();
   let response = await userRequest.getTempToken();

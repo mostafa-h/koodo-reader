@@ -2,10 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import { speedList } from "../../constants/dropdownList";
-import {
-  KookitConfig,
-} from "../../assets/lib/kookit-extra-browser.min";
-import { ConfigService, HighlightUtil } from "../../utils/core";
+import { ConfigService, HighlightUtil, AppConfig } from "../../utils/core";
 import {
   checkReachPageEnd,
   getAllVoices,
@@ -328,8 +325,8 @@ const TextToSpeech = () => {
       "en";
     const normalizedCode = voiceCode.toLowerCase().split("-")[0];
     const speech =
-      KookitConfig.SpeechList.find((item) => item.code === normalizedCode) ||
-      KookitConfig.SpeechList[0];
+      AppConfig.SpeechList.find((item) => item.code === normalizedCode) ||
+      AppConfig.SpeechList[0];
     return speech.example;
   };
   const getVoiceByNameAndEngine = (voiceName: string, voiceEngine: string) => {
@@ -1274,7 +1271,7 @@ const TextToSpeech = () => {
               if (
                 voice.plugin === "official-ai-voice-plugin" &&
                 event.target.value.indexOf("Neural") > -1 &&
-                !KookitConfig.SelfHostedVoiceList.includes(voiceName)
+                !AppConfig.SelfHostedVoiceList.includes(voiceName)
               ) {
                 toast(
                   t(

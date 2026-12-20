@@ -6,10 +6,7 @@ import BookmarkModel from "../models/Bookmark";
 import HtmlBookModel from "../models/HtmlBook";
 import Note from "../models/Note";
 import Bookmark from "../models/Bookmark";
-import {
-  KookitConfig,
-} from "../assets/lib/kookit-extra-browser.min";
-import { ConfigService, HighlightUtil, CollectionUtil } from "../utils/core";
+import { ConfigService, HighlightUtil, CollectionUtil, AppConfig } from "../utils/core";
 import DatabaseService from "../utils/storage/databaseService";
 import {
   fetchUserInfo,
@@ -805,21 +802,21 @@ export const useAppStore = create<AppState>()((set, get) => {
           const isAuthed = (await TokenService.getToken("is_authed")) === "yes";
           if (ConfigService.getReaderConfig("isDisableAI") !== "yes") {
             let sortedVoiceList = [
-              ...KookitConfig.OfficialVoiceList.map((item) => {
+              ...AppConfig.OfficialVoiceList.map((item) => {
                 return {
                   ...item,
                   provider: "Kokoro",
                   isLimitedFree:
-                    KookitConfig.SelfHostedVoiceList.includes(item.name) &&
+                    AppConfig.SelfHostedVoiceList.includes(item.name) &&
                     isAuthed,
                 };
               }),
-              ...KookitConfig.AzureTTSVoiceList.map((item) => {
+              ...AppConfig.AzureTTSVoiceList.map((item) => {
                 return {
                   ...item,
                   provider: "Azure",
                   isLimitedFree:
-                    KookitConfig.SelfHostedVoiceList.includes(item.name) &&
+                    AppConfig.SelfHostedVoiceList.includes(item.name) &&
                     isAuthed,
                 };
               }),

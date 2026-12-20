@@ -1,12 +1,12 @@
 import i18n from "../i18n";
-import { KookitConfig } from "../assets/lib/kookit-extra-browser.min";
 import type PluginModel from "../models/Plugin";
 import { getBuiltinPluginDefinition } from "../utils/plugins/catalog";
+import { AppConfig } from "../utils/core";
 
 export const fullTranslationLangList = (() => {
   const seen = new Set<string>();
   const options: { code: string; label: string }[] = [];
-  for (const [code, label] of Object.entries(KookitConfig.ConvertLangMap)) {
+  for (const [code, label] of Object.entries(AppConfig.ConvertLangMap)) {
     if (!seen.has(label)) {
       seen.add(label);
       options.push({ code, label });
