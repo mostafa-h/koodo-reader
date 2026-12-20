@@ -37,13 +37,76 @@ current sync with a real provider (e.g. Koofr) on phone and PC.
   Koodo update checker, the support dialog and the request code behind them.
 - "Get metadata" in Edit book now searches Open Library.
 - Note export (Notion, Yuque, Readwise, IMA, SiYuan, Markdown), word export
-  (Eudic, Anki, MaiMemo) and KOReader progress sync are now open code in
-  `utils/sync/`, checked against the closed originals in
-  `utils/sync/thirdparty.test.ts`.
+  (Eudic, Anki, MaiMemo) are now open code in `utils/sync/`, checked
+  against the closed originals in `utils/sync/thirdparty.test.ts`.
+  KOReader progress sync was later dropped (see below).
 - Left: the Electron main process still loads `kookit-extra.min.mjs`.
   It goes away with Electron, after the Tauri move.
 
 ## Open-core stages
 
-- Stage 4: replace the closed book engine (`kookit.min`: BookHelper,
-  StyleHelper and the renderers) with foliate-js + pdf.js.
+Stages 1–3 (open ConfigService, own WebDAV sync, AppConfig) are done.
+
+### Stage 4: replace the closed book engine
+
+Replace `kookit.min` (BookHelper, StyleHelper and the renderers) with
+foliate-js (EPUB, MOBI/AZW/AZW3, FB2/FBZ, CBZ) and pdf.js (`pdfjs-dist`).
+Work happens on the `stage4-engine` branch. Each step keeps the app
+working; kookit stays as the fallback until the last step.
+
+1. **Book parser (started).** `src/engine/`: foliate-js copied into
+   `src/engine/foliate/`, `openBook.ts`, `pdf.ts` (scanned and protected
+   PDF detection, cover, details) and `metadata.ts`, whose
+   `createBookRecord` builds the same library record as
+   `BookHelper.generateBook`. Tested in `src/engine/metadata.test.ts`.
+   Not used by the app yet.
+2. **Importer.** Use `createBookRecord` in `importLocal` for the formats
+   in `ENGINE_FORMATS`, falling back to kookit when it fails. Check that
+   the pdf.js worker (`?url` import) loads in the web build and in Tauri.
+   Compare imported details with kookit on a set of real books.
+3. **Reader view.** Show books with foliate's `<foliate-view>` (paginated,
+   scrolled and fixed layout), and PDF with foliate's pdf.js wrapper
+   adapted to `pdfjs-dist` (copy its `cmaps` and `standard_fonts`).
+   Rebuild the reader settings (font, size, spacing, margins, themes,
+   backgrounds, columns) on foliate's renderer.
+4. **Saved positions and notes.** Koodo stores a position as chapter
+   index + text + count (and a CFI for some formats). Write a converter to
+   EPUB CFI, run it once per book on first open, and keep the old value so
+   nothing is lost. The same for highlights and notes. This is the riskiest
+   step: test it on books with many notes before switching anyone over.
+5. **Search, read aloud and text hooks** (translation, dictionary, AI,
+   OCR selection) on foliate's `search.js`, `tts.js` and the view's
+   selection events.
+6. **Features only the closed engine had.** Rebuild or drop each:
+   reading ruler, bionic reading, PDF crop, comic layouts (two pages,
+   right to left), drawing on pages, pre-caching. Rebuild the ones people
+   use; list the rest here.
+7. **Other formats.** TXT and Markdown (marked), DOCX (mammoth) and HTML
+   converted to a simple book; CBR/CB7 with libarchive.js. UMD, CHM, DJVU,
+   OFD, XPS and CAJ: drop, or plan separately if anyone needs them.
+8. **Remove `kookit.min`** and its `serverRegion` setting.
+
+Known risks: losing positions or notes in step 4, PDF speed on phones,
+and right-to-left and vertical text in the new renderer.
+
+## Dropped features and alternatives
+
+These depended on Koodo's servers, website, browser extension or links, or
+on KOReader. They were removed on `stage4-engine`; stored settings for them
+are cleared on start (`utils/storage/koodoCleanup.ts`). Internal storage
+names (`koodo_directory_handle`, `KoodoFileSystemDB`, `KDZ_MIME`) are kept
+so existing libraries still load.
+
+| Dropped | Alternative |
+| --- | --- |
+| KOReader progress sync | Reading positions already sync through our WebDAV sync. If KOReader users ask, add a converter between CFI and KOReader's xpath positions after stage 4 step 4. |
+| Featured backgrounds (Koodo storage) | Bundle a few free backgrounds, and/or let people add one from a link. Custom backgrounds still work. |
+| Featured fonts (Koodo storage) | Pick from Google Fonts (open licence, `fonts.gstatic.com`) or bundle a small set. Custom fonts still work. |
+| Cloud dictionaries (Koodo storage) | Dictionary import still works. Add a list of free dictionaries downloaded from their own sources (FreeDict, Wiktionary dumps, GitHub releases). |
+| Paddle OCR (models from Koodo storage) | Tesseract and system OCR remain. Host the PaddleOCR ONNX models in our own GitHub release, or bundle them in the Tauri app. |
+| Koodo browser extension (CORS for note and word export in the web build) | Tauri HTTP plugin in the app. The web build supports only services that allow CORS. |
+| `koodo-reader://` links (Copy book link, Copy note link) | `ebuck-readeer://` links with the Tauri deep-link plugin. |
+| Koodo website links (help, tutorials, app download) and the footer | Our own docs in this repository; downloads point to GitHub releases. |
+
+Still left: the Electron main process uses `kookit-extra.min.mjs` and the
+`koodo-reader://` protocol. Both go away with Electron, after the Tauri move.
