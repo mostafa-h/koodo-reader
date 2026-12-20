@@ -11,10 +11,8 @@ vi.mock("../core", () => ({
     getObjectConfig: () => ({ percentage: "0.5" }),
   },
 }));
-vi.mock("../../assets/lib/kookit-extra-browser.min", () => ({
-  NoteSyncManager: class {
-    syncNote = syncNote;
-  },
+vi.mock("../sync/noteSync", () => ({
+  syncNote: (...args: any[]) => syncNote(...args),
 }));
 
 vi.mock("../storage/databaseService", () => ({

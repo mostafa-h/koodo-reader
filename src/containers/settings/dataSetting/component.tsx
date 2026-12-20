@@ -18,9 +18,7 @@ import {
 import toast from "react-hot-toast";
 import { isElectron } from "react-device-detect";
 import { LocalFileManager } from "../../../utils/file/localFile";
-import {
-  KOReaderUtil,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { verifyAndBuildKOReaderSyncConfig } from "../../../utils/sync/koreader";
 import { ConfigService } from "../../../utils/core";
 import { changeLibrary, changePath } from "../../../utils/file/common";
 import SwitchRow from "../../../components/readerSettings/switchRow";
@@ -39,7 +37,6 @@ import {
   noteSyncSettingList,
   wordSyncSettingList,
 } from "../../../constants/settingList";
-import TokenService from "../../../utils/storage/tokenService";
 import { useAppStore } from "../../../store/useAppStore";
 
 export interface SettingInfoState {
@@ -259,13 +256,7 @@ const DataSetting = () => {
       toast.loading(t("Validating server info..."), {
         id: "ko-reader-sync",
       });
-      const koReaderUtil = new KOReaderUtil(
-        ConfigService,
-        TokenService,
-        DatabaseService
-      );
-      const verifiedConfig =
-        await koReaderUtil.verifyAndBuildKOReaderSyncConfig({
+      const verifiedConfig = await verifyAndBuildKOReaderSyncConfig({
           serverUrl: result.serverUrl,
           username: result.username,
           password: result.password,

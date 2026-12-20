@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import "./popupDict.css";
 import {
-  WordSyncManager,
-} from "../../../assets/lib/kookit-extra-browser.min";
+  syncWordToAnki,
+  syncWordToEudic,
+  syncWordToMaiMemo,
+} from "../../../utils/sync/wordSync";
 import { ConfigService, AppConfig } from "../../../utils/core";
 import Parser from "html-react-parser";
 import axios from "axios";
@@ -12,7 +14,6 @@ import DictHistory from "../../../models/DictHistory";
 import { Trans } from "react-i18next";
 import {
   getFullTranslationTarget,
-  getOfficialDictLang,
   getWebsiteUrl,
   openExternalUrl,
   sanitizeUnsafeHtml,
@@ -20,10 +21,6 @@ import {
 import toast from "react-hot-toast";
 import copy from "copy-text-to-clipboard";
 import DatabaseService from "../../../utils/storage/databaseService";
-import {
-  getDictText,
-  getDictionaryStream,
-} from "../../../utils/request/reader";
 import { chatStream } from "../../../utils/request/common";
 import { marked } from "marked";
 import { getIframeDoc } from "../../../utils/reader/docUtil";
@@ -72,7 +69,6 @@ const PopupDict = (props: PopupDictProps) => {
   const originalText = useAppStore((s) => s.reader.originalText);
   const originalSentence = useAppStore((s) => s.reader.originalSentence);
   const plugins = useAppStore((s) => s.manager.plugins) || [];
-  const isAuthed = useAppStore((s) => s.manager.isAuthed);
   const currentBook = useAppStore((s) => s.book.currentBook);
   const handleOpenMenu = useAppStore((s) => s.handleOpenMenu);
   const handleMenuMode = useAppStore((s) => s.handleMenuMode);
@@ -142,51 +138,13 @@ const PopupDict = (props: PopupDictProps) => {
     let bookName = currentBook.name || "";
     let word = new DictHistory(bookKey, text, chapter, sentence);
     await DatabaseService.saveRecord(word, "words");
-    let wordSyncManager = new WordSyncManager(ConfigService);
-    wordSyncManager.syncWordToEudic(text, sentence);
-    wordSyncManager.syncWordToAnki(text, sentence, bookName, chapter, dictText);
-    wordSyncManager.syncWordToMaiMemo(text);
-  };
-
-  const handleDictionaryStream = async (
-    text: string,
-    isFullAnalysis: boolean
-  ) => {
-    try {
-      aiTextAccumulator.current = "";
-      updateState({ aiAnswer: "", isAiWaiting: true, isAiStreaming: true });
-      startUpdateInterval();
-      let res = await getDictionaryStream(
-        text,
-        "auto",
-        getFullTranslationTarget(),
-        originalSentence,
-        isFullAnalysis,
-        (result) => {
-          if (result && result.text) {
-            if (!aiTextAccumulator.current) {
-              updateState({ isAiWaiting: false });
-            }
-            aiTextAccumulator.current += result.text;
-          }
-        }
-      );
-      stopUpdateInterval();
-      aiTextAccumulator.current = "";
-      if (res && res.done) {
-        updateState({ isAiWaiting: false, isAiStreaming: false });
-      }
-    } catch (error) {
-      stopUpdateInterval();
-      aiTextAccumulator.current = "";
-      updateState({ isAiWaiting: false, isAiStreaming: false });
-      console.error(error);
-    }
+    syncWordToEudic(text, sentence);
+    syncWordToAnki(text, sentence, bookName, chapter, dictText);
+    syncWordToMaiMemo(text);
   };
 
   const handleDict = async (text: string): Promise<string> => {
     let dictText = "";
-    let isFullAnalysis = true;
     try {
       if (
         ConfigService.getReaderConfig("dictService") === "custom-ai-dict-plugin"
@@ -287,20 +245,6 @@ const PopupDict = (props: PopupDictProps) => {
         if (!dictId) return "";
         dictText = await DictUtil.lookupWord(dictId, text);
       } else if (
-        isAuthed &&
-        ConfigService.getReaderConfig("isDisableAI") !== "yes" &&
-        ConfigService.getReaderConfig("dictService") ===
-          "official-ai-dict-plugin"
-      ) {
-        dictText = await getDictText(
-          text,
-          ConfigService.getReaderConfig("dictTarget") || "auto",
-          getOfficialDictLang()
-        );
-        if (dictText) {
-          isFullAnalysis = false;
-        }
-      } else if (
         ConfigService.getReaderConfig("dictService") &&
         ConfigService.getReaderConfig("dictService") !==
           "official-ai-dict-plugin"
@@ -337,14 +281,6 @@ const PopupDict = (props: PopupDictProps) => {
         return "";
       } else {
         updateState({ dictText: dictText });
-      }
-      if (
-        isAuthed &&
-        ConfigService.getReaderConfig("isDisableAI") !== "yes" &&
-        ConfigService.getReaderConfig("dictService") ===
-          "official-ai-dict-plugin"
-      ) {
-        handleDictionaryStream(text, isFullAnalysis);
       }
       return dictText;
     } catch (error) {
@@ -386,12 +322,6 @@ const PopupDict = (props: PopupDictProps) => {
         updateState({ dictService: pluginList[0].key });
         ConfigService.setReaderConfig("dictService", pluginList[0].key);
         await new Promise((resolve) => setTimeout(resolve, 100));
-      } else if (isAuthed) {
-        updateState({
-          dictService: "official-ai-dict-plugin",
-          isAddNew: false,
-        });
-        ConfigService.setReaderConfig("dictService", "official-ai-dict-plugin");
       } else {
         updateState({ isAddNew: true });
         return;
@@ -491,10 +421,6 @@ const PopupDict = (props: PopupDictProps) => {
   }, [state.dictText]);
 
   const handleChangeDictService = (dictService: string) => {
-    if (dictService === "official-ai-dict-plugin" && !isAuthed) {
-      toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
-      return;
-    }
     updateState({
       dictService: dictService,
       isAddNew: false,
@@ -565,12 +491,6 @@ const PopupDict = (props: PopupDictProps) => {
                       className="add-dialog-shelf-list-option"
                     >
                       {t(item.displayName)}
-                      {item.key === "official-ai-dict-plugin" && (
-                        <span style={{ fontSize: "13px", color: "#f16464" }}>
-                          {" "}
-                          (Pro)
-                        </span>
-                      )}
                     </option>
                     {item.key === lastLocalDictKey &&
                       localDictPlugins.length >= 2 && (

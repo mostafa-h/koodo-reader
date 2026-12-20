@@ -1,252 +1,64 @@
-import { useTranslation } from "react-i18next";
-import { useState } from "react";
-import { Trans } from "react-i18next";
-import toast from "react-hot-toast";
-import { ConfigService } from "../../../utils/core";
-import packageJson from "../../../../package.json";
-
-import {
-  getWebAppUrl,
-  getWebsiteLang,
-  getWebsiteUrl,
-  openExternalUrl,
-} from "../../../utils/common";
-import copyTextToClipboard from "copy-text-to-clipboard";
+import { Trans, useTranslation } from "react-i18next";
 import { isElectron } from "react-device-detect";
-import { checkDeveloperUpdate } from "../../../utils/request/common";
+import packageJson from "../../../../package.json";
+import { openExternalUrl } from "../../../utils/common";
 
 declare var window: any;
 
+const SOURCE_URL = "https://github.com/mostafa-h/koodo-reader";
+const UPSTREAM_URL = "https://github.com/koodo-reader/koodo-reader";
+
+const LinkRow = ({ label, url }: { label: string; url: string }) => {
+  const { t } = useTranslation();
+  return (
+  <div className="setting-dialog-new-title">
+    {t(label)}
+    <span className="change-location-button" onClick={() => openExternalUrl(url)}>
+      <Trans>Visit</Trans>
+    </span>
+  </div>
+  );
+};
+
 const AboutSetting = () => {
   const { t } = useTranslation();
-  const [updateChannel, setUpdateChannel] = useState(
-    ConfigService.getReaderConfig("updateChannel")
-  );
-
   return (
     <>
       <div className="setting-dialog-new-title">
         <Trans>Current version</Trans>
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <span>{packageJson.version}</span>
+        <span>{packageJson.version}</span>
+      </div>
+      <p className="setting-option-subtitle">
+        {t(
+          "ebuck readeer is based on Koodo Reader and, like it, is free software under the GNU AGPL 3.0 licence."
+        )}
+      </p>
+      <LinkRow label="Source code" url={SOURCE_URL} />
+      <LinkRow label="Koodo Reader (original project)" url={UPSTREAM_URL} />
+      <LinkRow label="Licence" url={SOURCE_URL + "/blob/main/LICENSE"} />
 
-          {isElectron && !window.electronAPI?.runtime?.windowsStore && (
-            <span
-              className="change-location-button"
-              style={{ marginLeft: "10px", cursor: "pointer" }}
-              onClick={async () => {
-                toast.loading(t("Checking for update") + "...", {
-                  id: "checking_update",
-                });
-                let res = await checkDeveloperUpdate();
-                const newVersion = res.version;
-                if (newVersion === packageJson.version) {
-                  toast.success(t("You are using the latest version"), {
-                    id: "checking_update",
-                  });
-                } else {
-                  toast.success(
-                    t("A new version is available") + ": " + newVersion,
-                    {
-                      id: "checking_update",
-                    }
-                  );
-                  setTimeout(() => {
-                    openExternalUrl(
-                      getWebsiteUrl() +
-                        getWebsiteLang() +
-                        "/download" +
-                        "?version=developer"
-                    );
-                  }, 1000);
-                }
-              }}
-            >
-              <Trans>Check for update</Trans>
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="setting-dialog-new-title">
-        <Trans>Changelog</Trans>
-
-        <span
-          className="change-location-button"
-          onClick={() => {
-            openExternalUrl(getWebsiteUrl() + getWebsiteLang() + "/changelog");
-          }}
-        >
-          <Trans>Visit</Trans>
-        </span>
-      </div>
-      <div className="setting-dialog-new-title">
-        <Trans>Select update channel</Trans>
-        <select
-          name=""
-          className="lang-setting-dropdown"
-          value={updateChannel}
-          onChange={(event) => {
-            ConfigService.setReaderConfig("updateChannel", event.target.value);
-            setUpdateChannel(event.target.value);
-            toast.success(t("Change successful"));
-          }}
-        >
-          {[
-            { value: "", label: "Please select" },
-            { value: "dev", label: "Developer version" },
-            { value: "stable", label: "Stable version" },
-          ].map((item) => (
-            <option
-              value={item.value}
-              key={item.value}
-              className="lang-setting-option"
-            >
-              {t(item.label)}
-            </option>
-          ))}
-        </select>
-      </div>
       {isElectron && (
         <div className="setting-dialog-new-title">
           <Trans>Get debug logs</Trans>
           <span
             className="change-location-button"
-            onClick={async () => {
-              const ipcRenderer = window.electronAPI;
-              ipcRenderer.invoke("get-debug-logs", "ping");
-            }}
+            onClick={() => window.electronAPI.invoke("get-debug-logs", "ping")}
           >
             <Trans>Locate</Trans>
           </span>
         </div>
       )}
-
       {isElectron && (
         <div className="setting-dialog-new-title">
           <Trans>Open console</Trans>
           <span
             className="change-location-button"
-            onClick={async () => {
-              window.electronAPI.invoke("open-console", "ping");
-            }}
+            onClick={() => window.electronAPI.invoke("open-console", "ping")}
           >
             <Trans>View</Trans>
           </span>
         </div>
       )}
-      <div className="setting-dialog-new-title">
-        <Trans>Document</Trans>
-
-        <span
-          className="change-location-button"
-          onClick={async () => {
-            openExternalUrl(getWebsiteUrl() + getWebsiteLang() + "/document");
-          }}
-        >
-          <Trans>Visit</Trans>
-        </span>
-      </div>
-      <div className="setting-dialog-new-title">
-        <Trans>FAQ</Trans>
-
-        <span
-          className="change-location-button"
-          onClick={async () => {
-            openExternalUrl(getWebsiteUrl() + getWebsiteLang() + "/faq");
-          }}
-        >
-          <Trans>Visit</Trans>
-        </span>
-      </div>
-      <div className="setting-dialog-new-title">
-        <Trans>Support</Trans>
-
-        <span
-          className="change-location-button"
-          onClick={async () => {
-            openExternalUrl(getWebsiteUrl() + getWebsiteLang() + "/support");
-          }}
-        >
-          <Trans>Visit</Trans>
-        </span>
-      </div>
-      <div className="setting-dialog-new-title">
-        <Trans>Shortcuts</Trans>
-
-        <span
-          className="change-location-button"
-          onClick={async () => {
-            openExternalUrl(
-              getWebsiteUrl() + getWebsiteLang() + "/use-shortcut"
-            );
-          }}
-        >
-          <Trans>Visit</Trans>
-        </span>
-      </div>
-      <div className="setting-dialog-new-title">
-        <Trans>Web version</Trans>
-
-        <span
-          className="change-location-button"
-          onClick={() => {
-            openExternalUrl(getWebAppUrl());
-          }}
-        >
-          <Trans>Visit</Trans>
-        </span>
-      </div>
-      <div className="setting-dialog-new-title">
-        <Trans>Our website</Trans>
-
-        <span
-          className="change-location-button"
-          onClick={() => {
-            openExternalUrl(getWebsiteUrl());
-          }}
-        >
-          <Trans>Visit</Trans>
-        </span>
-      </div>
-      <div className="setting-dialog-new-title">
-        <Trans>Send email</Trans>
-
-        <span
-          className="change-location-button"
-          onClick={() => {
-            copyTextToClipboard("feedback@koodoreader.com");
-            toast.success(t("Email copied to clipboard"));
-          }}
-        >
-          <Trans>Copy</Trans>
-        </span>
-      </div>
-      <div className="setting-dialog-new-title">
-        <Trans>Translation</Trans>
-
-        <span
-          className="change-location-button"
-          onClick={() => {
-            openExternalUrl(
-              "https://github.com/koodo-reader/koodo-reader#translation"
-            );
-          }}
-        >
-          <Trans>Visit</Trans>
-        </span>
-      </div>
-      <div className="setting-dialog-new-title">
-        <Trans>GitHub repository</Trans>
-
-        <span
-          className="change-location-button"
-          onClick={() => {
-            openExternalUrl("https://github.com/koodo-reader/koodo-reader");
-          }}
-        >
-          <Trans>Visit</Trans>
-        </span>
-      </div>
     </>
   );
 };

@@ -5,7 +5,6 @@ import "./header.css";
 import SearchBox from "../../components/searchBox";
 import ImportLocal from "../../components/importLocal";
 import { ConfigService, CollectionUtil } from "../../utils/core";
-import UpdateInfo from "../../components/dialogs/updateDialog";
 import { generateSnapshot } from "../../utils/file/backup";
 import { isElectron } from "react-device-detect";
 import { upgradeConfig, upgradeStorage } from "../../utils/file/common";
@@ -17,11 +16,13 @@ import {
   scanFolderForNewBooks,
   AUTO_IMPORT_FOLDERS_KEY,
 } from "../../utils/common";
-import SupportDialog from "../../components/dialogs/supportDialog";
 import { LocalFileManager } from "../../utils/file/localFile";
 import { useAppStore } from "../../store/useAppStore";
 import { autoSync, syncNow } from "../../utils/sync/appSync";
 import { isSyncConfigured, getSyncSettings } from "../../utils/sync/syncConfig";
+import { syncKOReaderProgress } from "../../utils/sync/koreader";
+import TokenService from "../../utils/storage/tokenService";
+import { getBookPartialMd5 } from "../../utils/common";
 
 export interface HeaderProps {
   handleDrag: (isDrag: boolean) => void;
@@ -55,19 +56,67 @@ const Header = (props: HeaderProps) => {
     null
   );
 
+  const isKOReaderSyncOn = () =>
+    ConfigService.getReaderConfig("isEnableKoReaderSync") === "yes";
+
+  /** Reading progress with a KOReader sync server (set up in Data settings). */
+  const handleKOReaderSync = async (quiet = false) => {
+    if (!isKOReaderSyncOn()) return;
+    if (!quiet) {
+      toast.loading(t("Start syncing") + " (KOReader)", {
+        id: "koreader-sync",
+        position: "bottom-center",
+      });
+    }
+    try {
+      const summary = await syncKOReaderProgress({
+        books: (await DatabaseService.getAllRecords("books")) || [],
+        documentId: getBookPartialMd5,
+        deviceId: (await TokenService.getFingerprint()) || "koodo-reader",
+      });
+      if (summary.pulledBooks > 0 || summary.pushedBooks > 0) {
+        handleFetchBooks();
+      }
+      if (!quiet) {
+        toast.success(t("Synchronisation successful") + " (KOReader)", {
+          id: "koreader-sync",
+          position: "bottom-center",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      if (!quiet) {
+        toast.error(
+          t("Sync failed") +
+            " (KOReader): " +
+            (error instanceof Error ? t(error.message) : String(error)),
+          { id: "koreader-sync", position: "bottom-center", duration: 6000 }
+        );
+      }
+    }
+  };
+
   /** Background sync with the spinning icon; errors stay quiet. */
   const runAutoSync = async () => {
     const settings = getSyncSettings();
-    if (!isSyncConfigured(settings) || !settings.autoSync) return;
+    const isWebdavAuto = isSyncConfigured(settings) && settings.autoSync;
+    if (!isWebdavAuto && !isKOReaderSyncOn()) return;
     setIsSync(true);
     try {
-      await autoSync();
+      if (isWebdavAuto) await autoSync();
+      await handleKOReaderSync(true);
     } finally {
       setIsSync(false);
     }
   };
 
   const handleSyncClick = async () => {
+    if (!isSyncConfigured() && isKOReaderSyncOn()) {
+      setIsSync(true);
+      await handleKOReaderSync();
+      setIsSync(false);
+      return;
+    }
     if (!isSyncConfigured()) {
       toast(t("Set up sync first"));
       handleSetting(true);
@@ -91,6 +140,7 @@ const Header = (props: HeaderProps) => {
     } finally {
       setIsSync(false);
     }
+    await handleKOReaderSync();
   };
 
   const autoScanFoldersOnStart = async () => {
@@ -359,8 +409,6 @@ const Header = (props: HeaderProps) => {
           handleDrag: props.handleDrag,
         } as any)}
       />
-      <SupportDialog />
-      <UpdateInfo />
     </div>
   );
 };

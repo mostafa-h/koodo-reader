@@ -26,7 +26,6 @@ import {
 } from "../../utils/common";
 import DatabaseService from "../../utils/storage/databaseService";
 import { BookHelper } from "../../assets/lib/kookit.min";
-import { analyzeBookTitle } from "../../utils/request/reader";
 import { convertCajToPdf, isCajFormat } from "../../utils/file/cajUtil";
 import {
   buildImportRecords,
@@ -90,15 +89,12 @@ const getComicImageExt = (name: string) => {
 
 const ImportLocal = (props: ImportLocalProps) => {
   const books = useAppStore((s) => s.manager.books);
-  const cloudSyncFunc = useAppStore((s) => s.book.cloudSyncFunc);
   const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
   const deletedBooks = useAppStore((s) => s.manager.deletedBooks);
   const mode = useAppStore((s) => s.sidebar.mode);
   const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
-  const isAuthed = useAppStore((s) => s.manager.isAuthed);
   const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleReadingBook = useAppStore((s) => s.handleReadingBook);
-  const handleImportDialog = useAppStore((s) => s.handleImportDialog);
   const handleAutoImportDialog = useAppStore((s) => s.handleAutoImportDialog);
   const handleImportBookFunc = useAppStore((s) => s.handleImportBookFunc);
   const { t } = useTranslation();
@@ -284,17 +280,6 @@ const ImportLocal = (props: ImportLocalProps) => {
       if (stateRef.current.isOpenFile) {
         if (isPreventAdd) {
           //ignore
-        } else if (
-          isAuthed &&
-          ConfigService.getItem("defaultSyncOption")
-        ) {
-          await BookUtil.addBook(
-            book.key,
-            book.format.toLowerCase(),
-            buffer,
-            sourcePath
-          );
-          await CoverUtil.addCover(book);
         } else if (isImportPath) {
           await CoverUtil.addCover(book);
           //ignore
@@ -314,10 +299,7 @@ const ImportLocal = (props: ImportLocalProps) => {
           return resolve();
         }
       } else {
-        if (
-          !isImportPath ||
-          (isAuthed && ConfigService.getItem("defaultSyncOption"))
-        ) {
+        if (!isImportPath) {
           await BookUtil.addBook(
             book.key,
             book.format.toLowerCase(),
@@ -378,25 +360,6 @@ const ImportLocal = (props: ImportLocalProps) => {
           return resolve();
         });
     });
-  };
-
-  const analyzeBookMetadata = async (book: BookModel, bookName: string) => {
-    if (
-      ConfigService.getReaderConfig("isAIAnalyzeTitle") !== "yes" ||
-      !isAuthed ||
-      book.name !== bookName
-    ) {
-      return;
-    }
-    try {
-      const response = await analyzeBookTitle(book.name);
-      if (response && response.code === 200 && response.data?.name) {
-        book.name = response.data.name;
-        book.author = response.data.author || book.author;
-      }
-    } catch (error) {
-      console.error(error, bookName);
-    }
   };
 
   const getMd5WithBrowser = async (file: File) => {
@@ -623,7 +586,6 @@ const ImportLocal = (props: ImportLocalProps) => {
         sourcePath,
         ""
       );
-      await analyzeBookMetadata(book, bookName);
       await handleAddBook(book, new ArrayBuffer(0), sourcePath);
       return resolve();
     } catch (error) {
@@ -871,7 +833,6 @@ const ImportLocal = (props: ImportLocalProps) => {
       });
       return null;
     }
-    await analyzeBookMetadata(result as BookModel, bookName);
     await handleAddBook(
       result as BookModel,
       file_content as ArrayBuffer,
@@ -1097,14 +1058,6 @@ const ImportLocal = (props: ImportLocalProps) => {
     }));
   };
 
-  // Add method to handle cloud import
-  const handleCloudImport = async (e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent triggering the Dropzone
-    setState({ isMoreOptionsVisible: false });
-
-    handleImportDialog(true);
-  };
-
   // Handle OPDS import
   const handleOPDSImport = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent triggering the Dropzone
@@ -1231,12 +1184,6 @@ const ImportLocal = (props: ImportLocalProps) => {
             }
             await getMd5WithBrowser(item);
           }
-          if (
-            ConfigService.getReaderConfig("isDisableAutoSync") !== "yes" &&
-            ConfigService.getItem("defaultSyncOption")
-          ) {
-            await cloudSyncFunc();
-          }
         }}
         accept={supportedFormatsAccept}
         multiple={true}
@@ -1356,14 +1303,6 @@ const ImportLocal = (props: ImportLocalProps) => {
                           setState({
                             isMoreOptionsVisible: false,
                           });
-                          if (
-                            ConfigService.getReaderConfig(
-                              "isDisableAutoSync"
-                            ) !== "yes" &&
-                            ConfigService.getItem("defaultSyncOption")
-                          ) {
-                            await cloudSyncFunc();
-                          }
                         }
                       }}
                     >
@@ -1403,25 +1342,9 @@ const ImportLocal = (props: ImportLocalProps) => {
                               await getMd5WithBrowser(item);
                             }
                             toggleMoreOptions();
-                            if (
-                              ConfigService.getReaderConfig(
-                                "isDisableAutoSync"
-                              ) !== "yes" &&
-                              ConfigService.getItem("defaultSyncOption")
-                            ) {
-                              await cloudSyncFunc();
-                            }
                           }}
                         ></input>
                       )}
-                    </div>
-                    <div
-                      className="more-option-item"
-                      onClick={handleCloudImport}
-                    >
-                      <span className="more-option-text">
-                        <Trans>From cloud storage</Trans>
-                      </span>
                     </div>
                     <div
                       className="more-option-item"
@@ -1498,13 +1421,6 @@ const ImportLocal = (props: ImportLocalProps) => {
                         error
                       );
                     }
-                  }
-                  if (
-                    ConfigService.getReaderConfig("isDisableAutoSync") !==
-                      "yes" &&
-                    ConfigService.getItem("defaultSyncOption")
-                  ) {
-                    await cloudSyncFunc();
                   }
                 }}
               ></div>

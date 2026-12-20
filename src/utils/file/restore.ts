@@ -1,5 +1,5 @@
 import { generateSyncRecord, getStorageLocation } from "../common";
-import { getCloudConfig, upgradeConfig, upgradeStorage } from "./common";
+import { upgradeConfig, upgradeStorage } from "./common";
 import localforage from "localforage";
 import SqlUtil from "./sqlUtil";
 import DatabaseService from "../storage/databaseService";
@@ -234,10 +234,11 @@ export const restoreFromBrowser = async (): Promise<
   });
 };
 
+/** Restores the library from a backup file the user picks. */
 export const restore = async (
-  service: string
+  _service = "local"
 ): Promise<"success" | "failed" | "cancel"> => {
-  if (service === "local" && !isElectron) {
+  if (!isElectron) {
     let restoreRes = await restoreFromBrowser();
     if (restoreRes !== "cancel") {
       await generateSyncRecord();
@@ -245,42 +246,16 @@ export const restore = async (
     return restoreRes;
   }
   const ipcRenderer = window.electronAPI;
-  if (service === "local") {
-    let filePath = await ipcRenderer.invoke("select-zip-file", "ping");
-    if (!filePath) return "cancel";
-    toast.loading(i18n.t("Restoring..."), {
-      id: "backup",
-    });
-    // 让 UI 有时间渲染 toast
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    let restoreRes = await restoreFromfilePath(filePath);
-    await generateSyncRecord();
-    return restoreRes ? "success" : "failed";
-  } else {
-    toast.loading(i18n.t("Restoring..."), {
-      id: "backup",
-    });
-    let tokenConfig = await getCloudConfig(service);
-    let result = await ipcRenderer.invoke("cloud-download", {
-      ...tokenConfig,
-      fileName: "data.zip",
-      service: service,
-      type: "backup",
-      storagePath: getStorageLocation(),
-    });
-    if (!result) {
-      console.error("no backup file");
-      return "failed";
-    }
-    const path = window.electronAPI.path;
-    let filePath = path.join(getStorageLocation(), "backup", "data.zip");
-
-    // 让 UI 有时间渲染 toast
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    let restoreRes = await restoreFromfilePath(filePath);
-    await generateSyncRecord();
-    return restoreRes ? "success" : "failed";
-  }
+  let filePath = await ipcRenderer.invoke("select-zip-file", "ping");
+  if (!filePath) return "cancel";
+  toast.loading(i18n.t("Restoring..."), {
+    id: "backup",
+  });
+  // 让 UI 有时间渲染 toast
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  let restoreRes = await restoreFromfilePath(filePath);
+  await generateSyncRecord();
+  return restoreRes ? "success" : "failed";
 };
 export const restoreFromSnapshot = async (fileName: string) => {
   try {

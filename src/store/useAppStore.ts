@@ -6,15 +6,8 @@ import BookmarkModel from "../models/Bookmark";
 import HtmlBookModel from "../models/HtmlBook";
 import Note from "../models/Note";
 import Bookmark from "../models/Bookmark";
-import { ConfigService, HighlightUtil, CollectionUtil, AppConfig } from "../utils/core";
+import { ConfigService, HighlightUtil, CollectionUtil } from "../utils/core";
 import DatabaseService from "../utils/storage/databaseService";
-import {
-  fetchUserInfo,
-  getUserRequest,
-  resetUserRequest,
-} from "../utils/request/user";
-import { resetReaderRequest } from "../utils/request/reader";
-import { resetThirdpartyRequest } from "../utils/request/thirdparty";
 import { officialDictList, officialTranList } from "../constants/settingList";
 import BookUtil from "../utils/file/bookUtil";
 import ConfigUtil from "../utils/file/configUtil";
@@ -23,7 +16,6 @@ import TokenService from "../utils/storage/tokenService";
 import { resolveStoredPlugin } from "../utils/plugins/records";
 import { NATURAL_VOICE_SAPI_ADAPTER_PLUGIN_KEY } from "../utils/plugins/catalog";
 import type { PluginConfig, PluginVoice } from "../utils/plugins/types";
-import { handleExitApp } from "../utils/request/common";
 import { HighlightValue } from "../utils/common";
 import { getCollectionPercentageNumber } from "../utils/reader/bookConfigCache";
 import toast from "react-hot-toast";
@@ -578,58 +570,10 @@ export const useAppStore = create<AppState>()((set, get) => {
         deletedBookKeys.map((key) => ({ key })) as BookModel[]
       );
     },
+    // Koodo accounts are gone; kept so old callers get "no user".
     handleFetchUserInfo: async () => {
-      let response = await fetchUserInfo();
-      let userInfo: any = null;
-      if (response.code === 200) {
-        userInfo = response.data;
-        ConfigService.setReaderConfig(
-          "isEnableKoodoSync",
-          userInfo.is_enable_koodo_sync || "no"
-        );
-        if (
-          userInfo.is_enable_koodo_sync === "yes" &&
-          userInfo.default_sync_option &&
-          userInfo.default_sync_token
-        ) {
-          if (
-            ConfigService.getItem("defaultSyncOption") ===
-            userInfo.default_sync_option
-          ) {
-            let encryptedToken = await TokenService.getToken(
-              userInfo.default_sync_option + "_token"
-            );
-            if (encryptedToken !== userInfo.default_sync_token) {
-              await TokenService.setToken(
-                userInfo.default_sync_option + "_token",
-                userInfo.default_sync_token
-              );
-            }
-          }
-        }
-      }
-      if (
-        userInfo &&
-        userInfo.valid_until < parseInt(new Date().getTime() / 1000 + "")
-      ) {
-        get().handleShowSupport(true);
-      }
-      if (userInfo && userInfo.valid_until && userInfo.token_valid_until) {
-        if (
-          userInfo.valid_until > 0 &&
-          userInfo.token_valid_until > 0 &&
-          userInfo.valid_until > userInfo.token_valid_until
-        ) {
-          let userRequest = await getUserRequest();
-          await userRequest.refreshUserToken();
-          resetReaderRequest();
-          resetUserRequest();
-          resetThirdpartyRequest();
-        }
-      }
-
-      get().handleUserInfo(userInfo);
-      return userInfo;
+      get().handleUserInfo(null);
+      return null;
     },
     handleFetchPlugins: async () => {
       DatabaseService.getAllRecords("plugins").then(async (pluginList) => {
@@ -754,93 +698,6 @@ export const useAppStore = create<AppState>()((set, get) => {
               );
               pluginList.push(assistPlugin);
             }
-          }
-          if (ConfigService.getReaderConfig("isDisableAI") !== "yes") {
-            let dictPlugin = new PluginModel(
-              "official-ai-dict-plugin",
-              "dictionary",
-              "Official Dictionary",
-              "dict",
-              "1.0.0",
-              "",
-              {},
-              officialDictList,
-              [],
-              "",
-              ""
-            );
-            pluginList.push(dictPlugin);
-            let transPlugin = new PluginModel(
-              "official-ai-trans-plugin",
-              "translation",
-              "Official Translation",
-              "translation",
-              "1.0.0",
-              "",
-              {},
-              officialTranList,
-              [],
-              "",
-              ""
-            );
-            pluginList.push(transPlugin);
-            let sumPlugin = new PluginModel(
-              "official-ai-assistant-plugin",
-              "assistant",
-              "Official Assistant",
-              "assistant",
-              "1.0.0",
-              "",
-              {},
-              officialTranList,
-              [],
-              "",
-              ""
-            );
-            pluginList.push(sumPlugin);
-          }
-          const isAuthed = (await TokenService.getToken("is_authed")) === "yes";
-          if (ConfigService.getReaderConfig("isDisableAI") !== "yes") {
-            let sortedVoiceList = [
-              ...AppConfig.OfficialVoiceList.map((item) => {
-                return {
-                  ...item,
-                  provider: "Kokoro",
-                  isLimitedFree:
-                    AppConfig.SelfHostedVoiceList.includes(item.name) &&
-                    isAuthed,
-                };
-              }),
-              ...AppConfig.AzureTTSVoiceList.map((item) => {
-                return {
-                  ...item,
-                  provider: "Azure",
-                  isLimitedFree:
-                    AppConfig.SelfHostedVoiceList.includes(item.name) &&
-                    isAuthed,
-                };
-              }),
-            ];
-            let voicePlugin = new PluginModel(
-              "official-ai-voice-plugin",
-              "voice",
-              "Official Voice",
-              "speaker",
-              "1.0.0",
-              "",
-              {},
-              {},
-              sortedVoiceList.map((item: any) => {
-                return {
-                  ...item,
-                  plugin: "official-ai-voice-plugin",
-                  config: {},
-                };
-              }),
-              "",
-              ""
-            );
-            pluginList.push(voicePlugin);
           }
           get().handlePlugins(pluginList);
           const sapiPlugin = pluginList.find(
@@ -1072,15 +929,7 @@ export const useAppStore = create<AppState>()((set, get) => {
       get().handleDataSourceList(dataSourceList);
     },
     handleFetchLoginOptionList: async () => {
-      let loginOptionList: { email: string; provider: string }[] = [];
-      let userRequest = await getUserRequest();
-      let response = await userRequest.getLoginsV2();
-      if (response.code === 200) {
-        loginOptionList = response.data;
-      } else if (response.code === 401) {
-        handleExitApp();
-      }
-      get().handleLoginOptionList(loginOptionList);
+      get().handleLoginOptionList([]);
     },
     handleFetchDefaultSyncOption: () => {
       let defaultSyncOption = ConfigService.getItem("defaultSyncOption") || "";

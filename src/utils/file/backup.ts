@@ -3,12 +3,10 @@ import { isElectron } from "react-device-detect";
 import { checkMissingBook, getStorageLocation } from "../common";
 import CoverUtil from "./coverUtil";
 import { CommonTool, ConfigService } from "../core";
-import { getCloudConfig } from "./common";
 import DatabaseService from "../storage/databaseService";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
 import ConfigUtil from "./configUtil";
-import SyncService from "../storage/syncService";
 import BackgroundUtil from "./backgroundUtil";
 import FontUtil from "./fontUtil";
 import toast from "react-hot-toast";
@@ -18,78 +16,37 @@ declare var window: any;
 
 export type BackupResult = "success" | "failed" | "cancel";
 
-export const backup = async (service: string): Promise<BackupResult> => {
+/** Saves the whole library to a file the user picks. */
+export const backup = async (_service = "local"): Promise<BackupResult> => {
   await checkMissingBook();
-  let fileName = "data.zip";
-  if (service === "local") {
-    let now = new Date();
-    fileName = `KoodoReader-Backup-${now.getFullYear()}-${
-      now.getMonth() + 1
-    }-${now.getDate()}-${Date.now()}.zip`;
-  }
+  const now = new Date();
+  const fileName = `ebuck-readeer-backup-${now.getFullYear()}-${
+    now.getMonth() + 1
+  }-${now.getDate()}-${Date.now()}.zip`;
   if (isElectron) {
     const ipcRenderer = window.electronAPI;
-    let targetPath = "";
-    if (service === "local") {
-      const backupPath = await ipcRenderer.invoke("select-path");
-      if (!backupPath) {
-        return "cancel";
-      }
-      targetPath = backupPath;
-    } else {
-      const path = window.electronAPI.path;
-      targetPath = path.join(getStorageLocation(), "backup");
+    const targetPath = await ipcRenderer.invoke("select-path");
+    if (!targetPath) {
+      return "cancel";
     }
     toast.loading(i18n.t("Backup...") + " (0%)", {
       id: "backup",
     });
     // 让 UI 有时间渲染 toast
     await new Promise((resolve) => setTimeout(resolve, 100));
-    const backupResult = await backupFromPath(
-      targetPath,
-      fileName,
-      (percent) => {
-        toast.loading(i18n.t("Backup...") + ` (${percent}%)`, {
-          id: "backup",
-        });
-      }
-    );
-    if (!backupResult) {
-      return "failed";
-    }
-    if (service === "local") {
-      return "success";
-    } else {
-      // 打包完成后还需要上传云端，切换提示避免一直停在 “Backup... (100%)”
-      toast.loading(i18n.t("Uploading, please wait"), {
+    const backupResult = await backupFromPath(targetPath, fileName, (percent) => {
+      toast.loading(i18n.t("Backup...") + ` (${percent}%)`, {
         id: "backup",
       });
-      let tokenConfig = await getCloudConfig(service);
-
-      return (await ipcRenderer.invoke("cloud-upload", {
-        ...tokenConfig,
-        fileName: "data.zip",
-        service: service,
-        type: "backup",
-        storagePath: getStorageLocation(),
-      }))
-        ? "success"
-        : "failed";
-    }
-  } else {
-    let blob: Blob | boolean = await backupFromStorage();
-    if (!blob) {
-      return "failed";
-    }
-    if (service === "local") {
-      saveAs(blob as Blob, fileName);
-      return "success";
-    } else {
-      let syncUtil = await SyncService.getSyncUtil();
-      let result = await syncUtil.uploadFile(fileName, "backup", blob as Blob);
-      return result ? "success" : "failed";
-    }
+    });
+    return backupResult ? "success" : "failed";
   }
+  const blob: Blob | boolean = await backupFromStorage();
+  if (!blob) {
+    return "failed";
+  }
+  saveAs(blob as Blob, fileName);
+  return "success";
 };
 export const generateSnapshot = async () => {
   try {

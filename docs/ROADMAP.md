@@ -27,14 +27,21 @@ current sync with a real provider (e.g. Koofr) on phone and PC.
 7. Known limit: if two devices start from the same backup, the shared
    reading-time history is counted twice on the first sync.
 
-## Cleanup left from removing Koodo services
+## Cleanup left from removing Koodo services (done)
 
-- Hide the "Official" translation, dictionary, assistant and voice choices;
-  they need Koodo's paid account. They are used as defaults in the popups
-  and read-aloud panel, so those defaults must change too.
-- Remove the old Koodo cloud-sync, data-source and token code
-  (`SyncService`, `utils/request/thirdparty.ts`, `user.ts`, `reader.ts`,
-  NoteSyncManager / WordSyncManager use).
+- Removed Koodo's paid "Official" translation, dictionary, AI assistant,
+  voices, OCR, book-title recognition, full-book translation and word
+  definitions. Stored choices of them fall back to the free defaults on
+  start (`utils/storage/koodoCleanup.ts`).
+- Removed the old cloud-drive sync, cloud import and cloud backup, the
+  Koodo update checker, the support dialog and the request code behind them.
+- "Get metadata" in Edit book now searches Open Library.
+- Note export (Notion, Yuque, Readwise, IMA, SiYuan, Markdown), word export
+  (Eudic, Anki, MaiMemo) and KOReader progress sync are now open code in
+  `utils/sync/`, checked against the closed originals in
+  `utils/sync/thirdparty.test.ts`.
+- Left: the Electron main process still loads `kookit-extra.min.mjs`.
+  It goes away with Electron, after the Tauri move.
 
 ## Open-core stages
 

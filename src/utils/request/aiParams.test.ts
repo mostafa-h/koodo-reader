@@ -5,9 +5,6 @@ vi.mock("../common", () => ({
   reloadManager: () => {},
 }));
 vi.mock("../storage/tokenService", () => ({ default: {} }));
-vi.mock("./reader", () => ({ resetReaderRequest: () => {} }));
-vi.mock("./user", () => ({ resetUserRequest: () => {} }));
-vi.mock("./thirdparty", () => ({ resetThirdpartyRequest: () => {} }));
 
 import { getAIRequestParams, getDefaultAIRequestParams } from "./common";
 

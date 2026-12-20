@@ -50,7 +50,6 @@ const ReaderTopToolbar = (props: ReaderTopToolbarProps) => {
   const isDockedRight = useAppStore((s) => s.reader.isDockedRight);
   const isNavLocked = useAppStore((s) => s.reader.isNavLocked);
   const isAnnotationOpen = useAppStore((s) => s.reader.isAnnotationOpen);
-  const handleStudyLangDialog = useAppStore((s) => s.handleStudyLangDialog);
   const handleAssistReadDialog = useAppStore((s) => s.handleAssistReadDialog);
   const handleScalePageDialog = useAppStore((s) => s.handleScalePageDialog);
   const handlePdfCropDialog = useAppStore((s) => s.handlePdfCropDialog);
@@ -377,18 +376,6 @@ const ReaderTopToolbar = (props: ReaderTopToolbarProps) => {
         <div className="reader-bar">
           {currentBook && !isReadingRawPDF(currentBook) && (
             <>
-              <div
-                className="reader-setting-icon-container"
-                {...props.handleDialogButtonHover(
-                  handleStudyLangDialog,
-                  ".study-lang-dialog-container"
-                )}
-              >
-                <span
-                  className="icon-trans reader-setting-icon"
-                  style={{ fontSize: 19 }}
-                ></span>
-              </div>
               <div
                 className="reader-setting-icon-container"
                 {...props.handleDialogButtonHover(

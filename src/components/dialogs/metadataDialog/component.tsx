@@ -8,10 +8,9 @@ import {
   MetadataResult,
   BookResultItem,
 } from "./types";
-import { useAppStore } from "../../../store/useAppStore";
 import toast from "react-hot-toast";
 import copy from "copy-text-to-clipboard";
-import { getBookMetadata } from "../../../utils/request/reader";
+import { searchOpenLibrary } from "../../../utils/catalog/openLibrary";
 import { formatDateToDay, sanitizeUnsafeHtml } from "../../../utils/common";
 
 const MetadataDialog = (
@@ -23,9 +22,6 @@ const MetadataDialog = (
     | "handleApplyMetadata"
   >
 ) => {
-  const isAuthed = useAppStore((s) => s.manager.isAuthed);
-  const handleSetting = useAppStore((s) => s.handleSetting);
-  const handleSettingMode = useAppStore((s) => s.handleSettingMode);
   const { t } = useTranslation();
   const [state, setState] = useState<Record<string, any>>({
     searchName: props.currentBookName || "",
@@ -51,11 +47,6 @@ const MetadataDialog = (
       return;
     }
 
-    if (!isAuthed) {
-      toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
-      return;
-    }
-
     updateState({
       isLoading: true,
       error: "",
@@ -64,22 +55,26 @@ const MetadataDialog = (
     });
 
     try {
-      const res = await getBookMetadata(searchName, searchAuthor);
-      if (res && res.code === 200 && res.data) {
-        const data = res.data as BookResultItem[];
-
-        updateState({ results: data, isLoading: false });
-      } else if (res && res.code === 200 && !res.data) {
-        updateState({
-          isLoading: false,
-          error: t("No metadata found"),
-        });
-      } else {
-        updateState({
-          isLoading: false,
-          error: t("Failed to fetch metadata"),
-        });
-      }
+      // Free lookup through Open Library instead of Koodo's paid service.
+      const found = await searchOpenLibrary(
+        [searchName, searchAuthor].filter((part) => part.trim()).join(" ")
+      );
+      const data: BookResultItem[] = found.map((item) => ({
+        key: item.sourceId,
+        name: item.title,
+        author: item.author,
+        publisher: item.publisher,
+        cover: item.cover,
+        isbn: item.isbn,
+        pub_date: item.year,
+        pages: item.pages,
+        categories: item.subjects ? item.subjects.join(", ") : undefined,
+      }));
+      updateState({
+        results: data,
+        isLoading: false,
+        error: data.length ? "" : t("No metadata found"),
+      });
     } catch {
       updateState({
         isLoading: false,
@@ -128,7 +123,6 @@ const MetadataDialog = (
       <div className="metadata-dialog-container edit-dialog-container">
         <div className="metadata-dialog-title">
           <Trans>Get metadata</Trans>
-          <span style={{ fontSize: "13px", color: "#f16464" }}> (Pro)</span>
         </div>
 
         {/* Search inputs */}

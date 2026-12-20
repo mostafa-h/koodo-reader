@@ -14,7 +14,6 @@ import DatabaseService from "../../utils/storage/databaseService";
 import ConvertDialog from "../../components/dialogs/convertDialog";
 import ScalePageDialog from "../../components/dialogs/scalePageDialog";
 import PdfCropDialog from "../../components/dialogs/pdfCropDialog";
-import StudyLangDialog from "../../components/dialogs/studyLangDialog";
 import AssistReadDialog from "../../components/dialogs/assistReadDialog";
 import { isElectron } from "react-device-detect";
 import SettingDialog from "../../components/dialogs/settingDialog";
@@ -26,7 +25,6 @@ import {
   updateDiscordPresence,
   clearDiscordPresence,
 } from "../../utils/reader/discordRPC";
-import SupportDialog from "../../components/dialogs/supportDialog";
 import ReaderTopToolbar from "../../components/readerTopToolbar";
 import {
   READER_DIALOG_CLOSE_EVENT,
@@ -453,17 +451,6 @@ const Reader = () => {
       }
       propsRef.current.handleFetchBooks();
       propsRef.current.handleFetchAuthed();
-      if (
-        key &&
-        ConfigService.getAllListConfig("convertPDFBooks").includes(key) &&
-        ConfigService.getReaderConfig(
-          propsRef.current.currentBook?.description?.indexOf("scanned") > -1
-            ? "scannedOcrEngine"
-            : "textOcrEngine"
-        ) === "official-ai-ocr"
-      ) {
-        await propsRef.current.handleFetchUserInfo();
-      }
       DatabaseService.getRecord(key, "books").then((book: Book | null) => {
         book = book || JSON.parse(ConfigService.getItem("tempBook") || "{}");
         if (!book) return;
@@ -864,9 +851,6 @@ const Reader = () => {
         <KeepMounted open={isPdfCropOpen}>
           <PdfCropDialog />
         </KeepMounted>
-        <KeepMounted open={isStudyLangOpen}>
-          <StudyLangDialog />
-        </KeepMounted>
         <KeepMounted open={isAssistReadOpen}>
           <AssistReadDialog />
         </KeepMounted>
@@ -875,7 +859,6 @@ const Reader = () => {
         </KeepMounted>
       </div>
       {isAnnotationOpen && <AnnotationDialog />}
-      <SupportDialog />
       {isOpenPopupOptionDialog && (
         <>
           <PopupOptionDialog />

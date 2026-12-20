@@ -16,7 +16,6 @@ import {
   formatDateToDay,
   trimSpecialCharacters,
 } from "../../../utils/common";
-import { analyzeBookTitle } from "../../../utils/request/reader";
 
 export interface EditDialogState {
   isCheck: boolean;
@@ -29,20 +28,16 @@ export interface EditDialogState {
   pendingDescription: string;
   pendingPublishedDate: string;
   pendingCover: string;
-  isAnalyzing: boolean;
 }
 
 declare var window: any;
 
 const EditDialog = () => {
   const currentBook = useAppStore((s) => s.book.currentBook);
-  const isAuthed = useAppStore((s) => s.manager.isAuthed);
   const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleEditDialog = useAppStore((s) => s.handleEditDialog);
   const handleActionDialog = useAppStore((s) => s.handleActionDialog);
   const handleRefreshBookCover = useAppStore((s) => s.handleRefreshBookCover);
-  const handleSetting = useAppStore((s) => s.handleSetting);
-  const handleSettingMode = useAppStore((s) => s.handleSettingMode);
   const { t } = useTranslation();
   const [state, setState] = useState<EditDialogState>(() => ({
     isCheck: false,
@@ -55,7 +50,6 @@ const EditDialog = () => {
     pendingDescription: "",
     pendingPublishedDate: "",
     pendingCover: "",
-    isAnalyzing: false,
   }));
 
   const nameRef = useRef<HTMLInputElement>(null);
@@ -179,36 +173,6 @@ const EditDialog = () => {
     }));
   };
 
-  const handleAnalyzeTitle = async () => {
-    if (!isAuthed) {
-      toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
-      return;
-    }
-    if (stateRef.current.isAnalyzing) return;
-    const title = trimSpecialCharacters(
-      nameRef.current?.value || currentBook.name || ""
-    );
-    if (!title) return;
-    setState((prev) => ({ ...prev, isAnalyzing: true }));
-    try {
-      const response = await analyzeBookTitle(title);
-      if (response && response.code === 200 && response.data?.name) {
-        if (nameRef.current) {
-          nameRef.current.value = response.data.name;
-        }
-        if (authorRef.current && response.data.author) {
-          authorRef.current.value = response.data.author;
-        }
-        toast.success(t("Title recognized successfully"));
-      }
-    } catch (error) {
-      console.error(error, title);
-      toast.error(t("Failed to recognize title"));
-    } finally {
-      setState((prev) => ({ ...prev, isAnalyzing: false }));
-    }
-  };
-
   const handleCancel = () => {
     handleEditDialog(false);
   };
@@ -320,15 +284,10 @@ const EditDialog = () => {
             opacity: 0.8,
           }}
           onClick={() => {
-            if (!isAuthed) {
-              toast(t("This needs Koodo's paid online service, which ebuck readeer doesn't use"));
-              return;
-            }
             setState((prev) => ({ ...prev, isMetadataDialogOpen: true }));
           }}
         >
           <Trans>Get metadata</Trans>
-          <span style={{ fontSize: "13px", color: "#f16464" }}> (Pro)</span>
         </div>
       </div>
 
@@ -369,24 +328,6 @@ const EditDialog = () => {
           <div className="edit-dialog-input-row">
             <span className="edit-dialog-label">
               <Trans>Book name</Trans>
-            </span>
-            <span className="edit-dialog-ai-button" onClick={handleAnalyzeTitle}>
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="currentColor"
-                style={{
-                  animation: state.isAnalyzing
-                    ? "edit-dialog-ai-spin 1s linear infinite"
-                    : undefined,
-                }}
-              >
-                <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z" />
-              </svg>
-              <span className="edit-dialog-ai-text">
-                <Trans>Recognize title with AI</Trans>
-              </span>
             </span>
           </div>
           <input className="edit-dialog-input" ref={nameRef} />

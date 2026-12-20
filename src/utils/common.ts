@@ -1,9 +1,7 @@
+import { clearKoodoServiceConfig } from "./storage/koodoCleanup";
 ﻿import Plugin from "../models/Plugin";
 import { isElectron } from "react-device-detect";
 import CryptoJS from "crypto-js";
-import {
-  SyncUtil,
-} from "../assets/lib/kookit-extra-browser.min";
 import { CommonTool, ConfigService, CollectionUtil, AppConfig } from "./core";
 import Book from "../models/Book";
 import BookUtil from "./file/bookUtil";
@@ -11,27 +9,13 @@ import * as Kookit from "../assets/lib/kookit.min";
 import DatabaseService from "./storage/databaseService";
 import toast from "react-hot-toast";
 import i18n from "../i18n";
-import {
-  encryptToken,
-  getCloudSyncToken,
-  refreshThirdToken,
-} from "./request/thirdparty";
-import {
-  getCloudConfig,
-  getCloudToken,
-  removeCloudConfig,
-} from "./file/common";
-import SyncService from "./storage/syncService";
 import localforage from "localforage";
-import { driveList } from "../constants/driveList";
-import { updateUserConfig } from "./request/user";
 import { languageCNMap, languageENMap } from "../constants/ttsList";
 import { BookHelper } from "../assets/lib/kookit.min";
 import {
   getOcrPaddleLangList,
   ocrTesseractLangList,
 } from "../constants/dropdownList";
-import TokenService from "./storage/tokenService";
 import { getBuiltinPluginDefinition } from "./plugins/catalog";
 import DOMPurify, { type Config } from "dompurify";
 declare var window: any;
@@ -1352,86 +1336,6 @@ export const checkBrokenDatabase = async () => {
   }
   return false;
 };
-export const testConnection = async (driveName: string, driveConfig: any) => {
-  toast.loading(i18n.t("Testing connection..."), {
-    id: "testing-connection-id",
-  });
-  if (isElectron) {
-    const ipcRenderer = window.electronAPI;
-    const fs = window.electronAPI.fs;
-    if (!fs.existsSync(getStorageLocation() + "/config")) {
-      fs.mkdirSync(getStorageLocation() + "/config", { recursive: true });
-    }
-    fs.writeFileSync(getStorageLocation() + "/config/test.txt", "Hello world!");
-    let result = await ipcRenderer.invoke("cloud-upload", {
-      ...driveConfig,
-      fileName: "test.txt",
-      service: driveName,
-      type: "config",
-      storagePath: getStorageLocation(),
-      isUseCache: false,
-    });
-    if (fs.existsSync(getStorageLocation() + "/config/test.txt")) {
-      fs.unlinkSync(getStorageLocation() + "/config/test.txt");
-    }
-    if (result) {
-      toast.success(i18n.t("Connection successful"), {
-        id: "testing-connection-id",
-      });
-      await ipcRenderer.invoke("cloud-delete", {
-        ...driveConfig,
-        fileName: "test.txt",
-        service: driveName,
-        type: "config",
-        storagePath: getStorageLocation(),
-        isUseCache: false,
-      });
-    } else {
-      toast.error(i18n.t("Connection failed"), {
-        id: "testing-connection-id",
-      });
-      if (
-        driveName === "webdav" &&
-        driveConfig &&
-        driveConfig?.url &&
-        driveConfig?.url?.includes("jianguoyun.com")
-      ) {
-        toast.error(
-          i18n.t(
-            "Please make sure the KoodoReader folder is created in the root directory of your Jianguoyun account, not in the My Jianguoyun folder."
-          ),
-          {
-            id: "jianguoyun-folder-error",
-            duration: 4000,
-          }
-        );
-      }
-    }
-
-    return result;
-  } else {
-    let syncUtil = new SyncUtil(driveName, driveConfig);
-    // 上传到云端
-    let result = await syncUtil.uploadFile(
-      "test.txt",
-      "config",
-      new Blob(["Hello world!"])
-    );
-    if (!result) {
-      toast.error(i18n.t("Connection failed"), {
-        id: "testing-connection-id",
-      });
-      return false;
-    } else {
-      toast.success(i18n.t("Connection successful"), {
-        id: "testing-connection-id",
-      });
-    }
-
-    // 删除云端文件
-    return await syncUtil.deleteFile("test.txt", "config");
-  }
-};
 export const testCORS = async (url: string) => {
   if (isElectron) return true;
   try {
@@ -1482,183 +1386,6 @@ export const getPdfPassword = (book: Book) => {
   // 匹配形如 protected PDF: #password# 的内容
   const match = book.description.match(/protected PDF: #(.+?)#/);
   return match ? match[1] : "";
-};
-export const showDownloadProgress = (
-  service: string,
-  type: string,
-  bookSize: number,
-  toastId: string = "offline-book"
-) => {
-  if (bookSize === 0) {
-    return setTimeout(() => {
-      console.warn("Book size is 0, skipping download progress.");
-    }, 1000);
-  }
-  let isFirst = true;
-  let timer = setInterval(async () => {
-    let downloadedSize = 0;
-    if (isElectron) {
-      if (type === "cloud") {
-        let tokenConfig = await getCloudConfig(service);
-        let config = {
-          ...tokenConfig,
-          service: service,
-          storagePath: getStorageLocation(),
-        };
-        downloadedSize = await window.electronAPI.invoke(
-          "cloud-progress",
-          config
-        );
-      } else {
-        let tokenConfig = await getCloudConfig(service);
-        downloadedSize = await window.electronAPI.invoke("picker-progress", {
-          ...tokenConfig,
-          baseFolder: "",
-          service: service,
-          currentPath: "",
-          storagePath: getStorageLocation(),
-        });
-      }
-      if (isFirst && downloadedSize > 0) {
-        downloadedSize = 0;
-        isFirst = false;
-      }
-      let progress = downloadedSize / bookSize;
-      toast.loading(
-        i18n.t("Downloading") + " (" + parseInt(progress * 100 + "") + "%)",
-        {
-          id: toastId,
-          position: "bottom-center",
-        }
-      );
-    } else {
-      if (type === "cloud") {
-        let syncUtil = await SyncService.getSyncUtil();
-        downloadedSize = await syncUtil.getDownloadedSize();
-      } else {
-        let pickerUtil = await SyncService.getPickerUtil(service);
-        downloadedSize = await pickerUtil.getDownloadedSize();
-      }
-      if (isFirst && downloadedSize > 0) {
-        downloadedSize = 0;
-        isFirst = false;
-      }
-      let progress = downloadedSize / bookSize;
-      toast.loading(
-        i18n.t("Downloading") + " (" + parseInt(progress * 100 + "") + "%)",
-        {
-          id: toastId,
-          position: "bottom-center",
-        }
-      );
-    }
-  }, 500);
-  return timer;
-};
-export const showTaskProgress = async (
-  _handleSyncStateChange: (isSync: boolean) => void
-) => {
-  let config = {};
-  let timer: any;
-  let service = ConfigService.getItem("defaultSyncOption");
-  if (!service) {
-    toast(
-      i18n.t("Please add data source in the setting-Sync and backup first")
-    );
-    return null;
-  }
-  if (isElectron) {
-    let tokenConfig = await getCloudConfig(service);
-    config = {
-      ...tokenConfig,
-      service: service,
-      storagePath: getStorageLocation(),
-    };
-    await window.electronAPI.invoke("cloud-reset", config);
-  } else {
-    let syncUtil = await SyncService.getSyncUtil();
-    syncUtil.resetCounters();
-  }
-  timer = setInterval(async () => {
-    if (isElectron) {
-      let stats = await window.electronAPI.invoke("cloud-stats", config);
-      if (
-        stats.total > 0 &&
-        ConfigService.getReaderConfig("hideSyncProgress") !== "yes"
-      ) {
-        toast.loading(
-          i18n.t("Start Transferring Data") +
-            " (" +
-            stats.completed +
-            "/" +
-            stats.total +
-            ")" +
-            " (" +
-            i18n.t(
-              driveList.find(
-                (item) =>
-                  item.value === ConfigService.getItem("defaultSyncOption")
-              )?.label || ""
-            ) +
-            ")",
-          {
-            id: "syncing",
-            position: "bottom-center",
-          }
-        );
-      }
-    } else {
-      let syncUtil = await SyncService.getSyncUtil();
-      let stats = await syncUtil.getStats();
-      if (
-        stats.total > 0 &&
-        ConfigService.getReaderConfig("hideSyncProgress") !== "yes"
-      ) {
-        toast.loading(
-          i18n.t("Start Transferring Data") +
-            " (" +
-            stats.completed +
-            "/" +
-            stats.total +
-            ")" +
-            " (" +
-            i18n.t(
-              driveList.find(
-                (item) =>
-                  item.value === ConfigService.getItem("defaultSyncOption")
-              )?.label || ""
-            ) +
-            ")",
-          {
-            id: "syncing",
-            position: "bottom-center",
-          }
-        );
-      }
-    }
-  }, 1000);
-  return timer;
-};
-export const getTaskStats = async () => {
-  let service = ConfigService.getItem("defaultSyncOption");
-  if (!service) {
-    toast(
-      i18n.t("Please add data source in the setting-Sync and backup first")
-    );
-    return {};
-  }
-  if (isElectron) {
-    let tokenConfig = await getCloudConfig(service);
-    let config = {
-      ...tokenConfig,
-      service: service,
-      storagePath: getStorageLocation(),
-    };
-    return await window.electronAPI.invoke("cloud-stats", config);
-  } else {
-    let syncUtil = await SyncService.getSyncUtil();
-    return await syncUtil.getStats();
-  }
 };
 export const compareVersions = (version1: string, version2: string) => {
   // Split strings by '.' and convert segments to numbers
@@ -1712,68 +1439,6 @@ export const clearAllData = async () => {
     ipcRenderer.invoke("clear-all-data", {});
   }
   await localforage.clear();
-};
-export const resetKoodoSync = async () => {
-  let encryptToken = await TokenService.getToken(
-    ConfigService.getItem("defaultSyncOption") + "_token"
-  );
-  await updateUserConfig({
-    is_enable_koodo_sync: "no",
-    default_sync_option: ConfigService.getItem("defaultSyncOption"),
-    default_sync_token: encryptToken || "",
-  });
-  setTimeout(() => {
-    updateUserConfig({
-      is_enable_koodo_sync: "yes",
-      default_sync_option: ConfigService.getItem("defaultSyncOption"),
-      default_sync_token: encryptToken || "",
-    });
-  }, 1000);
-};
-export const handleAutoCloudSync = async () => {
-  let syncRes = await getCloudSyncToken();
-  if (
-    syncRes.code === 200 &&
-    syncRes.data.default_sync_option &&
-    syncRes.data.default_sync_option !== "icloud" &&
-    syncRes.data.default_sync_option !== "folder" &&
-    syncRes.data.default_sync_token
-  ) {
-    let supportedSources = driveList
-      .filter((item) => {
-        if (isElectron) {
-          return item.support.includes("desktop");
-        } else {
-          return item.support.includes("browser");
-        }
-      })
-      .map((item) => item.value);
-    if (!supportedSources.includes(syncRes.data.default_sync_option)) {
-      return false;
-    }
-    if (
-      !isElectron &&
-      (syncRes.data.default_sync_option === "webdav" ||
-        syncRes.data.default_sync_option === "s3compatible")
-    ) {
-      return false;
-    }
-    ConfigService.setItem(
-      "defaultSyncOption",
-      syncRes.data.default_sync_option
-    );
-    ConfigService.setReaderConfig("isEnableKoodoSync", "yes");
-    await TokenService.setToken(
-      syncRes.data.default_sync_option + "_token",
-      syncRes.data.default_sync_token
-    );
-    ConfigService.setListConfig(
-      syncRes.data.default_sync_option,
-      "dataSourceList"
-    );
-    return true;
-  }
-  return false;
 };
 export const detectLocalLanguage = (text: string): string => {
   const chinesePattern = /[\u4e00-\u9fff\u3000-\u303f\uf900-\ufaff]/g;
@@ -2022,164 +1687,6 @@ export const findLastMatchIndex = (a: string[], b: string[]) => {
 
   return lastMatchIndex;
 };
-export const getICloudDrivePath = () => {
-  if (!isElectron) return "";
-  const fs = window.electronAPI.fs;
-  const path = window.electronAPI.path;
-  const os = window.electronAPI.os;
-
-  let iCloudPath = "";
-
-  // 自动检测iCloud Drive路径
-  if (isElectron && window.electronAPI?.runtime?.platform === "darwin") {
-    // macOS
-    const possiblePath = path.join(
-      os.homedir(),
-      "Library",
-      "Mobile Documents",
-      "iCloud~com~koodoreader~expo",
-      "Documents"
-    );
-    if (fs.existsSync(possiblePath)) {
-      iCloudPath = possiblePath;
-    }
-  }
-
-  // 如果自动检测失败，弹窗让用户手动选择
-  if (!iCloudPath || !fs.existsSync(iCloudPath)) {
-    return "";
-  }
-
-  // 验证路径是否有效
-  if (iCloudPath && fs.existsSync(iCloudPath)) {
-    return iCloudPath;
-  }
-  return "";
-};
-export const prepareThirdConfig = async (service: string, config: any) => {
-  if (
-    service === "adrive" ||
-    service === "boxnet" ||
-    service === "dropbox" ||
-    service === "dubox" ||
-    service === "google" ||
-    service === "microsoft" ||
-    service === "microsoft_exp" ||
-    service === "google_exp" ||
-    service === "yandex" ||
-    service === "yiyiwu"
-  ) {
-    if (
-      config.access_token &&
-      config.expires_at > new Date().getTime() + 15 * 60 * 1000
-    ) {
-      return config;
-    }
-
-    // Get access token
-    let refreshToken = config.refresh_token;
-    let res = await refreshThirdToken(service, refreshToken);
-    //网络问题不移除数据源
-    if (res && res.code === 503) {
-      return {};
-    }
-    if (!res.data || !res.data.access_token) {
-      toast.error(
-        i18n.t(
-          "The authentication token for your data source is no longer valid, please reauthorize in the settings"
-        ),
-        {
-          id: "syncing",
-          duration: 6000,
-        }
-      );
-      let targetDrive = service;
-      await TokenService.setToken(targetDrive + "_token", "");
-      SyncService.removeSyncUtil(targetDrive);
-      removeCloudConfig(targetDrive);
-      if (isElectron) {
-        const ipcRenderer = window.electronAPI;
-        await ipcRenderer.invoke("cloud-close", {
-          service: targetDrive,
-        });
-      }
-      ConfigService.deleteListConfig(targetDrive, "dataSourceList");
-      if (targetDrive === ConfigService.getItem("defaultSyncOption")) {
-        ConfigService.removeItem("defaultSyncOption");
-      }
-      reloadManager();
-      return {};
-    }
-    if (
-      service === "adrive" ||
-      service === "boxnet" ||
-      service === "dubox" ||
-      service === "yiyiwu"
-    ) {
-      config.refresh_token = res.data.refresh_token;
-      config.access_token = res.data.access_token;
-      config.expires_at = new Date().getTime() + res.data.expires_in * 1000;
-    } else {
-      config.access_token = res.data.access_token;
-      config.expires_at = new Date().getTime() + res.data.expires_in * 1000;
-    }
-    let response: any = await encryptToken(service, config);
-    if (response.code === 200) {
-      if (
-        ConfigService.getReaderConfig("isEnableKoodoSync") === "yes" &&
-        ConfigService.getItem("defaultSyncOption") === service
-      ) {
-        let syncToken = await TokenService.getToken(service + "_token");
-        await updateUserConfig({
-          is_enable_koodo_sync: "yes",
-          default_sync_option: service,
-          default_sync_token: syncToken || "",
-        });
-      }
-    }
-    SyncService.removeSyncUtil(service);
-    removeCloudConfig(service);
-    if (isElectron) {
-      const ipcRenderer = window.electronAPI;
-      await ipcRenderer.invoke("cloud-close", {
-        service: service,
-      });
-    }
-
-    return config;
-  } else {
-    return config;
-  }
-};
-export const isTokenExpired = async (service: string): Promise<boolean> => {
-  let config = await getCloudToken(service);
-  if (!config) {
-    return false;
-  }
-
-  if (
-    service === "adrive" ||
-    service === "boxnet" ||
-    service === "dropbox" ||
-    service === "dubox" ||
-    service === "google" ||
-    service === "microsoft" ||
-    service === "microsoft_exp" ||
-    service === "google_exp" ||
-    service === "yandex" ||
-    service === "yiyiwu"
-  ) {
-    if (
-      config.access_token &&
-      config.expires_at > new Date().getTime() + 15 * 60 * 1000
-    ) {
-      return false;
-    }
-    return true;
-  } else {
-    return false;
-  }
-};
 export const langToName = (lang: string) => {
   let regionCode = lang.split("-")[1];
   let langCode = lang.split("-")[0];
@@ -2271,7 +1778,9 @@ export function migrateConfig(): void {
     ConfigService.setItem("isUseLocal", isUseLocal);
     ConfigService.setReaderConfig("isUseLocal", "");
   }
+  clearKoodoServiceConfig();
 }
+
 export const BRUSH_COLORS = [
   "#E53131",
   "#F08C00",
@@ -2319,7 +1828,8 @@ export const getDefaultOcrEngine = (currentBook: any) => {
   const engine = ConfigService.getReaderConfig(
     isScanned ? "scannedOcrEngine" : "textOcrEngine"
   );
-  if (engine) return engine;
+  // Koodo's paid OCR is gone; a stored choice of it falls back to the default.
+  if (engine && engine !== "official-ai-ocr") return engine;
   if (isScanned) {
     return "paddle";
   } else {
@@ -2361,19 +1871,6 @@ export const getOcrLangList = (engine: string, plugin?: Plugin) => {
   let list: any[];
   if (engine === "tesseract") {
     list = ocrTesseractLangList;
-  } else if (engine === "official-ai-ocr") {
-    list = [
-      {
-        label: "General",
-        value: "general",
-        lang: "general",
-      },
-      {
-        label: "Accurate",
-        value: "accurate",
-        lang: "accurate",
-      },
-    ];
   } else if (engine === "system-ocr") {
     list = [
       {
@@ -2420,8 +1917,6 @@ export const getDefaultOcrLang = (
         (item) => item.lang === ConfigService.getReaderConfig("lang")
       )?.value || "chi_sim"
     );
-  } else if (engine === "official-ai-ocr") {
-    return "general";
   } else if (engine === "system-ocr") {
     return "auto";
   } else if (engine === "paddle") {

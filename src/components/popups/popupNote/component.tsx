@@ -8,9 +8,7 @@ import NoteTag from "../../noteTag";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
 import { getIframeDoc } from "../../../utils/reader/docUtil";
-import {
-  NoteSyncManager,
-} from "../../../assets/lib/kookit-extra-browser.min";
+import { syncNoteToServices } from "../../../utils/reader/noteUtil";
 import { ConfigService, HighlightUtil } from "../../../utils/core";
 import DatabaseService from "../../../utils/storage/databaseService";
 import ColorOption from "../../colorOption";
@@ -188,13 +186,7 @@ const PopupNote = (props: PopupNoteProps) => {
       handleFetchNotes();
       handleMenuMode("");
       await htmlBook.rendition.createOneNote(newNote, handleNoteClick);
-      let noteSyncManager = new NoteSyncManager(
-        DatabaseService,
-        ConfigService,
-        window.electronAPI?.fs,
-        window.electronAPI?.path
-      );
-      noteSyncManager.syncNote(newNote, bookKey);
+      syncNoteToServices(newNote, bookKey);
     } finally {
       isSavingNoteRef.current = false;
     }

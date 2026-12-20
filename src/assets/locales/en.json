@@ -1501,5 +1501,10 @@
   "Use the same address, username and folder on every device. The password is stored only on this device.": "Use the same address, username and folder on every device. The password is stored only on this device.",
   "Where to get WebDAV storage": "Where to get WebDAV storage",
   "infini-cloud.net — free 20 GB. Turn on Apps Connection in My Page for the address and password.": "infini-cloud.net — free 20 GB. Turn on Apps Connection in My Page for the address and password.",
-  "koofr.eu — free 10 GB. Address: https://app.koofr.net/dav/Koofr, password: an app password from Preferences → Password.": "koofr.eu — free 10 GB. Address: https://app.koofr.net/dav/Koofr, password: an app password from Preferences → Password."
+  "koofr.eu — free 10 GB. Address: https://app.koofr.net/dav/Koofr, password: an app password from Preferences → Password.": "koofr.eu — free 10 GB. Address: https://app.koofr.net/dav/Koofr, password: an app password from Preferences → Password.",
+  "Source code": "Source code",
+  "Koodo Reader (original project)": "Koodo Reader (original project)",
+  "Licence": "Licence",
+  "ebuck readeer is based on Koodo Reader and, like it, is free software under the GNU AGPL 3.0 licence.": "ebuck readeer is based on Koodo Reader and, like it, is free software under the GNU AGPL 3.0 licence.",
+  "Translation failed": "Translation failed"
 }

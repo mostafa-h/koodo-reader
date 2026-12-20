@@ -36,7 +36,6 @@ import {
   getPageWidth,
   getParserRegex,
   getPdfPassword,
-  getServerRegion,
   getTarBuffer,
   getTarEntries,
   getTextRules,
@@ -55,7 +54,6 @@ import { ConfigService, CollectionUtil } from "../../utils/core";
 import * as Kookit from "../../assets/lib/kookit.min";
 import PopupRefer from "../../components/popups/popupRefer";
 import DatabaseService from "../../utils/storage/databaseService";
-import { getOcrResult, getOcrResultV2 } from "../../utils/request/reader";
 import { BookHelper } from "../../assets/lib/kookit.min";
 import { parseWithSystemOCR } from "../../utils/request/common";
 import { isElectron } from "react-device-detect";
@@ -109,7 +107,6 @@ const Viewer = (props: ViewerProps) => {
   const isSettingLocked = useAppStore((s) => s.reader.isSettingLocked);
   const isDockedRight = useAppStore((s) => s.reader.isDockedRight);
   const isOpenMenu = useAppStore((s) => s.viewArea.isOpenMenu);
-  const isAuthed = useAppStore((s) => s.manager.isAuthed);
   const readerMode = useAppStore((s) => s.reader.readerMode);
   const menuMode = useAppStore((s) => s.viewArea.menuMode);
   const scale = useAppStore((s) => s.reader.scale);
@@ -155,7 +152,6 @@ const Viewer = (props: ViewerProps) => {
     isSettingLocked,
     isDockedRight,
     isOpenMenu,
-    isAuthed,
     readerMode,
     menuMode,
     scale,
@@ -353,10 +349,7 @@ const Viewer = (props: ViewerProps) => {
     // 缓存 key 需要区分不同 OCR 插件，而渲染引擎统一用 "plugin-ocr"，两者分开维护
     let ocrCacheEngine = rawOcrEngine;
     let ocrLang = getDefaultOcrLang(rawOcrEngine, propsRef.current.currentBook);
-    const serverRegion =
-      getServerRegion() === "china" && propsRef.current.isAuthed
-        ? "china"
-        : "global";
+    const serverRegion = "global";
     let externalWorker: {
       recognize: (input: string) => Promise<unknown>;
     } = {
@@ -370,9 +363,7 @@ const Viewer = (props: ViewerProps) => {
                 serverRegion,
                 isElectron
               ).recognize
-            : ConfigService.getReaderConfig(ocrLangKey) === "accurate"
-              ? getOcrResultV2
-              : getOcrResult,
+            : parseWithSystemOCR,
     };
 
     const builtinOcr = getBuiltinOcr(rawOcrEngine);
@@ -416,16 +407,12 @@ const Viewer = (props: ViewerProps) => {
           recognize:
             ocrEngine === "system-ocr"
               ? parseWithSystemOCR
-              : ocrEngine === "tesseract" || ocrEngine === "paddle"
-                ? getBuiltinEngineOcrWorker(
-                    ocrEngine,
-                    ocrLang,
-                    serverRegion,
-                    isElectron
-                  ).recognize
-                : ConfigService.getReaderConfig(ocrLangKey) === "accurate"
-                  ? getOcrResultV2
-                  : getOcrResult,
+              : getBuiltinEngineOcrWorker(
+                  ocrEngine,
+                  ocrLang,
+                  serverRegion,
+                  isElectron
+                ).recognize,
         };
       }
     }
@@ -463,12 +450,7 @@ const Viewer = (props: ViewerProps) => {
           propsRef.current.currentBook.format,
           propsRef.current.currentBook.key
         ),
-        fullTranslationMode:
-          ConfigService.getAllListConfig("fullTranslationBooks").includes(
-            propsRef.current.currentBook.key
-          ) && propsRef.current.isAuthed
-            ? ConfigService.getReaderConfig("fullTranslationMode")
-            : "no",
+        fullTranslationMode: "no",
         textOrientation: ConfigService.getReaderConfig("textOrientation"),
         isDarkMode:
           ConfigService.getReaderConfig("backgroundColor") ===

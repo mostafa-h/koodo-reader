@@ -1,11 +1,17 @@
 import Note from "../../models/Note";
 import { isReadingRawPDF } from "../common";
 import DatabaseService from "../storage/databaseService";
-import {
-  NoteSyncManager,
-} from "../../assets/lib/kookit-extra-browser.min";
+import { syncNote } from "../sync/noteSync";
 import { ConfigService } from "../core";
 import { getIframeDoc } from "./docUtil";
+
+/** Sends a new note to the note apps switched on in Data settings. */
+export const syncNoteToServices = (note: Note, bookKey: string) =>
+  syncNote(note, bookKey, {
+    getBook: (key) => DatabaseService.getRecord(key, "books"),
+    fs: window.electronAPI?.fs,
+    path: window.electronAPI?.path,
+  });
 
 export interface DigestParams {
   currentBook: any;
@@ -95,12 +101,6 @@ async function createHighlightRecord(params: DigestParams): Promise<void> {
 
   await DatabaseService.saveRecord(highlight, "notes");
   await htmlBook.rendition.createOneNote(highlight, onNoteClick ?? (() => {}));
-  let noteSyncManager = new NoteSyncManager(
-    DatabaseService,
-    ConfigService,
-    window.electronAPI?.fs,
-    window.electronAPI?.path
-  );
-  noteSyncManager.syncNote(highlight, bookKey);
+  syncNoteToServices(highlight, bookKey);
   onSuccess?.();
 }

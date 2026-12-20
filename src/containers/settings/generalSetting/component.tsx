@@ -27,11 +27,9 @@ export interface SettingInfoState {
   isMinimizeToTray: boolean;
   isUseSystemTitleBar: boolean;
   isOpenInMain: boolean;
-  isDisableUpdate: boolean;
   isExportOriginalName: boolean;
   isDisableAI: boolean;
   isUseOriginalName: boolean;
-  isAIAnalyzeTitle: boolean;
   isPrecacheBook: boolean;
   isUseBuiltIn: boolean;
   isDeleteOriginal: boolean;
@@ -67,12 +65,8 @@ const GeneralSetting = () => {
     isDisableAI: ConfigService.getReaderConfig("isDisableAI") === "yes",
     isUseOriginalName:
       ConfigService.getReaderConfig("isUseOriginalName") === "yes",
-    isAIAnalyzeTitle:
-      ConfigService.getReaderConfig("isAIAnalyzeTitle") === "yes",
     isExportOriginalName:
       ConfigService.getReaderConfig("isExportOriginalName") === "yes",
-    isDisableUpdate:
-      ConfigService.getReaderConfig("isDisableUpdate") === "yes",
     isPrecacheBook: ConfigService.getReaderConfig("isPrecacheBook") === "yes",
     isUseBuiltIn: ConfigService.getReaderConfig("isUseBuiltIn") === "yes",
     isDeleteOriginal:
