@@ -75,6 +75,12 @@ export const ENGINE_FORMATS = [
   "fbz",
   "cbz",
   "pdf",
+  "txt",
+  "md",
+  "html",
+  "htm",
+  "xhtml",
+  "docx",
 ];
 export const isEngineFormat = (extension: string) =>
   ENGINE_FORMATS.includes(extension.toLowerCase());
@@ -82,7 +88,18 @@ export const isEngineFormat = (extension: string) =>
 /** Comics keep the file name as their title, like Koodo did. */
 const COVER_ONLY_FORMATS = ["cbz"];
 /** Koodo's engine stores "reflowable" for these when no layout is given. */
-const REFLOWABLE_DEFAULT = ["epub", "mobi", "azw", "azw3"];
+const REFLOWABLE_DEFAULT = [
+  "epub",
+  "mobi",
+  "azw",
+  "azw3",
+  "txt",
+  "md",
+  "html",
+  "htm",
+  "xhtml",
+  "docx",
+];
 
 /**
  * Flattens foliate-js metadata values to text: strings stay, lists are

@@ -1,5 +1,6 @@
 /**
- * Opens a book file with foliate-js (EPUB, MOBI/AZW/AZW3, FB2/FBZ, CBZ).
+ * Opens a book file with foliate-js (EPUB, MOBI/AZW/AZW3, FB2/FBZ, CBZ),
+ * and TXT, Markdown, HTML and DOCX through ./documentBook.ts.
  *
  * The same steps as foliate-js's own `makeBook` in view.js, without
  * importing view.js, which defines the <foliate-view> element as soon as it
@@ -106,13 +107,18 @@ const secure = (book: FoliateBook) => {
  */
 export const openBook = async (
   data: ArrayBuffer | Blob,
-  fileName: string
+  fileName: string,
+  options: { charset?: string } = {}
 ): Promise<FoliateBook> => {
   const lowerName = fileName.toLowerCase();
   const file = data instanceof Blob ? data : new Blob([data]);
   if (!file.size) throw new UnsupportedBookError("The file is empty");
 
   if (await isZip(file)) {
+    if (lowerName.endsWith(".docx")) {
+      const { openDocx } = await import("./documentBook");
+      return openDocx(await file.arrayBuffer());
+    }
     const loader = await makeZipLoader(file);
     if (lowerName.endsWith(".cbz")) {
       const { makeComicBook } = await import("./foliate/comic-book.js");
@@ -141,5 +147,12 @@ export const openBook = async (
     const { makeFB2 } = await import("./foliate/fb2.js");
     return makeFB2(file);
   }
+  const { openDocument } = await import("./documentBook");
+  const document = openDocument(
+    await file.arrayBuffer(),
+    lowerName,
+    options.charset
+  );
+  if (document) return document;
   throw new UnsupportedBookError("File type not supported");
 };

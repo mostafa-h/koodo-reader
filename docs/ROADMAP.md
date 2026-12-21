@@ -73,7 +73,7 @@ working; kookit stays as the fallback until the last step.
    field, which the old one skipped. The open engine is slower on PDFs
    (about 0.5 s against 0.2 s, mostly loading pdf.js).
    Not covered yet: CBZ in the Electron build keeps its own import path;
-   CBR/CBT/CB7, TXT, DOCX and the other formats still use the old engine.
+   CBR/CBT/CB7 and the formats after step 7 still use the old engine.
 3. **Reader view (done, preview).** Settings → General → "Open books in
    the new reader (preview)" opens EPUB, MOBI/AZW/AZW3, FB2, CBZ and PDF
    in a new reader page (`pages/openReader`, route `/read/:key`). It is off
@@ -185,6 +185,15 @@ working; kookit stays as the fallback until the last step.
 7. **Other formats.** TXT and Markdown (marked), DOCX (mammoth) and HTML
    converted to a simple book; CBR/CB7 with libarchive.js. UMD, CHM, DJVU,
    OFD, XPS and CAJ: drop, or plan separately if anyone needs them.
+   Done: TXT, Markdown, HTML/XHTML and DOCX (`engine/documentBook.ts`).
+   They import with the open engine and open in the new reader when it is
+   on. Text files are decoded by BOM, UTF-8, the stored charset or a
+   chardet guess (GBK and others). Chapters come from headings ("Chapter
+   3", "第三章", Markdown/HTML/Word headings); long chapters are cut into
+   parts. Pages are cleaned: scripts, frames, forms, styles and remote
+   images are removed, so a book never loads anything from the web.
+   Positions saved by the old reader are found by their text, in any
+   chapter. Not done, by choice: CBR/CB7.
 8. **Remove `kookit.min`** and its `serverRegion` setting.
 
 Known risks: PDF speed on phones,

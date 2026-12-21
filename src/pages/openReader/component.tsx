@@ -49,6 +49,7 @@ import {
   type StartLocation,
 } from "../../engine/reader/position";
 import {
+  cleanText,
   findLegacyBlock,
   legacyPositionAt,
   rangeAtStart,
@@ -242,6 +243,32 @@ const goToLegacy = async (
     return;
   }
   if (!start.text) return view.goTo(index);
+  // The text is looked for in the stored chapter first, then in the others,
+  // nearest first: the old reader splits some formats (TXT, Markdown,
+  // HTML, DOCX) into chapters differently. The search gives up after a
+  // moment, so a large book still opens quickly.
+  const wanted = cleanText(start.text);
+  const order = sections
+    .map((_: any, i: number) => i)
+    .sort((a: number, b: number) => Math.abs(a - index) - Math.abs(b - index));
+  const until = Date.now() + 1500;
+  for (const i of order) {
+    if (i !== index && Date.now() > until) break;
+    const doc: Document | undefined = await sections[i]?.createDocument?.();
+    if (!doc?.body) continue;
+    const all = (doc.body.textContent || "")
+      .replace(/(\r\n|\n|\r|\t)/gm, "")
+      .replace(/[=\-_+]/g, "");
+    if (!all.includes(wanted)) continue;
+    const block = findLegacyBlock(
+      doc.body,
+      i === index ? start : { text: start.text }
+    );
+    return block
+      ? view.goTo(view.getCFI(i, rangeAtStart(doc, block)))
+      : view.goTo(i);
+  }
+  // Not found: the old reader's block count in the stored chapter.
   const doc: Document | undefined = await sections[index]?.createDocument?.();
   const block = doc?.body ? findLegacyBlock(doc.body, start) : null;
   if (!doc || !block) return view.goTo(index);
@@ -811,7 +838,9 @@ const OpenReader: React.FC = () => {
               onPageRendered: (index, doc) =>
                 annotationsRef.current?.drawPdfPage(index, doc),
             })
-          : await openBook(data, `${book.name}.${format}`);
+          : await openBook(data, `${book.name}.${format}`, {
+              charset: book.charset,
+            });
       if (foliateBook.rendition?.layout === "pre-paginated") {
         // Single pages unless two pages were chosen.
         foliateBook.rendition = {
