@@ -68,6 +68,14 @@ import {
   segmentAt,
   type Segment,
 } from "../../engine/reader/progressMap";
+import {
+  BUTTONS_IDLE_MS,
+  DISPLAY_KEYS,
+  loadDisplay,
+  storedDisplayValue,
+  WheelPager,
+  type DisplayOptions,
+} from "../../engine/reader/display";
 import TextTools, {
   closeTextTool,
   openTextTool,
@@ -76,7 +84,7 @@ import TextTools, {
 
 declare var window: any;
 
-type Panel = "toc" | "search" | "settings" | null;
+type Panel = "toc" | "search" | "settings" | "goto" | null;
 
 interface SearchHit {
   cfi: string;
@@ -123,6 +131,8 @@ interface Progress {
   page: string;
   /** Page in the whole book, "37 / 912". */
   bookPage: string;
+  bookPageAt: number;
+  bookPageTotal: number;
   /** Minutes left in the chapter, estimated from its length. */
   minutesLeft?: number;
   tocHref: string;
@@ -132,6 +142,15 @@ interface Progress {
 interface TextBox {
   left: number;
   width: number;
+}
+
+/** A contents entry, for the chapter buttons and Go to. */
+interface Chapter {
+  href: string;
+  label: string;
+  depth: number;
+  /** Section (reflowable) or page (fixed layout) it starts in. */
+  index: number;
 }
 
 /** Below this width the contents panel cannot stay open beside the text. */
@@ -281,6 +300,9 @@ const OpenReader: React.FC = () => {
   /** First page of each chapter of a fixed-layout book, by segment. */
   const segmentPagesRef = useRef<number[]>([]);
   const readAloudRef = useRef<ReadAloud | null>(null);
+  const chaptersRef = useRef<Chapter[]>([]);
+  const wheelRef = useRef(new WheelPager());
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading"
@@ -290,7 +312,13 @@ const OpenReader: React.FC = () => {
   const [toc, setToc] = useState<TocItem[]>([]);
   const [isFixedLayout, setFixedLayout] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
-  const [isChromeVisible, setChromeVisible] = useState(true);
+  const [display, setDisplay] = useState<DisplayOptions>(() =>
+    loadDisplay((k) => ConfigService.getReaderConfig(k))
+  );
+  /** The mouse moved or the screen was touched a moment ago. */
+  const [isActive, setActive] = useState(true);
+  const [chapters, setChapters] = useState<Chapter[]>([]);
+  const [gotoPage, setGotoPage] = useState("");
   const [settings, setSettings] = useState(settingsRef.current);
   const [tocTab, setTocTab] = useState<TocTab>("contents");
   const [selection, setSelection] = useState<SelectionMenu | null>(null);
@@ -322,6 +350,8 @@ const OpenReader: React.FC = () => {
     chapter: "",
     page: "",
     bookPage: "",
+    bookPageAt: 0,
+    bookPageTotal: 0,
     tocHref: "",
   });
   const [segments, setSegments] = useState<Segment[]>([]);
@@ -332,6 +362,11 @@ const OpenReader: React.FC = () => {
   );
   const [isWide, setWide] = useState(() => window.innerWidth >= DOCK_MIN_WIDTH);
   const isTocDocked = isTocLocked && isWide && status === "ready";
+  const buttonsOnDemand = display.focus || display.buttons === "auto";
+  const isChromeVisible = !buttonsOnDemand || isActive || !!panel;
+  // With the buttons always shown, a title that would run under them goes
+  // on a second row instead.
+  const isHeadBelow = isHeadCrowded && !buttonsOnDemand;
 
   const savePosition = useCallback(() => {
     if (saveTimerRef.current) {
@@ -469,9 +504,13 @@ const OpenReader: React.FC = () => {
       const fraction = Number.isFinite(detail.fraction) ? detail.fraction : 0;
       let page = "";
       let bookPage = "";
+      let bookPageAt = 0;
+      let bookPageTotal = 0;
       if (view?.isFixedLayout) {
         const at = detail.section?.current ?? 0;
         bookPage = `${at + 1} / ${total}`;
+        bookPageAt = at + 1;
+        bookPageTotal = total;
         // The page within its chapter, when the book has chapters.
         const starts = segmentPagesRef.current;
         if (starts.length > 1) {
@@ -483,8 +522,11 @@ const OpenReader: React.FC = () => {
       } else {
         page = chapterPage(view?.renderer);
         const loc = detail.location;
-        if (loc && Number.isFinite(loc.total) && loc.total > 0)
-          bookPage = `${Math.min(loc.current + 1, loc.total)} / ${loc.total}`;
+        if (loc && Number.isFinite(loc.total) && loc.total > 0) {
+          bookPageAt = Math.min(loc.current + 1, loc.total);
+          bookPageTotal = loc.total;
+          bookPage = `${bookPageAt} / ${bookPageTotal}`;
+        }
       }
       const minutes = detail.time?.section;
       setProgress({
@@ -495,6 +537,8 @@ const OpenReader: React.FC = () => {
         ),
         page,
         bookPage,
+        bookPageAt,
+        bookPageTotal,
         minutesLeft:
           !view?.isFixedLayout && Number.isFinite(minutes)
             ? minutes
@@ -538,8 +582,9 @@ const OpenReader: React.FC = () => {
   );
 
   /**
-   * Taps on the page: left third back, right third forward, middle shows the
-   * bars. Taps come from inside a book page, or from the margins around it.
+   * Clicks on the page open highlights and notes and close open panels;
+   * they never turn the page or hide the buttons. Clicks come from inside a
+   * book page, or from the margins around it.
    */
   const onPageClick = useCallback(
     (event: MouseEvent) => {
@@ -565,65 +610,155 @@ const OpenReader: React.FC = () => {
         return;
       }
       if ((event.target as Element).closest?.("a[href]")) return;
-      const frame =
-        doc === document
-          ? null
-          : (doc.defaultView?.frameElement as HTMLElement | null);
-      const x = (frame?.getBoundingClientRect().left ?? 0) + event.clientX;
-      const third = window.innerWidth / 3;
       if (panel) setPanel(null);
-      else if (x < third) turn("left");
-      else if (x > third * 2) turn("right");
-      else setChromeVisible((visible) => !visible);
     },
-    [editor, openNote, panel, turn]
+    [editor, openNote, panel]
   );
   const onPageClickRef = useRef(onPageClick);
   onPageClickRef.current = onPageClick;
 
-  /** Splits the book into chapters for the progress bar. */
-  const buildSegments = useCallback(async (view: any, toc: TocItem[]) => {
-    const sections: any[] = view.book?.sections ?? [];
-    const bookName = bookRef.current?.name ?? "";
-    const labels = new Map<number, string>();
-    // The first contents entry that points into each section or page.
-    const firstLabel = new Map<number, string>();
-    for (const item of flattenToc(toc)) {
-      const label = chapterLabel(item.label, bookName);
-      if (!label || !item.href) continue;
-      try {
-        const index = (await view.resolveNavigation(item.href))?.index;
-        if (Number.isInteger(index) && !firstLabel.has(index))
-          firstLabel.set(index, label);
-      } catch {
-        // An entry that points nowhere is left out.
-      }
-    }
-    let segs: Segment[];
-    if (view.isFixedLayout) {
-      const starts = [...firstLabel.keys()].sort((a, b) => a - b);
-      segs = pageSegments(starts, sections.length);
-      const pages = segs.map((seg) => Math.round(seg.start * sections.length));
-      segmentPagesRef.current = pages;
-      segs.forEach((seg, i) =>
-        labels.set(seg.index, firstLabel.get(pages[i]) ?? "")
+  /** The mouse wheel or a trackpad swipe turns pages, unless scrolling. */
+  const onWheel = useCallback(
+    (event: WheelEvent) => {
+      const view = viewRef.current;
+      if (!view || event.ctrlKey) return;
+      if (
+        !view.isFixedLayout &&
+        view.renderer?.getAttribute?.("flow") === "scrolled"
+      )
+        return;
+      const direction = wheelRef.current.push(
+        event.deltaX,
+        event.deltaY,
+        event.deltaMode,
+        Date.now()
       );
-    } else {
-      segs = sectionSegments(sections);
-      segmentPagesRef.current = [];
-      let last = "";
-      let next = 0;
-      const ordered = [...firstLabel.entries()].sort((a, b) => a[0] - b[0]);
-      for (const seg of segs) {
-        while (next < ordered.length && ordered[next][0] <= seg.index)
-          last = ordered[next++][1];
-        labels.set(seg.index, last);
-      }
-    }
-    segmentsRef.current = segs;
-    segmentLabelsRef.current = labels;
-    setSegments(segs);
+      if (direction) turn(direction > 0 ? "next" : "prev");
+    },
+    [turn]
+  );
+  const onWheelRef = useRef(onWheel);
+  onWheelRef.current = onWheel;
+
+  /** Shows the buttons for a moment after the mouse moves or a touch. */
+  const poke = useCallback(() => {
+    setActive(true);
+    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = setTimeout(() => setActive(false), BUTTONS_IDLE_MS);
   }, []);
+  const pokeRef = useRef(poke);
+  pokeRef.current = poke;
+
+  /** Goes to the next or previous contents entry (sections if none). */
+  const goChapter = useCallback(async (direction: 1 | -1) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const detail: any = lastDetailRef.current;
+    const list = chaptersRef.current;
+    if (!list.length) {
+      if (view.isFixedLayout) return;
+      await (direction > 0
+        ? view.renderer?.nextSection?.()
+        : view.renderer?.prevSection?.());
+      return;
+    }
+    const index = detail?.section?.current ?? 0;
+    let at = detail?.tocItem?.href
+      ? list.findIndex((c) => c.href === detail.tocItem.href)
+      : -1;
+    if (at < 0)
+      at = list.reduce((found, c, i) => (c.index <= index ? i : found), -1);
+    // Back goes to the start of this chapter first. Entries that open at
+    // the same place are skipped.
+    const candidates =
+      direction > 0
+        ? list.slice(at + 1)
+        : [
+            ...(at >= 0 ? [list[at]] : []),
+            ...list.slice(0, Math.max(0, at)).reverse(),
+          ];
+    const before = detail?.cfi;
+    for (const chapter of candidates.slice(0, 8)) {
+      try {
+        await view.goTo(chapter.href);
+      } catch {
+        continue;
+      }
+      if (lastDetailRef.current?.cfi !== before) return;
+    }
+  }, []);
+
+  const goToPage = async (value: string) => {
+    const view = viewRef.current;
+    const n = parseInt(value, 10);
+    if (!view || !Number.isFinite(n)) return;
+    const total = progress.bookPageTotal;
+    if (!total) return;
+    const page = Math.min(Math.max(n, 1), total);
+    setPanel(null);
+    if (view.isFixedLayout) await view.goTo(page - 1);
+    else await view.goToFraction((page - 1) / total);
+  };
+
+  /** Splits the book into chapters for the progress bar. */
+  const buildSegments = useCallback(
+    async (view: any, toc: TocItem[]) => {
+      const sections: any[] = view.book?.sections ?? [];
+      const bookName = bookRef.current?.name ?? "";
+      const labels = new Map<number, string>();
+      // The first contents entry that points into each section or page.
+      const firstLabel = new Map<number, string>();
+      const list: Chapter[] = [];
+      const seen = new Set<string>();
+      for (const item of flattenToc(toc)) {
+        if (!item.href || seen.has(item.href)) continue;
+        seen.add(item.href);
+        try {
+          const index = (await view.resolveNavigation(item.href))?.index;
+          if (!Number.isInteger(index)) continue;
+          list.push({
+            href: item.href,
+            label: item.label?.trim() || t("Untitled"),
+            depth: item.depth,
+            index,
+          });
+          const label = chapterLabel(item.label, bookName);
+          if (label && !firstLabel.has(index)) firstLabel.set(index, label);
+        } catch {
+          // An entry that points nowhere is left out.
+        }
+      }
+      chaptersRef.current = list;
+      setChapters(list);
+      let segs: Segment[];
+      if (view.isFixedLayout) {
+        const starts = [...firstLabel.keys()].sort((a, b) => a - b);
+        segs = pageSegments(starts, sections.length);
+        const pages = segs.map((seg) =>
+          Math.round(seg.start * sections.length)
+        );
+        segmentPagesRef.current = pages;
+        segs.forEach((seg, i) =>
+          labels.set(seg.index, firstLabel.get(pages[i]) ?? "")
+        );
+      } else {
+        segs = sectionSegments(sections);
+        segmentPagesRef.current = [];
+        let last = "";
+        let next = 0;
+        const ordered = [...firstLabel.entries()].sort((a, b) => a[0] - b[0]);
+        for (const seg of segs) {
+          while (next < ordered.length && ordered[next][0] <= seg.index)
+            last = ordered[next++][1];
+          labels.set(seg.index, last);
+        }
+      }
+      segmentsRef.current = segs;
+      segmentLabelsRef.current = labels;
+      setSegments(segs);
+    },
+    [t]
+  );
 
   /** Builds a foliate-js book and shows it, then goes to `target`. */
   const showBook = useCallback(
@@ -690,6 +825,13 @@ const OpenReader: React.FC = () => {
         const index: number = event.detail.index;
         doc.addEventListener("keydown", onKey);
         doc.addEventListener("click", (e) => onPageClickRef.current(e));
+        doc.addEventListener("wheel", (e) => onWheelRef.current(e), {
+          passive: true,
+        });
+        doc.addEventListener("mousemove", () => pokeRef.current());
+        doc.addEventListener("touchstart", () => pokeRef.current(), {
+          passive: true,
+        });
         doc.addEventListener("selectionchange", () => {
           if (selectionTimerRef.current)
             clearTimeout(selectionTimerRef.current);
@@ -844,13 +986,43 @@ const OpenReader: React.FC = () => {
   }, [measureSoon]);
   useEffect(() => {
     measureSoon();
-  }, [settings, isTocDocked, isToolDocked, isChromeVisible, measureSoon]);
+  }, [
+    settings,
+    display,
+    isTocDocked,
+    isToolDocked,
+    isChromeVisible,
+    isHeadBelow,
+    measureSoon,
+  ]);
+  useEffect(() => {
+    poke();
+    return () => {
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    };
+  }, [poke]);
 
   const toggleTocLock = () => {
     const locked = !isTocLocked;
     setTocLocked(locked);
     ConfigService.setReaderConfig("isNavLocked", locked ? "yes" : "no");
     if (locked) setPanel(null);
+  };
+
+  const changeDisplay = <K extends keyof DisplayOptions>(
+    name: K,
+    value: DisplayOptions[K]
+  ) => {
+    setDisplay((d) => ({ ...d, [name]: value }));
+    ConfigService.setReaderConfig(
+      DISPLAY_KEYS[name],
+      storedDisplayValue(value)
+    );
+  };
+
+  const openGoto = () => {
+    setGotoPage(progress.bookPageAt ? String(progress.bookPageAt) : "");
+    setPanel(panel === "goto" ? null : "goto");
   };
 
   const changeSetting = async <K extends keyof ReaderSettings>(
@@ -1191,10 +1363,13 @@ const OpenReader: React.FC = () => {
       ref={rootRef}
       className={
         "open-reader" +
-        (isChromeVisible || panel ? " is-chrome-visible" : "") +
+        (isChromeVisible ? " is-chrome-visible" : "") +
         (isToolDocked ? " is-tool-docked" : "") +
-        (isTocDocked ? " is-toc-docked" : "")
+        (isTocDocked ? " is-toc-docked" : "") +
+        (display.focus ? " is-focus" : "")
       }
+      onMouseMove={poke}
+      onTouchStart={poke}
       style={
         {
           "--reader-bg": settings.backgroundColor,
@@ -1202,7 +1377,14 @@ const OpenReader: React.FC = () => {
         } as React.CSSProperties
       }
     >
-      <header className="open-reader-top">
+      <header
+        className={
+          "open-reader-top" +
+          (isHeadBelow && !display.focus && display.showTitle
+            ? " is-stacked"
+            : "")
+        }
+      >
         <div className="open-reader-bar open-reader-toolbar">
           <div ref={leftToolsRef} className="open-reader-tools-group">
             <IconButton
@@ -1227,6 +1409,13 @@ const OpenReader: React.FC = () => {
               onClick={() => setPanel(panel === "search" ? null : "search")}
             />
             <IconButton
+              icon="hash"
+              label={t("Go to")}
+              active={panel === "goto"}
+              disabled={status !== "ready" || !progress.bookPageTotal}
+              onClick={openGoto}
+            />
+            <IconButton
               icon="headphones"
               label={t("Read aloud")}
               active={isSpeechBar}
@@ -1243,6 +1432,16 @@ const OpenReader: React.FC = () => {
               {t("Preview")}
             </span>
             <IconButton
+              icon="focus"
+              label={
+                display.focus
+                  ? t("Exit distraction-free mode")
+                  : t("Distraction-free mode")
+              }
+              active={display.focus}
+              onClick={() => changeDisplay("focus", !display.focus)}
+            />
+            <IconButton
               icon="settings"
               label={t("Reading options")}
               active={panel === "settings"}
@@ -1258,43 +1457,58 @@ const OpenReader: React.FC = () => {
             />
           </div>
         </div>
-        <div
-          className={
-            "open-reader-head" +
-            (isHeadCrowded && (isChromeVisible || panel) ? " is-hidden" : "")
-          }
-          style={
-            textBox
-              ? { left: textBox.left, width: textBox.width }
-              : { left: 12, right: 12 }
-          }
-          title={progress.chapter ? `${title} · ${progress.chapter}` : title}
-        >
-          <span className="open-reader-head-title">
-            <span className="open-reader-head-book">{title}</span>
-            {progress.chapter && (
-              <span className="open-reader-head-chapter">
-                {progress.chapter}
-              </span>
-            )}
-          </span>
-          {(progress.page || progress.minutesLeft !== undefined) && (
-            <span
-              className="open-reader-head-page"
-              title={t("Page in this chapter")}
+        {!display.focus &&
+          (display.showTitle || display.showPages || display.showTimeLeft) && (
+            <div
+              className={
+                "open-reader-head" +
+                (isHeadBelow && display.showTitle ? " is-below" : "") +
+                (isHeadCrowded && !isHeadBelow && isChromeVisible
+                  ? " is-hidden"
+                  : "")
+              }
+              style={
+                textBox
+                  ? { left: textBox.left, width: textBox.width }
+                  : { left: 12, right: 12 }
+              }
             >
-              {progress.page}
-              {progress.minutesLeft !== undefined &&
-                progress.minutesLeft >= 1 && (
-                  <span className="open-reader-head-time">
-                    {t("{{count}} min left in chapter", {
-                      count: Math.round(progress.minutesLeft),
-                    })}
+              {display.showTitle && (
+                <div
+                  className="open-reader-head-side"
+                  title={
+                    progress.chapter ? `${title} · ${progress.chapter}` : title
+                  }
+                >
+                  <span className="open-reader-head-book">{title}</span>
+                  {progress.chapter && (
+                    <span className="open-reader-head-chapter">
+                      {progress.chapter}
+                    </span>
+                  )}
+                </div>
+              )}
+              <div className="open-reader-head-side is-end">
+                {display.showPages && progress.page && (
+                  <span
+                    className="open-reader-head-page"
+                    title={t("Page in this chapter")}
+                  >
+                    {progress.page}
                   </span>
                 )}
-            </span>
+                {display.showTimeLeft &&
+                  progress.minutesLeft !== undefined &&
+                  progress.minutesLeft >= 1 && (
+                    <span className="open-reader-head-time">
+                      {t("{{count}} min left in chapter", {
+                        count: Math.round(progress.minutesLeft),
+                      })}
+                    </span>
+                  )}
+              </div>
+            </div>
           )}
-        </div>
       </header>
 
       <main className="open-reader-stage">
@@ -1302,6 +1516,7 @@ const OpenReader: React.FC = () => {
           ref={hostRef}
           className="open-reader-host"
           onClick={(e) => onPageClickRef.current(e.nativeEvent)}
+          onWheel={(e) => onWheelRef.current(e.nativeEvent)}
         />
         {status === "loading" && (
           <div className="open-reader-message" role="status">
@@ -1313,22 +1528,6 @@ const OpenReader: React.FC = () => {
             <p>{t("This book could not be opened in the new reader.")}</p>
             <p className="open-reader-error">{error}</p>
           </div>
-        )}
-        {status === "ready" && (
-          <>
-            <button
-              type="button"
-              className="open-reader-turn open-reader-turn--left"
-              aria-label={t("Previous page")}
-              onClick={() => turn("left")}
-            />
-            <button
-              type="button"
-              className="open-reader-turn open-reader-turn--right"
-              aria-label={t("Next page")}
-              onClick={() => turn("right")}
-            />
-          </>
         )}
       </main>
 
@@ -1342,30 +1541,141 @@ const OpenReader: React.FC = () => {
                 : { left: 12, right: 12 }
             }
           >
-            <ProgressBar
-              segments={segments}
-              labelOf={(seg) => segmentLabelsRef.current.get(seg.index) ?? ""}
-              fraction={progress.fraction}
-              onSeek={(fraction) => {
-                setProgress((p) => ({ ...p, fraction }));
-                viewRef.current?.goToFraction(fraction);
-              }}
-            />
-            {progress.bookPage && (
-              <span
+            {display.showNavButtons && (
+              <div className="open-reader-nav open-reader-ondemand">
+                {(chapters.length > 0 || !isFixedLayout) && (
+                  <IconButton
+                    icon="chevrons-left"
+                    size="sm"
+                    label={t("Previous chapter")}
+                    onClick={() => goChapter(-1)}
+                  />
+                )}
+                <IconButton
+                  icon="chevron-left"
+                  size="sm"
+                  label={t("Previous page")}
+                  onClick={() => turn("left")}
+                />
+              </div>
+            )}
+            {!display.focus && display.progress !== "none" ? (
+              <ProgressBar
+                segments={segments}
+                mode={display.progress}
+                labelOf={(seg) => segmentLabelsRef.current.get(seg.index) ?? ""}
+                fraction={progress.fraction}
+                onSeek={(fraction) => {
+                  setProgress((p) => ({ ...p, fraction }));
+                  viewRef.current?.goToFraction(fraction);
+                }}
+              />
+            ) : (
+              <span className="open-reader-spacer" />
+            )}
+            {!display.focus && display.showPages && progress.bookPage && (
+              <button
+                type="button"
                 className="open-reader-book-page"
                 title={
-                  isFixedLayout
+                  (isFixedLayout
                     ? t("Page in the book")
-                    : t("Page in the book (estimated from the text length)")
+                    : t("Page in the book (estimated from the text length)")) +
+                  " · " +
+                  t("Go to")
                 }
+                onClick={openGoto}
               >
                 {progress.bookPage}
-              </span>
+              </button>
+            )}
+            {display.showNavButtons && (
+              <div className="open-reader-nav open-reader-ondemand">
+                <IconButton
+                  icon="chevron-right"
+                  size="sm"
+                  label={t("Next page")}
+                  onClick={() => turn("right")}
+                />
+                {(chapters.length > 0 || !isFixedLayout) && (
+                  <IconButton
+                    icon="chevrons-right"
+                    size="sm"
+                    label={t("Next chapter")}
+                    onClick={() => goChapter(1)}
+                  />
+                )}
+              </div>
             )}
           </div>
         )}
       </footer>
+
+      {panel === "goto" && (
+        <div
+          className="open-reader-goto"
+          role="dialog"
+          aria-label={t("Go to")}
+          style={
+            textBox
+              ? { left: textBox.left + textBox.width / 2 }
+              : { left: "50%" }
+          }
+        >
+          <form
+            className="open-reader-goto-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              goToPage(gotoPage);
+            }}
+          >
+            <label htmlFor="open-reader-goto-page">{t("Page")}</label>
+            <input
+              id="open-reader-goto-page"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={progress.bookPageTotal}
+              value={gotoPage}
+              autoFocus
+              onFocus={(e) => e.target.select()}
+              onChange={(e) => setGotoPage(e.target.value)}
+            />
+            <span className="open-reader-goto-total">
+              / {progress.bookPageTotal}
+            </span>
+            <button type="submit" disabled={!gotoPage}>
+              {t("Go")}
+            </button>
+          </form>
+          {chapters.length > 0 && (
+            <label className="open-reader-goto-row">
+              <span>{t("Chapter")}</span>
+              <select
+                value={
+                  chapters.some((c) => c.href === progress.tocHref)
+                    ? progress.tocHref
+                    : ""
+                }
+                onChange={async (e) => {
+                  if (!e.target.value) return;
+                  setPanel(null);
+                  await viewRef.current?.goTo(e.target.value);
+                }}
+              >
+                {!chapters.some((c) => c.href === progress.tocHref) && (
+                  <option value="">—</option>
+                )}
+                {chapters.map((c) => (
+                  <option key={c.href} value={c.href}>
+                    {"\u00a0\u00a0".repeat(c.depth) + c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
 
       {(panel === "toc" || isTocDocked) && (
         <aside
@@ -1770,6 +2080,73 @@ const OpenReader: React.FC = () => {
                     {t(mode.label)}
                   </button>
                 ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>{t("On the page")}</legend>
+              <div className="open-reader-checks">
+                {(
+                  [
+                    ["showTitle", "Book and chapter title"],
+                    ["showPages", "Page numbers"],
+                    ["showTimeLeft", "Time left in chapter"],
+                    ["showNavButtons", "Page and chapter buttons"],
+                    ["focus", "Distraction-free mode"],
+                  ] as const
+                ).map(([name, label]) => (
+                  <label key={name} className="open-reader-check">
+                    <input
+                      type="checkbox"
+                      checked={display[name]}
+                      onChange={(e) => changeDisplay(name, e.target.checked)}
+                    />
+                    <span>{t(label)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>{t("Progress bar")}</legend>
+              <div className="open-reader-segmented">
+                {(
+                  [
+                    ["both", "Both"],
+                    ["book", "Book"],
+                    ["chapter", "Chapter"],
+                    ["none", "Off"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={display.progress === value}
+                    onClick={() => changeDisplay("progress", value)}
+                  >
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>{t("Buttons")}</legend>
+              <div className="open-reader-segmented">
+                <button
+                  type="button"
+                  aria-pressed={display.buttons === "always"}
+                  onClick={() => changeDisplay("buttons", "always")}
+                >
+                  {t("Always show")}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={display.buttons === "auto"}
+                  onClick={() => changeDisplay("buttons", "auto")}
+                >
+                  {t("Show on mouse move or touch")}
+                </button>
               </div>
             </fieldset>
 

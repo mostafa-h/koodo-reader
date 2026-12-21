@@ -100,6 +100,15 @@ working; kookit stays as the fallback until the last step.
    seek (PageUp/PageDown by chapter). The contents can be pinned open on
    windows 900px or wider. Page in the book is estimated from the text
    length for reflowable books (exact for PDF and comics).
+   Pages turn only with the arrow keys, the mouse wheel or a trackpad
+   swipe (one turn per swipe), the page buttons, and swipes on touch
+   screens; clicks on the page never turn it or hide the buttons. Buttons
+   for the previous/next page and chapter sit beside the progress bar, and
+   Go to (toolbar, or the page number) opens a page or a chapter. Reading
+   options choose what shows: title, page numbers, time left, page buttons,
+   progress (both, book, chapter or off), and whether the buttons always
+   show or only after the mouse moves or the screen is touched. A
+   distraction-free mode leaves only the text.
    WebKit gap: old-format MOBI (MOBI6) sections get no
    Content-Security-Policy, and on WebKit the frames must allow scripts;
    add an app-wide CSP in the Tauri build to close this.

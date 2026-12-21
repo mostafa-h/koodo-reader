@@ -26,12 +26,21 @@
   z-index: 2;
 }
 .open-reader.is-chrome-visible .open-reader-bar,
-.open-reader-bar:focus-within,
-.open-reader-bar:hover {
+.open-reader-bar:has(:focus-visible),
+.open-reader-bar:hover,
+.open-reader.is-chrome-visible .open-reader-ondemand,
+.open-reader-ondemand:has(:focus-visible) {
   opacity: 1;
   pointer-events: auto;
 }
-.open-reader-bar .ui-icon-button {
+/* Buttons that show only while the toolbar does. */
+.open-reader-ondemand {
+  transition: opacity var(--duration-fast, 150ms) var(--ease, ease);
+  opacity: 0;
+  pointer-events: none;
+}
+.open-reader-bar .ui-icon-button,
+.open-reader-nav .ui-icon-button {
   color: inherit;
 }
 
@@ -70,33 +79,6 @@
 .open-reader-error {
   opacity: 0.7;
   font-size: var(--fs-sm, 13px);
-}
-
-/* Narrow strips at the edges for mouse page turns; taps on the page itself
-   are handled inside the book. */
-.open-reader-turn {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 40px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  z-index: 1;
-}
-.open-reader-turn--left {
-  left: 0;
-}
-.open-reader-turn--right {
-  right: 0;
-}
-.open-reader-turn:focus-visible {
-  outline: 2px solid var(--focus-ring, currentColor);
-  outline-offset: -4px;
-}
-
-.open-reader-page {
-  text-align: end;
 }
 
 .open-reader-panel {
@@ -231,7 +213,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .open-reader-bar {
+  .open-reader-bar,
+  .open-reader-ondemand {
     transition: none;
   }
 }
@@ -564,34 +547,56 @@
   min-height: 48px;
   z-index: 2;
 }
+.open-reader-top.is-stacked {
+  min-height: 92px;
+}
 .open-reader-toolbar {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  box-sizing: border-box;
 }
 .open-reader-tools-group {
   display: flex;
   align-items: center;
   gap: 4px;
 }
+/* Two lines on each side, flush with the text's edges. */
 .open-reader-head {
   position: absolute;
   top: 0;
-  bottom: 0;
+  height: 48px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 16px;
   pointer-events: none;
   font-size: var(--fs-xs, 12px);
+  line-height: 1.35;
   color: var(--reader-fg);
   opacity: 0.7;
   transition: opacity var(--duration-fast, 150ms) var(--ease, ease);
 }
+.open-reader-head.is-below {
+  top: 46px;
+}
 .open-reader-head.is-hidden {
   opacity: 0;
 }
-.open-reader-head-title {
-  flex: 1;
+.open-reader-head-side {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+}
+.open-reader-head-side.is-end {
+  flex: none;
+  align-items: flex-end;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.open-reader-head-side > span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -599,18 +604,9 @@
 .open-reader-head-book {
   font-weight: var(--fw-semibold, 600);
 }
-.open-reader-head-chapter {
-  margin-inline-start: 8px;
-  opacity: 0.8;
-}
-.open-reader-head-page {
-  flex: none;
-  display: flex;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
-}
+.open-reader-head-chapter,
 .open-reader-head-time {
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 /* Bottom: the progress bar under the text, and the page in the book. */
@@ -625,20 +621,130 @@
   bottom: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   color: var(--reader-fg);
+}
+.open-reader-foot-inner > .open-reader-progress,
+.open-reader-book-page {
   opacity: 0.55;
   transition: opacity var(--duration-fast, 150ms) var(--ease, ease);
 }
-.open-reader.is-chrome-visible .open-reader-foot-inner,
-.open-reader-foot-inner:hover,
-.open-reader-foot-inner:focus-within {
+.open-reader-foot-inner:hover > .open-reader-progress,
+.open-reader-foot-inner:focus-within > .open-reader-progress,
+.open-reader-foot-inner:hover > .open-reader-book-page,
+.open-reader-book-page:focus-visible {
   opacity: 1;
+}
+.open-reader-nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.open-reader-nav:first-child {
+  margin-inline-start: -6px;
+}
+.open-reader-nav:last-child {
+  margin-inline-end: -6px;
 }
 .open-reader-book-page {
   flex: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 4px 6px;
+  border-radius: var(--radius-md, 8px);
+  font: inherit;
   font-size: var(--fs-xs, 12px);
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.open-reader-book-page:hover {
+  background: var(--hover-bg);
+}
+
+/* Go to a page or chapter */
+.open-reader-goto {
+  position: absolute;
+  bottom: 56px;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: min(340px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--panel-bg);
+  color: var(--text-color);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-sm, 13px);
+}
+.open-reader-goto-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.open-reader-goto-row > label,
+.open-reader-goto-row > span:first-child {
+  flex: none;
+  width: 56px;
+  color: var(--text-muted);
+}
+.open-reader-goto input,
+.open-reader-goto select {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--input-bg, transparent);
+  color: inherit;
+  font: inherit;
+}
+.open-reader-goto input {
+  width: 84px;
+}
+.open-reader-goto select {
+  flex: 1;
+}
+.open-reader-goto-total {
+  flex: 1;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.open-reader-goto button {
+  border: 0;
+  padding: 6px 14px;
+  border-radius: var(--radius-md, 8px);
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+  font: inherit;
+  cursor: pointer;
+}
+.open-reader-goto button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Options for what shows on the page */
+.open-reader-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.open-reader-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm, 13px);
+  cursor: pointer;
+}
+.open-reader-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
 }
 .open-reader-progress {
   position: relative;
@@ -746,8 +852,8 @@
 .open-reader-panel-head {
   border-bottom: 1px solid var(--card-border);
 }
+/* Pinned, the panel keeps its card look; only the page moves aside. */
 .open-reader-panel--docked {
-  box-shadow: none;
   z-index: 2;
 }
 .open-reader.is-toc-docked .open-reader-stage {

@@ -294,7 +294,9 @@ class View {
         })
     }
     render(layout) {
-        if (!layout) return
+        // ebuck readeer: a resize can arrive while the frame is between
+        // documents; there is nothing to lay out then.
+        if (!layout || !this.document?.body) return
         this.#column = layout.flow !== 'scrolled'
         this.#layout = layout
         if (this.#column) this.columnize(layout)
@@ -780,13 +782,15 @@ export class Paginator extends HTMLElement {
         if (this.scrolled) {
             const style = getComputedStyle(this.#top)
             const max = parseFloat(style.getPropertyValue('--_max-inline-size'))
-            const doc = this.#view?.document
-            const pad = doc ? parseFloat(getComputedStyle(doc.documentElement).paddingLeft) || 0 : 0
+            const root = this.#view?.document?.documentElement
+            const pad = root ? parseFloat(getComputedStyle(root).paddingLeft) || 0 : 0
             const width = Math.min(box.width - 2 * pad, max || box.width)
             return new DOMRect(box.left + (box.width - width) / 2, box.top, width, box.height)
         }
-        const head = this.#header.getBoundingClientRect()
-        return new DOMRect(head.left, box.top, head.width, box.height)
+        // The text fills the container less the page's padding (half the gap).
+        const root = this.#view?.document?.documentElement
+        const inset = root ? parseFloat(getComputedStyle(root).paddingLeft) || 0 : 0
+        return new DOMRect(box.left + inset, box.top, Math.max(0, box.width - 2 * inset), box.height)
     }
     get scrollProp() {
         const { scrolled } = this
@@ -976,6 +980,8 @@ export class Paginator extends HTMLElement {
             this.start - size, this.end - size, this.#getRectMapper())
     }
     #afterScroll(reason) {
+        // ebuck readeer: the frame can be between documents (see render).
+        if (!this.#view?.document?.body) return
         const range = this.#getVisibleRange()
         this.#lastVisibleRange = range
         // don't set new anchor if relocation was to scroll to anchor

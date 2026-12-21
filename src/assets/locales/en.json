@@ -1559,5 +1559,21 @@
   "{{chapter}} · {{percent}} of chapter": "{{chapter}} · {{percent}} of chapter",
   "{{count}} min left in chapter": "{{count}} min left in chapter",
   "{{count}} min left in chapter_one": "{{count}} min left in chapter",
-  "{{count}} min left in chapter_other": "{{count}} min left in chapter"
+  "{{count}} min left in chapter_other": "{{count}} min left in chapter",
+  "Go": "Go",
+  "Chapter": "Chapter",
+  "Book": "Book",
+  "Both": "Both",
+  "Off": "Off",
+  "Buttons": "Buttons",
+  "Progress bar": "Progress bar",
+  "Page numbers": "Page numbers",
+  "Book and chapter title": "Book and chapter title",
+  "Time left in chapter": "Time left in chapter",
+  "Page and chapter buttons": "Page and chapter buttons",
+  "Distraction-free mode": "Distraction-free mode",
+  "Exit distraction-free mode": "Exit distraction-free mode",
+  "On the page": "On the page",
+  "Always show": "Always show",
+  "Show on mouse move or touch": "Show on mouse move or touch"
 }
