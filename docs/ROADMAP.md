@@ -87,9 +87,8 @@ working; kookit stays as the fallback until the last step.
    Reading time and recent books are recorded as in the old reader.
    Book scripts never run: page frames are sandboxed without scripts and
    each section gets a Content-Security-Policy.
-   Not in the new reader yet: bookmarks, fonts the user added to the old
-   reader, paragraph and letter spacing, brightness, auto-scroll and the
-   reading ruler (step 6). Search, read aloud and the text tools came in
+   Not in the new reader yet: brightness, auto-scroll and the reading
+   ruler (step 6). Search, read aloud and the text tools came in
    step 5.
    Layout: the title and chapter sit over the top left of the page text,
    the page in the chapter and minutes left in it over the top right, and
@@ -168,7 +167,18 @@ working; kookit stays as the fallback until the last step.
    PDF and comic pages; planned with step 6. Search in comics finds
    nothing, as they have no text. On Tauri, plugin voices need a native
    replacement for the Electron `generate-tts` call.
-6. **Features only the closed engine had.** Rebuild or drop each:
+6. **Features only the closed engine had.**
+   Done: text settings and bookmarks.
+   - Letter and paragraph spacing (the old reader's keys and ranges), the
+     bundled Lora in book pages, fonts added in Settings → Font management
+     (loaded into each page from the stored file) and the computer's fonts
+     when the browser already allows listing them.
+   - Bookmarks are the old reader's `bookmarks` records, whose `cfi` holds
+     the position record as JSON (`pages/openReader/bookmarks.ts`), so both
+     readers open each other's. The toolbar button marks or unmarks the
+     page, a ribbon shows on marked pages, and the contents panel has a
+     Bookmarks tab.
+   Still to rebuild or drop:
    reading ruler, bionic reading, PDF crop, comic layouts (two pages,
    right to left), drawing on pages, pre-caching, OCR of scanned pages. Rebuild the ones people
    use; list the rest here.

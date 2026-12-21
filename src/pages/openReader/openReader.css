@@ -859,3 +859,62 @@
 .open-reader.is-toc-docked .open-reader-stage {
   margin-left: 364px;
 }
+
+/* Bookmarks */
+.open-reader-ribbon {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  line-height: 0;
+}
+.open-reader-ribbon path {
+  fill: currentColor;
+}
+.open-reader-bookmark {
+  display: flex;
+  align-items: center;
+  padding-inline-end: 8px;
+}
+.open-reader-bookmark .open-reader-note-item {
+  flex: 1;
+  min-width: 0;
+}
+.open-reader-bookmark .ui-icon-button {
+  flex: none;
+  opacity: 0;
+}
+.open-reader-bookmark:hover .ui-icon-button,
+.open-reader-bookmark .ui-icon-button:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .open-reader-bookmark .ui-icon-button {
+    opacity: 1;
+  }
+}
+.open-reader-bookmark.is-current .open-reader-note-quote {
+  color: var(--accent);
+}
+.open-reader-bookmark .open-reader-note-item {
+  border-inline-start: 3px solid transparent;
+}
+.open-reader-bookmark.is-current .open-reader-note-item {
+  border-inline-start-color: var(--accent);
+}
+
+/* Font and spacing fields */
+.open-reader-field > span output {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+.open-reader-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-xs, 12px);
+  color: var(--text-muted);
+}

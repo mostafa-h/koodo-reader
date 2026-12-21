@@ -1575,5 +1575,17 @@
   "Exit distraction-free mode": "Exit distraction-free mode",
   "On the page": "On the page",
   "Always show": "Always show",
-  "Show on mouse move or touch": "Show on mouse move or touch"
+  "Show on mouse move or touch": "Show on mouse move or touch",
+  "Bookmarks": "Bookmarks",
+  "Add bookmark": "Add bookmark",
+  "Remove bookmark": "Remove bookmark",
+  "Bookmark added": "Bookmark added",
+  "Bookmark removed": "Bookmark removed",
+  "Could not save the bookmark": "Could not save the bookmark",
+  "Delete bookmark": "Delete bookmark",
+  "No bookmarks yet. Use the bookmark button to mark a page.": "No bookmarks yet. Use the bookmark button to mark a page.",
+  "Your fonts": "Your fonts",
+  "On this device": "On this device",
+  "Add your own fonts in Settings → Font management.": "Add your own fonts in Settings → Font management.",
+  "Lora (built in)": "Lora (built in)"
 }

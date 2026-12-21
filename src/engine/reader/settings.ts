@@ -68,9 +68,16 @@ export const loadSettings = (get: (key: string) => any): ReaderSettings => {
 export const storedValue = (key: keyof ReaderSettings, value: unknown) =>
   key === "fontFamily" && !value ? "Built-in font" : String(value);
 
-/** A font name as a CSS font-family value. */
-const cssFamily = (family: string) =>
-  /^[\w-]+$/.test(family) ? family : `"${family.replace(/"/g, "")}"`;
+/**
+ * A font name as a CSS font-family value. The computer's fonts come as a
+ * ready list ("Full Name", "PostScript", "Family").
+ */
+export const cssFamily = (family: string) => {
+  if (/^[\w-]+$/.test(family)) return family;
+  if (/^"[^"]*"(\s*,\s*"[^"]*")*$/.test(family.trim()))
+    return family.trim().replace(/[;{}<>\\]/g, "");
+  return `"${family.replace(/["\\;{}<>]/g, "")}"`;
+};
 
 /** CSS put into each page of a reflowable book. */
 export const bookCSS = (s: ReaderSettings) => `

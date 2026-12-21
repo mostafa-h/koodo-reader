@@ -6,7 +6,7 @@ import {
   notePosition,
   startLocation,
 } from "./position";
-import { bookCSS, layoutAttributes, loadSettings } from "./settings";
+import { bookCSS, cssFamily, layoutAttributes, loadSettings } from "./settings";
 
 describe("open reader positions", () => {
   const legacy = { chapterDocIndex: "1", text: "Call me Ishmael.", count: "4" };
@@ -175,5 +175,16 @@ describe("book page scripts", () => {
       "<html><head><meta http-equiv"
     );
     expect(addContentSecurityPolicy("<p>x</p>").startsWith("<meta")).toBe(true);
+  });
+});
+
+describe("cssFamily", () => {
+  it("keeps plain names, quotes others and passes font lists", () => {
+    expect(cssFamily("Lora")).toBe("Lora");
+    expect(cssFamily("Noto Serif")).toBe('"Noto Serif"');
+    expect(cssFamily('"Arial Bold", "Arial-BoldMT", "Arial"')).toBe(
+      '"Arial Bold", "Arial-BoldMT", "Arial"'
+    );
+    expect(cssFamily("x; } body { color: red")).toBe('"x  body  color: red"');
   });
 });

@@ -15,6 +15,7 @@ import toast, { Toaster } from "react-hot-toast";
 import "./openReader.css";
 import Book from "../../models/Book";
 import Note from "../../models/Note";
+import Bookmark from "../../models/Bookmark";
 import BookUtil from "../../utils/file/bookUtil";
 import DatabaseService from "../../utils/storage/databaseService";
 import {
@@ -76,6 +77,12 @@ import {
   WheelPager,
   type DisplayOptions,
 } from "../../engine/reader/display";
+import { bookmarkStart, isOnPage, makeBookmark } from "./bookmarks";
+import { fontChoices, loadFontInto, type FontOption } from "./fonts";
+import {
+  BUNDLED_READING_FONT,
+  BUNDLED_READING_FONT_LABEL,
+} from "../../utils/reader/readingDefaults";
 import TextTools, {
   closeTextTool,
   openTextTool,
@@ -100,7 +107,7 @@ interface SearchStatus {
 }
 /** At most this many results are listed. */
 const SEARCH_LIMIT = 1000;
-type TocTab = "contents" | "highlights";
+type TocTab = "contents" | "highlights" | "bookmarks";
 
 /** A selection with where to show its menu (window coordinates). */
 interface SelectionMenu extends PageSelection {
@@ -167,7 +174,13 @@ const flattenToc = (
     ...flattenToc(item.subitems ?? [], depth + 1),
   ]);
 
-const FONT_OPTIONS = ["", "serif", "sans-serif", "monospace"];
+const FONT_OPTIONS = [
+  "",
+  BUNDLED_READING_FONT,
+  "serif",
+  "sans-serif",
+  "monospace",
+];
 const LINE_HEIGHTS = [1, 1.25, 1.5, 1.75, 2];
 const collectionUtil = new CollectionUtil(ConfigService);
 const BACKGROUNDS: string[] = AppConfig.HighlightPresetColors.background;
@@ -233,6 +246,14 @@ const goToLegacy = async (
   const block = doc?.body ? findLegacyBlock(doc.body, start) : null;
   if (!doc || !block) return view.goTo(index);
   return view.goTo(view.getCFI(index, rangeAtStart(doc, block)));
+};
+
+/** Opens a stored position (a record or a bookmark). */
+const goToStart = async (view: any, start: StartLocation) => {
+  if (start.kind === "cfi") await view.goTo(start.cfi);
+  else if (start.kind === "legacy") await goToLegacy(view, start);
+  else if (start.kind === "fraction") await view.goToFraction(start.fraction);
+  else await view.goTo(0);
 };
 
 const plainNote = (note: Note) =>
@@ -319,6 +340,13 @@ const OpenReader: React.FC = () => {
   const [isActive, setActive] = useState(true);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [gotoPage, setGotoPage] = useState("");
+  const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
+  /** Keys of the bookmarks on the page shown. */
+  const [pageBookmarks, setPageBookmarks] = useState<string[]>([]);
+  const [fonts, setFonts] = useState<{
+    custom: FontOption[];
+    system: FontOption[];
+  }>({ custom: [], system: [] });
   const [settings, setSettings] = useState(settingsRef.current);
   const [tocTab, setTocTab] = useState<TocTab>("contents");
   const [selection, setSelection] = useState<SelectionMenu | null>(null);
@@ -824,6 +852,9 @@ const OpenReader: React.FC = () => {
         const doc: Document = event.detail.doc;
         const index: number = event.detail.index;
         doc.addEventListener("keydown", onKey);
+        loadFontInto(doc, settingsRef.current.fontFamily).catch((err) =>
+          console.error("Could not load the font", err)
+        );
         doc.addEventListener("click", (e) => onPageClickRef.current(e));
         doc.addEventListener("wheel", (e) => onWheelRef.current(e), {
           passive: true,
@@ -924,6 +955,12 @@ const OpenReader: React.FC = () => {
         }
         dataRef.current = data as ArrayBuffer;
         if (cancelled) return;
+        DatabaseService.getRecordsByBookKey(key, "bookmarks")
+          .then((list: Bookmark[]) => !cancelled && setBookmarks(list ?? []))
+          .catch((err: unknown) => console.error(err));
+        fontChoices()
+          .then((list) => !cancelled && setFonts(list))
+          .catch((err) => console.error(err));
         await showBook();
         if (cancelled) return;
         setStatus("ready");
@@ -1009,6 +1046,82 @@ const OpenReader: React.FC = () => {
     if (locked) setPanel(null);
   };
 
+  // Which bookmarks are on the page shown.
+  useEffect(() => {
+    let stale = false;
+    const view = viewRef.current;
+    if (!view || !bookmarks.length) {
+      setPageBookmarks((prev) => (prev.length ? [] : prev));
+      return;
+    }
+    Promise.all(
+      bookmarks.map(async (bm) =>
+        (await isOnPage(view, bookmarkStart(bm))) ? bm.key : null
+      )
+    ).then((keys) => {
+      if (stale) return;
+      const next = keys.filter((k): k is string => !!k);
+      setPageBookmarks((prev) => (prev.join() === next.join() ? prev : next));
+    });
+    return () => {
+      stale = true;
+    };
+  }, [bookmarks, progress]);
+
+  const refreshBookmarks = async () => {
+    const list: Bookmark[] =
+      (await DatabaseService.getRecordsByBookKey(key, "bookmarks")) ?? [];
+    setBookmarks(list);
+    useAppStore.getState().handleFetchBookmarks();
+  };
+
+  /** Bookmarks the page shown, or removes its bookmarks. */
+  const toggleBookmark = async () => {
+    const view = viewRef.current;
+    const detail = lastDetailRef.current as any;
+    if (!view || !detail) return;
+    try {
+      if (pageBookmarks.length) {
+        for (const k of pageBookmarks)
+          await DatabaseService.deleteRecord(k, "bookmarks");
+        toast.success(t("Bookmark removed"));
+      } else {
+        const record = nextRecord({}, detail, legacyFields(view, detail));
+        const text =
+          detail.range?.toString?.() ||
+          (view.renderer?.getContents?.() ?? [])
+            .map((c: any) => c.doc?.body?.innerText ?? "")
+            .join(" ");
+        await DatabaseService.saveRecord(
+          makeBookmark(key, record, text, progress.chapter),
+          "bookmarks"
+        );
+        toast.success(t("Bookmark added"));
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error(t("Could not save the bookmark"));
+    }
+    await refreshBookmarks();
+  };
+
+  const deleteBookmark = async (bm: Bookmark) => {
+    await DatabaseService.deleteRecord(bm.key, "bookmarks");
+    await refreshBookmarks();
+  };
+
+  const goToBookmark = async (bm: Bookmark) => {
+    const view = viewRef.current;
+    if (!view) return;
+    if (!isTocDocked) setPanel(null);
+    try {
+      await goToStart(view, bookmarkStart(bm));
+    } catch (err) {
+      console.error(err);
+      toast.error(t("Wrong bookmark"));
+    }
+  };
+
   const changeDisplay = <K extends keyof DisplayOptions>(
     name: K,
     value: DisplayOptions[K]
@@ -1034,6 +1147,13 @@ const OpenReader: React.FC = () => {
     setSettings(next);
     ConfigService.setReaderConfig(name, storedValue(name, value));
     const view = viewRef.current;
+    if (name === "fontFamily") {
+      await Promise.all(
+        (view?.renderer?.getContents?.() ?? []).map((c: any) =>
+          loadFontInto(c.doc, String(value)).catch(() => {})
+        )
+      );
+    }
     if (name === "pdfReaderMode" && view?.isFixedLayout) {
       // Spreads are set when a fixed-layout book opens.
       await showBook(lastDetailRef.current?.cfi);
@@ -1344,19 +1464,25 @@ const OpenReader: React.FC = () => {
         { value: "double", label: "Two pages" },
         { value: "scroll", label: "Scroll" },
       ];
-  const fontOptions = FONT_OPTIONS.includes(settings.fontFamily)
-    ? FONT_OPTIONS
-    : [...FONT_OPTIONS, settings.fontFamily];
+  const fontOptions =
+    FONT_OPTIONS.includes(settings.fontFamily) ||
+    [...fonts.custom, ...fonts.system].some(
+      (f) => f.value === settings.fontFamily
+    )
+      ? FONT_OPTIONS
+      : [...FONT_OPTIONS, settings.fontFamily];
   const fontLabel = (font: string) =>
     font === ""
       ? t("Book's own font")
-      : font === "serif"
-        ? t("Serif")
-        : font === "sans-serif"
-          ? t("Sans-serif")
-          : font === "monospace"
-            ? t("Monospace")
-            : font;
+      : font === BUNDLED_READING_FONT
+        ? t(BUNDLED_READING_FONT_LABEL)
+        : font === "serif"
+          ? t("Serif")
+          : font === "sans-serif"
+            ? t("Sans-serif")
+            : font === "monospace"
+              ? t("Monospace")
+              : font;
 
   return (
     <div
@@ -1421,6 +1547,15 @@ const OpenReader: React.FC = () => {
               active={isSpeechBar}
               disabled={status !== "ready"}
               onClick={() => (isSpeechBar ? stopReading() : startReading())}
+            />
+            <IconButton
+              icon="bookmark"
+              label={
+                pageBookmarks.length ? t("Remove bookmark") : t("Add bookmark")
+              }
+              active={pageBookmarks.length > 0}
+              disabled={status !== "ready"}
+              onClick={toggleBookmark}
             />
           </div>
           <span className="open-reader-spacer" />
@@ -1518,6 +1653,20 @@ const OpenReader: React.FC = () => {
           onClick={(e) => onPageClickRef.current(e.nativeEvent)}
           onWheel={(e) => onWheelRef.current(e.nativeEvent)}
         />
+        {status === "ready" && pageBookmarks.length > 0 && textBox && (
+          <button
+            type="button"
+            className="open-reader-ribbon"
+            style={{ left: textBox.left + textBox.width - 22 }}
+            aria-label={t("Remove bookmark")}
+            title={t("Remove bookmark")}
+            onClick={toggleBookmark}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="26" aria-hidden="true">
+              <path d="M5 0h14v24l-7-6-7 6z" />
+            </svg>
+          </button>
+        )}
         {status === "loading" && (
           <div className="open-reader-message" role="status">
             {t("Loading")}…
@@ -1704,6 +1853,15 @@ const OpenReader: React.FC = () => {
                 {t("Highlights")}
                 {sortedNotes.length ? ` (${sortedNotes.length})` : ""}
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tocTab === "bookmarks"}
+                onClick={() => setTocTab("bookmarks")}
+              >
+                {t("Bookmarks")}
+                {bookmarks.length ? ` (${bookmarks.length})` : ""}
+              </button>
             </div>
             {isWide && (
               <IconButton
@@ -1727,6 +1885,63 @@ const OpenReader: React.FC = () => {
                 <p className="open-reader-empty">{t("No contents")}</p>
               )}
             </nav>
+          ) : tocTab === "bookmarks" ? (
+            <div className="open-reader-panel-body" role="tabpanel">
+              {bookmarks.length ? (
+                <ul className="open-reader-toc-list">
+                  {[...bookmarks]
+                    .sort(
+                      (a, b) =>
+                        (parseFloat(a.percentage) || 0) -
+                          (parseFloat(b.percentage) || 0) ||
+                        Number(a.key) - Number(b.key)
+                    )
+                    .map((bm) => (
+                      <li
+                        key={bm.key}
+                        className={
+                          "open-reader-bookmark" +
+                          (pageBookmarks.includes(bm.key) ? " is-current" : "")
+                        }
+                      >
+                        <button
+                          type="button"
+                          className="open-reader-note-item"
+                          onClick={() => goToBookmark(bm)}
+                        >
+                          <span className="open-reader-note-body">
+                            <span className="open-reader-note-quote">
+                              {bm.label || t("Bookmark")}
+                            </span>
+                            <span className="open-reader-note-chapter">
+                              {[
+                                bm.chapter,
+                                Number.isFinite(parseFloat(bm.percentage))
+                                  ? `${Math.round(parseFloat(bm.percentage) * 100)}%`
+                                  : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          </span>
+                        </button>
+                        <IconButton
+                          icon="trash"
+                          size="sm"
+                          label={t("Delete bookmark")}
+                          onClick={() => deleteBookmark(bm)}
+                        />
+                      </li>
+                    ))}
+                </ul>
+              ) : (
+                <p className="open-reader-empty">
+                  {t(
+                    "No bookmarks yet. Use the bookmark button to mark a page."
+                  )}
+                </p>
+              )}
+            </div>
           ) : (
             <div className="open-reader-panel-body" role="tabpanel">
               {sortedNotes.length ? (
@@ -2196,7 +2411,28 @@ const OpenReader: React.FC = () => {
                         {fontLabel(font)}
                       </option>
                     ))}
+                    {fonts.custom.length > 0 && (
+                      <optgroup label={t("Your fonts")}>
+                        {fonts.custom.map((font) => (
+                          <option key={font.value} value={font.value}>
+                            {font.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {fonts.system.length > 0 && (
+                      <optgroup label={t("On this device")}>
+                        {fonts.system.map((font) => (
+                          <option key={font.value} value={font.value}>
+                            {font.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
                   </select>
+                  <small className="open-reader-hint">
+                    {t("Add your own fonts in Settings → Font management.")}
+                  </small>
                 </label>
 
                 <label className="open-reader-field">
@@ -2213,6 +2449,40 @@ const OpenReader: React.FC = () => {
                       </option>
                     ))}
                   </select>
+                </label>
+
+                <label className="open-reader-field">
+                  <span>
+                    {t("Letter spacing")}
+                    <output>{settings.letterSpacing}px</output>
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={20}
+                    step={0.5}
+                    value={settings.letterSpacing}
+                    onChange={(e) =>
+                      changeSetting("letterSpacing", Number(e.target.value))
+                    }
+                  />
+                </label>
+
+                <label className="open-reader-field">
+                  <span>
+                    {t("Paragraph spacing")}
+                    <output>{settings.paraSpacing}px</output>
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={120}
+                    step={2}
+                    value={settings.paraSpacing}
+                    onChange={(e) =>
+                      changeSetting("paraSpacing", Number(e.target.value))
+                    }
+                  />
                 </label>
 
                 <label className="open-reader-field">
