@@ -773,6 +773,21 @@ export class Paginator extends HTMLElement {
     get scrolled() {
         return this.getAttribute('flow') === 'scrolled'
     }
+    // ebuck readeer: where the text columns are on screen, so the reader
+    // can line its title and progress up with the text.
+    get textBox() {
+        const box = this.#container.getBoundingClientRect()
+        if (this.scrolled) {
+            const style = getComputedStyle(this.#top)
+            const max = parseFloat(style.getPropertyValue('--_max-inline-size'))
+            const doc = this.#view?.document
+            const pad = doc ? parseFloat(getComputedStyle(doc.documentElement).paddingLeft) || 0 : 0
+            const width = Math.min(box.width - 2 * pad, max || box.width)
+            return new DOMRect(box.left + (box.width - width) / 2, box.top, width, box.height)
+        }
+        const head = this.#header.getBoundingClientRect()
+        return new DOMRect(head.left, box.top, head.width, box.height)
+    }
     get scrollProp() {
         const { scrolled } = this
         return this.#vertical ? (scrolled ? 'scrollLeft' : 'scrollTop')

@@ -1551,5 +1551,13 @@
   "Stop": "Stop",
   "Could not read aloud with this voice": "Could not read aloud with this voice",
   "There is no text to read here": "There is no text to read here",
-  "First {{count}} results": "First {{count}} results"
+  "First {{count}} results": "First {{count}} results",
+  "Unpin the contents": "Unpin the contents",
+  "Keep the contents open": "Keep the contents open",
+  "Page in the book": "Page in the book",
+  "Page in the book (estimated from the text length)": "Page in the book (estimated from the text length)",
+  "{{chapter}} · {{percent}} of chapter": "{{chapter}} · {{percent}} of chapter",
+  "{{count}} min left in chapter": "{{count}} min left in chapter",
+  "{{count}} min left in chapter_one": "{{count}} min left in chapter",
+  "{{count}} min left in chapter_other": "{{count}} min left in chapter"
 }

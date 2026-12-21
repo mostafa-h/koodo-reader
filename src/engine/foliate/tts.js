@@ -266,6 +266,10 @@ export class TTS {
                 mark = name
                 break
             }
+        // ebuck readeer: when `range` starts in the block's last sentence, no
+        // sentence of this block starts after it; go on with the next block
+        // instead of reading this one again from its start.
+        if (mark === undefined) return this.next()
         return this.#speak(doc, ssml => this.#getMarkElement(ssml, mark))
     }
     setMark(mark) {

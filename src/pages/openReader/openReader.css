@@ -35,27 +35,6 @@
   color: inherit;
 }
 
-.open-reader-title {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-.open-reader-title-book {
-  font-weight: var(--fw-semibold, 600);
-  font-size: var(--fs-md, 15px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.open-reader-title-chapter {
-  font-size: var(--fs-xs, 12px);
-  opacity: 0.7;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .open-reader-badge {
   font-size: var(--fs-xs, 12px);
   padding: 2px 8px;
@@ -116,19 +95,6 @@
   outline-offset: -4px;
 }
 
-.open-reader-bottom {
-  font-size: var(--fs-xs, 12px);
-  font-variant-numeric: tabular-nums;
-}
-.open-reader-slider {
-  flex: 1;
-  accent-color: var(--reader-fg);
-}
-.open-reader-percent,
-.open-reader-page {
-  min-width: 48px;
-  opacity: 0.75;
-}
 .open-reader-page {
   text-align: end;
 }
@@ -575,7 +541,7 @@
   z-index: 9;
 }
 .open-reader.is-tool-docked .open-reader-stage,
-.open-reader.is-tool-docked .open-reader-bar {
+.open-reader.is-tool-docked .open-reader-toolbar {
   margin-right: 299px;
 }
 @media (max-width: 520px) {
@@ -589,4 +555,201 @@
   .open-reader-speech select {
     flex: 1;
   }
+}
+
+/* Top: buttons (shown on a tap) and the running head, lined up with the
+   text: book and chapter on the left, page in the chapter on the right. */
+.open-reader-top {
+  position: relative;
+  min-height: 48px;
+  z-index: 2;
+}
+.open-reader-toolbar {
+  position: absolute;
+  inset: 0;
+}
+.open-reader-tools-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.open-reader-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  font-size: var(--fs-xs, 12px);
+  color: var(--reader-fg);
+  opacity: 0.7;
+  transition: opacity var(--duration-fast, 150ms) var(--ease, ease);
+}
+.open-reader-head.is-hidden {
+  opacity: 0;
+}
+.open-reader-head-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.open-reader-head-book {
+  font-weight: var(--fw-semibold, 600);
+}
+.open-reader-head-chapter {
+  margin-inline-start: 8px;
+  opacity: 0.8;
+}
+.open-reader-head-page {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.open-reader-head-time {
+  opacity: 0.75;
+}
+
+/* Bottom: the progress bar under the text, and the page in the book. */
+.open-reader-foot {
+  position: relative;
+  min-height: 48px;
+  z-index: 2;
+}
+.open-reader-foot-inner {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--reader-fg);
+  opacity: 0.55;
+  transition: opacity var(--duration-fast, 150ms) var(--ease, ease);
+}
+.open-reader.is-chrome-visible .open-reader-foot-inner,
+.open-reader-foot-inner:hover,
+.open-reader-foot-inner:focus-within {
+  opacity: 1;
+}
+.open-reader-book-page {
+  flex: none;
+  font-size: var(--fs-xs, 12px);
+  font-variant-numeric: tabular-nums;
+}
+.open-reader-progress {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.open-reader-progress-track {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 4px;
+}
+.open-reader-progress-track:focus-visible {
+  outline: 2px solid var(--focus-ring, currentColor);
+  outline-offset: 2px;
+}
+.open-reader-progress-segment {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  transition:
+    left 200ms var(--ease, ease),
+    width 200ms var(--ease, ease);
+}
+.open-reader-progress-track.is-dragging .open-reader-progress-segment {
+  transition: none;
+}
+.open-reader-progress-segment::before,
+.open-reader-progress-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 2px;
+  background: currentColor;
+}
+.open-reader-progress-segment::before {
+  content: "";
+  opacity: 0.2;
+}
+.open-reader-progress-segment.is-wide::before {
+  left: 1px;
+  right: 1px;
+}
+.open-reader-progress-fill {
+  right: auto;
+  opacity: 0.7;
+}
+.open-reader-progress-segment.is-current {
+  height: 8px;
+}
+.open-reader-progress-segment.is-current::before {
+  opacity: 0.28;
+}
+.open-reader-progress-segment.is-current .open-reader-progress-fill {
+  opacity: 0.9;
+}
+.open-reader-progress-thumb {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--reader-fg);
+  box-shadow: 0 0 0 2px var(--reader-bg);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.open-reader-progress-tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  max-width: min(320px, 80vw);
+  padding: 4px 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-xs, 12px);
+  background: var(--panel-bg);
+  color: var(--text-color);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-pop);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* The contents panel kept open beside the text. */
+.open-reader-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline-end: 8px;
+}
+.open-reader-panel-head .open-reader-tabs {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+.open-reader-panel-head {
+  border-bottom: 1px solid var(--card-border);
+}
+.open-reader-panel--docked {
+  box-shadow: none;
+  z-index: 2;
+}
+.open-reader.is-toc-docked .open-reader-stage {
+  margin-left: 364px;
 }

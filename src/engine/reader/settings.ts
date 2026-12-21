@@ -108,7 +108,8 @@ export interface LayoutAttributes {
 export const layoutAttributes = (s: ReaderSettings): LayoutAttributes => ({
   flow: s.readerMode === "scroll" ? "scrolled" : "paginated",
   maxColumnCount: s.readerMode === "double" ? 2 : 1,
-  margin: 48,
+  // Small: the reader's own top and bottom rows hold the title and progress.
+  margin: 24,
   gap: `${Math.max(2, Math.min(15, 6 + s.margin / 8))}%`,
   // Per column: two 720px columns fit side by side on wide windows.
   maxInlineSize: 720,

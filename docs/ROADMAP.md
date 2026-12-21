@@ -91,6 +91,15 @@ working; kookit stays as the fallback until the last step.
    reader, paragraph and letter spacing, brightness, auto-scroll and the
    reading ruler (step 6). Search, read aloud and the text tools came in
    step 5.
+   Layout: the title and chapter sit over the top left of the page text,
+   the page in the chapter and minutes left in it over the top right, and
+   the progress bar with the page in the book under the text. The bar is a
+   "chapter magnifier": the book split into chapter segments, the current
+   chapter drawn at least a quarter of the width and filling as you read;
+   hover shows the chapter and how much of it is read, dragging or keys
+   seek (PageUp/PageDown by chapter). The contents can be pinned open on
+   windows 900px or wider. Page in the book is estimated from the text
+   length for reflowable books (exact for PDF and comics).
    WebKit gap: old-format MOBI (MOBI6) sections get no
    Content-Security-Policy, and on WebKit the frames must allow scripts;
    add an app-wide CSP in the Tauri build to close this.
