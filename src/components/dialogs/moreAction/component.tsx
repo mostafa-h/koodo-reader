@@ -16,15 +16,7 @@ import {
 } from "../../../utils/file/export";
 import { isElectron } from "react-device-detect";
 import DatabaseService from "../../../utils/storage/databaseService";
-import { ConfigService } from "../../../utils/core";
-import * as Kookit from "../../../assets/lib/kookit.min";
-import {
-  getPdfPassword,
-  getStorageLocation,
-  getTextRules,
-  isFixedLayoutBook,
-} from "../../../utils/common";
-import { BookHelper } from "../../../assets/lib/kookit.min";
+import { getStorageLocation } from "../../../utils/common";
 import {
   CONTEXT_MENU_ITEM_HEIGHT,
   CONTEXT_MENU_PADDING,
@@ -87,7 +79,8 @@ const MoreAction = (
 
   const moreMenuItemCount = isElectron ? 10 : 9;
   const moreMenuHeight = estimateMenuHeight(moreMenuItemCount);
-  const moreMenuLeft = props.left + (props.isExceed ? -SUBMENU_GAP : SUBMENU_GAP);
+  const moreMenuLeft =
+    props.left + (props.isExceed ? -SUBMENU_GAP : SUBMENU_GAP);
   // “更多操作”在主菜单中的实际行位置，子菜单必须以这一行为锚点，
   // 而不是沿用写死的偏移，否则靠近底部时子菜单会被推到触发行上方。
   const moreMenuTriggerTop =
@@ -168,9 +161,7 @@ const MoreAction = (
       CONTEXT_MENU_PADDING +
       EXPORT_MENU_ITEM_INDEX[type] * CONTEXT_MENU_ITEM_HEIGHT;
     const formatSubmenuPos = getSubmenuPosition(
-      props.left +
-        (props.isExceed ? -SUBMENU_GAP : SUBMENU_GAP) +
-        SUBMENU_GAP,
+      props.left + (props.isExceed ? -SUBMENU_GAP : SUBMENU_GAP) + SUBMENU_GAP,
       formatTriggerTop,
       CONTEXT_MENU_ITEM_HEIGHT,
       120,
@@ -291,9 +282,7 @@ const MoreAction = (
             className="action-dialog-edit"
             style={{ paddingLeft: "0px" }}
             onClick={async () => {
-              const isCoverExist = await CoverUtil.isCoverExist(
-                currentBook
-              );
+              const isCoverExist = await CoverUtil.isCoverExist(currentBook);
               if (!isCoverExist) {
                 toast(t("Nothing to export"));
                 return;
@@ -382,72 +371,6 @@ const MoreAction = (
           <div
             className="action-dialog-edit"
             style={{ paddingLeft: "0px" }}
-            onClick={() => {
-              if (
-                currentBook.format === "PDF" ||
-                isFixedLayoutBook(currentBook)
-              ) {
-                toast(t("Not supported yet"));
-                return;
-              }
-              toast(t("Pre-caching"));
-              BookUtil.fetchBook(
-                currentBook.key,
-                currentBook.format.toLowerCase(),
-                true,
-                currentBook.path
-              ).then(async (result: any) => {
-                let rendition = BookHelper.getRendition(
-                  result,
-                  {
-                    format: currentBook.format,
-                    readerMode: "",
-                    charset: currentBook.charset,
-                    animation:
-                      ConfigService.getReaderConfig("animation") || "none",
-                    convertChinese:
-                      ConfigService.getReaderConfig("convertChinese"),
-                    bookLayout: ConfigService.getReaderConfig("bookLayout"),
-                    textRules: getTextRules(currentBook.key),
-                    codeHighlight:
-                      ConfigService.getReaderConfig("codeHighlight") || "",
-                    fullTranslationMode: "no",
-                    textOrientation:
-                      ConfigService.getReaderConfig("textOrientation"),
-                    parserRegex: "",
-                    isDarkMode: "no",
-                    isMobile: "no",
-                    password: getPdfPassword(currentBook),
-                    isScannedPDF: "no",
-                    isKeepPDFBackground: "no",
-                  },
-                  Kookit
-                );
-                let cache = await rendition.preCache(result);
-                if (cache !== "err" || cache) {
-                  await BookUtil.addBook(
-                    "cache-" + currentBook.key,
-                    "zip",
-                    cache
-                  );
-                  toast.success(t("Pre-caching successful"), {
-                    id: "add-book",
-                  });
-                } else {
-                  toast.error(t("Pre-caching failed"), {
-                    id: "add-book",
-                  });
-                }
-              });
-            }}
-          >
-            <p className="action-name">
-              <Trans>Pre-cache</Trans>
-            </p>
-          </div>
-          <div
-            className="action-dialog-edit"
-            style={{ paddingLeft: "0px" }}
             onClick={async () => {
               await BookUtil.deleteBook("cache-" + currentBook.key, "zip");
               toast.success(t("Deletion successful"));
@@ -469,9 +392,7 @@ const MoreAction = (
                 const libraryBookPath = path.join(
                   getStorageLocation() || "",
                   `book`,
-                  currentBook.key +
-                    "." +
-                    currentBook.format.toLowerCase()
+                  currentBook.key + "." + currentBook.format.toLowerCase()
                 );
                 if (
                   !fs.existsSync(localBookPath) &&

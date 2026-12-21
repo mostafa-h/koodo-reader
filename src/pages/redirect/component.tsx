@@ -10,9 +10,7 @@ import emptyDark from "../../assets/images/empty-dark.svg";
 import emptyLight from "../../assets/images/empty-light.svg";
 import toast, { Toaster } from "react-hot-toast";
 import { ConfigService } from "../../utils/core";
-import * as Kookit from "../../assets/lib/kookit.min";
 import { removeSearchParams } from "../../utils/common";
-import { BookHelper } from "../../assets/lib/kookit.min";
 import { useAppStore } from "../../store/useAppStore";
 
 declare var window: any;
@@ -27,10 +25,6 @@ const AuthFlow = () => {
 
   useEffect(() => {
     let params: any = getLoginParamsFromUrl();
-    if (document.location.href.indexOf("import") > -1) {
-      window.Kookit = Kookit;
-      window.BookHelper = BookHelper;
-    }
     if (params.error) {
       setIsError(true);
     }

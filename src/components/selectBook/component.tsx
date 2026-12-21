@@ -15,7 +15,6 @@ import BookUtil from "../../utils/file/bookUtil";
 import { filterNonCollectionKeys } from "../../utils/reader/bookDrag";
 import { ConfigService, CollectionUtil } from "../../utils/core";
 import DatabaseService from "../../utils/storage/databaseService";
-import { preCacheAllBooks } from "../../utils/common";
 import { useAppStore } from "../../store/useAppStore";
 
 export interface BookListState {
@@ -543,23 +542,6 @@ const SelectBook = () => {
                   ))}
                 </div>
               </div>
-              <span
-                className="book-manage-title select-book-action"
-                onClick={async () => {
-                  let selectedBookList = await DatabaseService.getRecordsByKeys(
-                    selectedBooks,
-                    "books"
-                  );
-                  if (selectedBookList.length > 0) {
-                    await preCacheAllBooks(selectedBookList);
-                    toast.success(t("Pre-caching successful"));
-                  } else {
-                    toast(t("Nothing to precache"));
-                  }
-                }}
-              >
-                <Trans>Pre-cache</Trans>
-              </span>
               <span
                 className="book-manage-title select-book-action"
                 onClick={async () => {

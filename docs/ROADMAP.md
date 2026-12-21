@@ -51,8 +51,9 @@ Stages 1–3 (open ConfigService, own WebDAV sync, AppConfig) are done.
 
 Replace `kookit.min` (BookHelper, StyleHelper and the renderers) with
 foliate-js (EPUB, MOBI/AZW/AZW3, FB2/FBZ, CBZ) and pdf.js (`pdfjs-dist`).
-Work happens on the `stage4-engine` branch. Each step keeps the app
-working; kookit stays as the fallback until the last step.
+Work happens on the `stage4-engine` branch (step 8 on
+`stage8-remove-kookit`). Each step keeps the app working; kookit stayed as
+the fallback until step 8.
 
 1. **Book parser (done).** `src/engine/`: foliate-js copied into
    `src/engine/foliate/`, `openBook.ts`, `pdf.ts` (scanned and protected
@@ -72,8 +73,8 @@ working; kookit stays as the fallback until the last step.
    reader. Differences on purpose: the open engine reads a MOBI's own ISBN
    field, which the old one skipped. The open engine is slower on PDFs
    (about 0.5 s against 0.2 s, mostly loading pdf.js).
-   Not covered yet: CBZ in the Electron build keeps its own import path;
-   CBR/CBT/CB7 and the formats after step 7 still use the old engine.
+   CBZ in the Electron build keeps its own import path (the file stays
+   where it is).
 3. **Reader view (done, preview).** Settings → General → "Open books in
    the new reader (preview)" opens EPUB, MOBI/AZW/AZW3, FB2, CBZ and PDF
    in a new reader page (`pages/openReader`, route `/read/:key`). It is off
@@ -194,7 +195,33 @@ working; kookit stays as the fallback until the last step.
    images are removed, so a book never loads anything from the web.
    Positions saved by the old reader are found by their text, in any
    chapter. Not done, by choice: CBR/CB7.
-8. **Remove `kookit.min`** and its `serverRegion` setting.
+8. **Remove `kookit.min` (done)** and its `serverRegion` setting.
+   The new reader is the only reader: every book opens at `/read/<key>`,
+   and addresses saved by the old reader (`/epub/<key>`, `/pdf/<key>`, …,
+   e.g. Electron tabs) are sent there. Import uses only the open engine;
+   a file it can't read fails with a message instead of falling back.
+   Removed: the old reader page and everything only it used (its toolbars,
+   panels, popups and dialogs), `kookit.min.js`, `kookit.min.css`, the old
+   pdf.js copy, 7-Zip and unrar wasm, fabric.js, highlight.js and the
+   book layout styles (heti, han, typo, Tufte, Typebase). Settings →
+   General loses "Open books in the new reader", "Read book details with
+   the old engine" and "Auto precache books after import"; the Pre-cache
+   menu items are gone ("Delete pre-cache" stays, to free the space).
+   The vendor build file went from 5.1 MB to 3.3 MB.
+   Formats only the old engine read can no longer be imported or opened:
+   CBR, CBT, CB7, UMD, CHM, DJVU, OFD, XPS/OXPS, PPT/PPTX, DOC, RTF,
+   MHTML and XML. Books already in the library in these formats stay
+   listed (notes, details and the file are kept) and say so when opened.
+   CAJ still imports (converted to PDF), as do kdz packages.
+   Old-reader features that went with it and are not rebuilt: reading
+   ruler, bionic reading, book layout styles, code highlighting, vertical
+   text, Chinese conversion, full-book translation, PDF crop and page
+   scaling, comic two-page and right-to-left layouts, drawing on pages,
+   pre-caching, OCR of scanned pages, Discord status. Brightness and
+   auto-scroll were not rebuilt either (step 6).
+   Left: `kookit-extra.min.mjs` in the Electron main process (goes with
+   Electron); its browser copy is used only by tests that compare the
+   open code with it.
 
 Known risks: PDF speed on phones,
 and right-to-left and vertical text in the new renderer.

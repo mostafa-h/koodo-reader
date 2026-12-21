@@ -6,7 +6,6 @@ import BookModel from "../../models/Book";
 import { Trans } from "react-i18next";
 import Dropzone from "react-dropzone";
 import JSZip from "jszip";
-import * as Kookit from "../../assets/lib/kookit.min";
 import { isElectron } from "react-device-detect";
 import BookUtil from "../../utils/file/bookUtil";
 import toast from "react-hot-toast";
@@ -17,15 +16,12 @@ import { Readability } from "@mozilla/readability";
 import {
   calculateFileMD5,
   clearComicTemp,
-  getTextRules,
-  isFixedLayoutBook,
   supportedFormats,
   throttle,
   vexComfirmAsync,
   vexPromptAsync,
 } from "../../utils/common";
 import DatabaseService from "../../utils/storage/databaseService";
-import { BookHelper } from "../../assets/lib/kookit.min";
 import { convertCajToPdf, isCajFormat } from "../../utils/file/cajUtil";
 import {
   buildImportRecords,
@@ -445,10 +441,7 @@ const ImportLocal = (props: ImportLocalProps) => {
         const recordPath = sourcePath || file.path || file.name;
         if (sourcePath) {
           try {
-            if (
-              extension.toUpperCase() === "CBZ" ||
-              extension.toUpperCase() === "CBT"
-            ) {
+            if (extension.toUpperCase() === "CBZ") {
               await handleComicImport(
                 file,
                 bookName,
@@ -787,31 +780,6 @@ const ImportLocal = (props: ImportLocalProps) => {
         recordPath = "";
         isConverted = true;
       }
-      const content = file_content;
-      const makeRendition = () =>
-        BookHelper.getRendition(
-          content,
-          {
-            format: extension.toUpperCase(),
-            readerMode: "",
-            charset: "",
-            animation: ConfigService.getReaderConfig("animation") || "none",
-            convertChinese: ConfigService.getReaderConfig("convertChinese"),
-            bookLayout: ConfigService.getReaderConfig("bookLayout"),
-            textRules: getTextRules(),
-            codeHighlight: ConfigService.getReaderConfig("codeHighlight") || "",
-            fullTranslationMode: "no",
-            textOrientation: ConfigService.getReaderConfig("textOrientation"),
-            parserRegex: "",
-            isDarkMode: "no",
-            isMobile: "no",
-            password: "",
-            isScannedPDF: "no",
-            isKeepPDFBackground: "no",
-          },
-          Kookit
-        );
-      let rendition: any = null;
       const record = await readImportRecord({
         fileTitle: bookName,
         extension,
@@ -820,34 +788,9 @@ const ImportLocal = (props: ImportLocalProps) => {
         path: recordPath,
         data: file_content,
         askPassword: askPdfPassword,
-        useOpenEngine:
-          ConfigService.getReaderConfig("isUseOldEngine") !== "yes",
-        readWithOldEngine: () => {
-          rendition = makeRendition();
-          return BookHelper.generateBook(
-            bookName,
-            extension,
-            md5,
-            fileSize,
-            recordPath,
-            content,
-            rendition
-          );
-        },
       });
       result = record.book as BookModel;
 
-      if (
-        ConfigService.getReaderConfig("isPrecacheBook") === "yes" &&
-        extension !== "pdf" &&
-        !isFixedLayoutBook(result)
-      ) {
-        rendition ??= makeRendition();
-        let cache = await rendition.preCache(file_content);
-        if (cache !== "err" || cache) {
-          await BookUtil.addBook("cache-" + result.key, "zip", cache);
-        }
-      }
     } catch (error) {
       console.error(error, bookName);
       toast.error(t("Import failed") + ": " + bookName, {

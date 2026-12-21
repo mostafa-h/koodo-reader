@@ -5,19 +5,19 @@ import CryptoJS from "crypto-js";
 import { CommonTool, ConfigService, CollectionUtil, AppConfig } from "./core";
 import Book from "../models/Book";
 import BookUtil from "./file/bookUtil";
-import * as Kookit from "../assets/lib/kookit.min";
 import DatabaseService from "./storage/databaseService";
 import toast from "react-hot-toast";
 import i18n from "../i18n";
 import localforage from "localforage";
 import { languageCNMap, languageENMap } from "../constants/ttsList";
-import { BookHelper } from "../assets/lib/kookit.min";
 import {
   ocrTesseractLangList,
 } from "../constants/dropdownList";
 import { getBuiltinPluginDefinition } from "./plugins/catalog";
 import DOMPurify, { type Config } from "dompurify";
 declare var window: any;
+/** Files the app imports: what the engine reads, plus kdz packages and
+ * CAJ files (converted to PDF on import). */
 export const supportedFormats = [
   ".epub",
   ".pdf",
@@ -28,27 +28,12 @@ export const supportedFormats = [
   ".kdz",
   ".htm",
   ".html",
-  ".xml",
   ".xhtml",
-  ".mhtml",
   ".docx",
-  ".doc",
-  ".rtf",
   ".md",
   ".fb2",
-  ".umd",
-  ".chm",
+  ".fbz",
   ".cbz",
-  ".cbt",
-  ".cbr",
-  ".cb7",
-  ".pptx",
-  ".ppt",
-  ".xps",
-  ".oxps",
-  ".djvu",
-  ".djv",
-  ".ofd",
   ".caj",
 ];
 export interface HighlightValue {
@@ -917,60 +902,6 @@ export function removeSearchParams() {
   const url = new URL(window.location.href.split("?")[0]);
   window.history.replaceState({}, document.title, url.toString());
 }
-export const preCacheAllBooks = async (bookList: Book[]) => {
-  for (let index = 0; index < bookList.length; index++) {
-    const selectedBook = bookList[index];
-    if (selectedBook.format === "PDF" || isFixedLayoutBook(selectedBook)) {
-      continue;
-    }
-    if (
-      await BookUtil.isBookExist(
-        "cache-" + selectedBook.key,
-        "zip",
-        selectedBook.path
-      )
-    ) {
-      continue;
-    }
-
-    let result: any = await BookUtil.fetchBook(
-      selectedBook.key,
-      selectedBook.format.toLowerCase(),
-      true,
-      selectedBook.path
-    );
-    let rendition = BookHelper.getRendition(
-      result,
-      {
-        format: selectedBook.format,
-        readerMode: "",
-        charset: selectedBook.charset,
-        animation: ConfigService.getReaderConfig("animation") || "none",
-        convertChinese: ConfigService.getReaderConfig("convertChinese"),
-        bookLayout: ConfigService.getReaderConfig("bookLayout") || "",
-        textRules: getTextRules(selectedBook.key),
-        codeHighlight: ConfigService.getReaderConfig("codeHighlight") || "",
-        fullTranslationMode: "no",
-        textOrientation: ConfigService.getReaderConfig("textOrientation"),
-        parserRegex: "",
-        isDarkMode: "no",
-        isMobile: "no",
-        password: getPdfPassword(selectedBook),
-        isScannedPDF: selectedBook?.description?.includes("scanned")
-          ? "yes"
-          : "no",
-        isKeepPDFBackground: "no",
-        pageGap: ConfigService.getReaderConfig("pageGap"),
-      },
-      Kookit
-    );
-    let cache = await rendition.preCache(result);
-    if (cache !== "err" || cache) {
-      await BookUtil.addBook("cache-" + selectedBook.key, "zip", cache);
-      toast.dismiss("add-book");
-    }
-  }
-};
 export const generateSyncRecord = async () => {
   ConfigService.setAllSyncRecord({});
   for (let database of CommonTool.databaseList) {

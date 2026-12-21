@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-/** Which engine reads an imported book, and the PDF password prompt. */
+/** Reading an imported book's details, and the PDF password prompt. */
 import { describe, expect, it, vi } from "vitest";
-import { readImportRecord } from "./importRecord";
+import { readImportRecord, UnsupportedFormatError } from "./importRecord";
 import { readBookMetadata } from "./metadata";
 import { PdfPasswordError } from "./pdf";
 
@@ -25,8 +25,6 @@ const fakePdfJs = {
   }),
 };
 
-const oldEngineBook = { key: "old", name: "From the old engine" } as any;
-
 const params = (overrides: Record<string, unknown>) => ({
   fileTitle: "file",
   extension: "epub",
@@ -34,31 +32,19 @@ const params = (overrides: Record<string, unknown>) => ({
   size: 3,
   path: "file.epub",
   data: new ArrayBuffer(3),
-  useOpenEngine: true,
-  readWithOldEngine: vi.fn(async () => oldEngineBook),
   ...overrides,
 });
 
 describe("readImportRecord", () => {
-  it("uses the old engine for formats the open one does not read", async () => {
-    const p = params({ extension: "txt" });
-    await expect(readImportRecord(p)).resolves.toEqual({
-      book: oldEngineBook,
-      engine: "old",
-    });
+  it("refuses formats the engine does not read", async () => {
+    await expect(
+      readImportRecord(params({ extension: "umd" }))
+    ).rejects.toBeInstanceOf(UnsupportedFormatError);
   });
 
-  it("uses the old engine when the user chose it", async () => {
-    const p = params({ useOpenEngine: false });
-    expect((await readImportRecord(p)).engine).toBe("old");
-    expect(p.readWithOldEngine).toHaveBeenCalledOnce();
-  });
-
-  it("falls back to the old engine when the open one fails", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
+  it("reports a broken file instead of hiding it", async () => {
     // Three bytes are not an EPUB.
-    const p = params({});
-    expect((await readImportRecord(p)).engine).toBe("old");
+    await expect(readImportRecord(params({}))).rejects.toThrow();
   });
 });
 

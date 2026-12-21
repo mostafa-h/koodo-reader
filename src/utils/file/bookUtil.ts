@@ -10,12 +10,8 @@ import i18n from "../../i18n";
 import { LocalFileManager } from "./localFile";
 import { isEngineFormat } from "../../engine/metadata";
 
-/** The route a book opens at: the open reader when chosen, else the old one. */
-const readerRoute = (book: BookModel) =>
-  ConfigService.getReaderConfig("isUseOpenReader") === "yes" &&
-  isEngineFormat(book.format)
-    ? "read"
-    : book.format.toLowerCase();
+/** Every book opens in the reader page at /read/<key>. */
+const readerRoute = (_book: BookModel) => "read";
 declare var window: any;
 
 class BookUtil {
@@ -234,6 +230,16 @@ class BookUtil {
   }
   static async redirectBook(book: BookModel) {
     let toastId = "offline-book-" + book.key;
+    if (!isEngineFormat(book.format)) {
+      // UMD, CHM, DJVU, CBR and the like were read by Koodo's closed engine.
+      toast.error(
+        i18n.t("This format can't be opened any more") +
+          ": " +
+          book.format.toUpperCase(),
+        { id: toastId }
+      );
+      return;
+    }
 
     // Wait for any ongoing download to complete before starting a new one
     if (BookUtil.isDownloading) {
@@ -252,8 +258,7 @@ class BookUtil {
         book.format.toLowerCase(),
         book.path,
         book.size
-      )) &&
-      !(await this.isBookExist("cache-" + book.key, "zip", book.path))
+      ))
     ) {
       toast.error(i18n.t("Book not exists"), { id: toastId });
       BookUtil.startNextDownload();

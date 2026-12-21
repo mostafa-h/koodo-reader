@@ -60,24 +60,6 @@ export const generalSettingList = [
 
   {
     isElectron: false,
-    title: "Auto precache books after import",
-    desc: "Pre-cache books after import to increase opening speed, Koodo will generate a precache version of the original book and save it into your library",
-    propName: "isPrecacheBook",
-  },
-  {
-    isElectron: false,
-    title: "Read book details with the old engine",
-    desc: "New books are read with the open book engine. Turn this on to use Koodo's closed engine instead, if titles, authors or covers come out wrong",
-    propName: "isUseOldEngine",
-  },
-  {
-    isElectron: false,
-    title: "Open books in the new reader (preview)",
-    desc: "Open EPUB, MOBI, AZW, FB2, CBZ and PDF books in the open reader. Some tools of the old reader are not in it yet",
-    propName: "isUseOpenReader",
-  },
-  {
-    isElectron: false,
     title: "Export books with original name",
     propName: "isExportOriginalName",
   },

@@ -27,17 +27,6 @@
       }
     </style>
     <title>ebuck readeer</title>
-    <script type="text/javascript" src="/lib/7z-wasm/7zz.umd.js"></script>
-    <script type="text/javascript" src="/lib/libunrar/rpc.js"></script>
-    <script type="module" src="/lib/pdfjs/pdf.mjs"></script>
-    <script type="module">
-      if (window.pdfjsLib) {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-          "lib/pdfjs/pdf.worker.mjs",
-          document.baseURI
-        ).href;
-      }
-    </script>
     <script type="text/javascript" src="/lib/sqljs-wasm/sql-wasm.js"></script>
     <script
       type="text/javascript"
@@ -48,7 +37,6 @@
       src="/lib/pdf-lib/html2canvas.min.js"
     ></script>
     <script type="text/javascript" src="/lib/pdf-lib/pdf-lib.min.js"></script>
-    <script type="text/javascript" src="/lib/fabric-js/fabric.min.js"></script>
     <script src="/lib/vex-js/vex.combined.min.js"></script>
     <script>
       vex.defaultOptions.className = "vex-theme-wireframe";

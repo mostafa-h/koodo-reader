@@ -51,9 +51,6 @@ export default defineConfig(({ command }) => ({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes("assets/lib/kookit")) {
-            return "kookit";
-          }
           // pdf.js loads only when a PDF is imported or opened.
           if (id.includes("node_modules/pdfjs-dist")) {
             return "pdfjs";
