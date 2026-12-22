@@ -68,18 +68,19 @@ const SortDialog = () => {
       onMouseEnter={() => {
         handleSortDisplay(true);
       }}
-      style={isNote ? { height: "132px" } : {}}
     >
       {isNote ? (
         <ul className="sort-by-category">
           {["Sort by Date", "Reading progress"].map((item, index) => {
             return (
               <li
-                className="sort-by-category-list"
+                className={
+                  "sort-by-category-list" +
+                  (sortCode.sort === index + 1 ? " is-on" : "")
+                }
                 onClick={() => {
                   handleSort(index + 1);
                 }}
-                style={sortCode.sort === index + 1 ? {} : { opacity: 0.34 }}
                 key={index + 1}
               >
                 <Trans>{item}</Trans>
@@ -106,11 +107,13 @@ const SortDialog = () => {
           ].map((item, index) => {
             return (
               <li
-                className="sort-by-category-list"
+                className={
+                  "sort-by-category-list" +
+                  (sortCode.sort === index + 1 ? " is-on" : "")
+                }
                 onClick={() => {
                   handleSort(index + 1);
                 }}
-                style={sortCode.sort === index + 1 ? {} : { opacity: 0.34 }}
                 key={index + 1}
               >
                 <Trans>{item}</Trans>
@@ -128,11 +131,12 @@ const SortDialog = () => {
       <div className="sort-dialog-seperator"></div>
       <ul className="sort-by-order">
         <li
-          className="sort-by-order-list"
+          className={
+            "sort-by-order-list" + (sortCode.order === 1 ? " is-on" : "")
+          }
           onClick={() => {
             handleOrder(1);
           }}
-          style={sortCode.order === 1 ? {} : { opacity: 0.34 }}
         >
           <Trans>Ascend</Trans>
           {sortCode.order === 1 && (
@@ -140,11 +144,12 @@ const SortDialog = () => {
           )}
         </li>
         <li
-          className="sort-by-order-list"
+          className={
+            "sort-by-order-list" + (sortCode.order === 2 ? " is-on" : "")
+          }
           onClick={() => {
             handleOrder(2);
           }}
-          style={sortCode.order === 2 ? {} : { opacity: 0.34 }}
         >
           <Trans>Descend</Trans>
           {sortCode.order === 2 && (

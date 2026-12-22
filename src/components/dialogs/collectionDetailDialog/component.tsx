@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import "./collectionDetailDialog.css";
-import { Trans } from "react-i18next";
+import { Icon, Modal } from "../../ui";
 import toast from "react-hot-toast";
 import BookCardItem from "../../bookCardItem";
 import { ConfigService, CollectionUtil } from "../../../utils/core";
@@ -60,46 +60,38 @@ const CollectionDetailDialog = () => {
     return null;
   }
   return (
-    <div className="collection-detail-dialog-container">
-      <div
-        className="collection-detail-dialog-close-container"
-        onClick={() => {
-          handleCancel();
-        }}
-      >
-        <span className="icon-close collection-detail-dialog-close"></span>
-      </div>
-      <div className="collection-detail-dialog-body">
-        {books.length === 0 ? (
-          <div className="collection-detail-dialog-empty">
-            <p>
-              <Trans>Empty</Trans>
-            </p>
-          </div>
-        ) : (
-          books.map((book) => {
-            return (
-              <div className="collection-detail-book-wrapper" key={book.key}>
-                <BookCardItem
-                  {...({
-                    book,
-                    cardScale: 1,
-                    isSelected: false,
-                  } as any)}
-                />
-                <span
-                  className="icon-close collection-detail-book-remove"
-                  title={t("Remove from collection")}
-                  onClick={(event) => {
-                    handleRemoveBook(event, book);
-                  }}
-                ></span>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </div>
+    <Modal title={collection.name} size="lg" onClose={handleCancel}>
+      {books.length === 0 ? (
+        <p className="collection-detail__empty">
+          {t("No books in this collection")}
+        </p>
+      ) : (
+        <div className="collection-detail">
+          {books.map((book) => (
+            <div className="collection-detail__book" key={book.key}>
+              <BookCardItem
+                {...({
+                  book,
+                  cardScale: 1,
+                  isSelected: false,
+                } as any)}
+              />
+              <button
+                type="button"
+                className="collection-detail__remove"
+                title={t("Remove from collection")}
+                aria-label={t("Remove from collection") + ": " + book.name}
+                onClick={(event) => {
+                  handleRemoveBook(event, book);
+                }}
+              >
+                <Icon name="close" size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </Modal>
   );
 };
 

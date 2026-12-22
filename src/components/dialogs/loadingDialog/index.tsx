@@ -1,16 +1,24 @@
-import React from "react";
+import { useTranslation } from "react-i18next";
+import { Modal } from "../../ui";
 import "./loadingDialog.css";
-import { Trans } from "react-i18next";
-const LoadingDialog = (_props) => {
+
+const LoadingDialog = () => {
+  const { t } = useTranslation();
   return (
-    <div className="loading-dialog">
-      <div className="loading-dialog-title">
-        <Trans>Please wait</Trans>
+    <Modal
+      title={t("Please wait")}
+      hideClose
+      closeOnBackdrop={false}
+      onClose={() => {}}
+    >
+      <div
+        className="loading-dialog-bar"
+        role="progressbar"
+        aria-label={t("Loading")}
+      >
+        <span />
       </div>
-      <div className="loading-animation">
-        <div className="loader"></div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 export default LoadingDialog;

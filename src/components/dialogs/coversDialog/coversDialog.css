@@ -1,0 +1,20 @@
+.covers-dialog__names {
+  margin: var(--space-4) 0;
+}
+.covers-dialog__names h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.covers-dialog__names ul {
+  margin: 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  list-style: none;
+}
+.covers-dialog__names li {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+}

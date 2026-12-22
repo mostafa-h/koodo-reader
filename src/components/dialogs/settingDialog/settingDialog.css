@@ -150,22 +150,27 @@
   height: 100dvh;
   border-radius: 0;
   padding-top: var(--titlebar-h, 0px);
+  padding-bottom: var(--safe-bottom, 0px);
   box-sizing: border-box;
+}
+/* The strips behind a phone's own bars match the list. */
+.setting-dialog-container.setting-dialog-container.is-narrow:has(
+    > .setting-dialog-sidebar
+  ) {
+  background: var(--surface-2);
 }
 .setting-dialog-container.is-narrow .setting-dialog-sidebar {
   width: 100%;
   min-width: 0;
   border-right: none;
-  padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-3)
-    calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-4) var(--space-3) var(--space-6);
 }
 .setting-dialog-container.is-narrow .setting-dialog-sidebar-item {
   min-height: 48px;
   font-size: var(--fs-md, 16px);
 }
 .setting-dialog-container.is-narrow .setting-dialog-main-header {
-  padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--space-2)
-    var(--space-3);
+  padding: var(--space-3) var(--space-2);
 }
 .setting-dialog-container.is-narrow .setting-dialog-main-title {
   font-size: 22px;

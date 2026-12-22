@@ -1,28 +1,98 @@
-/* Shared dialog styles (backup/import/local-folder dialogs and the popup
-   keyframes). They used to live in the removed OPDS dialog stylesheet. */
-.backup-page-container {
-  width: min(454px, calc(100vw - 32px));
-  height: 278px;
-  position: absolute;
-  left: max(16px, calc(50% - 227px));
-  top: calc(50% - 139px);
-  overflow: hidden;
-  z-index: 20;
-  opacity: 1;
+/* Prompts (vex) in the app's own dialog style, and what older screens share.
+   The library's stylesheets load later, hence the longer selectors. */
+.vex.vex.vex-theme-wireframe {
+  padding: calc(var(--space-4) + var(--titlebar-h, 0px)) var(--space-4)
+    calc(var(--space-4) + var(--safe-bottom, 0px));
   display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  border-radius: var(--radius-lg);
-  z-index: 10;
-  animation: popup 0.1s ease-in-out 0s 1;
+  box-sizing: border-box;
 }
-.backup-close-icon {
-  margin-top: 10px;
-  margin-right: 10px;
-  float: right;
-  font-size: 18px;
+.vex-overlay.vex-overlay {
+  background: rgba(31, 28, 24, 0.45);
+}
+.vex.vex-theme-wireframe .vex-content.vex-content {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  padding: var(--space-5);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  box-shadow: var(--shadow-pop);
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-message {
+  margin: 0 0 var(--space-4);
+  overflow-wrap: anywhere;
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-input {
+  margin: 0 0 var(--space-4);
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-input input,
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-input textarea {
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  box-sizing: border-box;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font: inherit;
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-input input:focus,
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-input textarea:focus {
+  border-color: var(--accent);
+  background: var(--surface-1);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-buttons {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  gap: var(--space-2);
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-buttons::after {
+  content: none;
+}
+.vex.vex-theme-wireframe
+  .vex-dialog-buttons
+  .vex-dialog-button.vex-dialog-button {
+  float: none;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--text-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
 }
+.vex.vex-theme-wireframe
+  .vex-dialog-buttons
+  .vex-dialog-button-primary.vex-dialog-button {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.vex.vex-theme-wireframe .vex-dialog-buttons .vex-dialog-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.vex.vex-theme-wireframe .vex-close {
+  color: var(--text-muted);
+}
+
 @keyframes popup {
   0% {
     opacity: 0;
@@ -47,147 +117,6 @@
     transform: scale(0.9);
   }
 }
-
-.backup-page-title {
-  width: 100%;
-  font-size: 18px;
-  line-height: 60px;
-  opacity: 1;
-  text-align: center;
-  font-weight: 500;
-}
-.backup-page-drive-container {
-  width: 100%;
-  height: calc(100% - 80px);
-  position: relative;
-  bottom: 10px;
-}
-.backup-page-list-item {
-  float: left;
-  width: 93px;
-  height: 93px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 10px;
-  box-sizing: border-box;
-  margin-right: 10px;
-  margin-left: 10px;
-}
-
-.backup-page-list-icon {
-  font-size: 50px;
-  position: relative;
-  left: 45px;
-  cursor: pointer;
-  line-height: 50px !important;
-}
-.backup-page-list-title {
-  width: 150px !important;
-  font-size: 14px;
-  line-height: 30px;
-  opacity: 1;
-  width: 100%;
-  text-align: center;
-  cursor: pointer;
-}
-
-.backup-page-close-icon {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  cursor: pointer;
-  transition: 0.1s;
-  width: 38px;
-  height: 38px;
-}
-.backup-page-close-icon:hover {
-  border-radius: 50%;
-}
-.backup-page-option {
-  width: 100%;
-  display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-  position: absolute;
-  top: 65px;
-}
-.backup-page-backup {
-  width: 200px;
-  height: 142px;
-  font-size: 18px;
-  line-height: 40px;
-  opacity: 1;
-  text-align: center;
-  cursor: pointer;
-}
-.backup-page-backup:hover {
-  border-radius: 10px;
-}
-.icon-backup,
-.icon-restore {
-  display: inline-block;
-  font-size: 70px;
-  margin-top: 10px;
-}
-.backup-page-next {
-  font-size: 16px;
-  line-height: 20px;
-  opacity: 1;
-  position: absolute;
-  bottom: 8px;
-  right: 27px;
-  cursor: pointer;
-  padding: 5px;
-  border-radius: 5px;
-}
-.backup-page-previous {
-  font-size: 18px;
-  line-height: 20px;
-  opacity: 1;
-  position: absolute;
-  bottom: 21px;
-  right: 108px;
-  cursor: pointer;
-}
-.backup-page-backup-selector {
-  width: 142px;
-  height: 142px;
-  opacity: 1;
-  animation: popup 0.1s ease-in-out 0s 1;
-  margin-left: 54px;
-  margin-top: 5px;
-  border-radius: 5px;
-}
-.restore-warning {
-  font-size: 12px;
-  line-height: 1.25;
-  margin-top: 12px;
-  position: absolute;
-  bottom: 35px;
-  padding-left: 20px;
-  padding-right: 20px;
-  color: rgb(231, 69, 69);
-}
-.icon-local {
-  opacity: 1;
-}
-.restore-file {
-  position: absolute;
-  left: 0px;
-  bottom: 105px;
-  width: 93px;
-  height: 93px;
-  z-index: 10;
-  opacity: 0.5;
-  cursor: pointer;
-  font-size: 0;
-  border-radius: 10px;
-  box-sizing: border-box;
-  margin-right: 10px;
-  margin-left: 10px;
-  /* background-color: pink; */
-}
 ::-webkit-file-upload-button {
   display: none;
 }
@@ -202,24 +131,60 @@
   align-items: center;
   text-align: center;
 }
-.backup-page-finish-icon {
-  font-size: 60px;
-  margin: 0px;
-}
 .backup-page-finish-text {
   line-height: 50px;
   font-size: 18px;
 }
-.backup-source-dropdown {
-  display: inline-block;
-  margin-top: 10px;
-  margin-bottom: 10px;
-  border-radius: 5px;
-  border: 0px;
-  font-size: 15px;
-  line-height: 18px;
-  opacity: 1;
-  /* padding-left: 10px; */
-  cursor: pointer;
-  width: 80px;
+
+/* Small menus: book actions, sorting, export formats. */
+.action-dialog-container.action-dialog-container,
+.sort-dialog-container.sort-dialog-container,
+.select-more-actions.select-more-actions {
+  padding: var(--space-1);
+  box-sizing: border-box;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  box-shadow: var(--shadow-pop);
+}
+.action-dialog-container .action-dialog-actions-container {
+  padding: 0;
+}
+.action-dialog-container .action-dialog-add,
+.action-dialog-container .action-dialog-delete,
+.action-dialog-container .action-dialog-edit,
+.sort-dialog-container .sort-by-category-list,
+.sort-dialog-container .sort-by-order-list,
+.select-more-actions .select-book-action {
+  width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  border-radius: calc(var(--radius-md) - 4px);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular, 400);
+}
+.action-dialog-container .action-name {
+  margin-left: var(--space-3);
+  font-size: var(--fs-sm);
+  font-weight: inherit;
+}
+.sort-dialog-container .is-on {
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+}
+.sort-dialog-container .sort-dialog-seperator {
+  margin: var(--space-1) 0;
+  border-top: 1px solid var(--divider);
+}
+@media (pointer: coarse) {
+  .action-dialog-container .action-dialog-add,
+  .action-dialog-container .action-dialog-delete,
+  .action-dialog-container .action-dialog-edit,
+  .sort-dialog-container .sort-by-category-list,
+  .sort-dialog-container .sort-by-order-list {
+    min-height: 44px;
+  }
 }

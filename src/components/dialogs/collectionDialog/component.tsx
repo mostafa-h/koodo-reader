@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
-import "./collectionDialog.css";
-import { Trans } from "react-i18next";
+import { Button, Modal } from "../../ui";
 import toast from "react-hot-toast";
 import { ConfigService, CollectionUtil } from "../../../utils/core";
 import { useAppStore } from "../../../store/useAppStore";
@@ -58,50 +57,34 @@ const CollectionDialog = () => {
   };
 
   return (
-    <div className="collection-dialog-container">
-      <div className="collection-dialog-title">
-        <Trans>Edit collection</Trans>
-      </div>
-      <div className="collection-dialog-body">
-        <div className="collection-dialog-field">
-          <span className="collection-dialog-label">
-            <Trans>Collection name</Trans>
-          </span>
-          <input
-            className="collection-dialog-input"
-            value={name}
-            maxLength={100}
-            autoFocus
-            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-              setName(event.target.value);
-            }}
-            onKeyDown={(event: React.KeyboardEvent) => {
-              if (event.key === "Enter") {
-                handleComfirm();
-              }
-            }}
-          />
-        </div>
-      </div>
-      <div className="collection-dialog-button-container">
-        <div
-          className="collection-dialog-cancel"
-          onClick={() => {
-            handleCancel();
+    <Modal
+      title={t("Edit collection")}
+      onClose={handleCancel}
+      footer={
+        <>
+          <Button variant="secondary" onClick={handleCancel}>
+            {t("Cancel")}
+          </Button>
+          <Button onClick={handleComfirm}>{t("Save")}</Button>
+        </>
+      }
+    >
+      <label className="ui-field">
+        <span>{t("Collection name")}</span>
+        <input
+          type="text"
+          value={name}
+          maxLength={100}
+          autoFocus
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+              handleComfirm();
+            }
           }}
-        >
-          <Trans>Cancel</Trans>
-        </div>
-        <div
-          className="collection-dialog-confirm"
-          onClick={() => {
-            handleComfirm();
-          }}
-        >
-          <Trans>Confirm</Trans>
-        </div>
-      </div>
-    </div>
+        />
+      </label>
+    </Modal>
   );
 };
 

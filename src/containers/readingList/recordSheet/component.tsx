@@ -9,6 +9,7 @@ import {
   CopyKind,
 } from "../../../utils/catalog/catalogStore";
 import { findMatches } from "../../../utils/catalog/matching";
+import RecordEditor from "./recordEditor";
 import "./recordSheet.css";
 
 export type RecordLike = CatalogBook | CatalogDraft;
@@ -66,6 +67,7 @@ const RecordSheet: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const uid = useId();
+  const [isEditing, setEditing] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [notes, setNotes] = useState(record.notes || "");
   const [copyNote, setCopyNote] = useState(record.copyNote || "");
@@ -123,7 +125,19 @@ const RecordSheet: React.FC<Props> = ({
 
   return (
     <Sheet title={record.title} hideTitle onClose={onClose} className="record-sheet">
-      <div className="record-sheet__hero">
+      {isEditing && (
+        <RecordEditor
+          record={record}
+          libraryCover={linked ? libraryCovers[linked.key] : undefined}
+          isLinked={!!linked}
+          onSave={(patch) => {
+            onChange(patch);
+            setEditing(false);
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      )}
+      <div className="record-sheet__hero" hidden={isEditing}>
         <div className="record-sheet__cover">
           <BookCover src={cover} title={record.title} author={record.author} width={96} />
         </div>
@@ -138,6 +152,15 @@ const RecordSheet: React.FC<Props> = ({
               {t("ISBN")} {record.isbn}
             </p>
           )}
+          <Button
+            size="sm"
+            variant="secondary"
+            icon="edit"
+            className="record-sheet__edit"
+            onClick={() => setEditing(true)}
+          >
+            {t("Edit details")}
+          </Button>
         </div>
       </div>
 

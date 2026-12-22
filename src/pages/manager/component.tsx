@@ -381,7 +381,7 @@ const Manager = () => {
           handleDrag(false);
         }}
         style={
-          isOverlayVisible
+          isSettingOpen || isOpenImportDialog || state.isDrag
             ? {}
             : {
                 display: "none",

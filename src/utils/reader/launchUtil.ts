@@ -4,6 +4,7 @@ import packageJson from "../../../package.json";
 import BackgroundUtil from "../file/backgroundUtil";
 import FontUtil from "../file/fontUtil";
 import { initGlass } from "../desktop/glass";
+import { resetSystemBarColor } from "../mobile/systemBars";
 import "../../assets/styles/glass.css";
 
 export const initTheme = () => {
@@ -34,6 +35,7 @@ export const initTheme = () => {
   style.href = "./assets/styles/theme.css";
   document.documentElement.dataset.theme = isNightSkin ? "dark" : "light";
   document.head.appendChild(style);
+  resetSystemBarColor();
   initGlass(isNightSkin);
 };
 export const initSystemFont = async () => {

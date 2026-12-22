@@ -103,7 +103,9 @@ export const cssFamily = (family: string) => {
 export const bookCSS = (s: ReaderSettings) => `
 @namespace epub "http://www.idpf.org/2007/ops";
 html {
-  color-scheme: light dark;
+  /* The page takes its colours from the reading theme. With "light dark" a
+     device in dark mode paints it black, whatever the theme. */
+  color-scheme: only light;
   color: ${s.textColor};
   background: transparent;
   font-size: ${s.fontSize}px;

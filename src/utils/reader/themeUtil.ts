@@ -1,15 +1,9 @@
 // CSS selectors grouped by style rule
 const BG_SOLID_SELECTORS = [
   ".delete-digest-button",
-  ".add-dialog-confirm",
-  ".add-collection-dialog-confirm",
-  ".collection-dialog-confirm",
-  ".backup-page-backup-selector",
-  ".delete-dialog-confirm",
   ".book-item-config",
   ".book-cover-item-config",
   ".download-desk-button",
-  ".edit-dialog-confirm",
   ".change-location-button",
   ".token-dialog-confirm",
   ".voice-add-confirm",
@@ -47,7 +41,6 @@ const BG_010_SELECTORS = [
 ];
 
 const BG_HOVER_SELECTORS = [
-  ".backup-page-close-icon:hover",
   ".sidebar-list-icon:hover",
   ".nav-close-icon:hover",
   ".setting-close-container:hover",

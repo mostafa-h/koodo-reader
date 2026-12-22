@@ -1,8 +1,44 @@
-.sort-shelf-label {
-  font-size: 15px;
-  line-height: 1.5;
-  font-weight: 500;
-  width: calc(100% - 50px);
-  text-overflow: ellipsis;
+.shelf-list {
+  border-top: 1px solid var(--divider);
+}
+.shelf-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 52px;
+  margin: 0;
+  border-bottom: 1px solid var(--divider);
+  background: var(--surface-1);
+}
+.shelf-list__row.is-moving {
+  opacity: 0.4;
+}
+.shelf-list__grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 44px;
+  margin-left: calc(-1 * var(--space-2));
+  color: var(--text-muted);
+  cursor: grab;
+  /* A finger on it moves the shelf instead of scrolling. */
+  touch-action: none;
+}
+.shelf-list__name {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
+  font-size: var(--fs-md);
+  color: var(--text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shelf-list__field {
+  flex: 1;
+}
+.shelf-list__empty {
+  padding: var(--space-5) 0;
+  text-align: center;
+  color: var(--text-muted);
 }

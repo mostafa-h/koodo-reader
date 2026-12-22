@@ -82,7 +82,9 @@ jobs:
 
       # The Android project (src-tauri/gen/android) is generated fresh on each run.
       - name: Generate Android project
-        run: yarn tauri android init --ci
+        run: |
+          yarn tauri android init --ci
+          node scripts/setup-android.mjs
 
       - name: Build APK
         run: |

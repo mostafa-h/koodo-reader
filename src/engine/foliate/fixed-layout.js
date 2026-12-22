@@ -1,3 +1,4 @@
+import { ignoreDeviceTheme } from './device-theme.js'
 // ebuck readeer: the app's scrollbars, which page styles can't reach here.
 import scrollbarCSS from '../../assets/styles/scrollbar.css?inline'
 
@@ -104,6 +105,7 @@ export class FixedLayout extends HTMLElement {
         return new Promise(resolve => {
             iframe.addEventListener('load', () => {
                 const doc = iframe.contentDocument
+                ignoreDeviceTheme(doc)
                 this.dispatchEvent(new CustomEvent('load', { detail: { doc, index } }))
                 const { width, height } = getViewport(doc, this.defaultViewport)
                 resolve({

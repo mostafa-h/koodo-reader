@@ -1,9 +1,8 @@
 import { useLatest } from "../../../utils/hooks/useLatest";
 import { useTranslation } from "react-i18next";
-import React, { useEffect, useRef, useState } from "react";
-import { Trans } from "react-i18next";
+import { useEffect, useState } from "react";
 import { useAppStore } from "../../../store/useAppStore";
-import "./addCollectionDialog.css";
+import { Button, Modal } from "../../ui";
 import toast from "react-hot-toast";
 import { ConfigService, CollectionUtil } from "../../../utils/core";
 import {
@@ -33,6 +32,7 @@ const AddCollectionDialog = () => {
   const { t } = useTranslation();
   const [isNew, setIsNew] = useState(true);
   const [collectionKey, setCollectionKey] = useState("");
+  const [newName, setNewName] = useState("");
   const dialogBooksRef = useLatest(dialogBooks);
 
   useEffect(() => {
@@ -65,10 +65,7 @@ const AddCollectionDialog = () => {
   const handleComfirm = () => {
     let targetCollectionKey = collectionKey;
     if (isNew) {
-      const inputElement: HTMLInputElement = document.querySelector(
-        ".add-collection-dialog-new-box"
-      ) as HTMLInputElement;
-      let name = (inputElement?.value || "").trim();
+      let name = newName.trim();
       if (!name) {
         toast(t("Collection name is required"));
         return;
@@ -122,75 +119,53 @@ const AddCollectionDialog = () => {
     }
   };
 
-  const renderCollectionList = () => {
-    let collections = collectionUtil.getCollectionList();
-    return [
-      <option
-        value={NEW_COLLECTION_OPTION}
-        key={NEW_COLLECTION_OPTION}
-        className="add-collection-dialog-list-option"
-      >
-        {t("New collection")}
-      </option>,
-      ...collections.map((collection) => {
-        return (
-          <option
-            value={collection.key}
-            key={collection.key}
-            className="add-collection-dialog-list-option"
-          >
-            {collection.name}
-          </option>
-        );
-      }),
-    ];
-  };
-
   return (
-    <div className="add-dialog-container">
-      <div className="add-collection-dialog-title">
-        <Trans>Add to collection</Trans>
-      </div>
-      <div className="add-collection-dialog-body">
-        <div className="add-collection-dialog-field">
-          <span className="add-collection-dialog-label">
-            <Trans>Select</Trans>
-          </span>
+    <Modal
+      title={t("Add to collection")}
+      onClose={handleCancel}
+      footer={
+        <>
+          <Button variant="secondary" onClick={handleCancel}>
+            {t("Cancel")}
+          </Button>
+          <Button onClick={handleComfirm}>{t("Add")}</Button>
+        </>
+      }
+    >
+      <div className="ui-form">
+        <label className="ui-field">
+          <span>{t("Collection")}</span>
           <select
-            className="add-collection-dialog-list-box"
-            onChange={(event: React.ChangeEvent<HTMLSelectElement>) => {
-              handleChange(event.target.value);
-            }}
+            value={isNew ? NEW_COLLECTION_OPTION : collectionKey}
+            onChange={(event) => handleChange(event.target.value)}
           >
-            {renderCollectionList()}
+            <option value={NEW_COLLECTION_OPTION}>{t("New collection")}</option>
+            {collectionUtil.getCollectionList().map((collection) => (
+              <option value={collection.key} key={collection.key}>
+                {collection.name}
+              </option>
+            ))}
           </select>
-        </div>
-        <div className="add-collection-dialog-field">
-          <span className="add-collection-dialog-label">
-            <Trans>New</Trans>
-          </span>
-          <input className="add-collection-dialog-new-box" disabled={!isNew} />
-        </div>
+        </label>
+        {isNew && (
+          <label className="ui-field">
+            <span>{t("Collection name")}</span>
+            <input
+              type="text"
+              value={newName}
+              maxLength={100}
+              autoFocus
+              onChange={(event) => setNewName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  handleComfirm();
+                }
+              }}
+            />
+          </label>
+        )}
       </div>
-      <div className="add-collection-dialog-button-container">
-        <div
-          className="add-collection-dialog-cancel"
-          onClick={() => {
-            handleCancel();
-          }}
-        >
-          <Trans>Cancel</Trans>
-        </div>
-        <div
-          className="add-collection-dialog-confirm"
-          onClick={() => {
-            handleComfirm();
-          }}
-        >
-          <Trans>Confirm</Trans>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

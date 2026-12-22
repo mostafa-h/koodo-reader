@@ -1,3 +1,4 @@
+import { ignoreDeviceTheme } from './device-theme.js'
 // ebuck readeer: the app's scrollbars, which page styles can't reach here.
 import scrollbarCSS from '../../assets/styles/scrollbar.css?inline'
 
@@ -269,6 +270,7 @@ class View {
         return new Promise(resolve => {
             this.#iframe.addEventListener('load', () => {
                 const doc = this.document
+                ignoreDeviceTheme(doc)
                 afterLoad?.(doc)
 
                 // it needs to be visible for Firefox to get computed style

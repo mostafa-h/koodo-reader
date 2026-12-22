@@ -10,8 +10,8 @@
     z-index: 4;
     display: flex;
     justify-content: space-around;
-    height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: calc(var(--bottom-nav-h) + var(--safe-bottom, 0px));
+    padding-bottom: var(--safe-bottom, 0px);
     box-sizing: border-box;
     border-top: 1px solid var(--sidebar-divider);
     background: var(--surface-1);

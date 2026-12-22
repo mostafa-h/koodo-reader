@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next";
-import React, { useState } from "react";
-import { Trans } from "react-i18next";
+import { useState } from "react";
 import { useAppStore } from "../../../store/useAppStore";
-import "./addDialog.css";
+import { Button, Modal } from "../../ui";
 import toast from "react-hot-toast";
 import { ConfigService, CollectionUtil } from "../../../utils/core";
 
 const collectionUtil = new CollectionUtil(ConfigService);
+
+const NEW_SHELF_OPTION = "New shelf";
 
 const AddDialog = () => {
   const currentBook = useAppStore((s) => s.book.currentBook);
@@ -23,6 +24,7 @@ const AddDialog = () => {
   const { t } = useTranslation();
   const [isNew, setIsNew] = useState(true);
   const [selectedShelfTitle, setShelfTitle] = useState("");
+  const [newName, setNewName] = useState("");
   const [actionType, setActionType] = useState("copy");
 
   const handleCancel = () => {
@@ -44,14 +46,15 @@ const AddDialog = () => {
     }
   };
   const handleComfirm = () => {
-    const inputElement: HTMLInputElement = document.querySelector(
-      ".add-dialog-new-shelf-box"
-    ) as HTMLInputElement;
     let targetShelfTitle: string = selectedShelfTitle;
     let shelfList = ConfigService.getAllMapConfig("shelfList");
 
     if (isNew) {
-      targetShelfTitle = inputElement.value;
+      targetShelfTitle = newName.trim();
+      if (!targetShelfTitle) {
+        toast(t("Shelf Title is Empty"));
+        return;
+      }
       if (shelfList.hasOwnProperty(targetShelfTitle)) {
         toast(t("Duplicate shelf"));
         return;
@@ -101,98 +104,75 @@ const AddDialog = () => {
       handleShelf(targetShelfTitle);
     }, 1000);
   };
-  const handleChange = (nextShelfTitle: string) => {
-    if (nextShelfTitle === "New shelf") {
-      setIsNew(true);
-    } else {
-      setShelfTitle(nextShelfTitle);
-      setIsNew(false);
-    }
-  };
-  const renderShelfList = () => {
-    let sortedShelfList =
-      ConfigService.getAllListConfig("sortedShelfList") || [];
-    let shelfTitleList = Object.keys(
-      ConfigService.getAllMapConfig("shelfList")
-    );
-    let shelfTitleOptions = [
-      "New shelf",
-      ...Array.from(new Set([...sortedShelfList, ...shelfTitleList])),
-    ];
-    return shelfTitleOptions.map((item) => {
-      return (
-        <option value={item} key={item} className="add-dialog-shelf-list-option">
-          {t(item)}
-        </option>
-      );
-    });
-  };
+  const shelfTitleList = Array.from(
+    new Set([
+      ...(ConfigService.getAllListConfig("sortedShelfList") || []),
+      ...Object.keys(ConfigService.getAllMapConfig("shelfList")),
+    ])
+  ).filter((item) => item !== NEW_SHELF_OPTION);
 
   return (
-    <div className="add-dialog-container add-dialog-form">
-      <div className="add-dialog-title">
-        <Trans>Add to shelf</Trans>
-      </div>
-      <div className="add-dialog-body">
+    <Modal
+      title={t("Add to shelf")}
+      onClose={handleCancel}
+      footer={
+        <>
+          <Button variant="secondary" onClick={handleCancel}>
+            {t("Cancel")}
+          </Button>
+          <Button onClick={handleComfirm}>{t("Add")}</Button>
+        </>
+      }
+    >
+      <div className="ui-form">
         {mode === "shelf" && (
-          <div className="add-dialog-field">
-            <span className="add-dialog-label">
-              <Trans>Action</Trans>
-            </span>
+          <label className="ui-field">
+            <span>{t("Action")}</span>
             <select
-              className="add-dialog-shelf-list-box"
-              onChange={(event: React.ChangeEvent<HTMLSelectElement>) => {
-                setActionType(event.target.value);
-              }}
+              value={actionType}
+              onChange={(event) => setActionType(event.target.value)}
             >
-              <option value="copy" className="add-dialog-shelf-list-option">
-                {t("Copy to")}
-              </option>
-              <option value="move" className="add-dialog-shelf-list-option">
-                {t("Move to")}
-              </option>
+              <option value="copy">{t("Copy to")}</option>
+              <option value="move">{t("Move to")}</option>
             </select>
-          </div>
+          </label>
         )}
-        <div className="add-dialog-field">
-          <span className="add-dialog-label">
-            <Trans>Select</Trans>
-          </span>
+        <label className="ui-field">
+          <span>{t("Shelf")}</span>
           <select
-            className="add-dialog-shelf-list-box"
-            onChange={(event: React.ChangeEvent<HTMLSelectElement>) => {
-              handleChange(event.target.value);
+            value={isNew ? NEW_SHELF_OPTION : selectedShelfTitle}
+            onChange={(event) => {
+              const value = event.target.value;
+              setIsNew(value === NEW_SHELF_OPTION);
+              setShelfTitle(value === NEW_SHELF_OPTION ? "" : value);
             }}
           >
-            {renderShelfList()}
+            <option value={NEW_SHELF_OPTION}>{t("New shelf")}</option>
+            {shelfTitleList.map((item) => (
+              <option value={item} key={item}>
+                {t(item)}
+              </option>
+            ))}
           </select>
-        </div>
-        <div className="add-dialog-field">
-          <span className="add-dialog-label">
-            <Trans>New</Trans>
-          </span>
-          <input className="add-dialog-new-shelf-box" disabled={!isNew} />
-        </div>
+        </label>
+        {isNew && (
+          <label className="ui-field">
+            <span>{t("Shelf name")}</span>
+            <input
+              type="text"
+              value={newName}
+              autoFocus
+              onChange={(event) => setNewName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  handleComfirm();
+                }
+              }}
+            />
+          </label>
+        )}
       </div>
-      <div className="add-dialog-actions">
-        <div
-          className="add-dialog-cancel"
-          onClick={() => {
-            handleCancel();
-          }}
-        >
-          <Trans>Cancel</Trans>
-        </div>
-        <div
-          className="add-dialog-confirm"
-          onClick={() => {
-            handleComfirm();
-          }}
-        >
-          <Trans>Confirm</Trans>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

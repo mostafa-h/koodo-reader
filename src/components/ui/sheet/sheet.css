@@ -10,7 +10,9 @@
   animation: ui-sheet-fade 0.2s ease;
 }
 .ui-sheet {
-  border-top: var(--titlebar-h, 0px) solid transparent;
+  /* What scrolls stays clear of the title bar and a phone's own bars. */
+  border: 0 solid transparent;
+  border-width: var(--titlebar-h, 0px) 0 var(--safe-bottom, 0px);
   position: absolute;
   top: 0;
   right: 0;

@@ -1,3 +1,11 @@
+/* Room for the system's bars where the app runs under them: Android's status
+   bar and navigation buttons (set by utils/mobile/systemBars.ts), or a phone's
+   notch in a browser. On desktop the window's title bar takes the top. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --titlebar-h: var(--safe-top);
+}
 .icon-return {
   cursor: pointer;
 }

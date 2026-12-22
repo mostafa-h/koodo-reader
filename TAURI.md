@@ -54,7 +54,7 @@ Also needs Android Studio (SDK + NDK), with `ANDROID_HOME` and `NDK_HOME` set, a
 
 ```bash
 rustup target add aarch64-linux-android
-yarn tauri android init
+yarn tauri:android:init
 yarn tauri:android:dev     # runs on a USB-connected phone or emulator
 yarn tauri:android:build
 ```

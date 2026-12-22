@@ -34,8 +34,11 @@ const Sheet: React.FC<SheetProps> = ({
     const opener = document.activeElement as HTMLElement | null;
     panelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      // Leave Escape to a prompt (vex) opened on top of the sheet.
-      if (e.key === "Escape" && !document.querySelector(".vex")) {
+      // Leave Escape to a dialog opened on top of the sheet.
+      if (
+        e.key === "Escape" &&
+        !document.querySelector(".vex, .ui-modal-layer")
+      ) {
         e.stopPropagation();
         closeRef.current();
       }

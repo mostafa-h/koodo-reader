@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import "./localFileDialog.css";
-import { Trans } from "react-i18next";
+import { Button, Modal } from "../../ui";
 import { useAppStore } from "../../../store/useAppStore";
 import LazyLottie from "../../lazyLottie";
 import toast from "react-hot-toast";
@@ -84,115 +83,81 @@ const LocalFileDialog = () => {
     }
   };
 
+  const keepInApp = async () => {
+    const useBrowserStorage = await confirmBrowserStorageWarningAsync(true);
+    if (!useBrowserStorage) return;
+    ConfigService.setItem("isUseLocal", "no");
+    handleClose();
+  };
+  const authorize = async () => {
+    await LocalFileManager.ensureDirectoryAccess();
+    setIsFinish(true);
+    handleFetchBooks();
+    setTimeout(() => {
+      navigate("/manager/home");
+    }, 2000);
+  };
+
   return (
-    <div
-      className="backup-page-container"
-      style={{ height: "300px", top: "calc(50% - 150px)" }}
+    <Modal
+      title={t("Never lose your data")}
+      size="md"
+      onClose={handleClose}
+      footer={
+        !isFinish && (
+          <>
+            <Button variant="secondary" onClick={keepInApp}>
+              {isTauri()
+                ? t("Keep my data inside the app")
+                : t("Continue to store in the browser")}
+            </Button>
+            {status.needsReauthorization ? (
+              <Button onClick={authorize}>{t("Authorize")}</Button>
+            ) : (
+              <Button onClick={handleSelectFolder}>{t("Select folder")}</Button>
+            )}
+          </>
+        )
+      }
     >
-      <div className="add-dialog-title">
-        <Trans>Never lose your data</Trans>
-      </div>
-      {!isFinish ? (
-        <div className="backup-page-option" style={{ bottom: "0px", top: "0px" }}>
-          <div className="backup-page-finish">
-            <LazyLottie
-              animation="safe"
-              loop={false}
-              style={{ height: 120, width: "100%" }}
-            />
-            <div className="backup-page-warning-text">
-              {status.needsReauthorization && isTauri() ? (
-                t("{{app}} needs to open your library folder again:", {
+      {isFinish ? (
+        <>
+          <LazyLottie
+            animation="success"
+            loop={false}
+            style={{ height: 80, width: "100%" }}
+          />
+          <p style={{ textAlign: "center" }}>{t("Setup successful")}</p>
+        </>
+      ) : (
+        <>
+          <LazyLottie
+            animation="safe"
+            loop={false}
+            style={{ height: 120, width: "100%" }}
+          />
+          <p>
+            {status.needsReauthorization && isTauri()
+              ? t("{{app}} needs to open your library folder again:", {
                   app: APP_NAME,
                 }) +
                 " " +
                 status.directoryName
-              ) : status.needsReauthorization ? (
-                t("Need to reauthorize the access to directory") +
-                " " +
-                status.directoryName +
-                ", " +
-                t(
-                  "Please click the allow on every visit button to avoid this popup once and for all"
-                )
-              ) : (
-                <Trans>
-                  Grant access to local folder to save your data and reduce the
-                  risk of data loss
-                </Trans>
-              )}
-            </div>
-          </div>
-          <div className="add-dialog-button-container">
-            <div
-              className="add-dialog-cancel"
-              style={{ borderWidth: 0, marginRight: "20px" }}
-              onClick={async () => {
-                const useBrowserStorage =
-                  await confirmBrowserStorageWarningAsync(true);
-                if (!useBrowserStorage) {
-                  return;
-                }
-                ConfigService.setItem("isUseLocal", "no");
-                handleClose();
-              }}
-            >
-              {isTauri() ? (
-                <Trans>Keep my data inside the app</Trans>
-              ) : (
-                <Trans>Continue to store in the browser</Trans>
-              )}
-            </div>
-            {status.needsReauthorization ? (
-              <div
-                className="add-dialog-confirm"
-                onClick={async () => {
-                  await LocalFileManager.ensureDirectoryAccess();
-                  setIsFinish(true);
-
-                  handleFetchBooks();
-                  setTimeout(() => {
-                    navigate("/manager/home");
-                  }, 2000);
-                }}
-              >
-                <Trans>Authorize</Trans>
-              </div>
-            ) : (
-              <div
-                className="add-dialog-confirm"
-                onClick={() => {
-                  handleSelectFolder();
-                }}
-              >
-                <Trans>Select folder</Trans>
-              </div>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="backup-page-finish-container">
-          <div className="backup-page-finish">
-            <LazyLottie
-              animation="success"
-              loop={false}
-              style={{ height: 80, width: "100%" }}
-            />
-            <div className="backup-page-finish-text">
-              <Trans>Setup successful</Trans>
-            </div>
-          </div>
-        </div>
+              : status.needsReauthorization
+                ? t("Need to reauthorize the access to directory") +
+                  " " +
+                  status.directoryName +
+                  ", " +
+                  t(
+                    "Please click the allow on every visit button to avoid this popup once and for all"
+                  )
+                : t(
+                    "Grant access to local folder to save your data and reduce the risk of data loss"
+                  )}
+          </p>
+        </>
       )}
-      <div
-        className="backup-page-close-icon"
-        onClick={() => {
-          handleClose();
-        }}
-      >
-        <span className="icon-close backup-close-icon"></span>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

@@ -1,226 +1,185 @@
 import { useTranslation } from "react-i18next";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import "./sortShelfDialog.css";
-import { Trans } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
 import { ReactSortable } from "react-sortablejs";
 import { ConfigService } from "../../../utils/core";
 import toast from "react-hot-toast";
 import DeleteDialog from "../deleteDialog";
+import { Button, IconButton, Modal } from "../../ui";
+
+interface ShelfRow {
+  id: string;
+  name: string;
+}
+
+const readShelves = (): ShelfRow[] =>
+  Array.from(
+    new Set<string>([
+      ...(ConfigService.getAllListConfig("sortedShelfList") || []),
+      ...Object.keys(ConfigService.getAllMapConfig("shelfList")),
+    ])
+  ).map((name) => ({ id: name, name }));
+
+const cleanName = (value: string) => value.replace(/[[\]{}",:/\\|<>*?]/g, "");
 
 const SortShelfDialog = () => {
   const handleSortShelfDialog = useAppStore((s) => s.handleSortShelfDialog);
   const handleShelf = useAppStore((s) => s.handleShelf);
+  const openShelf = useAppStore((s) => s.sidebar.shelfTitle);
   const { t } = useTranslation();
-  const newShelfInput = useRef<HTMLInputElement>(null);
-  const latestSortedShelfList = useRef<any[]>([]);
-  const [sortedShelfList, setSortedShelfList] = useState<any[]>([]);
-  const [currentEditShelf, setCurrentEditShelf] = useState("");
-  const [currentDeleteShelf, setCurrentDeleteShelf] = useState("");
-  const [newShelfName, setNewShelfName] = useState("");
-  const [isOpenDelete, setIsOpenDelete] = useState(false);
+  const [shelves, setShelves] = useState<ShelfRow[]>(readShelves);
+  const latest = useRef(shelves);
+  const [editing, setEditing] = useState("");
+  const [name, setName] = useState("");
+  const [deleting, setDeleting] = useState("");
 
-  const updateSortedShelfList = (nextList: any[]) => {
-    latestSortedShelfList.current = nextList;
-    setSortedShelfList(nextList);
+  const updateShelves = (next: ShelfRow[]) => {
+    latest.current = next;
+    setShelves(next);
   };
-
-  useEffect(() => {
-    let storedSortedShelfList =
-      ConfigService.getAllListConfig("sortedShelfList") || [];
-    let shelfList = ConfigService.getAllMapConfig("shelfList");
-    let shelfTitleList = Object.keys(shelfList);
-    updateSortedShelfList(
-      Array.from(new Set([...storedSortedShelfList, ...shelfTitleList])).map(
-        (item, index) => {
-          return { name: item, id: index };
-        }
-      )
+  const saveOrder = () =>
+    ConfigService.setAllListConfig(
+      latest.current.map((shelf) => shelf.name),
+      "sortedShelfList"
     );
-  }, []);
 
-  const handleClose = () => {
-    handleSortShelfDialog(false);
+  const startRename = (shelf: string) => {
+    setEditing(shelf);
+    setName(shelf);
   };
-  const handleRenameShelf = () => {
-    if (!newShelfName) {
-      toast(t("Shelf Title is Empty"));
-      setCurrentEditShelf("");
-      setNewShelfName("");
+  const stopRename = () => {
+    setEditing("");
+    setName("");
+  };
+  const handleRename = () => {
+    const nextName = name.trim();
+    if (nextName === editing) {
+      stopRename();
       return;
     }
-    let shelfList = ConfigService.getAllMapConfig("shelfList");
-    if (shelfList.hasOwnProperty(newShelfName)) {
+    if (!nextName) {
+      toast(t("Shelf Title is Empty"));
+      return;
+    }
+    if (shelves.some((shelf) => shelf.name === nextName)) {
       toast(t("Duplicate shelf"));
       return;
     }
-    let newShelfList = sortedShelfList.map((item) => {
-      if (item.name === currentEditShelf) {
-        return { name: newShelfName, id: item.id };
-      }
-      return item;
-    });
-    updateSortedShelfList(newShelfList);
-    ConfigService.setAllListConfig(
-      newShelfList.map((item) => item.name),
-      "sortedShelfList"
-    );
-    let shelfItemList = shelfList[currentEditShelf];
-    ConfigService.deleteMapConfig(currentEditShelf, "shelfList");
-    ConfigService.setOneMapConfig(newShelfName, shelfItemList, "shelfList");
-    toast.success(t("Renamed successfully"));
-    setCurrentEditShelf("");
-    setNewShelfName("");
-  };
-  const handleDeleteShelf = () => {
-    if (!currentDeleteShelf) return;
-    let currentShelfTitle = currentDeleteShelf;
-    ConfigService.deleteMapConfig(currentShelfTitle, "shelfList");
-    ConfigService.deleteListConfig(currentShelfTitle, "sortedShelfList");
-
-    handleShelf("");
-    let storedSortedShelfList =
-      ConfigService.getAllListConfig("sortedShelfList") || [];
-    let shelfList = ConfigService.getAllMapConfig("shelfList");
-    let shelfTitleList = Object.keys(shelfList);
-    updateSortedShelfList(
-      Array.from(new Set([...storedSortedShelfList, ...shelfTitleList])).map(
-        (item, index) => {
-          return { name: item, id: index };
-        }
+    const books = ConfigService.getAllMapConfig("shelfList")[editing] || [];
+    updateShelves(
+      shelves.map((shelf) =>
+        shelf.name === editing ? { ...shelf, name: nextName } : shelf
       )
     );
+    saveOrder();
+    ConfigService.deleteMapConfig(editing, "shelfList");
+    ConfigService.setOneMapConfig(nextName, books, "shelfList");
+    if (openShelf === editing) handleShelf(nextName);
+    toast.success(t("Renamed successfully"));
+    stopRename();
   };
-  const handleDeletePopup = (isOpen: boolean) => {
-    setIsOpenDelete(isOpen);
+  const handleDelete = () => {
+    ConfigService.deleteMapConfig(deleting, "shelfList");
+    ConfigService.deleteListConfig(deleting, "sortedShelfList");
+    handleShelf("");
+    updateShelves(readShelves());
   };
 
-  const deleteDialogProps = {
-    name: currentDeleteShelf,
-    title: "Delete this shelf",
-    description: "This action will clear and remove this shelf",
-    handleClose: () => handleDeletePopup(false),
-    handleConfirm: handleDeleteShelf,
-  };
   return (
-    <div
-      className="backup-page-container"
-      style={{ height: "450px", top: "calc(50% - 225px)" }}
-      onDragEnter={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-      }}
+    <Modal
+      title={t("Manage shelves")}
+      onClose={() => handleSortShelfDialog(false)}
     >
-      {isOpenDelete && <DeleteDialog {...deleteDialogProps} />}
-      <div className="backup-dialog-title">
-        <Trans>Manage shelf</Trans>
-      </div>
-      <div className="import-dialog-option">
-        {
+      {deleting && (
+        <DeleteDialog
+          name={deleting}
+          title="Delete this shelf"
+          description="The books on it stay in your library."
+          handleClose={() => setDeleting("")}
+          handleConfirm={handleDelete}
+        />
+      )}
+      {shelves.length === 0 ? (
+        <p className="shelf-list__empty">{t("No shelves yet")}</p>
+      ) : (
+        <>
+          <p className="ui-modal__muted">{t("Drag a shelf to move it.")}</p>
           <ReactSortable
-            list={sortedShelfList}
-            setList={(newState) => updateSortedShelfList(newState)}
+            list={shelves}
+            setList={updateShelves}
+            className="shelf-list"
+            handle=".shelf-list__grip"
+            ghostClass="is-moving"
             animation={200}
-            delayOnTouchStart={true}
-            delay={2}
             scroll={true}
-            scrollSensitivity={140}
-            scrollSpeed={20}
             bubbleScroll={true}
-            filter={"input"}
-            preventOnFilter={false}
-            onEnd={() => {
-              let nextSortedShelfList = latestSortedShelfList.current.map(
-                (item) => item.name
-              );
-              ConfigService.setAllListConfig(
-                nextSortedShelfList,
-                "sortedShelfList"
-              );
-            }}
+            onEnd={saveOrder}
           >
-            {sortedShelfList.map((item) => {
-              return currentEditShelf === item.name ? (
-                <div className={`cloud-drive-item `} key={item.id}>
-                  <input
-                    ref={newShelfInput}
-                    type="text"
-                    name="newShelf"
-                    id="sidebar-new-shelf"
-                    style={{ margin: "0px", height: "25px" }}
-                    className="tag-list-item-new"
-                    defaultValue={item.name}
-                    onChange={(event) => {
-                      const sanitizedValue = event.target.value.replace(
-                        /[\[\]{}",:\/\\|<>*?]/g,
-                        ""
-                      );
-                      setNewShelfName(sanitizedValue);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        handleRenameShelf();
-                      }
-                    }}
-                  />
-                  <span
-                    className="icon-check"
-                    onClick={async () => {
-                      handleRenameShelf();
-                    }}
-                    style={{ fontSize: "20px", marginRight: "15px" }}
-                  ></span>
-                </div>
-              ) : (
-                <div
-                  key={item.id}
-                  className={`cloud-drive-item `}
-                  onClick={() => {}}
+            {shelves.map((shelf) =>
+              editing === shelf.name ? (
+                <form
+                  key={shelf.id}
+                  className="shelf-list__row"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    handleRename();
+                  }}
                 >
-                  <span className="sort-shelf-label">
-                    {t(item.name)}
+                  <span className="ui-field shelf-list__field">
+                    <input
+                      type="text"
+                      value={name}
+                      autoFocus
+                      aria-label={t("Shelf name")}
+                      onFocus={(event) => event.target.select()}
+                      onChange={(event) => setName(cleanName(event.target.value))}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") {
+                          event.stopPropagation();
+                          stopRename();
+                        }
+                      }}
+                    />
                   </span>
-                  <span
-                    className="icon-trash-line "
-                    onClick={async () => {
-                      setCurrentDeleteShelf(item.name);
-                      setIsOpenDelete(true);
-                    }}
-                    style={{ fontSize: "20px", marginRight: "15px" }}
-                  ></span>
-                  <span
-                    className="icon-edit-line "
-                    onClick={async () => {
-                      setCurrentEditShelf(item.name);
-                      setTimeout(() => {
-                        newShelfInput.current?.focus();
-                      }, 10);
-                    }}
-                    style={{ fontSize: "20px", marginRight: "15px" }}
-                  ></span>
-                  <span
-                    className="icon-menu "
-                    style={{ marginRight: "10px" }}
-                  ></span>
+                  <Button size="sm" variant="quiet" onClick={stopRename}>
+                    {t("Cancel")}
+                  </Button>
+                  <Button size="sm" type="submit">
+                    {t("Save")}
+                  </Button>
+                </form>
+              ) : (
+                <div key={shelf.id} className="shelf-list__row">
+                  <span className="shelf-list__grip" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                      {[4, 8, 12].map((y) =>
+                        [5.5, 10.5].map((x) => (
+                          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.3" />
+                        ))
+                      )}
+                    </svg>
+                  </span>
+                  <span className="shelf-list__name">{t(shelf.name)}</span>
+                  <IconButton
+                    icon="edit"
+                    size="sm"
+                    label={t("Rename") + ": " + shelf.name}
+                    onClick={() => startRename(shelf.name)}
+                  />
+                  <IconButton
+                    icon="trash"
+                    size="sm"
+                    label={t("Delete") + ": " + shelf.name}
+                    onClick={() => setDeleting(shelf.name)}
+                  />
                 </div>
-              );
-            })}
+              )
+            )}
           </ReactSortable>
-        }
-      </div>
-      <div className="import-dialog-back-button">
-        {t("Drag to sort")}
-      </div>
-
-      <div
-        className="backup-page-close-icon"
-        onClick={() => {
-          handleClose();
-        }}
-      >
-        <span className="icon-close backup-close-icon"></span>
-      </div>
-    </div>
+        </>
+      )}
+    </Modal>
   );
 };
 

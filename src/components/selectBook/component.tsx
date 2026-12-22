@@ -16,6 +16,7 @@ import { filterNonCollectionKeys } from "../../utils/reader/bookDrag";
 import { ConfigService, CollectionUtil } from "../../utils/core";
 import DatabaseService from "../../utils/storage/databaseService";
 import { useAppStore } from "../../store/useAppStore";
+import CoversDialog from "../dialogs/coversDialog";
 
 export interface BookListState {
   isShowExport: boolean;
@@ -48,6 +49,8 @@ const SelectBook = () => {
     isShowExport: false,
     exportSubmenu: "",
   });
+
+  const [coverKeys, setCoverKeys] = useState<string[] | null>(null);
 
   const handleFilterShelfBook = (items: BookModel[]) => {
     if (shelfTitle) {
@@ -116,6 +119,9 @@ const SelectBook = () => {
       className="booklist-manage-container"
       style={isCollapsed ? { left: "75px" } : {}}
     >
+      {coverKeys && (
+        <CoversDialog keys={coverKeys} onClose={() => setCoverKeys(null)} />
+      )}
       {isSelectBook && (
         <>
           <span
@@ -176,6 +182,19 @@ const SelectBook = () => {
             }}
           >
             <Trans>Add to collection</Trans>
+          </span>
+          <span
+            className="book-manage-title"
+            onClick={() => {
+              const keys = filterNonCollectionKeys(selectedBooks);
+              if (keys.length === 0) {
+                toast(t("Select some books first"));
+                return;
+              }
+              setCoverKeys(keys);
+            }}
+          >
+            <Trans>Get covers</Trans>
           </span>
           <span
             className="book-manage-title"

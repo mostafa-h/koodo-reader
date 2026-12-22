@@ -3,6 +3,12 @@
   gap: var(--space-5);
   align-items: flex-start;
 }
+.record-sheet__hero[hidden] {
+  display: none;
+}
+.record-sheet__edit {
+  margin-top: var(--space-3);
+}
 .record-sheet__cover {
   flex-shrink: 0;
   width: 96px;
@@ -301,4 +307,54 @@
   background: #a33a2c;
   border-color: #a33a2c;
   color: #fff;
+}
+
+/* Editing the book's details */
+.record-editor__cover {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.record-editor__cover-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.record-editor__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.record-editor__choice {
+  display: block;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+}
+.record-editor__choice:hover {
+  background: var(--hover-bg);
+}
+.record-editor__choice[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.record-editor__choice:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.record-editor__note {
+  margin: 0;
+  line-height: 1.4;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.record-editor__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
 }

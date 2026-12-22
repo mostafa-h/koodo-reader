@@ -71,6 +71,10 @@ import {
   legacyPositionAt,
   rangeAtStart,
 } from "../../engine/reader/legacy";
+import {
+  resetSystemBarColor,
+  setSystemBarColor,
+} from "../../utils/mobile/systemBars";
 import { Annotations, highlightUtil, type PageSelection } from "./annotations";
 import {
   chosenVoice,
@@ -480,6 +484,12 @@ const OpenReader: React.FC = () => {
       root.removeAttribute("data-titlebar-quiet");
     };
   }, [settings.textColor, isChromeVisible]);
+
+  // On Android the page runs up behind the clock and battery.
+  useEffect(() => {
+    setSystemBarColor(settings.backgroundColor);
+    return resetSystemBarColor;
+  }, [settings.backgroundColor]);
 
   const savePosition = useCallback(() => {
     if (saveTimerRef.current) {

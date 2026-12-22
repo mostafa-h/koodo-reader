@@ -153,20 +153,6 @@ a {
   color: var(--text-color);
 }
 
-.add-dialog-shelf-list-box,
-.add-dialog-new-shelf-box,
-.add-collection-dialog-list-box,
-.add-collection-dialog-new-box,
-.collection-dialog-input,
-.add-dialog-cancel,
-.add-collection-dialog-cancel,
-.collection-dialog-cancel,
-.delete-dialog-cancel,
-.edit-dialog-book-name-box,
-.edit-dialog-book-author-box,
-.edit-dialog-input,
-.edit-dialog-textarea,
-.edit-dialog-cancel,
 .tag-list-item,
 .token-dialog-cancel,
 .voice-add-cancel,
@@ -183,7 +169,6 @@ a {
 .account-login-option,
 .token-dialog-password-box,
 .general-setting-dropdown,
-.delete-dialog-uncheck-icon,
 .next-chapter,
 .progress-slide-circle,
 .setting-dialog-location-title,
@@ -206,15 +191,9 @@ a {
 }
 
 .delete-digest-button,
-.add-dialog-confirm,
-.add-collection-dialog-confirm,
-.collection-dialog-confirm,
-.backup-page-backup-selector,
-.delete-dialog-confirm,
 .book-item-config,
 .book-cover-item-config,
 .download-desk-button,
-.edit-dialog-confirm,
 .change-location-button,
 .token-dialog-confirm,
 .voice-add-confirm,
@@ -268,7 +247,6 @@ a {
   background-color: var(--input-bg);
 }
 
-.backup-page-close-icon:hover,
 .sidebar-list-icon:hover,
 .annotation-dialog-tabs,
 .nav-close-icon:hover,
@@ -280,7 +258,6 @@ a {
 .digest-option:hover,
 .translation-option:hover,
 .speaker-option:hover,
-.backup-page-backup:hover,
 .search-book-option:hover,
 .dict-option:hover,
 .wikipedia-option:hover,
@@ -296,9 +273,6 @@ a {
 .action-dialog-add:hover,
 .action-dialog-delete:hover,
 .action-dialog-edit:hover,
-.backup-page-next:hover,
-.backup-page-list-item:hover,
-.restore-file:hover,
 .book-manage-title:hover,
 .copy-option:hover {
   background-color: var(--hover-bg);
@@ -309,14 +283,8 @@ a {
 }
 
 .action-dialog-container,
-.add-dialog-container,
-.collection-dialog-container,
-.collection-detail-dialog-container,
 .select-more-actions,
-.backup-page-container,
-.delete-dialog-container,
 .download-desk-container,
-.edit-dialog-container,
 .loading-dialog,
 .setting-dialog-container,
 .feedback-dialog-container,
@@ -374,7 +342,6 @@ a {
   box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.18);
 }
 
-.backup-page-backup-selector,
 .message-box-container {
   box-shadow: var(--float-shadow);
 }
@@ -400,9 +367,6 @@ a {
   border: var(--spine-border);
 }
 
-.add-dialog-cancel,
-.delete-dialog-cancel,
-.edit-dialog-cancel,
 .loading-dialog,
 .lang-setting-dropdown,
 .token-dialog-cancel,
@@ -515,7 +479,6 @@ a {
 [data-theme="dark"] .voice-add-content-box,
 [data-theme="dark"] .token-dialog-username-box,
 [data-theme="dark"] .token-dialog-token-box,
-[data-theme="dark"] .backup-source-dropdown,
 [data-theme="dark"] .pin-keypad-container,
 [data-theme="dark"] .biometric-auth-container {
   background-color: var(--control-bg);
@@ -536,15 +499,6 @@ a {
   box-shadow: 0px 0px 7px rgba(0, 0, 0, 0.2);
 }
 
-[data-theme="dark"] .add-dialog-shelf-list-box,
-[data-theme="dark"] .add-dialog-new-shelf-box,
-[data-theme="dark"] .add-collection-dialog-list-box,
-[data-theme="dark"] .add-collection-dialog-new-box,
-[data-theme="dark"] .collection-dialog-input,
-[data-theme="dark"] .edit-dialog-book-name-box,
-[data-theme="dark"] .edit-dialog-book-author-box,
-[data-theme="dark"] .edit-dialog-input,
-[data-theme="dark"] .edit-dialog-textarea,
 [data-theme="dark"] .booklist-shelf-list {
   background: var(--panel-bg);
 }
@@ -557,12 +511,6 @@ a {
 [data-theme="dark"] .editor-box,
 [data-theme="dark"] #jumpPage,
 [data-theme="dark"] #jumpChapter,
-[data-theme="dark"] .add-dialog-shelf-list-box,
-[data-theme="dark"] .add-dialog-new-shelf-box,
-[data-theme="dark"] .edit-dialog-book-name-box,
-[data-theme="dark"] .edit-dialog-book-author-box,
-[data-theme="dark"] .edit-dialog-input,
-[data-theme="dark"] .edit-dialog-textarea,
 [data-theme="dark"] .card-list-item-show-more,
 [data-theme="dark"] input,
 [data-theme="dark"] .input-value {

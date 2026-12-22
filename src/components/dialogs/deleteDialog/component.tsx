@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import "./deleteDialog.css";
-import "../addDialog/addDialog.css";
+import { Button, Modal } from "../../ui";
 import { Trans } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
 import BookUtil from "../../../utils/file/bookUtil";
@@ -59,29 +58,26 @@ const DeleteDialog = (props: DeleteDialogProps) => {
       toast.success(t(props.successText || "Deletion successful"));
     };
     return (
-      <div className="delete-dialog-container">
-        <div className="delete-dialog-title">
-          <Trans>{props.title}</Trans>
-        </div>
-        <div className="delete-dialog-book">
-          <div className="delete-dialog-book-title">{props.name}</div>
-        </div>
-        <div className="delete-dialog-other-option">
-          <Trans>{props.description}</Trans>
-        </div>
-        <div className="add-dialog-button-container">
-          <div className="add-dialog-cancel" onClick={handleGenericCancel}>
-            <Trans>Cancel</Trans>
-          </div>
-          <div className="add-dialog-confirm" onClick={handleGenericConfirm}>
-            {props.confirmText ? (
-              <Trans>{props.confirmText}</Trans>
-            ) : (
-              <Trans>Delete</Trans>
-            )}
-          </div>
-        </div>
-      </div>
+      <Modal
+        title={t(props.title || "")}
+        role="alertdialog"
+        onClose={handleGenericCancel}
+        footer={
+          <>
+            <Button variant="secondary" onClick={handleGenericCancel}>
+              {t("Cancel")}
+            </Button>
+            <Button className="ui-button--danger" onClick={handleGenericConfirm}>
+              {t(props.confirmText || "Delete")}
+            </Button>
+          </>
+        }
+      >
+        {props.name && <p className="ui-modal__subject">{props.name}</p>}
+        {props.description && (
+          <p className="ui-modal__muted">{t(props.description)}</p>
+        )}
+      </Modal>
     );
   }
 
@@ -276,104 +272,71 @@ const DeleteDialog = (props: DeleteDialogProps) => {
   const isCollection = collectionUtil.isCollection(
     currentBook?.key || ""
   );
-  return (
-    <div className="delete-dialog-container">
-      {mode === "shelf" && !isDeleteShelfBook ? (
-        <div className="delete-dialog-title">
-          <Trans>Delete from shelf</Trans>
-        </div>
-      ) : mode === "trash" && isDeleteAllBooksInTrash ? (
-        <div className="delete-dialog-title">
-          <Trans>Delete all books</Trans>
-        </div>
-      ) : mode === "trash" ? (
-        <div className="delete-dialog-title">
-          <Trans>Delete this book</Trans>
-        </div>
-      ) : isCollection ? (
-        <div className="delete-dialog-title">
-          <Trans>Delete collection</Trans>
-        </div>
-      ) : (
-        <div className="delete-dialog-title">
-          <Trans>Delete this book</Trans>
-        </div>
-      )}
-      {mode === "trash" && isDeleteAllBooksInTrash ? null : (
-        <div className="delete-dialog-book">
-          <div className="delete-dialog-book-title">
-            {isSelectBook ? (
-              <Trans i18nKey="Total books" count={selectedBooks.length}>
-                {"Total " + selectedBooks.length + " books"}
-              </Trans>
-            ) : (
-              currentBook.name
-            )}
-          </div>
-        </div>
-      )}
-
-      {mode === "shelf" && !isDeleteShelfBook ? (
-        <div className="delete-dialog-other-option" style={{ top: "100px" }}>
-          <Trans>This action won't delete the original book</Trans>
-        </div>
-      ) : mode === "trash" && isDeleteAllBooksInTrash ? (
-        <div className="delete-dialog-other-option" style={{ top: "80px" }}>
-          <Trans>
-            This action will remove all the books in recycle bin,together with
-            their notes, bookmarks and digests
-          </Trans>
-        </div>
-      ) : mode === "trash" ? (
-        <div className="delete-dialog-other-option" style={{ top: "100px" }}>
-          {t(
+  const isFromShelf = mode === "shelf" && !isDeleteShelfBook;
+  const isEmptyingTrash = mode === "trash" && isDeleteAllBooksInTrash;
+  const title = isFromShelf
+    ? t("Delete from shelf")
+    : isEmptyingTrash
+      ? t("Delete all books")
+      : mode !== "trash" && !isSelectBook && isCollection
+        ? t("Delete collection")
+        : isSelectBook
+          ? t("Delete these books")
+          : t("Delete this book");
+  const description = isFromShelf
+    ? t("This action won't delete the original book")
+    : isEmptyingTrash
+      ? t(
+          "This action will remove all the books in recycle bin,together with their notes, bookmarks and digests"
+        )
+      : mode === "trash"
+        ? t(
             "This action will permanently delete this book, together with its notes, bookmarks and digests"
-          )}
-        </div>
-      ) : isCollection ? (
-        <div className="delete-dialog-other-option" style={{ top: "100px" }}>
-          {isDisableTrashBin
+          )
+        : isCollection && !isSelectBook
+          ? isDisableTrashBin
             ? t(
                 "This action will remove this collection, and permanently delete the books inside, together with their notes, bookmarks and digests"
               )
             : t(
                 "This action will remove this collection, and the books inside will be moved to the recycle bin"
-              )}
-        </div>
-      ) : isDisableTrashBin ? (
-        <div className="delete-dialog-other-option" style={{ top: "100px" }}>
-          <Trans>
-            This action will permanently delete the selected books, together
-            with their notes, bookmarks and digests
-          </Trans>
-        </div>
-      ) : (
-        <div className="delete-dialog-other-option" style={{ top: "100px" }}>
-          <Trans>
-            This action will move this book and its the notes, bookmarks and
-            highlights of this book to the recycle bin
-          </Trans>
-        </div>
+              )
+          : isDisableTrashBin
+            ? t(
+                "This action will permanently delete the selected books, together with their notes, bookmarks and digests"
+              )
+            : t(
+                "This action will move this book and its the notes, bookmarks and highlights of this book to the recycle bin"
+              );
+  return (
+    <Modal
+      title={title}
+      role="alertdialog"
+      onClose={handleCancel}
+      footer={
+        <>
+          <Button variant="secondary" onClick={handleCancel}>
+            {t("Cancel")}
+          </Button>
+          <Button className="ui-button--danger" onClick={handleComfirm}>
+            {t("Delete")}
+          </Button>
+        </>
+      }
+    >
+      {!isEmptyingTrash && (
+        <p className="ui-modal__subject">
+          {isSelectBook ? (
+            <Trans i18nKey="Total books" count={selectedBooks.length}>
+              {"Total " + selectedBooks.length + " books"}
+            </Trans>
+          ) : (
+            currentBook.name
+          )}
+        </p>
       )}
-      <div className="add-dialog-button-container">
-        <div
-          className="add-dialog-cancel"
-          onClick={() => {
-            handleCancel();
-          }}
-        >
-          <Trans>Cancel</Trans>
-        </div>
-        <div
-          className="add-dialog-confirm"
-          onClick={() => {
-            handleComfirm();
-          }}
-        >
-          <Trans>Delete</Trans>
-        </div>
-      </div>
-    </div>
+      <p className="ui-modal__muted">{description}</p>
+    </Modal>
   );
 };
 

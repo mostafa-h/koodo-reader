@@ -24,7 +24,9 @@ import {
 } from "./utils/reader/launchUtil";
 import { initExternalLinkGuard, migrateConfig } from "./utils/common";
 import { applyReadingDefaults } from "./utils/reader/readingDefaults";
+import { initSystemBars } from "./utils/mobile/systemBars";
 import { installInputModality } from "./utils/ui/inputModality";
+initSystemBars();
 initTheme();
 initSystemFont();
 migrateConfig();
