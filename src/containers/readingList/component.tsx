@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Button, Chip, Icon } from "../../components/ui";
+import CoversDialog from "../../components/dialogs/coversDialog";
 import LibrarySwitcher from "../../components/librarySwitcher";
 import BookModel from "../../models/Book";
 import { useAppStore } from "../../store/useAppStore";
@@ -17,6 +18,7 @@ import {
   updateCatalogBook,
   useCatalogBooks,
 } from "../../utils/catalog/catalogStore";
+import { CoverJob, libraryCoverJobs } from "../../utils/catalog/bookCovers";
 import { csvToDrafts } from "../../utils/catalog/csvImport";
 import { isSameBook } from "../../utils/catalog/matching";
 import { getProgress, useBookDetails } from "../home/useHomeData";
@@ -53,6 +55,7 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
   const deletedBooks = useAppStore((s) => s.manager.deletedBooks);
   const isSearch = useAppStore((s) => s.manager.isSearch);
   const handleMode = useAppStore((s) => s.handleMode);
+  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleReadingBook = useAppStore((s) => s.handleReadingBook);
   const handleDetailDialog = useAppStore((s) => s.handleDetailDialog);
   const mode = status === "want" ? "wishlist" : "read";
@@ -63,6 +66,9 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<CatalogDraft | null>(null);
   const [isAdding, setAdding] = useState(false);
+  /** Ids of the picked entries; null when not selecting. */
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const [coverEntries, setCoverEntries] = useState<Entry[] | null>(null);
   // Stays the same when a draft is saved as a record, so the sheet keeps
   // its focus and scroll position.
   const [sheetKey, setSheetKey] = useState("");
@@ -74,6 +80,7 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
     setQuery("");
     setSelectedId(null);
     setDraft(null);
+    setPicked(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
   // Search from the header shows results in the library list.
@@ -215,6 +222,32 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
       });
     }
   };
+  const pick = (id: string) =>
+    setPicked((ids) =>
+      ids?.includes(id) ? ids.filter((other) => other !== id) : [...(ids || []), id]
+    );
+  const isAllPicked =
+    !!picked && visible.length > 0 && visible.every((entry) => picked.includes(entry.id));
+  /** List entries keep the picture's address, e-books a copy of it. */
+  const coverJobs = async (list: Entry[]): Promise<CoverJob[]> => {
+    const fromRecords = list.flatMap((entry): CoverJob[] =>
+      entry.record
+        ? [
+            {
+              name: entry.title,
+              author: entry.author,
+              isbn: entry.record.isbn,
+              hasCover: !!entry.cover,
+              save: async (cover) => {
+                updateCatalogBook(entry.id, { cover });
+              },
+            },
+          ]
+        : []
+    );
+    const keys = list.flatMap((entry) => (entry.book ? [entry.book.key] : []));
+    return [...fromRecords, ...(await libraryCoverJobs(keys))];
+  };
   const closeSheet = () => {
     setSelectedId(null);
     setDraft(null);
@@ -279,7 +312,8 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
         cover={entry.cover}
         availability={entry.availability}
         rating={status === "read" ? entry.rating : undefined}
-        onClick={() => openEntry(entry)}
+        isSelected={picked ? picked.includes(entry.id) : undefined}
+        onClick={() => (picked ? pick(entry.id) : openEntry(entry))}
       />
     </li>
   );
@@ -335,7 +369,31 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
                 </Chip>
               ))}
             </div>
-            <div className="reading-list__search-row">
+            {picked && (
+              <div className="reading-list__selection">
+                <span role="status">{t("{{count}} selected", { count: picked.length })}</span>
+                <Button size="sm" variant="quiet" onClick={() => setPicked(null)}>
+                  {t("Cancel")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setPicked(isAllPicked ? [] : visible.map((entry) => entry.id))}
+                >
+                  {isAllPicked ? t("Deselect all") : t("Select all")}
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={picked.length === 0}
+                  onClick={() =>
+                    setCoverEntries(entries.filter((entry) => picked.includes(entry.id)))
+                  }
+                >
+                  {t("Get covers")}
+                </Button>
+              </div>
+            )}
+            <div className="reading-list__search-row" hidden={!!picked}>
               <label className="reading-list__search">
                 <Icon name="search" size={16} />
                 <input
@@ -356,6 +414,9 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
                   <option value="author">{t("Author")}</option>
                 </select>
               </label>
+              <Button size="sm" variant="secondary" onClick={() => setPicked([])}>
+                {t("Select")}
+              </Button>
             </div>
           </div>
         )}
@@ -413,6 +474,18 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
           }}
           onOpenBook={openBook}
           onClose={closeSheet}
+        />
+      )}
+      {coverEntries && (
+        <CoversDialog
+          loadJobs={() => coverJobs(coverEntries)}
+          onChanged={() => {
+            if (coverEntries.some((entry) => entry.book)) handleFetchBooks();
+          }}
+          onClose={() => {
+            setCoverEntries(null);
+            setPicked(null);
+          }}
         />
       )}
       {isAdding && (

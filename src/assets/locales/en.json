@@ -1656,5 +1656,8 @@
   "The books on it stay in your library.": "The books on it stay in your library.",
   "This changes the list entry only. The e-book keeps its own details.": "This changes the list entry only. The e-book keeps its own details.",
   "Titles, authors and ISBNs are sent to Open Library to find the covers. Nothing else about your books changes.": "Titles, authors and ISBNs are sent to Open Library to find the covers. Nothing else about your books changes.",
-  "{{done}} of {{total}} books": "{{done}} of {{total}} books"
+  "{{done}} of {{total}} books": "{{done}} of {{total}} books",
+  "{{count}} selected": "{{count}} selected",
+  "Your library couldn't be copied to this folder. It is still safe inside the app.": "Your library couldn't be copied to this folder. It is still safe inside the app.",
+  "Open Documents, make a new folder there and choose it. Android doesn't allow the whole storage or the Download folder itself.": "Open Documents, make a new folder there and choose it. Android doesn't allow the whole storage or the Download folder itself."
 }

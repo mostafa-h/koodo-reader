@@ -1,63 +1,63 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useAppStore } from "../../../store/useAppStore";
-import CoverUtil from "../../../utils/file/coverUtil";
-import DatabaseService from "../../../utils/storage/databaseService";
-import { CoverOutcome, getCovers } from "../../../utils/catalog/bookCovers";
+import {
+  CoverJob,
+  CoverOutcome,
+  getCovers,
+} from "../../../utils/catalog/bookCovers";
 import SwitchRow from "../../readerSettings/switchRow";
 import { Button, Modal, ProgressBar } from "../../ui";
 import "./coversDialog.css";
 
 interface Props {
-  keys: string[];
+  /** Called once, when the dialog opens. */
+  loadJobs: () => Promise<CoverJob[]>;
+  /** After the lookup, also when it was stopped halfway. */
+  onChanged?: () => void;
   onClose: () => void;
 }
 
 type Results = Record<CoverOutcome, string[]>;
 const NONE: Results = { added: [], kept: [], missing: [], failed: [] };
 
-/** Looks up covers on Open Library for the selected library books. */
-const CoversDialog: React.FC<Props> = ({ keys, onClose }) => {
+/** Looks up covers on Open Library for the selected books. */
+const CoversDialog: React.FC<Props> = ({ loadJobs, onChanged, onClose }) => {
   const { t } = useTranslation();
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const handleRefreshBookCover = useAppStore((s) => s.handleRefreshBookCover);
   const [step, setStep] = useState<"ask" | "busy" | "done">("ask");
-  const [withCover, setWithCover] = useState(0);
+  const [jobs, setJobs] = useState<CoverJob[] | null>(null);
   const [replace, setReplace] = useState(false);
   const [results, setResults] = useState<Results>(NONE);
   const isCancelled = useRef(false);
 
   useEffect(() => {
     isCancelled.current = false;
-    (async () => {
-      const books = await DatabaseService.getRecordsByKeys(keys, "books");
-      const has = await Promise.all(
-        books.map((book) => CoverUtil.isCoverExist(book))
-      );
-      setWithCover(has.filter(Boolean).length);
-    })();
+    loadJobs().then((loaded) => {
+      if (!isCancelled.current) setJobs(loaded);
+    });
     return () => {
       isCancelled.current = true;
     };
-  }, [keys]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const done = Object.values(results).reduce((sum, list) => sum + list.length, 0);
-  const isNothingToDo = !replace && withCover >= keys.length;
+  const total = jobs?.length || 0;
+  const withCover = jobs?.filter((job) => job.hasCover).length || 0;
+  const isNothingToDo = !replace && withCover >= total;
 
   const start = async () => {
+    if (!jobs) return;
     setStep("busy");
-    await getCovers(keys, {
+    await getCovers(jobs, {
       replace,
       isCancelled: () => isCancelled.current,
-      onDone: (book, outcome) => {
+      onDone: (job, outcome) =>
         setResults((prev) => ({
           ...prev,
-          [outcome]: [...prev[outcome], book.name],
-        }));
-        if (outcome === "added") handleRefreshBookCover(book.key);
-      },
+          [outcome]: [...prev[outcome], job.name],
+        })),
     });
-    handleFetchBooks();
+    onChanged?.();
     setStep("done");
   };
 
@@ -102,11 +102,11 @@ const CoversDialog: React.FC<Props> = ({ keys, onClose }) => {
         )
       }
     >
-      {step === "ask" && (
+      {step === "ask" && jobs && (
         <>
           <p>
             {t("Selected books: {{total}}. With a cover already: {{count}}.", {
-              total: keys.length,
+              total,
               count: withCover,
             })}
           </p>
@@ -128,9 +128,9 @@ const CoversDialog: React.FC<Props> = ({ keys, onClose }) => {
       {step === "busy" && (
         <div aria-live="polite">
           <p>
-            {t("{{done}} of {{total}} books", { done, total: keys.length })}
+            {t("{{done}} of {{total}} books", { done, total })}
           </p>
-          <ProgressBar value={done / keys.length} label={t("Get covers")} />
+          <ProgressBar value={done / total} label={t("Get covers")} />
         </div>
       )}
       {step === "done" && (

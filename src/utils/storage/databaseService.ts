@@ -28,6 +28,13 @@ class DatabaseService {
       return records;
     }
   }
+  /** The records about to be changed and saved again; throws if unreadable. */
+  private static async getRecordsToChange(dbName: string): Promise<any[]> {
+    if (ConfigService.getItem("isUseLocal") !== "yes")
+      return this.getAllRecords(dbName);
+    const dbBuffer = await LocalFileManager.readDatabase(dbName + ".db");
+    return dbBuffer ? new SqlUtil().dbBufferToJson(dbBuffer, dbName) : [];
+  }
   static async saveAllRecords(records: any[], dbName: string, isRecord = true) {
     if (ConfigService.getItem("isUseLocal") === "yes") {
       let sqlUtil = new SqlUtil();
@@ -72,7 +79,7 @@ class DatabaseService {
     }
   }
   static async saveRecord(record: any, dbName: string, isRecord = true) {
-    let records = await this.getAllRecords(dbName);
+    let records = await this.getRecordsToChange(dbName);
     // Replace by key instead of appending: the old push() left TWO rows for
     // the same key whenever the sync pulled a row this device already had
     // (e.g. a renamed book), so the stale copy stayed visible next to the
@@ -106,7 +113,7 @@ class DatabaseService {
     }
   }
   static async deleteRecord(key: string, dbName: string, isRecord = true) {
-    let records = await this.getAllRecords(dbName);
+    let records = await this.getRecordsToChange(dbName);
     records = records.filter((b) => b.key !== key);
     if (records.length === 0) {
       await this.deleteAllRecords(dbName);
@@ -124,7 +131,7 @@ class DatabaseService {
     }
   }
   static async updateRecord(record: any, dbName: string, isRecord = true) {
-    let records = await this.getAllRecords(dbName);
+    let records = await this.getRecordsToChange(dbName);
     records = records.map((b) => {
       if (b.key === record.key) {
         return record;

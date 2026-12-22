@@ -12,6 +12,7 @@ import {
 } from "../../../utils/file/localFile";
 import { confirmBrowserStorageWarningAsync } from "../../../utils/common";
 import { isTauri } from "../../../utils/opds/httpFetch";
+import { hasNativeFolder } from "../../../utils/mobile/nativeFolder";
 import { APP_NAME } from "../../../constants/brand";
 
 const LocalFileDialog = () => {
@@ -61,7 +62,19 @@ const LocalFileDialog = () => {
         let fileList = await LocalFileManager.listFiles("config");
         if (fileList.length > 0 && fileList.indexOf("books.db") > -1) {
         } else {
-          await exportToLocalFile();
+          try {
+            await exportToLocalFile();
+          } catch (error) {
+            console.error("Could not copy the library", error);
+            await LocalFileManager.clearStoredAccess();
+            toast.dismiss("local-folder-access");
+            toast.error(
+              t(
+                "Your library couldn't be copied to this folder. It is still safe inside the app."
+              )
+            );
+            return;
+          }
         }
         toast.dismiss("local-folder-access");
         setIsFinish(true);
@@ -155,6 +168,13 @@ const LocalFileDialog = () => {
                     "Grant access to local folder to save your data and reduce the risk of data loss"
                   )}
           </p>
+          {hasNativeFolder() && (
+            <p className="ui-modal__muted">
+              {t(
+                "Open Documents, make a new folder there and choose it. Android doesn't allow the whole storage or the Download folder itself."
+              )}
+            </p>
+          )}
         </>
       )}
     </Modal>

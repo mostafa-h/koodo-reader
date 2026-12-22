@@ -88,39 +88,60 @@ export const saveBookCover = async (book: BookModel, dataUrl: string) => {
   await DatabaseService.updateRecord(book, "books");
 };
 
+/** A book to find a cover for, and how to keep the one that is found. */
+export interface CoverJob extends CoverTarget {
+  name: string;
+  hasCover: boolean;
+  save: (url: string) => Promise<void>;
+}
+
+/** Jobs for library books, which keep a copy of the picture. */
+export const libraryCoverJobs = async (keys: string[]): Promise<CoverJob[]> => {
+  const books: BookModel[] = await DatabaseService.getRecordsByKeys(
+    keys,
+    "books"
+  );
+  return Promise.all(
+    books.map(async (book) => ({
+      name: book.name,
+      author: book.author,
+      isbn: book.isbn,
+      hasCover: await CoverUtil.isCoverExist(book),
+      save: async (url: string) => {
+        const picture = await downloadCover(url);
+        // The book may have changed since the list was made.
+        const current = await DatabaseService.getRecord(book.key, "books");
+        if (current) await saveBookCover(current, picture);
+      },
+    }))
+  );
+};
+
 export type CoverOutcome = "added" | "kept" | "missing" | "failed";
 
 export interface CoverRun {
   isCancelled: () => boolean;
-  onDone: (book: BookModel, outcome: CoverOutcome) => void;
+  onDone: (job: CoverJob, outcome: CoverOutcome) => void;
   replace: boolean;
+  search?: CoverSearch;
 }
 
 /** One book after the other, to go easy on Open Library. */
-export const getCovers = async (keys: string[], run: CoverRun) => {
-  for (const key of keys) {
+export const getCovers = async (jobs: CoverJob[], run: CoverRun) => {
+  for (const job of jobs) {
     if (run.isCancelled()) return;
-    const book: BookModel | null = await DatabaseService.getRecord(key, "books");
-    if (!book) continue;
-    let outcome: CoverOutcome;
-    try {
-      if (!run.replace && (await CoverUtil.isCoverExist(book))) {
-        outcome = "kept";
-      } else {
-        const url = await findCoverUrl(book);
-        if (url) {
-          const picture = await downloadCover(url);
-          if (run.isCancelled()) return;
-          await saveBookCover(book, picture);
-          outcome = "added";
-        } else {
-          outcome = "missing";
-        }
+    let outcome: CoverOutcome = "kept";
+    if (run.replace || !job.hasCover) {
+      try {
+        const url = await findCoverUrl(job, run.search);
+        if (run.isCancelled()) return;
+        if (url) await job.save(url);
+        outcome = url ? "added" : "missing";
+      } catch (error) {
+        console.error("Could not get a cover", error);
+        outcome = "failed";
       }
-    } catch (error) {
-      console.error("Could not get a cover", error);
-      outcome = "failed";
     }
-    run.onDone(book, outcome);
+    run.onDone(job, outcome);
   }
 };

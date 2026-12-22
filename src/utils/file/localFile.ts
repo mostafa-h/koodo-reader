@@ -3,6 +3,12 @@ import DatabaseService from "../storage/databaseService";
 import Book from "../../models/Book";
 import CoverUtil from "./coverUtil";
 import BookUtil from "./bookUtil";
+import {
+  forgetNativeFolder,
+  getNativeFolder,
+  hasNativeFolder,
+  pickNativeFolder,
+} from "../mobile/nativeFolder";
 
 declare global {
   interface FileSystemDirectoryHandle {
@@ -68,7 +74,7 @@ export class LocalFileManager {
 
   // 检查浏览器是否支持 File System Access API
   static isSupported(): boolean {
-    return "showDirectoryPicker" in window;
+    return hasNativeFolder() || "showDirectoryPicker" in window;
   }
 
   // 请求目录访问权限
@@ -76,6 +82,11 @@ export class LocalFileManager {
     try {
       if (!this.isSupported()) {
         throw new Error("File System Access API not supported");
+      }
+      if (hasNativeFolder()) {
+        const folder = await pickNativeFolder();
+        if (folder) this.directoryHandle = folder;
+        return folder;
       }
 
       const directoryHandle = await (window as any).showDirectoryPicker({
@@ -249,6 +260,7 @@ export class LocalFileManager {
   // 从 IndexedDB 获取目录句柄
   private static async retrieveDirectoryHandle(): Promise<FileSystemDirectoryHandle | null> {
     try {
+      if (hasNativeFolder()) return await getNativeFolder();
       const db = await this.openDatabase();
       const transaction = db.transaction(["handles"], "readonly");
       const store = transaction.objectStore("handles");
@@ -422,6 +434,24 @@ export class LocalFileManager {
     }
   }
 
+  /**
+   * A database file, or null when the folder really has none. Throws when it
+   * can't be read: taking that for an empty table would make the next save
+   * overwrite everything in it.
+   */
+  static async readDatabase(filename: string): Promise<ArrayBuffer | null> {
+    const directoryHandle = await this.getStoredDirectoryHandle();
+    if (!directoryHandle) throw new Error("No directory access permission");
+    try {
+      const config = await directoryHandle.getDirectoryHandle("config");
+      const fileHandle = await config.getFileHandle(filename);
+      return await (await fileHandle.getFile()).arrayBuffer();
+    } catch (error) {
+      if ((error as Error)?.name === "NotFoundError") return null;
+      throw error;
+    }
+  }
+
   // 检查文件是否存在（支持指定文件夹）
   static async fileExists(
     filename: string,
@@ -539,6 +569,10 @@ export class LocalFileManager {
   static async clearStoredAccess(): Promise<void> {
     try {
       this.directoryHandle = null;
+      if (hasNativeFolder()) {
+        await forgetNativeFolder();
+        return;
+      }
       const db = await this.openDatabase();
       const transaction = db.transaction(["handles"], "readwrite");
       const store = transaction.objectStore("handles");
@@ -548,72 +582,53 @@ export class LocalFileManager {
     }
   }
 }
+/**
+ * Copies the library into the folder. Throws when anything didn't get there,
+ * so the app keeps using its own copy instead of an incomplete one.
+ */
 export const exportToLocalFile = async (): Promise<void> => {
-  let databaseList = CommonTool.databaseList;
+  const save = async (
+    name: string,
+    content: string | ArrayBuffer,
+    folder: string
+  ) => {
+    if (!(await LocalFileManager.saveFile(name, content, folder)))
+      throw new Error(name);
+  };
 
-  for (let i = 0; i < databaseList.length; i++) {
-    const dbName = databaseList[i];
-    const fileName = `${dbName}.db`;
+  // The list of books goes last: a folder that has it counts as complete.
+  const databases = CommonTool.databaseList.filter((name) => name !== "books");
+  for (const dbName of [...databases, "books"]) {
     if (dbName === "books") {
-      let books: Book[] = await DatabaseService.getAllRecords("books");
-      for (let i = 0; i < books.length; i++) {
-        let book = books[i];
-        if (book.cover) {
-          try {
-            let coverFileName = `${book.key}.${CoverUtil.base64ToFileType(
-              book.cover
-            )}`;
-            await LocalFileManager.saveFile(
-              coverFileName,
-              CommonTool.base64ToArrayBuffer(book.cover.split("base64,")[1]),
-              "cover"
-            );
-          } catch (error) {
-            console.error(
-              `Failed to export cover for book ${book.name}:`,
-              error
-            );
-          }
-        }
-        let bookBuffer: ArrayBuffer | boolean | File | null =
-          await BookUtil.fetchBook(
-            book.key,
-            book.format.toLowerCase(),
-            true,
-            book.path
+      const books: Book[] = await DatabaseService.getAllRecords("books");
+      for (const book of books) {
+        const cover = book.cover?.split("base64,")[1];
+        if (cover) {
+          await save(
+            `${book.key}.${CoverUtil.base64ToFileType(book.cover)}`,
+            CommonTool.base64ToArrayBuffer(cover),
+            "cover"
           );
-        if (bookBuffer && bookBuffer instanceof ArrayBuffer) {
-          try {
-            await LocalFileManager.saveFile(
-              `${book.key}.${book.format.toLowerCase()}`,
-              bookBuffer,
-              "book"
-            );
-          } catch (error) {
-            console.error(`Failed to export book ${book.name}:`, error);
-          }
+        }
+        const content: unknown = await BookUtil.fetchBook(
+          book.key,
+          book.format.toLowerCase(),
+          true,
+          book.path
+        );
+        if (content instanceof ArrayBuffer) {
+          await save(
+            `${book.key}.${book.format.toLowerCase()}`,
+            content,
+            "book"
+          );
         }
       }
     }
-    let records = await DatabaseService.getAllRecords(dbName);
-    if (!records || records.length === 0) {
-      console.warn(`No records found in database ${dbName}`);
-      continue;
-    }
-    let dbBuffer = await DatabaseService.getDbBuffer(dbName);
-    if (!dbBuffer) {
-      console.error(`Database buffer for ${dbName} is null`);
-      continue;
-    }
-    let directoryHandle = await LocalFileManager.getStoredDirectoryHandle();
-    if (!directoryHandle) {
-      console.error("No directory access permission");
-      continue;
-    }
-    try {
-      await LocalFileManager.saveFile(fileName, dbBuffer, "config");
-    } catch (error) {
-      console.error(`Failed to export ${fileName}:`, error);
-    }
+    const records = await DatabaseService.getAllRecords(dbName);
+    if (!records || records.length === 0) continue;
+    const dbBuffer = await DatabaseService.getDbBuffer(dbName);
+    if (!dbBuffer) throw new Error(dbName);
+    await save(`${dbName}.db`, dbBuffer, "config");
   }
 };

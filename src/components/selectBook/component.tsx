@@ -17,6 +17,7 @@ import { ConfigService, CollectionUtil } from "../../utils/core";
 import DatabaseService from "../../utils/storage/databaseService";
 import { useAppStore } from "../../store/useAppStore";
 import CoversDialog from "../dialogs/coversDialog";
+import { libraryCoverJobs } from "../../utils/catalog/bookCovers";
 
 export interface BookListState {
   isShowExport: boolean;
@@ -34,6 +35,7 @@ const SelectBook = () => {
   const searchResults = useAppStore((s) => s.manager.searchResults) as any[];
   const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
   const isSelectBook = useAppStore((s) => s.manager.isSelectBook);
+  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleDeleteDialog = useAppStore((s) => s.handleDeleteDialog);
   const handleSelectBook = useAppStore((s) => s.handleSelectBook);
   const handleAddDialog = useAppStore((s) => s.handleAddDialog);
@@ -120,7 +122,11 @@ const SelectBook = () => {
       style={isCollapsed ? { left: "75px" } : {}}
     >
       {coverKeys && (
-        <CoversDialog keys={coverKeys} onClose={() => setCoverKeys(null)} />
+        <CoversDialog
+          loadJobs={() => libraryCoverJobs(coverKeys)}
+          onChanged={handleFetchBooks}
+          onClose={() => setCoverKeys(null)}
+        />
       )}
       {isSelectBook && (
         <>

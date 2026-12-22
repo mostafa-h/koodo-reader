@@ -19,10 +19,12 @@ import androidx.core.view.WindowInsetsCompat
  * clear of them (src/utils/mobile/systemBars.ts), and lets the page pick bar
  * icons that stay readable on its colours.
  *
- * scripts/setup-android.mjs copies this file over the generated MainActivity.
+ * scripts/setup-android.mjs copies the files of this folder into the generated
+ * project, this one over its MainActivity.
  */
 class MainActivity : TauriActivity() {
   private var page: WebView? = null
+  private var folder: LocalFolder? = null
   @Volatile private var topInset = 0f
   @Volatile private var bottomInset = 0f
 
@@ -60,6 +62,15 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     page = webView
     webView.addJavascriptInterface(SystemBars(), "EbuckSystemBars")
+    folder?.close()
+    folder = LocalFolder(this, webView).also {
+      webView.addJavascriptInterface(it, "EbuckFolder")
+    }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    folder?.refresh()
   }
 
   @Keep

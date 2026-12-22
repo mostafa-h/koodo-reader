@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { findCoverUrl, largeCover } from "./bookCovers";
+import { CoverJob, findCoverUrl, getCovers, largeCover } from "./bookCovers";
 import { recordPatch, recordToForm } from "./recordForm";
 import { applyFound } from "../../components/dialogs/editDialog/applyFound";
 
@@ -51,6 +51,37 @@ describe("findCoverUrl", () => {
       "9780141439518",
       "Emma Jane Austen",
     ]);
+  });
+});
+
+describe("getCovers", () => {
+  const run = async (replace: boolean) => {
+    const save = vi.fn(async (url: string) => {
+      if (url === "broken") throw new Error("404");
+    });
+    const job = (name: string, hasCover = false): CoverJob => ({
+      name, author: "Jane Austen", hasCover, save,
+    });
+    const outcomes: string[] = [];
+    await getCovers([job("Emma", true), job("Persuasion"), job("Lost"), job("Broken")], {
+      replace,
+      isCancelled: () => false,
+      onDone: (done, outcome) => outcomes.push(`${done.name} ${outcome}`),
+      search: async (query) => {
+        const name = query.split(" ")[0];
+        return name === "Lost" ? [] : [result(name, "Jane Austen", name.toLowerCase())];
+      },
+    });
+    return { outcomes, saved: save.mock.calls.map((call) => call[0]) };
+  };
+
+  it("leaves covers alone unless asked, and goes on after a failure", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await run(false)).toEqual({
+      outcomes: ["Emma kept", "Persuasion added", "Lost missing", "Broken failed"],
+      saved: ["persuasion", "broken"],
+    });
+    expect((await run(true)).outcomes[0]).toBe("Emma added");
   });
 });
 

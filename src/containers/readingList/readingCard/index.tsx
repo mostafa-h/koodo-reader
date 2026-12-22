@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { BookCover } from "../../../components/ui";
+import { BookCover, Icon } from "../../../components/ui";
 import CopyBadges, { Availability, AVAILABILITY_LABELS } from "../copyBadges";
 
 interface Props {
@@ -11,6 +11,8 @@ interface Props {
   rating?: number;
   /** Name of the list the book is in, for places that mix lists. */
   listName?: string;
+  /** Set while books are being selected. */
+  isSelected?: boolean;
   onClick: () => void;
 }
 
@@ -22,13 +24,15 @@ const ReadingCard: React.FC<Props> = ({
   availability,
   rating,
   listName,
+  isSelected,
   onClick,
 }) => {
   const { t } = useTranslation();
   return (
     <button
       type="button"
-      className="reading-card"
+      className={"reading-card" + (isSelected ? " is-selected" : "")}
+      aria-pressed={isSelected}
       onClick={onClick}
       aria-label={[
         title,
@@ -44,6 +48,11 @@ const ReadingCard: React.FC<Props> = ({
     >
       <span className="reading-card__cover">
         <BookCover src={cover} title={title} author={author} width="100%" />
+        {isSelected !== undefined && (
+          <span className="reading-card__check" aria-hidden="true">
+            {isSelected && <Icon name="check" size={14} />}
+          </span>
+        )}
       </span>
       {listName && (
         <span className="reading-card__list" aria-hidden="true">
