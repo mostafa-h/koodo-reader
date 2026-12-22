@@ -1,10 +1,4 @@
-import {
-  browserName,
-  browserVersion,
-  isElectron,
-  osName,
-  osVersion,
-} from "react-device-detect";
+import { browserName, browserVersion } from "react-device-detect";
 import { ConfigService } from "../core";
 import packageJson from "../../../package.json";
 import BackgroundUtil from "../file/backgroundUtil";
@@ -12,32 +6,16 @@ import FontUtil from "../file/fontUtil";
 import { initGlass } from "../desktop/glass";
 import "../../assets/styles/glass.css";
 
-export const syncNativeThemeSource = (appSkin: string) => {
-  if (!isElectron) {
-    return;
-  }
-  const ipcRenderer = window.electronAPI;
-  ipcRenderer.invoke("set-native-theme-source", appSkin || "system");
-};
-
 export const initTheme = () => {
   const style = document.createElement("link");
   style.rel = "stylesheet";
   let isNight = false;
-  if (isElectron) {
-    const ipcRenderer = window.electronAPI;
-    isNight = ipcRenderer.sendSync("system-color");
-  } else {
-    isNight =
-      window.matchMedia &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches;
-  }
+  isNight =
+    window.matchMedia &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches;
   ConfigService.setReaderConfig("isOSNight", isNight ? "yes" : "no");
   ConfigService.setItem("appVersion", packageJson.version);
-  ConfigService.setItem(
-    "appPlatform",
-    isElectron ? osName + " " + osVersion : browserName + " " + browserVersion
-  );
+  ConfigService.setItem("appPlatform", browserName + " " + browserVersion);
   if (!ConfigService.getReaderConfig("appSkin")) {
     ConfigService.setItem("isNewUser", "yes");
     ConfigService.setReaderConfig("appSkin", "system");
@@ -48,7 +26,6 @@ export const initTheme = () => {
       ConfigService.setReaderConfig("isHideBackground", "yes");
     }
   }
-  syncNativeThemeSource(ConfigService.getReaderConfig("appSkin"));
 
   const isNightSkin =
     ConfigService.getReaderConfig("appSkin") === "night" ||

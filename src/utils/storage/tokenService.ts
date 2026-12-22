@@ -1,28 +1,17 @@
-import { isElectron } from "react-device-detect";
 import { v4 as uuidv4 } from "uuid";
 import { CommonTool, ConfigService } from "../core";
 export default class TokenService {
   static async saveAllToken(token: string): Promise<void> {
     if (!token) return;
-    if (isElectron) {
-      const ipcRenderer = window.electronAPI;
-      await ipcRenderer.invoke("encrypt-data", { token });
-    } else {
-      const encrypted = await this.encryptString(token);
-      localStorage.setItem("encryptedToken", encrypted);
-    }
+    const encrypted = await this.encryptString(token);
+    localStorage.setItem("encryptedToken", encrypted);
   }
 
   static async getAllToken(): Promise<string | null> {
-    if (isElectron) {
-      const ipcRenderer = window.electronAPI;
-      return await ipcRenderer.invoke("decrypt-data");
-    } else {
-      let encrypted = localStorage.getItem("encryptedToken") || "";
-      if (!encrypted) return null;
-      let decrypted = await this.decryptString(encrypted);
-      return decrypted;
-    }
+    let encrypted = localStorage.getItem("encryptedToken") || "";
+    if (!encrypted) return null;
+    let decrypted = await this.decryptString(encrypted);
+    return decrypted;
   }
 
   static async setToken(key: string, value: string): Promise<void> {
@@ -71,19 +60,13 @@ export default class TokenService {
     }
   }
   public static async getFingerprint(): Promise<string> {
-    if (isElectron) {
-      const ipcRenderer = window.electronAPI;
-      let mac = await ipcRenderer.invoke("get-mac");
-      return mac;
-    } else {
-      let deviceUuid = ConfigService.getItem("fingerPrint");
-      if (deviceUuid) {
-        return deviceUuid;
-      }
-      let fingerprint = uuidv4().replace(/-/g, "");
-      ConfigService.setItem("fingerPrint", fingerprint);
-      return fingerprint;
+    let deviceUuid = ConfigService.getItem("fingerPrint");
+    if (deviceUuid) {
+      return deviceUuid;
     }
+    let fingerprint = uuidv4().replace(/-/g, "");
+    ConfigService.setItem("fingerPrint", fingerprint);
+    return fingerprint;
   }
 }
 // 工具函数：Base64Url 编码

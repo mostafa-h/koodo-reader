@@ -5,8 +5,6 @@ import BookUtil from "./bookUtil";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import { ConfigService, HighlightUtil } from "../core";
-import { isElectron } from "react-device-detect";
-import { Buffer } from "buffer";
 import i18n from "../../i18n";
 import toast from "react-hot-toast";
 import DatabaseService from "../storage/databaseService";
@@ -70,70 +68,6 @@ const isHighlight = (note: any) => note.notes === "";
 export const exportBooks = async (
   books: Book[]
 ): Promise<ExportResult> => {
-  let totalSize = books.reduce((acc, book) => acc + book.size, 0);
-  if (isElectron && totalSize > 500 * 1024 * 1024) {
-    const ipcRenderer = window.electronAPI;
-    const fs = window.electronAPI.fs;
-    const path = window.electronAPI.path;
-    const exportPath = await ipcRenderer.invoke("select-path");
-    if (!exportPath) {
-      return "cancel";
-    }
-    toast.loading(i18n.t("Exporting..."), {
-      id: "exporting",
-    });
-
-    // 让 UI 有时间渲染 toast
-    await new Promise((resolve) => setTimeout(resolve, 100));
-
-    // 逐个获取并写入图书文件
-    let exportedSize = 0;
-    let failed = false;
-    for (let i = 0; i < books.length; i++) {
-      try {
-        const book = books[i];
-        const bookBuffer: boolean | ArrayBuffer | File =
-          await BookUtil.fetchBook(
-            book.key,
-            book.format.toLowerCase(),
-            true,
-            book.path
-          );
-
-        if (bookBuffer) {
-          const fileName = getBookName(book);
-          const filePath = path.join(exportPath, fileName);
-          // 使用 Promise 包装 writeFile 避免阻塞 UI
-          await new Promise((resolve, reject) => {
-            fs.writeFile(
-              filePath,
-              Buffer.from(bookBuffer as ArrayBuffer),
-              (err) => {
-                if (err) reject(err);
-                else resolve(null);
-              }
-            );
-          });
-          exportedSize += book.size;
-          const percent =
-            totalSize > 0
-              ? Math.min(100, Math.floor((exportedSize / totalSize) * 100))
-              : 100;
-          toast.loading(i18n.t("Exporting...") + ` ${percent}%`, {
-            id: "exporting",
-          });
-        }
-      } catch (error) {
-        console.error(`Failed to export book ${books[i].name}:`, error);
-        toast.error(i18n.t("Failed to export") + `: ${books[i].name}`, {
-          id: "exporting",
-        });
-        failed = true;
-      }
-    }
-    toast.dismiss("exporting");
-    return failed ? "failed" : "success";
-  }
   let fetchPromises = BookUtil.fetchAllBooks(books);
   let booksBuffers: any[] = [];
 
@@ -167,7 +101,6 @@ export const getBookName = (item: Book) => {
 };
 
 // 生成单本书的图书包内容（ notes / highlights / words 均为该书已查询好的记录）
-// type 为 uint8array 时用于 Electron 大文件写盘，blob 用于 saveAs
 const buildBookPackageContent = async (
   book: Book,
   bookBuffer: ArrayBuffer,
@@ -199,69 +132,10 @@ const buildBookPackageContent = async (
 
 // 导出图书包：
 // - 单本：直接 saveAs 一个 .kdz
-// - 多本且 Electron 下总体积超阈值：选目录后逐本写 .kdz（仿照 exportBooks 大文件分支）
 // - 其余：多个 .kdz 打成一个 zip 后 saveAs
 export const exportBookPackage = async (
   books: Book[]
 ): Promise<ExportResult> => {
-  let totalSize = books.reduce((acc, book) => acc + book.size, 0);
-  if (isElectron && totalSize > 500 * 1024 * 1024) {
-    const ipcRenderer = window.electronAPI;
-    const fs = window.electronAPI.fs;
-    const path = window.electronAPI.path;
-    const exportPath = await ipcRenderer.invoke("select-path");
-    if (!exportPath) {
-      return "cancel";
-    }
-    toast.loading(i18n.t("Exporting..."), {
-      id: "exporting",
-    });
-    // 让 UI 有时间渲染 toast
-    await new Promise((resolve) => setTimeout(resolve, 100));
-
-    let exportedSize = 0;
-    let failedCount = 0;
-    for (let i = 0; i < books.length; i++) {
-      try {
-        const book = books[i];
-        const bookBuffer = await fetchBookBuffer(book);
-        const [notes, words] = await fetchBookRecords(book);
-        const content = (await buildBookPackageContent(
-          book,
-          bookBuffer,
-          notes,
-          words,
-          "uint8array"
-        )) as Uint8Array;
-        const filePath = path.join(
-          exportPath,
-          sanitizeFileName(book.name) + ".kdz"
-        );
-        await new Promise((resolve, reject) => {
-          fs.writeFile(filePath, content, (err) => {
-            if (err) reject(err);
-            else resolve(null);
-          });
-        });
-        exportedSize += book.size;
-        const percent =
-          totalSize > 0
-            ? Math.min(100, Math.floor((exportedSize / totalSize) * 100))
-            : 100;
-        toast.loading(i18n.t("Exporting...") + ` ${percent}%`, {
-          id: "exporting",
-        });
-      } catch (error) {
-        console.error(`Failed to export book ${books[i].name}:`, error);
-        toast.error(i18n.t("Failed to export") + `: ${books[i].name}`, {
-          id: "exporting",
-        });
-        failedCount++;
-      }
-    }
-    toast.dismiss("exporting");
-    return failedCount < books.length ? "success" : "failed";
-  }
 
   try {
     toast.loading(i18n.t("Exporting..."), {

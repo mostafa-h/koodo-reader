@@ -1,4 +1,3 @@
-import { isElectron } from "react-device-detect";
 import TokenService from "../storage/tokenService";
 
 declare var window: any;
@@ -29,36 +28,22 @@ export async function verifyPin(input: string): Promise<boolean> {
 }
 
 export async function getBiometricCapability(): Promise<BiometricCapability> {
-  if (!isElectron) {
-    return {
-      available: false,
-      provider: "Biometric",
-      platform: "web",
-      status: "Unsupported",
-    };
-  }
-
-  return await window
-    .electronAPI
-    .invoke("get-biometric-capability");
+  return {
+    available: false,
+    provider: "Biometric",
+    platform: "web",
+    status: "Unsupported",
+  };
 }
 
 export async function promptBiometricAuth(
   message: string
 ): Promise<BiometricAuthResult> {
-  if (!isElectron) {
-    return {
-      success: false,
-      code: "Unsupported",
-      provider: "Biometric",
-    };
-  }
-
-  return await window
-    .electronAPI
-    .invoke("prompt-biometric-auth", {
-      message,
-    });
+  return {
+    success: false,
+    code: "Unsupported",
+    provider: "Biometric",
+  };
 }
 
 export function getBiometricErrorMessage(

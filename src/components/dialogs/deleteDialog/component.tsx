@@ -10,7 +10,6 @@ import toast from "react-hot-toast";
 import CoverUtil from "../../../utils/file/coverUtil";
 import DatabaseService from "../../../utils/storage/databaseService";
 import { ConfigService, CollectionUtil } from "../../../utils/core";
-import { isElectron } from "react-device-detect";
 import { removeCollectionToTrash } from "../../../utils/common";
 
 const collectionUtil = new CollectionUtil(ConfigService);
@@ -131,24 +130,6 @@ const DeleteDialog = (props: DeleteDialogProps) => {
         collectionUtil.dissolveCollection(key);
         resolve();
         return;
-      }
-      if (
-        ConfigService.getReaderConfig("isDeleteOriginal") === "yes" &&
-        isElectron
-      ) {
-        // 原始文件删除是尽力而为的操作，失败不能阻断后面的删除流程
-        try {
-          let fullBook = await DatabaseService.getRecord(key, "books");
-          if (fullBook) {
-            const fs = window.electronAPI.fs;
-            let bookPath = fullBook.path;
-            if (fs.existsSync(bookPath)) {
-              fs.unlinkSync(bookPath);
-            }
-          }
-        } catch (error) {
-          console.error("delete original file error:", error);
-        }
       }
       DatabaseService.deleteRecord(key, "books")
         .then(async () => {

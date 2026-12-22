@@ -41,8 +41,8 @@ current sync with a real provider (e.g. Koofr) on phone and PC.
   against answers recorded from the closed originals in
   `utils/sync/thirdparty.test.ts`.
   KOReader progress sync was later dropped (see below).
-- `kookit-extra`, the last closed library, is removed. The Electron main
-  process needed it, so the Electron app no longer runs.
+- `kookit-extra`, the last closed library, is removed. The Electron app
+  needed it, so the Electron files were removed too (see the end).
 
 ## Open-core stages
 
@@ -74,8 +74,6 @@ the fallback until step 8.
    reader. Differences on purpose: the open engine reads a MOBI's own ISBN
    field, which the old one skipped. The open engine is slower on PDFs
    (about 0.5 s against 0.2 s, mostly loading pdf.js).
-   CBZ in the Electron build keeps its own import path (the file stays
-   where it is).
 3. **Reader view (done).** It began as a preview next to the old reader,
    which step 8 removed. It opens EPUB, MOBI/AZW/AZW3, FB2, CBZ and PDF
    in a new reader page (`pages/openReader`, route `/read/:key`). It uses `<foliate-view>`
@@ -161,7 +159,7 @@ the fallback until step 8.
      selection), highlights the sentence, turns pages and goes on into the
      next chapter or PDF page. Play, pause, previous and next sentence,
      voice and speed. System voices (`speechSynthesis`) work everywhere;
-     voice plugins work in the Electron build, as in the old reader. The
+     voice plugins needed the Electron app and are not supported. The
      voice, speed and text rules are the old reader's settings, so both
      readers share them. Pages without text (scans, comics) say so instead
      of turning in silence.
@@ -174,8 +172,8 @@ the fallback until step 8.
    Not done: OCR of scanned pages, which the old engine draws into its own
    pages. It needs a text layer made from OCR (the app's OCR engines) on
    PDF and comic pages; planned with step 6. Search in comics finds
-   nothing, as they have no text. On Tauri, plugin voices need a native
-   replacement for the Electron `generate-tts` call.
+   nothing, as they have no text. Plugin voices need a native Tauri
+   command that makes the audio.
 6. **Features only the closed engine had.**
    Done: text settings and bookmarks.
    - Letter and paragraph spacing (the old reader's keys and ranges), the
@@ -205,8 +203,7 @@ the fallback until step 8.
    chapter. Not done, by choice: CBR/CB7.
 8. **Remove `kookit.min` (done)** and its `serverRegion` setting.
    The new reader is the only reader: every book opens at `/read/<key>`,
-   and addresses saved by the old reader (`/epub/<key>`, `/pdf/<key>`, …,
-   e.g. Electron tabs) are sent there. Import uses only the open engine;
+   and addresses saved by the old reader (`/epub/<key>`, `/pdf/<key>`, …) are sent there. Import uses only the open engine;
    a file it can't read fails with a message instead of falling back.
    Removed: the old reader page and everything only it used (its toolbars,
    panels, popups and dialogs), `kookit.min.js`, `kookit.min.css`, the old
@@ -279,5 +276,7 @@ so existing libraries still load.
 | `koodo-reader://` links (Copy book link, Copy note link) | `ebuck-readeer://` links with the Tauri deep-link plugin. |
 | Koodo website links (help, tutorials, app download) and the footer | Our own docs in this repository; downloads point to GitHub releases. |
 
-Still left: the Electron files (`main.js`, `preload.js`, the native modules
-and the `koodo-reader://` protocol). They no longer run and can be removed.
+The Electron files are removed: `main.js`, the preload scripts, the native
+modules, the packaging settings and icons, and every Electron-only branch in
+`src/`. Gone with them are settings that only worked there (proxy, snapshots,
+storage location, local dictionaries, folder import, Markdown folder export).

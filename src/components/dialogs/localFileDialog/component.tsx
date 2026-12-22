@@ -6,7 +6,6 @@ import { Trans } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
 import LazyLottie from "../../lazyLottie";
 import toast from "react-hot-toast";
-import { isElectron } from "react-device-detect";
 import { ConfigService } from "../../../utils/core";
 import {
   exportToLocalFile,
@@ -33,11 +32,9 @@ const LocalFileDialog = () => {
   });
 
   useEffect(() => {
-    if (!isElectron) {
-      LocalFileManager.getPermissionStatus().then((nextStatus) => {
-        setStatus(nextStatus);
-      });
-    }
+    LocalFileManager.getPermissionStatus().then((nextStatus) => {
+      setStatus(nextStatus);
+    });
   }, []);
 
   const handleClose = () => {

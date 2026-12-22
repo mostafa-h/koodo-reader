@@ -6992,8 +6992,6 @@ export const getBuiltinPluginLocalizedName = (
   return language.startsWith("zh") ? definition.name.zhCN : definition.name.en;
 };
 
-export const isBuiltinPluginKey = (key: string) => definitionsByKey.has(key);
-
 export const getBuiltinPluginMarket = (
   language: string,
   platform?: string

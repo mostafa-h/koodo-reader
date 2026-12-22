@@ -11,7 +11,7 @@ const SANDBOX_IDLE_TIMEOUT = 60_000;
 /**
  * 运行在 sandbox="allow-scripts" iframe 内的最小 runner。
  * 该 iframe 是 opaque origin，只能通过 postMessage 与本模块通信，
- * 无法访问宿主 window / DOM / electronAPI。
+ * 无法访问宿主 window / DOM。
  */
 const RUNNER_SCRIPT = `
 (function () {

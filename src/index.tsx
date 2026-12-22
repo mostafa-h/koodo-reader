@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-// Bundled fonts (work offline, in Electron, Tauri and the web build).
+// Bundled fonts (work offline, in Tauri and the web build).
 // Each covers only the scripts it supports; other scripts fall back to system fonts.
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/dm-sans/wght-italic.css";

@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Trans } from "react-i18next";
-import { isElectron } from "react-device-detect";
 import toast from "react-hot-toast";
 import { shortcutList } from "../../../constants/shortcutList";
 import {
@@ -138,9 +137,6 @@ const ShortcutSetting = () => {
   return (
     <>
       {shortcutList.map((item) => {
-        if (item.isElectron && !isElectron) {
-          return null;
-        }
         if (
           (item.action === "selectionTranslate" && !canTranslate) ||
           (item.action === "selectionDict" && !canLookUp)

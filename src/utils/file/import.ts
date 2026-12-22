@@ -1,6 +1,5 @@
 import toast from "react-hot-toast";
 import i18n from "../../i18n";
-import { isElectron } from "react-device-detect";
 import DatabaseService from "../storage/databaseService";
 import { normalizeNoteType } from "../../models/Note";
 import { vexComfirmAsync } from "../common";
@@ -32,28 +31,10 @@ interface PreparedRecord {
   bookName?: string;
 }
 
-// 提示 CSV / JSON 文件（Electron 走 IPC，Web 走隐藏 file input）
+// 提示 CSV / JSON 文件（隐藏的 file input）
 const selectImportFiles = async (): Promise<
   { name: string; content: string }[] | null
 > => {
-  if (isElectron) {
-    const ipcRenderer = window.electronAPI;
-    const filePaths: string[] = await ipcRenderer.invoke("select-import-file");
-    if (!filePaths || filePaths.length === 0) {
-      return null;
-    }
-    const fs = window.electronAPI.fs;
-    try {
-      return filePaths.map((filePath: string) => ({
-        name: filePath,
-        content: fs.readFileSync(filePath, "utf-8"),
-      }));
-    } catch (error) {
-      console.error("Failed to read import files:", error);
-      toast.error(i18n.t("Failed to import"));
-      return null;
-    }
-  }
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
@@ -323,9 +304,6 @@ export const importNoteRecords = async (
   }
 
   // 按 key 去重后写入数据库
-  // 注意：Electron 下 getKeysStatement 只查询 key 列，结果会被
-  // sqliteToJson 统一转换导致 JSON.parse(undefined) 报错，
-  // 因此这里改用全量记录获取已存在的 key
   let imported = 0;
   let skipped = 0;
   const savedKeys = new Map<string, Set<string>>();

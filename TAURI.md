@@ -3,20 +3,18 @@
 ebuck readeer ships as a [Tauri 2](https://tauri.app) app, so the same React code runs on
 Windows and Android, and can be built for macOS and Linux (not tested yet).
 
-The Electron files from Koodo Reader (`main.js`, `preload.js`, the `build` section of
-`package.json`) are still in the repository but no longer run: they needed Koodo's closed
-library, which has been removed. `yarn dev` and `yarn release` therefore don't work.
+Koodo Reader itself is an Electron app. Its Electron files have been removed from this
+repository.
 
 ## How it works
 
 - `src-tauri/` holds the Tauri app (Rust). It loads the Vite build from `build/`.
 - Inside Tauri the React app runs its **browser path** (the same one the web/Docker version
-  uses), because `isElectron` is false there. Books and settings are kept in the web view's
-  storage (IndexedDB), not in the Electron SQLite database.
+  uses), with books and settings kept in the web view's storage (IndexedDB).
 - On Windows and Linux the page draws its own title bar. Web links open in the browser, and
   the web view's permission questions are asked by the app itself (`src-tauri/src/window.rs`).
 - Frosted glass (`src-tauri/src/glass.rs`) is a Windows-only option in Settings → Appearance.
-- Features that only the Electron app had (local SQLite, OCR, tray, auto-launch, several
+- Features that only Koodo's Electron app had (local SQLite, OCR, tray, auto-launch, several
   windows) are not available. See [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 ## Develop on your PC
@@ -28,11 +26,9 @@ Needs: **Node.js 22.12+** and **Git**. The project pins **Yarn 1** in `package.j
 
 ```bash
 corepack enable
-yarn install --ignore-scripts
+yarn install
 yarn start
 ```
-
-`--ignore-scripts` skips the Electron-only native rebuild, which needs Visual Studio.
 
 Open http://127.0.0.1:3000 in Chrome or Edge. Changes reload instantly.
 

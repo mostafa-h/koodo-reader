@@ -2,7 +2,7 @@
  * Fonts for the new reader's pages: the bundled Lora, fonts added in
  * Settings → Font management, and the device's own fonts once allowed.
  */
-import { isElectron } from "react-device-detect";
+
 import FontUtil from "../../utils/file/fontUtil";
 import {
   askFontList,
@@ -66,7 +66,6 @@ export type FontAccess = "granted" | "ask" | "denied" | "none";
 
 export const systemFontAccess = async (): Promise<FontAccess> => {
   if (!queryFonts()) return "none";
-  if (isElectron) return "granted";
   if (isTauri()) return isFontListAllowed() ? "granted" : "ask";
   try {
     const { state } = await navigator.permissions.query({

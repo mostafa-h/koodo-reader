@@ -6,7 +6,6 @@ import BookModel from "../../models/Book";
 import { Trans } from "react-i18next";
 import Dropzone from "react-dropzone";
 import JSZip from "jszip";
-import { isElectron } from "react-device-detect";
 import BookUtil from "../../utils/file/bookUtil";
 import toast from "react-hot-toast";
 import DOMPurify from "dompurify";
@@ -15,10 +14,8 @@ import CoverUtil from "../../utils/file/coverUtil";
 import { Readability } from "@mozilla/readability";
 import {
   calculateFileMD5,
-  clearComicTemp,
   supportedFormats,
   throttle,
-  vexComfirmAsync,
   vexPromptAsync,
 } from "../../utils/common";
 import DatabaseService from "../../utils/storage/databaseService";
@@ -55,34 +52,6 @@ const supportedFormatsAccept = supportedFormats.reduce<
   return obj;
 }, {});
 declare var window: any;
-const escapeHtml = (text: string) =>
-  text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-// Comic 封面规则与 kookit comic-book.js 保持一致：取自然排序后的第一张图片
-const COMIC_IMAGE_EXTS = [
-  ".jpg",
-  ".jpeg",
-  ".png",
-  ".gif",
-  ".webp",
-  ".svg",
-  ".bmp",
-  ".tif",
-  ".tiff",
-  ".jfif",
-  ".jpe",
-  ".heic",
-  ".heif",
-  ".avif",
-];
-const getComicImageExt = (name: string) => {
-  const ext = name.split(".").pop()?.toLowerCase() || "png";
-  return ext === "jpg" ? "jpeg" : ext;
-};
 
 const ImportLocal = (props: ImportLocalProps) => {
   const books = useAppStore((s) => s.manager.books);
@@ -92,7 +61,6 @@ const ImportLocal = (props: ImportLocalProps) => {
   const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
   const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleReadingBook = useAppStore((s) => s.handleReadingBook);
-  const handleAutoImportDialog = useAppStore((s) => s.handleAutoImportDialog);
   const handleImportBookFunc = useAppStore((s) => s.handleImportBookFunc);
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -120,64 +88,14 @@ const ImportLocal = (props: ImportLocalProps) => {
     setStateObj(next);
   };
   const resizeHandlerRef = useRef<(() => void) | null>(null);
-  const importUrlHandlerRef = useRef<((config: any) => void) | null>(null);
   const getMd5WithBrowserRef = useRef<((file: File) => Promise<void>) | null>(
     null
   );
-  const handleFilePathRef = useRef<
-    ((filePath: string) => Promise<void>) | null
-  >(null);
   const handleURLImportRef = useRef<
     ((e?: React.MouseEvent, externalUrl?: string) => Promise<void>) | null
   >(null);
 
   useEffect(() => {
-    let openFileHandler: (() => void) | null = null;
-    if (isElectron) {
-      const ipcRenderer = window.electronAPI;
-      if (!ConfigService.getItem("storageLocation")) {
-        ConfigService.setItem(
-          "storageLocation",
-          ipcRenderer.sendSync("storage-location", "ping")
-        );
-      }
-
-      const drainOpenFiles = async () => {
-        const filePaths: string[] = await ipcRenderer.invoke(
-          "consume-pending-open-files"
-        );
-        for (const path of filePaths) {
-          await handleFilePathRef.current?.(path);
-        }
-      };
-      // 排他消费：主进程持队列，这里先拉一次兜住“事件早于监听器注册”
-      drainOpenFiles();
-      openFileHandler = () => {
-        drainOpenFiles();
-      };
-      ipcRenderer.on("open-file-request", openFileHandler);
-
-      importUrlHandlerRef.current = async (config: any) => {
-        const rawUrl = config?.url;
-        if (!rawUrl || typeof rawUrl !== "string") return;
-        const confirmed = await vexComfirmAsync(
-          t(
-            "Do you want to download and import the book from this URL?"
-          ) +
-            "<br><span style='word-break:break-all'>" +
-            escapeHtml(rawUrl) +
-            "</span>",
-          "Confirm",
-          "Cancel"
-        );
-        if (!confirmed) {
-          toast.error(t("Import cancelled"));
-          return;
-        }
-        handleURLImportRef.current?.(undefined, rawUrl);
-      };
-      ipcRenderer.on("import-url-from-link", importUrlHandlerRef.current);
-    }
     resizeHandlerRef.current = throttle(() => {
       setState({ width: document.body.clientWidth });
     });
@@ -188,62 +106,12 @@ const ImportLocal = (props: ImportLocalProps) => {
     );
 
     return () => {
-      if (openFileHandler) {
-        window.electronAPI.removeListener("open-file-request", openFileHandler);
-        openFileHandler = null;
-      }
-      if (importUrlHandlerRef.current) {
-        window.electronAPI.removeListener(
-          "import-url-from-link",
-          importUrlHandlerRef.current
-        );
-        importUrlHandlerRef.current = null;
-      }
       if (resizeHandlerRef.current) {
         window.removeEventListener("resize", resizeHandlerRef.current);
         resizeHandlerRef.current = null;
       }
     };
   }, []);
-  const handleFilePath = async (filePath: string) => {
-    const fileName = window.electronAPI.path.basename(filePath);
-    const stat = window.electronAPI.fs.statSync(filePath);
-    const tempFile = new File([], fileName);
-    tempFile.path = filePath;
-    Object.defineProperty(tempFile, "size", {
-      value: stat.size,
-      writable: true,
-      configurable: true,
-    });
-    let md5 = "";
-    try {
-      md5 = await calculateFileMD5(tempFile);
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      console.error(error);
-      toast.error(t("Import failed") + ": " + fileName + " - " + errorMessage);
-      return;
-    }
-
-    let repeatBook: BookModel | null = await BookUtil.getBookByMd5(md5);
-    if (repeatBook) {
-      handleJump(repeatBook);
-      return;
-    }
-
-    const fileTemp = new File([], fileName);
-    fileTemp.path = filePath;
-    Object.defineProperty(fileTemp, "size", {
-      value: stat.size,
-      writable: true,
-      configurable: true,
-    });
-
-    setState({ isOpenFile: true });
-    await getMd5WithBrowser(fileTemp);
-  };
-  handleFilePathRef.current = handleFilePath;
   const handleJump = (book: BookModel) => {
     ConfigService.setItem("tempBook", JSON.stringify(book));
     BookUtil.redirectBook(book);
@@ -252,7 +120,6 @@ const ImportLocal = (props: ImportLocalProps) => {
   const handleAddBook = (
     book: BookModel,
     buffer: ArrayBuffer,
-    sourcePath?: string,
     isConverted = false
   ) => {
     return new Promise<void>(async (resolve) => {
@@ -268,12 +135,6 @@ const ImportLocal = (props: ImportLocalProps) => {
       // be written into the library; opening it in place is not an option.
       const isPreventAdd =
         !isConverted && ConfigService.getReaderConfig("isPreventAdd") === "yes";
-      if (isElectron && isImportPath) {
-        const fs = window.electronAPI.fs;
-        if (!book.path || !fs.existsSync(book.path)) {
-          isImportPath = false;
-        }
-      }
       if (stateRef.current.isOpenFile) {
         if (isPreventAdd) {
           //ignore
@@ -284,8 +145,7 @@ const ImportLocal = (props: ImportLocalProps) => {
           await BookUtil.addBook(
             book.key,
             book.format.toLowerCase(),
-            buffer,
-            sourcePath
+            buffer
           );
           await CoverUtil.addCover(book);
         }
@@ -300,8 +160,7 @@ const ImportLocal = (props: ImportLocalProps) => {
           await BookUtil.addBook(
             book.key,
             book.format.toLowerCase(),
-            buffer,
-            sourcePath
+            buffer
           );
         }
 
@@ -429,51 +288,9 @@ const ImportLocal = (props: ImportLocalProps) => {
         return resolve();
       }
       if (!isRepeat) {
-        // file.path is a real disk path for drag & drop / dialog import and
-        // open-file requests, but may also be a virtual cloud path or a URL.
-        // Only read from disk when the path actually exists.
-        const fs = isElectron ? window.electronAPI.fs : null;
-        const sourcePath =
-          isElectron && file.path && fs.existsSync(file.path) ? file.path : "";
-        // Path only used for the database record, never for file IO.
-        // Keeps the original path (or URL) when it can't be verified on disk,
-        // falling back to the original file name, so book.path is never empty.
-        const recordPath = sourcePath || file.path || file.name;
-        if (sourcePath) {
-          try {
-            if (extension.toUpperCase() === "CBZ") {
-              await handleComicImport(
-                file,
-                bookName,
-                extension,
-                md5,
-                sourcePath,
-                resolve
-              );
-              return;
-            }
-            const content = window.electronAPI.fs.readFileSync(sourcePath);
-            const file_content = content.buffer as ArrayBuffer;
-            const realSize = content.byteLength;
-            await processBookContent(
-              bookName,
-              extension,
-              md5,
-              file_content,
-              file.size || realSize,
-              sourcePath,
-              recordPath,
-              resolve
-            );
-          } catch (error) {
-            console.error(error, bookName);
-            toast.error(t("Import failed") + ": " + bookName, {
-              duration: 4000,
-            });
-            return resolve();
-          }
-          return;
-        }
+        // The database record keeps the original path or URL when there is
+        // one, else the file name.
+        const recordPath = file.path || file.name;
         let reader = new FileReader();
         reader.onload = async (event) => {
           if (!event.target) {
@@ -490,7 +307,6 @@ const ImportLocal = (props: ImportLocalProps) => {
             md5,
             file_content,
             file.size,
-            sourcePath,
             recordPath,
             resolve
           );
@@ -507,97 +323,12 @@ const ImportLocal = (props: ImportLocalProps) => {
     });
   };
 
-  const handleComicImport = async (
-    file: File,
-    bookName: string,
-    extension: string,
-    md5: string,
-    sourcePath: string,
-    resolve: (value: void) => void
-  ) => {
-    try {
-      if (!isElectron) {
-        toast.error(t("Import failed") + ": " + bookName, {
-          duration: 4000,
-        });
-        return resolve();
-      }
-      const ipcRenderer = window.electronAPI;
-      const fs = window.electronAPI.fs;
-      const isZip = extension.toUpperCase() === "CBZ";
-      // 只读取归档索引，不解压完整文件
-      const entryList: {
-        entryPath: string;
-        size: number;
-        fileName: string;
-      }[] = await ipcRenderer.invoke(
-        isZip ? "list-zip-file" : "list-tar-file",
-        { filePath: sourcePath }
-      );
-      const images = entryList
-        .filter((entry) =>
-          COMIC_IMAGE_EXTS.some((ext) =>
-            entry.entryPath.toLowerCase().endsWith(ext)
-          )
-        )
-        .sort((a, b) =>
-          a.entryPath.localeCompare(b.entryPath, undefined, {
-            numeric: true,
-            sensitivity: "base",
-          })
-        );
-      if (images.length === 0) {
-        throw new Error(t("No image found in archive"));
-      }
-      const coverEntry = images[0].entryPath;
-      const extracted: string[] = await ipcRenderer.invoke(
-        isZip ? "unzip-file" : "untar-file",
-        { filePath: sourcePath, entries: [coverEntry] }
-      );
-      const extractedPath =
-        Array.isArray(extracted) && extracted.length > 0 ? extracted[0] : "";
-      if (!extractedPath || !fs.existsSync(extractedPath)) {
-        throw new Error(t("Extract cover failed"));
-      }
-      const buf = fs.readFileSync(extractedPath);
-      clearComicTemp();
-      const cover = `data:image/${getComicImageExt(
-        coverEntry
-      )};base64,${CommonTool.arrayBufferToBase64(buf)}`;
-      const stat = fs.statSync(sourcePath);
-      const key = new Date().getTime() + "" + Math.floor(Math.random() * 1000);
-      const book = new BookModel(
-        key,
-        bookName,
-        "",
-        "",
-        md5,
-        cover,
-        extension.toUpperCase(),
-        "",
-        stat.size || file.size || 0,
-        images.length,
-        sourcePath,
-        ""
-      );
-      await handleAddBook(book, new ArrayBuffer(0), sourcePath);
-      return resolve();
-    } catch (error) {
-      console.error(error, bookName);
-      toast.error(t("Import failed") + ": " + bookName, {
-        duration: 4000,
-      });
-      return resolve();
-    }
-  };
-
   const processBookContent = async (
     bookName: string,
     extension: string,
     md5: string,
     file_content: ArrayBuffer,
     fileSize: number,
-    filePath: string,
     recordPath: string,
     resolve: (value: void) => void
   ) => {
@@ -615,7 +346,6 @@ const ImportLocal = (props: ImportLocalProps) => {
       md5,
       file_content,
       fileSize,
-      filePath,
       recordPath,
       false
     );
@@ -670,7 +400,6 @@ const ImportLocal = (props: ImportLocalProps) => {
         innerBuffer.byteLength,
         // 书籍源文件在包内，磁盘上无可引用的原始路径，
         // 处理方式与 CAJ 转换后的 PDF 一致，必须写入书库
-        "",
         "",
         false
       );
@@ -749,7 +478,6 @@ const ImportLocal = (props: ImportLocalProps) => {
     md5: string,
     file_content: ArrayBuffer,
     fileSize: number,
-    filePath: string,
     recordPath: string,
     isConverted = false
   ): Promise<BookModel | null> => {
@@ -776,7 +504,6 @@ const ImportLocal = (props: ImportLocalProps) => {
         // import; the original .caj is not referenced again.
         extension = "pdf";
         fileSize = file_content.byteLength;
-        filePath = "";
         recordPath = "";
         isConverted = true;
       }
@@ -810,7 +537,6 @@ const ImportLocal = (props: ImportLocalProps) => {
     await handleAddBook(
       result as BookModel,
       file_content as ArrayBuffer,
-      filePath,
       isConverted
     );
 
@@ -1021,7 +747,7 @@ const ImportLocal = (props: ImportLocalProps) => {
       type: "text/html",
     });
     const file = new File([blob], finalHtmlFileName);
-    file.path = url; // Helps bookkeeping; works in Electron, no harm in browser.
+    file.path = url; // Kept in the book's record.
 
     toast.dismiss(toastId);
     await getMd5WithBrowser(file);
@@ -1038,13 +764,6 @@ const ImportLocal = (props: ImportLocalProps) => {
     setState({ isMoreOptionsVisible: false });
     handleMode("discover");
     navigate("/manager/discover");
-  };
-
-  // Handle auto import folder
-  const handleAutoImport = (e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent triggering the Dropzone
-    setState({ isMoreOptionsVisible: false });
-    handleAutoImportDialog(true);
   };
 
   // Handle URL import
@@ -1151,11 +870,6 @@ const ImportLocal = (props: ImportLocalProps) => {
         onDrop={async (acceptedFiles) => {
           props.handleDrag(false);
           for (let item of acceptedFiles) {
-            if (isElectron && window.electronAPI.getPathForFile) {
-              // Electron 32+ removed File.path and react-dropzone only fills
-              // in a relative name, so resolve the real disk path via webUtils
-              item.path = window.electronAPI.getPathForFile(item);
-            }
             await getMd5WithBrowser(item);
           }
         }}
@@ -1199,92 +913,13 @@ const ImportLocal = (props: ImportLocalProps) => {
                     <div
                       className="more-option-item"
                       onClick={async (event) => {
-                        event.stopPropagation(); // Prevent triggering the Dropzone
-                        //select folder from local
-                        if (isElectron) {
-                          const ipcRenderer = window.electronAPI;
-                          const newPath =
-                            await ipcRenderer.invoke("select-path");
-                          if (!newPath) {
-                            return;
-                          }
-                          //get all files in the folder
-                          const fs = window.electronAPI.fs;
-                          const path = window.electronAPI.path;
-                          const getAllFiles = (dirPath: string): string[] => {
-                            let files: string[] = [];
-
-                            try {
-                              const items = fs.readdirSync(dirPath);
-
-                              for (const item of items) {
-                                const fullPath = path.join(dirPath, item);
-                                const stat = fs.statSync(fullPath);
-
-                                if (stat.isDirectory) {
-                                  // Recursively get files from subdirectories
-                                  files = files.concat(getAllFiles(fullPath));
-                                } else if (stat.isFile) {
-                                  // Check if file has supported format
-                                  const ext = path
-                                    .extname(item)
-                                    .toLowerCase()
-                                    .substring(1);
-                                  if (supportedFormats.includes(`.${ext}`)) {
-                                    files.push(fullPath);
-                                  }
-                                }
-                              }
-                            } catch (error) {
-                              const errorMessage =
-                                error instanceof Error
-                                  ? error.message
-                                  : String(error);
-                              toast.error(errorMessage);
-                              console.error(
-                                `Error reading directory ${dirPath}:`,
-                                error
-                              );
-                            }
-
-                            return files;
-                          };
-
-                          // Get all supported book files
-                          const allFiles = getAllFiles(newPath);
-                          // Process each file
-                          for (const filePath of allFiles) {
-                            try {
-                              const path = window.electronAPI.path;
-                              const fileName = path.basename(filePath);
-
-                              let file = new File([], fileName);
-                              file.path = filePath;
-
-                              await getMd5WithBrowser(file);
-                            } catch (error) {
-                              const errorMessage =
-                                error instanceof Error
-                                  ? error.message
-                                  : String(error);
-                              toast.error(errorMessage);
-                              console.error(
-                                `Error processing file ${filePath}:`,
-                                error
-                              );
-                            }
-                          }
-                          setState({
-                            isMoreOptionsVisible: false,
-                          });
-                        }
+                        event.stopPropagation();
                       }}
                     >
                       <span className="more-option-text">
                         <Trans>Import folder</Trans>
                       </span>
-                      {!isElectron && (
-                        <input
+                      <input
                           type="file"
                           {...({
                             webkitdirectory: "",
@@ -1318,7 +953,6 @@ const ImportLocal = (props: ImportLocalProps) => {
                             toggleMoreOptions();
                           }}
                         ></input>
-                      )}
                     </div>
                     <div
                       className="more-option-item"
@@ -1336,16 +970,7 @@ const ImportLocal = (props: ImportLocalProps) => {
                         <Trans>From URL</Trans>
                       </span>
                     </div>
-                    {isElectron && (
-                      <div
-                        className="more-option-item"
-                        onClick={handleAutoImport}
-                      >
-                        <span className="more-option-text">
-                          <Trans>Auto import folder</Trans>
-                        </span>
-                      </div>
-                    )}
+
                   </div>
                 )}
               </div>
@@ -1362,43 +987,13 @@ const ImportLocal = (props: ImportLocalProps) => {
               </span>
             )}
 
-            {!isElectron ? (
-              <input
+            <input
                 type="file"
                 id="import-book-box"
                 className="import-book-box"
                 name="file"
                 {...getInputProps()}
               />
-            ) : (
-              <div
-                className="import-book-box"
-                onClick={async () => {
-                  const ipcRenderer = window.electronAPI;
-                  let filePaths = await ipcRenderer.invoke(
-                    "select-book",
-                    "ping"
-                  );
-                  for (let filePath of filePaths) {
-                    try {
-                      const path = window.electronAPI.path;
-                      let file = new File([], path.basename(filePath));
-                      file.path = filePath;
-
-                      await getMd5WithBrowser(file);
-                    } catch (error) {
-                      const errorMessage =
-                        error instanceof Error ? error.message : String(error);
-                      toast.error(errorMessage);
-                      console.error(
-                        `Error processing file ${filePath}:`,
-                        error
-                      );
-                    }
-                  }
-                }}
-              ></div>
-            )}
           </div>
         )}
       </Dropzone>

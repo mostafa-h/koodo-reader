@@ -39,7 +39,7 @@ Ainda não há downloads prontos. No GitHub, abra **Actions → Tauri build → 
 git clone https://github.com/mostafa-h/koodo-reader.git
 cd koodo-reader
 corepack enable
-yarn install --ignore-scripts
+yarn install
 yarn start
 ```
 

@@ -9,8 +9,6 @@ import { getIframeDoc } from "./docUtil";
 export const syncNoteToServices = (note: Note, bookKey: string) =>
   syncNote(note, bookKey, {
     getBook: (key) => DatabaseService.getRecord(key, "books"),
-    fs: window.electronAPI?.fs,
-    path: window.electronAPI?.path,
   });
 
 export interface DigestParams {

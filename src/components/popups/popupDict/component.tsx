@@ -23,7 +23,6 @@ import DatabaseService from "../../../utils/storage/databaseService";
 import { chatStream } from "../../../utils/request/common";
 import { marked } from "marked";
 import { getIframeDoc } from "../../../utils/reader/docUtil";
-import DictUtil from "../../../utils/file/dictUtil";
 import { getBuiltinDictionary } from "../../../utils/plugins/rendererRegistry";
 import type { PluginConfig } from "../../../utils/plugins/types";
 import {
@@ -50,19 +49,6 @@ export interface PopupDictState {
   isAiWaiting: boolean;
   isAiStreaming: boolean;
 }
-
-const LOCAL_DICT_AGGREGATE = "local-dict-aggregate";
-
-const isLocalDict = (plugin: { type: string; key: string }) =>
-  plugin.type === "dictionary" && plugin.key.startsWith("dict-");
-
-const escapeHtml = (text: string) =>
-  text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 
 const PopupDict = (props: PopupDictProps) => {
   const originalText = useAppStore((s) => s.reader.originalText);
@@ -200,50 +186,6 @@ const PopupDict = (props: PopupDictProps) => {
         });
         return "";
       } else if (
-        ConfigService.getReaderConfig("dictService") === LOCAL_DICT_AGGREGATE
-      ) {
-        updateState({ isAddNew: false });
-        const results = await Promise.all(
-          plugins.filter(isLocalDict).map(async (plugin) => {
-            const config: any = plugin.config || {};
-            const dictId: string = config.dictId || "";
-            if (!dictId) return null;
-            const content = await DictUtil.lookupWord(dictId, text, {
-              silent: true,
-            });
-            return content
-              ? { name: t(plugin.displayName), content }
-              : null;
-          })
-        );
-        const sections = results.filter(
-          (item): item is { name: string; content: string } => Boolean(item)
-        );
-        if (!sections.length) {
-          toast.error(t("Word not found in dictionary"));
-        }
-        dictText = sections
-          .map(
-            (item) =>
-              `<div class="dict-aggregate-section"><div class="dict-aggregate-title">${escapeHtml(
-                item.name
-              )}</div><div class="dict-aggregate-content">${item.content}</div></div>`
-          )
-          .join("");
-      } else if (
-        ConfigService.getReaderConfig("dictService") &&
-        ConfigService.getReaderConfig("dictService")?.startsWith("dict-")
-      ) {
-        updateState({ isAddNew: false });
-        const plugin = plugins.find(
-          (item) => item.key === ConfigService.getReaderConfig("dictService")
-        );
-        if (!plugin) return "";
-        const config: any = plugin.config || {};
-        const dictId: string = config.dictId || "";
-        if (!dictId) return "";
-        dictText = await DictUtil.lookupWord(dictId, text);
-      } else if (
         ConfigService.getReaderConfig("dictService") &&
         ConfigService.getReaderConfig("dictService") !==
           "official-ai-dict-plugin"
@@ -303,14 +245,6 @@ const PopupDict = (props: PopupDictProps) => {
     updateState({ prototype: originalText });
     if (ConfigService.getReaderConfig("isLemmatizeWord") === "yes") {
       originalText = originalText;
-    }
-    if (stateRef.current.dictService === LOCAL_DICT_AGGREGATE) {
-      const localDictPlugins = plugins.filter(isLocalDict);
-      if (localDictPlugins.length < 2) {
-        const fallbackKey = localDictPlugins[0]?.key || "";
-        updateState({ dictService: fallbackKey });
-        ConfigService.setReaderConfig("dictService", fallbackKey);
-      }
     }
     if (!stateRef.current.dictService) {
       let pluginList = plugins.filter(
@@ -433,12 +367,6 @@ const PopupDict = (props: PopupDictProps) => {
   };
 
   const renderDictBox = () => {
-    const localDictPlugins = plugins.filter(isLocalDict);
-    const lastLocalDictKey = localDictPlugins[localDictPlugins.length - 1]?.key;
-    // 本地词典条目靠 style 内联属性排版（如牛津高阶），需要在弹窗里保留
-    const isLocalDictText =
-      state.dictService === LOCAL_DICT_AGGREGATE ||
-      state.dictService.startsWith("dict-");
     const langList =
       (plugins.find((item) => item.key === state.dictService)
         ?.langList as any[]) || [];
@@ -484,24 +412,13 @@ const PopupDict = (props: PopupDictProps) => {
               .filter((item) => item.type === "dictionary")
               .map((item) => {
                 return (
-                  <React.Fragment key={item.key}>
-                    <option
-                      value={item.key}
-                      className="add-dialog-shelf-list-option"
-                    >
-                      {t(item.displayName)}
-                    </option>
-                    {item.key === lastLocalDictKey &&
-                      localDictPlugins.length >= 2 && (
-                        <option
-                          value={LOCAL_DICT_AGGREGATE}
-                          key={LOCAL_DICT_AGGREGATE}
-                          className="add-dialog-shelf-list-option"
-                        >
-                          {t("Local aggregate dictionary")}
-                        </option>
-                      )}
-                  </React.Fragment>
+                  <option
+                    value={item.key}
+                    key={item.key}
+                    className="add-dialog-shelf-list-option"
+                  >
+                    {t(item.displayName)}
+                  </option>
                 );
               })}
             <option
@@ -601,13 +518,7 @@ const PopupDict = (props: PopupDictProps) => {
           >
             {Parser(
               sanitizeUnsafeHtml(
-                state.dictText + "<address></address>",
-                undefined,
-                {
-                  allowInlineStyle: isLocalDictText,
-                  allowStyleTag: isLocalDictText,
-                  allowUnknownTags: isLocalDictText,
-                }
+                state.dictText + "<address></address>"
               ) || " ",
               {
                 replace: (_domNode) => {},

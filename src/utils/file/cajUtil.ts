@@ -1,5 +1,3 @@
-import { isElectron } from "react-device-detect";
-
 declare var window: any;
 
 interface Caj2PdfSink {
@@ -80,26 +78,6 @@ let wasmPromise: Promise<WebAssembly.Module> | null = null;
 const loadWasm = () => {
   if (!wasmPromise) {
     wasmPromise = (async () => {
-      // Electron loads the renderer from file://, where fetch() cannot read
-      // local files, so the module is read through the main process. Dev
-      // servers and the web build fetch it over http instead.
-      if (isElectron && window.location.protocol === "file:") {
-        const appRoot = window.electronAPI.sendSync("get-dirname", "ping");
-        const wasmPath = window.electronAPI.path.join(
-          appRoot,
-          "build",
-          "lib",
-          "caj2pdf-rust",
-          "caj2pdf_wasm.wasm"
-        );
-        const bytes = window.electronAPI.fs.readFileSync(wasmPath);
-        return WebAssembly.compile(
-          bytes.buffer.slice(
-            bytes.byteOffset,
-            bytes.byteOffset + bytes.byteLength
-          )
-        );
-      }
       const response = await fetch(runtimeUrl("caj2pdf_wasm.wasm"));
       if (!response.ok) {
         throw new Error(`caj2pdf wasm not found: HTTP ${response.status}`);

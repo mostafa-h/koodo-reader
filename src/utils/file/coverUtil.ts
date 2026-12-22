@@ -1,7 +1,4 @@
-import { isElectron } from "react-device-detect";
 import BookModel from "../../models/Book";
-import { getStorageLocation } from "../common";
-import { Buffer } from "buffer";
 import DatabaseService from "../storage/databaseService";
 import Book from "../../models/Book";
 import { ConfigService } from "../core";
@@ -36,62 +33,27 @@ class AsyncQueue {
 
 const saveCoverQueue = new AsyncQueue();
 
-// 书库上万本时 cover 目录里也有上万个文件，而每张卡片都要查一次自己的封面：
-// 逐个 readdirSync 是同步 IO，开销 = 卡片数 × 文件数。这里把目录列表缓存一份，
-// 增删封面后失效。
-let coverDir: string | null = null;
-let coverFiles: string[] = [];
-
 class CoverUtil {
-  static invalidateCoverCache() {
-    coverDir = null;
-  }
-  private static readCoverDir(directoryPath: string, fs: any) {
-    if (coverDir !== directoryPath) {
-      coverDir = directoryPath;
-      coverFiles = fs.readdirSync(directoryPath);
-    }
-    return coverFiles;
-  }
   static async getCover(book: BookModel) {
-    if (isElectron) {
-      var fs = window.electronAPI.fs;
-      var path = window.electronAPI.path;
-      let directoryPath = path.join(getStorageLocation() || "", "cover");
-      if (!fs.existsSync(directoryPath)) {
+    if (ConfigService.getItem("isUseLocal") === "yes") {
+      let coverList = await this.getLocalCoverList();
+      if (!coverList || coverList.length === 0) {
         return book.cover;
       }
-      const files = this.readCoverDir(directoryPath, fs);
-      const imageFiles = files.filter((file) => file.startsWith(book.key));
-      if (imageFiles.length === 0) {
+      let cover = coverList.find((item) => item.startsWith(book.key));
+      if (!cover) {
         return book.cover;
       }
-      const imageFilePath = path.join(directoryPath, imageFiles[0]);
-      if (!fs.existsSync(imageFilePath)) {
+      let coverBuffer = await LocalFileManager.readFile(cover, "cover");
+      if (!coverBuffer) {
         return book.cover;
       }
-      return imageFilePath;
+      const extension = cover.split(".").reverse()[0];
+      const blob = new Blob([coverBuffer], { type: `image/${extension}` });
+      const objectUrl = URL.createObjectURL(blob);
+      return objectUrl;
     } else {
-      if (ConfigService.getItem("isUseLocal") === "yes") {
-        let coverList = await this.getLocalCoverList();
-        if (!coverList || coverList.length === 0) {
-          return book.cover;
-        }
-        let cover = coverList.find((item) => item.startsWith(book.key));
-        if (!cover) {
-          return book.cover;
-        }
-        let coverBuffer = await LocalFileManager.readFile(cover, "cover");
-        if (!coverBuffer) {
-          return book.cover;
-        }
-        const extension = cover.split(".").reverse()[0];
-        const blob = new Blob([coverBuffer], { type: `image/${extension}` });
-        const objectUrl = URL.createObjectURL(blob);
-        return objectUrl;
-      } else {
-        return book.cover;
-      }
+      return book.cover;
     }
   }
   static async blobToBase64(blob: Blob): Promise<string> {
@@ -111,62 +73,31 @@ class CoverUtil {
     if (book.cover) {
       return true;
     }
-    if (isElectron) {
-      var fs = window.electronAPI.fs;
-      var path = window.electronAPI.path;
-      let directoryPath = path.join(getStorageLocation() || "", "cover");
-      if (!fs.existsSync(directoryPath)) {
-        return false;
-      }
-      const files = this.readCoverDir(directoryPath, fs);
-      const imageFiles = files.filter((file) => file.startsWith(book.key));
-      return imageFiles.length > 0;
-    } else {
-      if (ConfigService.getItem("isUseLocal") === "yes") {
-        let coverList = await this.getLocalCoverList();
-        if (!coverList || coverList.length === 0) {
-          return book.cover !== "";
-        }
-        let cover = coverList.find((item) => item.startsWith(book.key));
-        if (!cover) {
-          return book.cover !== "";
-        }
-        return true;
-      } else {
+    if (ConfigService.getItem("isUseLocal") === "yes") {
+      let coverList = await this.getLocalCoverList();
+      if (!coverList || coverList.length === 0) {
         return book.cover !== "";
       }
+      let cover = coverList.find((item) => item.startsWith(book.key));
+      if (!cover) {
+        return book.cover !== "";
+      }
+      return true;
+    } else {
+      return book.cover !== "";
     }
   }
   static async deleteCover(key: string) {
-    if (isElectron) {
-      var fs = window.electronAPI.fs;
-      var path = window.electronAPI.path;
-      let directoryPath = path.join(getStorageLocation() || "", "cover");
-      if (!fs.existsSync(directoryPath)) {
+    if (ConfigService.getItem("isUseLocal") === "yes") {
+      let coverList = await this.getLocalCoverList();
+      if (!coverList || coverList.length === 0) {
         return;
       }
-      const files = this.readCoverDir(directoryPath, fs);
-      const imageFiles = files.filter((file) => file.startsWith(key));
-      if (imageFiles.length === 0) {
+      let cover = coverList.find((item) => item.startsWith(key));
+      if (!cover) {
         return;
       }
-      const imageFilePath = path.join(directoryPath, imageFiles[0]);
-      if (fs.existsSync(imageFilePath)) {
-        fs.unlinkSync(imageFilePath);
-      }
-      this.invalidateCoverCache();
-    } else {
-      if (ConfigService.getItem("isUseLocal") === "yes") {
-        let coverList = await this.getLocalCoverList();
-        if (!coverList || coverList.length === 0) {
-          return;
-        }
-        let cover = coverList.find((item) => item.startsWith(key));
-        if (!cover) {
-          return;
-        }
-        await LocalFileManager.deleteFile(cover, "cover");
-      }
+      await LocalFileManager.deleteFile(cover, "cover");
     }
   }
   static async addCover(book: BookModel) {
@@ -174,36 +105,15 @@ class CoverUtil {
     if (!coverBase64) return;
     let base64Data = coverBase64.split("base64,")[1];
     if (!base64Data) return;
-    if (isElectron) {
-      var fs = window.electronAPI.fs;
-      var path = window.electronAPI.path;
-      let directoryPath = path.join(getStorageLocation() || "", "cover");
-      if (!fs.existsSync(directoryPath)) {
-        fs.mkdirSync(directoryPath, { recursive: true });
-      }
-      let files = this.readCoverDir(directoryPath, fs);
-      let existingCover = files.find((file) => file.startsWith(book.key));
-      if (existingCover) {
-        fs.unlinkSync(path.join(directoryPath, existingCover));
-      }
-      const result = await this.convertCoverBase64(book.cover);
-      fs.writeFileSync(
-        path.join(directoryPath, `${book.key}.${result.extension}`),
-        Buffer.from(result.arrayBuffer)
+    if (ConfigService.getItem("isUseLocal") === "yes") {
+      let result = await this.convertCoverBase64(coverBase64);
+      await LocalFileManager.saveFile(
+        `${book.key}.${result.extension}`,
+        result.arrayBuffer,
+        "cover"
       );
-      this.invalidateCoverCache();
-      book.cover = "";
-    } else {
-      if (ConfigService.getItem("isUseLocal") === "yes") {
-        let result = await this.convertCoverBase64(coverBase64);
-        await LocalFileManager.saveFile(
-          `${book.key}.${result.extension}`,
-          result.arrayBuffer,
-          "cover"
-        );
-      }
-      // book.cover = "";
     }
+    // book.cover = "";
   }
   static async convertCoverBase64(base64: string) {
     if (base64.startsWith("blob") || base64.startsWith("http")) {
@@ -296,30 +206,19 @@ class CoverUtil {
     });
   }
   static async getLocalCoverList() {
-    if (isElectron) {
-      var fs = window.electronAPI.fs;
-      var path = window.electronAPI.path;
-      let directoryPath = path.join(getStorageLocation() || "", "cover");
-      if (!fs.existsSync(directoryPath)) {
-        return [];
-      }
-      const files = this.readCoverDir(directoryPath, fs);
-      return [...files];
+    if (ConfigService.getItem("isUseLocal") === "yes") {
+      let coverList = await LocalFileManager.listFiles("cover");
+      return coverList;
     } else {
-      if (ConfigService.getItem("isUseLocal") === "yes") {
-        let coverList = await LocalFileManager.listFiles("cover");
-        return coverList;
-      } else {
-        let books: Book[] | null = await DatabaseService.getAllRecords("books");
-        return books
-          ?.map((book) => {
-            if (!book.cover) {
-              return "";
-            }
-            return book.key + "." + this.base64ToFileType(book.cover);
-          })
-          .filter((item) => item !== "");
-      }
+      let books: Book[] | null = await DatabaseService.getAllRecords("books");
+      return books
+        ?.map((book) => {
+          if (!book.cover) {
+            return "";
+          }
+          return book.key + "." + this.base64ToFileType(book.cover);
+        })
+        .filter((item) => item !== "");
     }
   }
 }

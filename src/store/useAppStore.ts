@@ -11,11 +11,8 @@ import DatabaseService from "../utils/storage/databaseService";
 import { officialDictList, officialTranList } from "../constants/settingList";
 import BookUtil from "../utils/file/bookUtil";
 import ConfigUtil from "../utils/file/configUtil";
-import DictUtil from "../utils/file/dictUtil";
 import TokenService from "../utils/storage/tokenService";
 import { resolveStoredPlugin } from "../utils/plugins/records";
-import { NATURAL_VOICE_SAPI_ADAPTER_PLUGIN_KEY } from "../utils/plugins/catalog";
-import type { PluginConfig, PluginVoice } from "../utils/plugins/types";
 import { HighlightValue } from "../utils/common";
 import { getCollectionPercentageNumber } from "../utils/reader/bookConfigCache";
 import toast from "react-hot-toast";
@@ -31,34 +28,6 @@ const parseSortCode = (value: string | undefined) => {
     console.error("Invalid sort config", error);
   }
   return { sort: 1, order: 2 };
-};
-
-// NaturalVoiceSAPIAdapter 的音色列表是动态的：每次加载插件时向主进程取一次。
-// 主进程按应用生命周期缓存 PowerShell 枚举结果，重启应用后自动重新枚举。
-const fetchDynamicVoiceList = async (
-  plugin: PluginModel
-): Promise<PluginVoice[] | null> => {
-  if (window.electronAPI?.runtime?.platform !== "win32") {
-    return null;
-  }
-  try {
-    const request: { pluginKey: string; config: PluginConfig } = {
-      pluginKey: plugin.key,
-      config: (plugin.config || {}) as PluginConfig,
-    };
-    const voices = await window.electronAPI.invoke<PluginVoice[]>(
-      "get-tts-voices",
-      request
-    );
-    if (!Array.isArray(voices) || voices.length === 0) return null;
-    return voices.map((voice) => ({
-      ...voice,
-      plugin: plugin.key,
-    }));
-  } catch (error) {
-    console.error("Failed to load SAPI voice list:", error);
-    return null;
-  }
 };
 
 const initialManager = {
@@ -185,7 +154,6 @@ const initialBackupPage = {
   isOpenTokenDialog: false,
   isOpenImportDialog: false,
   isOpenOPDSDialog: false,
-  isOpenAutoImportDialog: false,
   isOpenSortShelfDialog: false,
   isOpenPopupOptionDialog: false,
   popupOptionUpdateIndex: 0,
@@ -222,7 +190,6 @@ export type AppActionName =
   | "handleAnnotationDialog"
   | "handleAssistReadDialog"
   | "handleAuthed"
-  | "handleAutoImportDialog"
   | "handleAutoReading"
   | "handleBackgroundColor"
   | "handleBookSortCode"
@@ -605,28 +572,6 @@ export const useAppStore = create<AppState>()((set, get) => {
             Boolean(plugin)
           );
 
-          await DictUtil.ensureMigrated();
-          const localDictIds = DictUtil.getDictIds();
-          for (const dictId of localDictIds) {
-            const meta = DictUtil.getDictMeta(dictId);
-            if (meta) {
-              let localDictPlugin = new PluginModel(
-                `dict-${dictId}`,
-                "dictionary",
-                meta.name,
-                "dict",
-                "1.0.0",
-                "",
-                { dictId },
-                [],
-                [],
-                "",
-                ""
-              );
-              pluginList.push(localDictPlugin);
-            }
-          }
-
           if (ConfigService.getReaderConfig("aiTranslateModel")) {
             const modelKey = ConfigService.getReaderConfig("aiTranslateModel");
             const entry = ConfigService.getObjectConfig(
@@ -700,30 +645,6 @@ export const useAppStore = create<AppState>()((set, get) => {
             }
           }
           get().handlePlugins(pluginList);
-          const sapiPlugin = pluginList.find(
-            (item) => item.key === NATURAL_VOICE_SAPI_ADAPTER_PLUGIN_KEY
-          );
-          if (sapiPlugin) {
-            void fetchDynamicVoiceList(sapiPlugin).then((voiceList) => {
-              if (!voiceList) return;
-              // 音色枚举可能比插件删除更慢，只更新仍然存在于当前列表中的插件
-              const currentPlugins = get().manager.plugins;
-              const current = currentPlugins?.find(
-                (item) => item.key === sapiPlugin.key
-              );
-              if (!currentPlugins || !current) return;
-              current.voiceList = voiceList;
-              const selectedEngine = ConfigService.getReaderConfig("voiceEngine");
-              const selectedVoice = ConfigService.getReaderConfig("voiceName");
-              if (
-                selectedEngine === current.key &&
-                !voiceList.some((voice) => voice.name === selectedVoice)
-              ) {
-                ConfigService.setReaderConfig("voiceName", voiceList[0].name);
-              }
-              get().handlePlugins([...currentPlugins]);
-            });
-          }
         } catch (error) {
           const errorMessage =
             error instanceof Error ? error.message : String(error);
@@ -907,8 +828,6 @@ export const useAppStore = create<AppState>()((set, get) => {
       setBackupPage({ isOpenImportDialog: mode }),
     handleOPDSDialog: (mode: boolean) =>
       setBackupPage({ isOpenOPDSDialog: mode }),
-    handleAutoImportDialog: (mode: boolean) =>
-      setBackupPage({ isOpenAutoImportDialog: mode }),
     handleSortShelfDialog: (isOpen: boolean) =>
       setBackupPage({ isOpenSortShelfDialog: isOpen }),
     handlePopupOptionDialog: (isOpen: boolean) =>

@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
 import {
-  handleContextMenu,
   openExternalUrl,
   vexComfirmAsync,
   vexOpenAsync,
@@ -11,20 +10,13 @@ import {
 
 import DatabaseService from "../../../utils/storage/databaseService";
 import { ConfigService } from "../../../utils/core";
-import { isElectron } from "react-device-detect";
 import {
   getBuiltinPluginDefinition,
   getBuiltinPluginLocalizedName,
   getBuiltinPluginMarket,
 } from "../../../utils/plugins/catalog";
 import { createBuiltinPluginRecord } from "../../../utils/plugins/records";
-import {
-  verifyCustomRendererPlugin,
-  isCustomRendererPlugin,
-  isCustomVoicePlugin,
-  verifyCustomVoicePlugin,
-} from "../../../utils/plugins/customPlugin";
-import type { PluginConfig, PluginVoice } from "../../../utils/plugins/types";
+import type { PluginConfig } from "../../../utils/plugins/types";
 import { useAppStore } from "../../../store/useAppStore";
 
 import type { BuiltinPluginMarketItem } from "../../../utils/plugins/types";
@@ -35,13 +27,6 @@ export interface SettingInfoState {
   expandedPluginKey: string | null;
   activePluginTab: string;
 }
-
-const manualVoiceListPluginKeys = new Set([
-  "ttsserver-voice-plugin",
-  "chatttsui-voice-plugin",
-  "chattts-voice-plugin",
-  "coquitts-voice-plugin",
-]);
 
 const installedTypeOrder: Record<string, number> = {
   translation: 0,
@@ -69,15 +54,12 @@ const SettingDialog = () => {
   const translationRef = useRef<HTMLDivElement | null>(null);
   const dictionaryRef = useRef<HTMLDivElement | null>(null);
   const ocrRef = useRef<HTMLDivElement | null>(null);
-  const voiceRef = useRef<HTMLDivElement | null>(null);
 
   const getInitialPluginTab = (tab: string) => {
     if (
-      (tab === "translation" ||
-        tab === "dictionary" ||
-        tab === "voice" ||
-        tab === "ocr") &&
-      !(tab === "voice" && !isElectron)
+      tab === "translation" ||
+      tab === "dictionary" ||
+      tab === "ocr"
     ) {
       return tab;
     }
@@ -102,7 +84,6 @@ const SettingDialog = () => {
     translation: translationRef,
     dictionary: dictionaryRef,
     ocr: ocrRef,
-    voice: voiceRef,
   });
 
   const scrollToPluginSection = (type: string, retries = 20) => {
@@ -142,14 +123,11 @@ const SettingDialog = () => {
   const handleGetPluginList = () => {
     const installedPluginKeys = plugins.map((item) => item.key);
     const pluginList = getBuiltinPluginMarket(
-      ConfigService.getReaderConfig("lang") || navigator.language,
-      window.electronAPI?.runtime?.platform
+      ConfigService.getReaderConfig("lang") || navigator.language
     ).filter((item) => {
       if (!installedPluginKeys.includes(item.plugin.identifier)) {
-        if (!isElectron && item.plugin.type === "voice") {
-          return false;
-        }
-        return true;
+        // Voice plugins needed the old desktop app.
+        return item.plugin.type !== "voice";
       }
       return false;
     });
@@ -170,9 +148,6 @@ const SettingDialog = () => {
       ? "https://github.com/koodo-reader/plugins/blob/main/README_CN.md"
       : "https://github.com/koodo-reader/plugins/blob/main/README.md";
   const handleOpenAddNew = async (scrollToTop = false) => {
-    if (window.electronAPI?.runtime?.windowsStore) {
-      return;
-    }
     const result = await vexComfirmAsync("Custom plugin security warning");
     if (!result) return;
     mergeState({ isAddNew: true });
@@ -181,68 +156,6 @@ const SettingDialog = () => {
       if (infoEl) infoEl.scrollTop = 0;
     }
   };
-  const handleFillVoiceList = (pluginKey: string, example: PluginVoice[]) =>
-    new Promise<PluginVoice[] | false>((resolve) => {
-      window.vex.dialog.buttons.YES.text = t("Confirm");
-      window.vex.dialog.buttons.NO.text = t("Cancel");
-      const placeholder = JSON.stringify(example, null, 2)
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-      window.vex.dialog.open({
-        message: t("Paste voice list JSON"),
-        input: `<textarea name="voiceList" placeholder="${placeholder}" style="width:100%;height:320px;resize:vertical;font-family:monospace" required></textarea>`,
-        buttons: [
-          window.vex.dialog.buttons.YES,
-          window.vex.dialog.buttons.NO,
-          {
-            text: t("Tutorial"),
-            type: "button",
-            className: "vex-dialog-button-secondary",
-            click: () => {
-              openExternalUrl(getPluginTutorialUrl());
-            },
-          },
-        ],
-        callback: (data) => {
-          if (!data) {
-            resolve(false);
-            return;
-          }
-          try {
-            const voiceList = JSON.parse(data.voiceList);
-            if (
-              !Array.isArray(voiceList) ||
-              voiceList.length === 0 ||
-              voiceList.some(
-                (voice) =>
-                  !voice ||
-                  typeof voice !== "object" ||
-                  typeof voice.name !== "string" ||
-                  !voice.name ||
-                  typeof voice.displayName !== "string" ||
-                  !voice.displayName ||
-                  !voice.config ||
-                  typeof voice.config !== "object" ||
-                  Array.isArray(voice.config)
-              )
-            ) {
-              throw new Error();
-            }
-            resolve(
-              voiceList.map((voice) => ({
-                ...voice,
-                plugin: pluginKey,
-              }))
-            );
-          } catch {
-            toast.error(t("Invalid voice list JSON"));
-            resolve(false);
-          }
-        },
-      });
-    });
   const handleFillPluginConfig = async (plugin: any, configuration: string) => {
     if (!plugin || !plugin.config || typeof plugin.config !== "object") {
       return true;
@@ -280,9 +193,6 @@ const SettingDialog = () => {
             placeholder={t("Paste the code of the plugin here")}
             id="voice-add-content-box"
             className="voice-add-content-box"
-            onContextMenu={() => {
-              handleContextMenu("voice-add-content-box");
-            }}
           />
           <div className="token-dialog-button-container">
             <div
@@ -300,75 +210,9 @@ const SettingDialog = () => {
                       ...parsed,
                       key: parsed.identifier || parsed.key,
                     };
-                    if (plugin.type === "voice" && !isElectron) {
-                      toast.error(
-                        t("Only desktop version supports TTS plugin")
-                      );
-                      return;
-                    }
                     if (plugin.type === "voice") {
-                      if (
-                        !isCustomVoicePlugin(plugin) ||
-                        !(await verifyCustomVoicePlugin(plugin))
-                      ) {
-                        toast.error(t("Plugin verification failed"));
-                        return;
-                      }
-                      if (
-                        !Array.isArray(plugin.voiceList) ||
-                        plugin.voiceList.length === 0
-                      ) {
-                        try {
-                          const voiceList = await window.electronAPI.invoke<
-                            PluginVoice[]
-                          >("get-tts-voices", {
-                            pluginKey: plugin.key,
-                            config: plugin.config || {},
-                            script: plugin.script,
-                            scriptSHA256: plugin.scriptSHA256,
-                          });
-                          if (
-                            !Array.isArray(voiceList) ||
-                            voiceList.length === 0 ||
-                            voiceList.some(
-                              (voice) =>
-                                !voice ||
-                                typeof voice !== "object" ||
-                                typeof voice.name !== "string" ||
-                                !voice.name ||
-                                typeof voice.displayName !== "string" ||
-                                !voice.displayName ||
-                                !voice.config ||
-                                typeof voice.config !== "object" ||
-                                Array.isArray(voice.config)
-                            )
-                          ) {
-                            throw new Error("Invalid voice list");
-                          }
-                          plugin.voiceList = voiceList.map((voice) => ({
-                            ...voice,
-                            plugin: plugin.key,
-                          }));
-                        } catch {
-                          toast.error(t("Failed to get TTS voice list"));
-                          return;
-                        }
-                      } else {
-                        plugin.voiceList = plugin.voiceList.map(
-                          (voice: PluginVoice) => ({
-                            ...voice,
-                            plugin: plugin.key,
-                          })
-                        );
-                      }
-                    } else {
-                      if (
-                        !isCustomRendererPlugin(plugin) ||
-                        !(await verifyCustomRendererPlugin(plugin))
-                      ) {
-                        toast.error(t("Plugin verification failed"));
-                        return;
-                      }
+                      toast.error(t("Voice plugins aren't supported"));
+                      return;
                     }
                     if (plugins.find((item) => item.key === plugin.key)) {
                       await DatabaseService.updateRecord(plugin, "plugins");
@@ -471,13 +315,11 @@ const SettingDialog = () => {
         </span>
       </div>
       <div className="plugin-tab-bar">
-        {(["translation", "dictionary", "voice", "ocr"] as const)
-          .filter((type) => isElectron || type !== "voice")
+        {(["translation", "dictionary", "ocr"] as const)
           .map((type) => {
             const labelMap: Record<string, string> = {
               translation: t("Translation"),
               dictionary: t("Dictionary"),
-              voice: t("Voice"),
               ocr: t("OCR"),
             };
             return (
@@ -508,9 +350,7 @@ const SettingDialog = () => {
                 ? dictionaryRef
                 : type === "ocr"
                   ? ocrRef
-                  : type === "voice"
-                    ? voiceRef
-                    : null;
+                  : null;
           return (
             <div key={item.plugin.identifier}>
               {isFirstOfType && sectionRef && (
@@ -551,13 +391,6 @@ const SettingDialog = () => {
                       const plugin = structuredClone(item.plugin);
                       const pluginKey = plugin.identifier;
 
-                      if (plugin.type === "voice" && !isElectron) {
-                        toast.error(
-                          t("Only desktop version supports TTS plugin")
-                        );
-                        return;
-                      }
-
                       if (
                         !(await handleFillPluginConfig(
                           plugin,
@@ -565,33 +398,6 @@ const SettingDialog = () => {
                         ))
                       ) {
                         return;
-                      }
-                      let voiceList = plugin.voiceList;
-                      if (manualVoiceListPluginKeys.has(pluginKey)) {
-                        const configuredVoiceList = await handleFillVoiceList(
-                          pluginKey,
-                          voiceList
-                        );
-                        if (configuredVoiceList === false) {
-                          return;
-                        }
-                        voiceList = configuredVoiceList;
-                      } else if (
-                        plugin.type === "voice" &&
-                        voiceList.length === 0
-                      ) {
-                        try {
-                          voiceList = await window.electronAPI.invoke<
-                            PluginVoice[]
-                          >("get-tts-voices", {
-                            pluginKey,
-                            config: plugin.config,
-                          });
-                        } catch (error) {
-                          console.error("Failed to get TTS voice list:", error);
-                          toast.error(t("Failed to get TTS voice list"));
-                          return;
-                        }
                       }
                       if (
                         plugins.find((installed) => installed.key === pluginKey)
@@ -605,7 +411,7 @@ const SettingDialog = () => {
                         createBuiltinPluginRecord(
                           definition,
                           plugin.config as PluginConfig,
-                          voiceList
+                          plugin.voiceList
                         ),
                         "plugins"
                       );
@@ -679,8 +485,7 @@ const SettingDialog = () => {
           );
         })}
 
-      {!window.electronAPI?.runtime?.windowsStore && (
-        <div className="setting-dialog-new-plugin">
+      <div className="setting-dialog-new-plugin">
           <span
             style={{ textDecoration: "underline" }}
             onClick={() => openExternalUrl(getPluginTutorialUrl())}
@@ -696,7 +501,6 @@ const SettingDialog = () => {
             <Trans>Add custom plugin</Trans>
           </span>
         </div>
-      )}
     </>
   );
 };

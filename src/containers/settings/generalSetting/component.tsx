@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Trans } from "react-i18next";
 import { changeLanguage as changeI18nLanguage } from "../../../i18n";
-import { isElectron } from "react-device-detect";
 import {
   generalSettingList,
   langList,
@@ -18,62 +17,20 @@ import {
   shouldAskBeforeLinks,
 } from "../../../utils/desktop/externalLinks";
 
-export interface SettingInfoState {
-  isMergeWord: boolean;
-
-  isImportPath: boolean;
-
-  isDisableTrashBin: boolean;
-  isDeleteShelfBook: boolean;
-  isPreventSleep: boolean;
-  isAlwaysOnTop: boolean;
-  isAutoMaximizeWin: boolean;
-  isAutoLaunch: boolean;
-  isMinimizeToTray: boolean;
-  isUseSystemTitleBar: boolean;
-  isOpenInMain: boolean;
-  isExportOriginalName: boolean;
-  isDisableAI: boolean;
-  isUseOriginalName: boolean;
-  isUseBuiltIn: boolean;
-  isDeleteOriginal: boolean;
-
-  isHideShelfBook: boolean;
-  isPreventAdd: boolean;
-  startupShelf: string;
-}
-
-declare var window: any;
 const GeneralSetting = () => {
   const { t } = useTranslation();
   const [state, setState] = useState<Record<string, any>>({
-    isImportPath: ConfigService.getReaderConfig("isImportPath") === "yes",
-    isMergeWord: ConfigService.getReaderConfig("isMergeWord") === "yes",
-    isPreventAdd: ConfigService.getReaderConfig("isPreventAdd") === "yes",
     isDisableTrashBin:
       ConfigService.getReaderConfig("isDisableTrashBin") === "yes",
     isDeleteShelfBook:
       ConfigService.getReaderConfig("isDeleteShelfBook") === "yes",
     isHideShelfBook:
       ConfigService.getReaderConfig("isHideShelfBook") === "yes",
-    isPreventSleep: ConfigService.getReaderConfig("isPreventSleep") === "yes",
-    isAlwaysOnTop: ConfigService.getReaderConfig("isAlwaysOnTop") === "yes",
-    isAutoMaximizeWin:
-      ConfigService.getReaderConfig("isAutoMaximizeWin") === "yes",
-    isAutoLaunch: ConfigService.getReaderConfig("isAutoLaunch") === "yes",
-    isMinimizeToTray:
-      ConfigService.getReaderConfig("isMinimizeToTray") === "yes",
-    isUseSystemTitleBar:
-      ConfigService.getReaderConfig("isUseSystemTitleBar") === "yes",
-    isOpenInMain: ConfigService.getReaderConfig("isOpenInMain") === "yes",
     isDisableAI: ConfigService.getReaderConfig("isDisableAI") === "yes",
     isUseOriginalName:
       ConfigService.getReaderConfig("isUseOriginalName") === "yes",
     isExportOriginalName:
       ConfigService.getReaderConfig("isExportOriginalName") === "yes",
-    isUseBuiltIn: ConfigService.getReaderConfig("isUseBuiltIn") === "yes",
-    isDeleteOriginal:
-      ConfigService.getReaderConfig("isDeleteOriginal") === "yes",
     startupShelf: ConfigService.getReaderConfig("startupShelf") || "",
     [ASK_BEFORE_LINKS]: shouldAskBeforeLinks(),
   });
@@ -102,56 +59,12 @@ const GeneralSetting = () => {
     handleRest(state[stateName]);
   };
 
-  const handleOpenInMain = () => {
-    if (state.isMergeWord && !state.isOpenInMain) {
-      toast(t("Please turn off merge with word first"));
-      return;
-    }
-    handleSetting("isOpenInMain");
-  };
-  const handleAlwaysOnTop = () => {
-    const ipcRenderer = window.electronAPI;
-    ipcRenderer.invoke("set-always-on-top", {
-      isAlwaysOnTop: state.isAlwaysOnTop ? "no" : "yes",
-    });
-    handleSetting("isAlwaysOnTop");
-  };
-  const handleMaximizeWin = () => {
-    const ipcRenderer = window.electronAPI;
-    ipcRenderer.invoke("set-auto-maximize", {
-      isAutoMaximizeWin: state.isAutoMaximizeWin ? "no" : "yes",
-    });
-    handleSetting("isAutoMaximizeWin");
-  };
-  const handleAutoLaunch = () => {
-    const ipcRenderer = window.electronAPI;
-    ipcRenderer.invoke("toggle-auto-launch", {
-      isAutoLaunch: state.isAutoLaunch ? "no" : "yes",
-    });
-    handleSetting("isAutoLaunch");
-  };
-  const handleMinimizeToTray = () => {
-    const ipcRenderer = window.electronAPI;
-    ipcRenderer.invoke("toggle-minimize-to-tray", {
-      isMinimizeToTray: state.isMinimizeToTray ? "no" : "yes",
-    });
-    handleSetting("isMinimizeToTray");
-  };
-  const handleSystemTitleBar = () => {
-    const ipcRenderer = window.electronAPI;
-    ipcRenderer.invoke("set-system-title-bar", {
-      isUseSystemTitleBar: state.isUseSystemTitleBar ? "no" : "yes",
-    });
-    handleSetting("isUseSystemTitleBar");
-  };
   const renderSwitchOption = (optionList: any[]) => {
     return optionList.map((item) => {
       return (
         <div
           style={
-            (item.isElectron && !isElectron) || (item.isTauri && !isTauri())
-              ? { display: "none" }
-              : {}
+            item.isTauri && !isTauri() ? { display: "none" } : {}
           }
           key={item.propName}
         >
@@ -159,31 +72,7 @@ const GeneralSetting = () => {
             variant="setting"
             title={<Trans>{item.title}</Trans>}
             isEnabled={state[item.propName]}
-            onClick={() => {
-              switch (item.propName) {
-                case "isOpenInMain":
-                  handleOpenInMain();
-                  break;
-                case "isAlwaysOnTop":
-                  handleAlwaysOnTop();
-                  break;
-                case "isAutoMaximizeWin":
-                  handleMaximizeWin();
-                  break;
-                case "isAutoLaunch":
-                  handleAutoLaunch();
-                  break;
-                case "isMinimizeToTray":
-                  handleMinimizeToTray();
-                  break;
-                case "isUseSystemTitleBar":
-                  handleSystemTitleBar();
-                  break;
-                default:
-                  handleSetting(item.propName);
-                  break;
-              }
-            }}
+            onClick={() => handleSetting(item.propName)}
           />
           <p className="setting-option-subtitle">
             <Trans>{item.desc}</Trans>
@@ -192,28 +81,9 @@ const GeneralSetting = () => {
       );
     });
   };
-  const handleResetMainPosition = () => {
-    window
-      .electronAPI
-      .invoke("reset-main-position", "ping");
-    toast.success(t("Reset successful"));
-  };
   return (
       <>
         {renderSwitchOption(generalSettingList)}
-
-        <div className="setting-dialog-new-title">
-          <Trans>Reset main window's position</Trans>
-
-          <span
-            className="change-location-button"
-            onClick={() => {
-              handleResetMainPosition();
-            }}
-          >
-            <Trans>Reset</Trans>
-          </span>
-        </div>
 
         <div className="setting-dialog-new-title">
           <Trans>Language</Trans>

@@ -14,11 +14,9 @@ import BackgroundSetting from "../../../containers/settings/backgroundSetting";
 import FontSetting from "../../../containers/settings/fontSetting";
 import ChapterSetting from "../../../containers/settings/chapterSetting";
 import TextSetting from "../../../containers/settings/textSetting";
-import DictSetting from "../../../containers/settings/dictSetting";
 import MoreSetting from "../../../containers/settings/moreSetting";
 import ShortcutSetting from "../../../containers/settings/shortcutSetting";
 import { Icon, IconButton } from "../../ui";
-import { isElectron } from "react-device-detect";
 
 interface SettingSection {
   mode: string;
@@ -26,7 +24,6 @@ interface SettingSection {
   icon: string;
   label: string;
   render: () => React.ReactNode;
-  electronOnly?: boolean;
 }
 
 const PREFERENCES: SettingSection[] = [
@@ -47,7 +44,6 @@ const TOOLS: SettingSection[] = [
   { mode: "font", icon: "icon-font", label: "Font management", render: () => <FontSetting /> },
   { mode: "chapter", icon: "icon-convert-text", label: "TXT parser", render: () => <ChapterSetting /> },
   { mode: "text", icon: "icon-edit-line", label: "Text rules", render: () => <TextSetting /> },
-  { mode: "dict", icon: "icon-address-book", label: "Local dictionary", render: () => <DictSetting />, electronOnly: true },
 ];
 
 const ALL_SECTIONS = [...PREFERENCES, ...TOOLS];
@@ -123,7 +119,6 @@ const SettingDialog = () => {
   const showMain = !isNarrow || isShowingSection;
 
   const renderNavItem = (section: SettingSection) => {
-    if (section.electronOnly && !isElectron) return null;
     const isActive = !isNarrow && current.mode === section.mode;
     return (
       <li key={section.mode}>

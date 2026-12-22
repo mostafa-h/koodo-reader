@@ -6,7 +6,6 @@ import { ConfigService, AppConfig } from "../../../utils/core";
 import Parser from "html-react-parser";
 import { Trans } from "react-i18next";
 import {
-  handleContextMenu,
   sanitizeUnsafeHtml,
 } from "../../../utils/common";
 import toast from "react-hot-toast";
@@ -893,9 +892,6 @@ const PopupAssist = (props: PopupAssistProps) => {
                         event.preventDefault();
                         handleSendQuestion();
                       }
-                    }}
-                    onContextMenu={() => {
-                      handleContextMenu("trans-add-content-box");
                     }}
                     value={state.inputQuestion}
                     onChange={(

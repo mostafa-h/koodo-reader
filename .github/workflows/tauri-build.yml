@@ -28,8 +28,7 @@ jobs:
         with:
           workspaces: src-tauri
 
-      # --ignore-scripts skips the Electron-only native rebuild (better-sqlite3),
-      # which Tauri does not use.
+      # No package needs its install script for this build.
       - name: Install dependencies
         run: yarn install --frozen-lockfile --ignore-scripts --network-timeout 600000
 

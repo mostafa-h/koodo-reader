@@ -13,7 +13,6 @@ export interface OPDSCatalog {
   username?: string;
   password?: string;
   isBuiltIn?: boolean;
-  isElectronicOnly?: boolean;
 }
 
 export interface OPDSLink {

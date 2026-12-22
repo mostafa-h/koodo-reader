@@ -39,7 +39,7 @@ Henüz hazır indirme yok. GitHub’da **Actions → Tauri build → Run workflo
 git clone https://github.com/mostafa-h/koodo-reader.git
 cd koodo-reader
 corepack enable
-yarn install --ignore-scripts
+yarn install
 yarn start
 ```
 

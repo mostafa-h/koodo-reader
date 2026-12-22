@@ -16,7 +16,6 @@ import React, {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
-import { isElectron } from "react-device-detect";
 import toast, { Toaster } from "react-hot-toast";
 import "./openReader.css";
 import Book from "../../models/Book";
@@ -347,14 +346,7 @@ const chapterLabel = (label: string | undefined, bookName: string) => {
 };
 
 const exitReader = () => {
-  if (isElectron) {
-    window.electronAPI.invoke(
-      ConfigService.getReaderConfig("isOpenInMain") === "yes"
-        ? "exit-tab"
-        : "exit-reader",
-      "ping"
-    );
-  } else if (isTauri()) {
+  if (isTauri()) {
     // The reader shares the app's only window: closing it would quit the app.
     if (BookUtil.openedInWindow) {
       BookUtil.openedInWindow = false;

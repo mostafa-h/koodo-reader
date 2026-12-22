@@ -9,7 +9,6 @@ import { useAppStore } from "../../../store/useAppStore";
 import toast from "react-hot-toast";
 import DatabaseService from "../../../utils/storage/databaseService";
 import CoverUtil from "../../../utils/file/coverUtil";
-import { isElectron } from "react-device-detect";
 import MetadataDialog from "../metadataDialog";
 import { MetadataResult } from "../metadataDialog/types";
 import {
@@ -186,14 +185,6 @@ const EditDialog = () => {
       setState((prev) => ({ ...prev, coverPreview: base64 }));
     };
     reader.readAsDataURL(file);
-  };
-
-  const handleSelectBookPath = async () => {
-    if (!isElectron) return;
-    const ipcRenderer = window.electronAPI;
-    const filePath = await ipcRenderer.invoke("select-file");
-    if (!filePath) return;
-    setState((prev) => ({ ...prev, bookPath: filePath }));
   };
 
   const handleComfirm = async () => {
@@ -426,58 +417,7 @@ const EditDialog = () => {
         </div>
 
         {/* Book path */}
-        {isElectron && (
-          <div className="edit-dialog-field">
-            <div className="edit-dialog-path-row">
-              <span className="edit-dialog-label">
-                <Trans>Book path</Trans>
-              </span>
 
-              <div style={{ display: "flex", gap: "6px" }}>
-                <span
-                  className="change-location-button"
-                  onClick={() => {
-                    const ipcRenderer = window.electronAPI;
-                    const fs = window.electronAPI.fs;
-                    if (
-                      !state.bookPath ||
-                      !fs.existsSync(state.bookPath)
-                    ) {
-                      toast.error(t("Book not exists"));
-                      return;
-                    }
-                    ipcRenderer.invoke("open-explorer-folder", {
-                      path: state.bookPath,
-                      isFolder: false,
-                    });
-                  }}
-                >
-                  <Trans>Locate</Trans>
-                </span>
-                <span
-                  className="change-location-button"
-                  onClick={handleSelectBookPath}
-                >
-                  <Trans>Relink</Trans>
-                </span>
-              </div>
-            </div>
-            <div
-              className="setting-dialog-location-title"
-              style={{
-                width: "100%",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                margin: "0px",
-                boxSizing: "border-box",
-                marginTop: "4px",
-                marginBottom: "4px",
-              }}
-            >
-              {state.bookPath || "-"}
-            </div>
-          </div>
-        )}
       </div>
 
       <div className="edit-dialog-footer">

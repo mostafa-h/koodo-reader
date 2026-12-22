@@ -11,11 +11,10 @@ library, reader and reading journal. It uses Tauri 2, Vite, React 19 and Zustand
 | Book engine | `src/engine/` | Reads and shows books, with foliate-js (`src/engine/foliate/`) and pdf.js |
 | Reader | `src/pages/openReader/` | The reading page, at `/read/:key` |
 | Tauri shell | `src-tauri/` | Window, permissions, glass look, Windows installer |
-| Electron (no longer runs) | `main.js`, `preload.js` | The old desktop shell. It needed Koodo's closed library, which is gone |
 | HTTP server (optional) | `httpserver/` | Go server from Koodo Reader, used in the Docker image |
 
-In Tauri and in a browser the app takes the same path: `isElectron` is false, and books and
-settings are kept in the web view's storage.
+In Tauri and in a browser the app takes the same path: books and settings are kept in the web
+view's storage. `isTauri()` (`src/utils/opds/httpFetch.ts`) tells the two apart.
 
 ```
 src/
@@ -37,16 +36,13 @@ PDF, KDZ is the app's own package. The list is `supportedFormats` in `src/utils/
 ## Commands
 
 ```bash
-yarn install --ignore-scripts   # Yarn 1, through Corepack
+yarn install                    # Yarn 1, through Corepack
 yarn start                      # browser, http://127.0.0.1:3000
 yarn tauri:dev                  # desktop window (needs Rust)
 yarn build
 yarn typecheck
 yarn test
 ```
-
-Known failures in `yarn test`: 8 tests in `dict-reader.test.ts`, and
-`customVoiceSandboxElectron.test.ts`, which needs Electron.
 
 ## Rules
 

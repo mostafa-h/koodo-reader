@@ -7,7 +7,6 @@ import PopupTrans from "../popupTrans";
 import PopupDict from "../popupDict";
 import { getIframeDoc } from "../../../utils/reader/docUtil";
 import PopupAssist from "../popupAssist";
-import { isElectron } from "react-device-detect";
 import { ConfigService } from "../../../utils/core";
 import { useAppStore } from "../../../store/useAppStore";
 import type { NoteType } from "../../../models/Note";
@@ -405,13 +404,6 @@ const PopupBox = (props: PopupBoxProps) => {
   }, [storeMenuMode]);
 
   useEffect(() => {
-    if (isElectron) {
-      const ipcRenderer = window.electronAPI;
-      let isShowUrl = ipcRenderer.sendSync("url-window-status", {
-        type: storeMenuMode,
-      });
-      updateState({ isShowUrl });
-    }
     document.addEventListener("mousemove", handleResizeMove);
     document.addEventListener("mousemove", handleDragMove);
     document.addEventListener("mouseup", handleResizeEnd);

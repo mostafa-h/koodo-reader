@@ -1,5 +1,3 @@
-import { isElectron } from "react-device-detect";
-import { getStorageLocation } from "../common";
 import { ConfigService } from "../core";
 import { LocalFileManager } from "./localFile";
 import localforage from "localforage";
@@ -42,84 +40,45 @@ class BackgroundUtil {
   ): Promise<void> {
     const filename = `${id}.${extension}`;
 
-    if (isElectron) {
-      const fs = window.electronAPI.fs;
-      const path = window.electronAPI.path;
-      const dir = path.join(getStorageLocation() || "", BG_FOLDER);
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
-      }
-      fs.writeFileSync(path.join(dir, filename), Buffer.from(arrayBuffer));
+    if (ConfigService.getItem("isUseLocal") === "yes") {
+      await LocalFileManager.saveFile(filename, arrayBuffer, BG_FOLDER);
     } else {
-      if (ConfigService.getItem("isUseLocal") === "yes") {
-        await LocalFileManager.saveFile(filename, arrayBuffer, BG_FOLDER);
-      } else {
-        const mime = extension === "jpg" ? "image/jpeg" : `image/${extension}`;
-        const base64 = Buffer.from(arrayBuffer).toString("base64");
-        await localforage.setItem(
-          `background_${id}`,
-          `data:${mime};base64,${base64}`
-        );
-      }
+      const mime = extension === "jpg" ? "image/jpeg" : `image/${extension}`;
+      const base64 = Buffer.from(arrayBuffer).toString("base64");
+      await localforage.setItem(
+        `background_${id}`,
+        `data:${mime};base64,${base64}`
+      );
     }
   }
 
   /** Load image data URL by id. Returns empty string if not found. */
   static async loadImage(id: string, extension?: string): Promise<string> {
-    if (isElectron) {
-      const fs = window.electronAPI.fs;
-      const path = window.electronAPI.path;
-      const dir = path.join(getStorageLocation() || "", BG_FOLDER);
-      if (!fs.existsSync(dir)) return "";
-      const files: string[] = fs.readdirSync(dir);
-      const file = files.find((f) => f.startsWith(id + "."));
-      if (!file) return "";
-      const filePath = path.join(dir, file);
-      const ext = file.split(".").pop() || "png";
-      const buf: Buffer = fs.readFileSync(filePath);
-      const base64 = Buffer.from(buf).toString("base64");
+    if (ConfigService.getItem("isUseLocal") === "yes") {
+      const ext = extension || "png";
+      const filename = `${id}.${ext}`;
+      const buf = await LocalFileManager.readFile(filename, BG_FOLDER);
+      if (!buf) return "";
       const mime = ext === "jpg" ? "image/jpeg" : `image/${ext}`;
+      const base64 = Buffer.from(buf).toString("base64");
       return `data:${mime};base64,${base64}`;
     } else {
-      if (ConfigService.getItem("isUseLocal") === "yes") {
-        const ext = extension || "png";
-        const filename = `${id}.${ext}`;
-        const buf = await LocalFileManager.readFile(filename, BG_FOLDER);
-        if (!buf) return "";
-        const mime = ext === "jpg" ? "image/jpeg" : `image/${ext}`;
-        const base64 = Buffer.from(buf).toString("base64");
-        return `data:${mime};base64,${base64}`;
-      } else {
-        const dataUrl = await localforage.getItem<string>(`background_${id}`);
-        return dataUrl || "";
-      }
+      const dataUrl = await localforage.getItem<string>(`background_${id}`);
+      return dataUrl || "";
     }
   }
 
   /** Delete image file by id. */
   static async deleteImage(id: string): Promise<void> {
-    if (isElectron) {
-      const fs = window.electronAPI.fs;
-      const path = window.electronAPI.path;
-      const dir = path.join(getStorageLocation() || "", BG_FOLDER);
-      if (!fs.existsSync(dir)) return;
-      const files: string[] = fs.readdirSync(dir);
-      const file = files.find((f) => f.startsWith(id + "."));
-      if (file) {
-        const filePath = path.join(dir, file);
-        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    if (ConfigService.getItem("isUseLocal") === "yes") {
+      // Try common extensions
+      for (const ext of ["png", "jpg", "jpeg", "webp", "gif"]) {
+        await LocalFileManager.deleteFile(`${id}.${ext}`, BG_FOLDER).catch(
+          () => {}
+        );
       }
     } else {
-      if (ConfigService.getItem("isUseLocal") === "yes") {
-        // Try common extensions
-        for (const ext of ["png", "jpg", "jpeg", "webp", "gif"]) {
-          await LocalFileManager.deleteFile(`${id}.${ext}`, BG_FOLDER).catch(
-            () => {}
-          );
-        }
-      } else {
-        await localforage.removeItem(`background_${id}`);
-      }
+      await localforage.removeItem(`background_${id}`);
     }
   }
 

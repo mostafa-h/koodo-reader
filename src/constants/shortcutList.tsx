@@ -4,7 +4,6 @@ export type ShortcutListItem = {
   action: ShortcutAction;
   title: string;
   desc: string;
-  isElectron?: boolean;
 };
 
 export const shortcutList: ShortcutListItem[] = [
@@ -27,18 +26,6 @@ export const shortcutList: ShortcutListItem[] = [
     action: "nextChapter",
     title: "Next chapter",
     desc: "Go to the next chapter while reading",
-  },
-  {
-    action: "bossKey",
-    title: "Hide reader (Boss key)",
-    desc: "Quickly hide the reader window",
-    isElectron: true,
-  },
-  {
-    action: "toggleFishMode",
-    title: "Toggle fish mode",
-    desc: "Switch between fish mode and normal mode",
-    isElectron: true,
   },
   {
     action: "toggleFullscreen",

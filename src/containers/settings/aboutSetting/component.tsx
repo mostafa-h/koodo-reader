@@ -1,5 +1,4 @@
 import { Trans, useTranslation } from "react-i18next";
-import { isElectron } from "react-device-detect";
 import packageJson from "../../../../package.json";
 import { openExternalUrl } from "../../../utils/common";
 
@@ -37,28 +36,6 @@ const AboutSetting = () => {
       <LinkRow label="Koodo Reader (original project)" url={UPSTREAM_URL} />
       <LinkRow label="Licence" url={SOURCE_URL + "/blob/HEAD/LICENSE"} />
 
-      {isElectron && (
-        <div className="setting-dialog-new-title">
-          <Trans>Get debug logs</Trans>
-          <span
-            className="change-location-button"
-            onClick={() => window.electronAPI.invoke("get-debug-logs", "ping")}
-          >
-            <Trans>Locate</Trans>
-          </span>
-        </div>
-      )}
-      {isElectron && (
-        <div className="setting-dialog-new-title">
-          <Trans>Open console</Trans>
-          <span
-            className="change-location-button"
-            onClick={() => window.electronAPI.invoke("open-console", "ping")}
-          >
-            <Trans>View</Trans>
-          </span>
-        </div>
-      )}
     </>
   );
 };

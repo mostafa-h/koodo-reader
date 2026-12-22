@@ -23,5 +23,5 @@
     "src",
     "scripts/i18n-script.js"
   ],
-  "exclude": ["utils", "src/utils/plugins/main"]
+  "exclude": ["utils"]
 }

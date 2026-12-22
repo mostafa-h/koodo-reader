@@ -14,9 +14,7 @@ import {
   exportNotes,
   getBookName,
 } from "../../../utils/file/export";
-import { isElectron } from "react-device-detect";
 import DatabaseService from "../../../utils/storage/databaseService";
-import { getStorageLocation } from "../../../utils/common";
 import {
   CONTEXT_MENU_ITEM_HEIGHT,
   CONTEXT_MENU_PADDING,
@@ -77,7 +75,7 @@ const MoreAction = (
   const { t } = useTranslation();
   const [state, setState] = useState<MoreActionState>({ exportSubmenu: "" });
 
-  const moreMenuItemCount = isElectron ? 10 : 9;
+  const moreMenuItemCount = 9;
   const moreMenuHeight = estimateMenuHeight(moreMenuItemCount);
   const moreMenuLeft =
     props.left + (props.isExceed ? -SUBMENU_GAP : SUBMENU_GAP);
@@ -305,14 +303,6 @@ const MoreAction = (
                   new Blob([byteArray], { type: mime }),
                   `${currentBook.name}.${ext}`
                 );
-              } else if (isElectron) {
-                const fs = window.electronAPI.fs;
-                const ext = cover.split(".").pop() || "jpg";
-                const buffer = fs.readFileSync(cover);
-                saveAs(
-                  new Blob([buffer], { type: `image/${ext}` }),
-                  `${currentBook.name}.${ext}`
-                );
               }
               toast.success(t("Export successful"), {
                 id: "exporting",
@@ -380,47 +370,6 @@ const MoreAction = (
               <Trans>Delete pre-cache</Trans>
             </p>
           </div>
-          {isElectron && (
-            <div
-              className="action-dialog-edit"
-              style={{ paddingLeft: "0px" }}
-              onClick={async () => {
-                const fs = window.electronAPI.fs;
-                const path = window.electronAPI.path;
-                const localBookPath = currentBook.path;
-
-                const libraryBookPath = path.join(
-                  getStorageLocation() || "",
-                  `book`,
-                  currentBook.key + "." + currentBook.format.toLowerCase()
-                );
-                if (
-                  !fs.existsSync(localBookPath) &&
-                  !fs.existsSync(libraryBookPath)
-                ) {
-                  toast.error(t("No path found for this book"));
-                  return;
-                }
-                if (fs.existsSync(localBookPath)) {
-                  const ipcRenderer = window.electronAPI;
-                  ipcRenderer.invoke("open-explorer-folder", {
-                    path: localBookPath,
-                    isFolder: false,
-                  });
-                } else {
-                  const ipcRenderer = window.electronAPI;
-                  ipcRenderer.invoke("open-explorer-folder", {
-                    path: libraryBookPath,
-                    isFolder: false,
-                  });
-                }
-              }}
-            >
-              <p className="action-name">
-                <Trans>Locate in the folder</Trans>
-              </p>
-            </div>
-          )}
         </div>
       </div>
       {renderFormatSubmenu("notes")}

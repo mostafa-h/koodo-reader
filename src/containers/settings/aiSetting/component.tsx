@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
-import { handleContextMenu, vexTextareaAsync } from "../../../utils/common";
+import { vexTextareaAsync } from "../../../utils/common";
 import {
   aiRequest,
   getDefaultAIRequestParams,
@@ -477,9 +477,6 @@ const AISetting = () => {
                 placeholder={t("Enter your API Key")}
                 value={state.apiKey}
                 id="ai-api-key-box"
-                onContextMenu={() => {
-                  handleContextMenu("ai-api-key-box", true);
-                }}
                 onChange={(e) =>
                   updateState({ apiKey: e.target.value.trim() })
                 }
@@ -543,9 +540,6 @@ const AISetting = () => {
                 placeholder="https://api.example.com/v1"
                 value={state.endpoint}
                 id="ai-endpoint-box"
-                onContextMenu={() => {
-                  handleContextMenu("ai-endpoint-box", true);
-                }}
                 onChange={(e) =>
                   updateState({ endpoint: e.target.value.trim() })
                 }
@@ -563,9 +557,6 @@ const AISetting = () => {
                 placeholder={t("Display name of the model")}
                 value={state.modelName}
                 id="ai-model-name-box"
-                onContextMenu={() => {
-                  handleContextMenu("ai-model-name-box", true);
-                }}
                 onChange={(e) => updateState({ modelName: e.target.value })}
               />
             </div>
@@ -581,9 +572,6 @@ const AISetting = () => {
                 placeholder={t("e.g. gpt-4o, claude-sonnet-4-20250514")}
                 value={state.modelId}
                 id="ai-model-id-box"
-                onContextMenu={() => {
-                  handleContextMenu("ai-model-id-box", true);
-                }}
                 onChange={(e) => updateState({ modelId: e.target.value.trim() })}
               />
             </div>

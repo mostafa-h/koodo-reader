@@ -1616,5 +1616,6 @@
   "On this version of Windows, moving the window can feel slower.": "On this version of Windows, moving the window can feel slower.",
   "{{app}} will close and open again to change the window.": "{{app}} will close and open again to change the window.",
   "Restart now": "Restart now",
-  "Could not change the window": "Could not change the window"
+  "Could not change the window": "Could not change the window",
+  "Voice plugins aren't supported": "Voice plugins aren't supported"
 }

@@ -1,4 +1,3 @@
-import { isElectron } from "react-device-detect";
 import { ConfigService } from "../core";
 import DatabaseService from "../storage/databaseService";
 import type { LocalChange, SnapshotEntry } from "./merge";
@@ -148,20 +147,13 @@ export const applyRecordChanges = async (index: BookIndex, changes: LocalChange[
       deleted: c.deleted,
       row: c.deleted ? null : { ...c.value, key: restOf(c.id), bookKey: c.value.bookKey ? toKey(c.value.bookKey) : "" },
     }));
-    if (isElectron) {
-      for (const r of rows) {
-        if (r.deleted) await DatabaseService.deleteRecord(r.key, table, false);
-        else await DatabaseService.saveRecord(r.row, table, false);
-      }
-    } else {
-      const all: any[] = (await DatabaseService.getAllRecords(table)) || [];
-      const byKey = new Map(all.map((row) => [row.key, row]));
-      for (const r of rows) {
-        if (r.deleted) byKey.delete(r.key);
-        else byKey.set(r.key, r.row);
-      }
-      await DatabaseService.saveAllRecords(Array.from(byKey.values()), table, false);
+    const all: any[] = (await DatabaseService.getAllRecords(table)) || [];
+    const byKey = new Map(all.map((row) => [row.key, row]));
+    for (const r of rows) {
+      if (r.deleted) byKey.delete(r.key);
+      else byKey.set(r.key, r.row);
     }
+    await DatabaseService.saveAllRecords(Array.from(byKey.values()), table, false);
   }
 
   const progressChanges = byPrefix.get("progress");

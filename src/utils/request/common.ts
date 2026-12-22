@@ -1,7 +1,6 @@
 import toast from "react-hot-toast";
 import { SSE } from "sse.js";
 import { CommonTool } from "../core";
-import { isElectron } from "react-device-detect";
 export const aiRequest = async (
   url: string,
   method: "GET" | "POST",
@@ -217,15 +216,4 @@ export const chatStream = async (
       }
     });
   });
-};
-export const parseWithSystemOCR = async (imageBase64: string) => {
-  if (!isElectron) {
-    return;
-  }
-  const ipcRenderer = window.electronAPI;
-  let result = await ipcRenderer.invoke("system-ocr", {
-    base64: imageBase64,
-    lang: "auto",
-  });
-  return result.text || "";
 };

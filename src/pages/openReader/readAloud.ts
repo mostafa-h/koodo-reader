@@ -2,13 +2,11 @@
  * Read aloud for the open reader, on foliate-js's tts.js: it reads the page
  * sentence by sentence, highlights the sentence and turns pages to follow.
  *
- * System voices (speechSynthesis) work everywhere. Voice plugins make audio
- * through the Electron app (TTSUtil.getAudioPath), so they work there only.
+ * It uses the system's voices (speechSynthesis).
  * The voice and speed are the old reader's settings (voiceName, voiceEngine,
  * voiceSpeed), so both readers use the same choice.
  */
-import { Howl } from "howler";
-import { isElectron } from "react-device-detect";
+
 import { Overlayer } from "../../engine/foliate/overlayer.js";
 import { textWalker } from "../../engine/foliate/text-walker.js";
 import {
@@ -17,7 +15,6 @@ import {
   type SpeechSegment,
 } from "../../engine/reader/speech";
 import TTSUtil from "../../utils/reader/ttsUtil";
-import { getAllVoices, getFormatFromAudioPath } from "../../utils/common";
 import { ConfigService } from "../../utils/core";
 import type PluginModel from "../../models/Plugin";
 
@@ -52,7 +49,7 @@ export const systemVoices = async (): Promise<SpeechSynthesisVoice[]> => {
   });
 };
 
-/** System voices, then plugin voices (Electron only). */
+/** The voices to choose from. */
 export const voiceOptions = async (
   plugins: PluginModel[] | null
 ): Promise<VoiceOption[]> => {
@@ -62,16 +59,6 @@ export const voiceOptions = async (
     label: v.name,
     lang: v.lang,
   }));
-  if (isElectron && plugins?.length) {
-    for (const v of getAllVoices(plugins) as any[]) {
-      list.push({
-        name: v.name,
-        engine: v.plugin,
-        label: String(v.displayName || v.name),
-        lang: String(v.locale || v.language || ""),
-      });
-    }
-  }
   return list;
 };
 
@@ -139,65 +126,6 @@ class SystemSpeaker implements Speaker {
   }
 }
 
-class PluginSpeaker implements Speaker {
-  private player: Howl | null = null;
-  private finish: ((r: SpeakResult) => void) | null = null;
-  private audio = new Map<string, Promise<string | null>>();
-  constructor(
-    private plugin: PluginModel,
-    private voice: any,
-    private rate: number
-  ) {}
-  private audioFor(text: string, isFirst: boolean) {
-    let path = this.audio.get(text);
-    if (!path) {
-      path = TTSUtil.getAudioPath(
-        text,
-        this.rate * 100 - 100,
-        this.plugin.key,
-        this.plugin,
-        this.voice,
-        isFirst
-      ).catch((err: unknown) => {
-        console.error(err);
-        return null;
-      });
-      this.audio.set(text, path);
-      // Only the next few sentences are kept.
-      if (this.audio.size > 8) {
-        this.audio.delete(this.audio.keys().next().value as string);
-      }
-    }
-    return path;
-  }
-  prepare(text: string) {
-    this.audioFor(text, false);
-  }
-  async speak(text: string, isFirst: boolean) {
-    const path = await this.audioFor(text, isFirst);
-    if (!path || typeof path !== "string") return "error";
-    return new Promise<SpeakResult>((resolve) => {
-      this.finish = resolve;
-      const player = new Howl({
-        src: [path],
-        format: [getFormatFromAudioPath(path)],
-        onend: () => resolve("end"),
-        onloaderror: () => resolve("error"),
-        onplayerror: () => resolve("error"),
-      });
-      this.player = player;
-      player.play();
-    });
-  }
-  stop() {
-    this.player?.stop();
-    this.player?.unload();
-    this.player = null;
-    this.finish?.("stopped");
-    this.finish = null;
-  }
-}
-
 /** Waits until a PDF page's text layer has been drawn, or a while.
  * Comic pages have no text layer, so there is nothing to wait for. */
 const pageTextReady = async (doc: Document) => {
@@ -234,15 +162,6 @@ export class ReadAloud {
 
   private async makeSpeaker(voice: VoiceOption | null): Promise<Speaker> {
     const rate = speechRate(ConfigService.getReaderConfig("voiceSpeed"));
-    if (voice && voice.engine !== "system") {
-      const plugin = this.plugins()?.find((p) => p.key === voice.engine);
-      const pluginVoice = (plugin?.voiceList as any[] | undefined)?.find(
-        (v) => v.name === voice.name
-      );
-      if (plugin && pluginVoice && isElectron) {
-        return new PluginSpeaker(plugin, pluginVoice, rate);
-      }
-    }
     const system = (await systemVoices()).find((v) => v.name === voice?.name);
     return new SystemSpeaker(system, rate);
   }

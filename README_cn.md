@@ -39,7 +39,7 @@ ebuck readeer 把你的书、想读的书和读过的书放在一起。它是 [K
 git clone https://github.com/mostafa-h/koodo-reader.git
 cd koodo-reader
 corepack enable
-yarn install --ignore-scripts
+yarn install
 yarn start
 ```
 

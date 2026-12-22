@@ -1,5 +1,4 @@
-import { isElectron } from "react-device-detect";
-import { getStorageLocation, loadFontData } from "../common";
+import { loadFontData } from "../common";
 import { askFontList } from "../desktop/permissions";
 import { ConfigService } from "../core";
 import { LocalFileManager } from "./localFile";
@@ -70,15 +69,7 @@ class FontUtil {
   ): Promise<void> {
     const filename = `${fontKey}.${type}`;
 
-    if (isElectron) {
-      const fs = window.electronAPI.fs;
-      const path = window.electronAPI.path;
-      const dir = path.join(getStorageLocation() || "", FONT_FOLDER);
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
-      }
-      fs.writeFileSync(path.join(dir, filename), Buffer.from(arrayBuffer));
-    } else if (ConfigService.getItem("isUseLocal") === "yes") {
+    if (ConfigService.getItem("isUseLocal") === "yes") {
       await LocalFileManager.saveFile(filename, arrayBuffer, FONT_FOLDER);
     } else {
       const mime = FONT_MIME[type] || "font/ttf";
@@ -95,20 +86,6 @@ class FontUtil {
     const meta = this.getFontMeta(fontKey);
     const ext = type || meta?.type || "ttf";
     const filename = `${fontKey}.${ext}`;
-
-    if (isElectron) {
-      const fs = window.electronAPI.fs;
-      const path = window.electronAPI.path;
-      const dir = path.join(getStorageLocation() || "", FONT_FOLDER);
-      if (!fs.existsSync(dir)) return null;
-      const files: string[] = fs.readdirSync(dir);
-      const file = files.find((f) => f.startsWith(fontKey + "."));
-      if (!file) return null;
-      const buf: Buffer = fs.readFileSync(path.join(dir, file));
-      const arrayBuffer = new ArrayBuffer(buf.byteLength);
-      new Uint8Array(arrayBuffer).set(buf);
-      return arrayBuffer;
-    }
 
     if (ConfigService.getItem("isUseLocal") === "yes") {
       const buf = await LocalFileManager.readFile(filename, FONT_FOLDER);
@@ -139,18 +116,7 @@ class FontUtil {
     const meta = this.getFontMeta(fontKey);
     const ext = meta?.type;
 
-    if (isElectron) {
-      const fs = window.electronAPI.fs;
-      const path = window.electronAPI.path;
-      const dir = path.join(getStorageLocation() || "", FONT_FOLDER);
-      if (!fs.existsSync(dir)) return;
-      const files: string[] = fs.readdirSync(dir);
-      const file = files.find((f) => f.startsWith(fontKey + "."));
-      if (file) {
-        const filePath = path.join(dir, file);
-        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-      }
-    } else if (ConfigService.getItem("isUseLocal") === "yes") {
+    if (ConfigService.getItem("isUseLocal") === "yes") {
       const extensions = ext ? [ext] : ["ttf", "otf", "woff", "woff2"];
       for (const type of extensions) {
         await LocalFileManager.deleteFile(

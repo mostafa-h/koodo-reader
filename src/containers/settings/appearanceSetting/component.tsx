@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Trans } from "react-i18next";
-import { isElectron } from "react-device-detect";
 import toast from "react-hot-toast";
 import { ConfigService, HighlightUtil, AppConfig } from "../../../utils/core";
 import {
@@ -21,7 +20,6 @@ import {
 import {
   applyCustomSystemCSS,
   applyCustomSystemFont,
-  syncNativeThemeSource,
 } from "../../../utils/reader/launchUtil";
 
 export interface SettingInfoState {
@@ -116,7 +114,6 @@ const AppearanceSetting = () => {
 
   const changeSkin = (skin: string) => {
     ConfigService.setReaderConfig("appSkin", skin);
-    syncNativeThemeSource(skin);
 
     if (
       skin === "night" ||
@@ -346,10 +343,7 @@ const AppearanceSetting = () => {
   const renderSwitchOption = (optionList: any[]) => {
     return optionList.map((item) => {
       return (
-        <div
-          style={item.isElectron ? (isElectron ? {} : { display: "none" }) : {}}
-          key={item.propName}
-        >
+        <div key={item.propName}>
           <SwitchRow
             variant="setting"
             title={<Trans>{item.title}</Trans>}

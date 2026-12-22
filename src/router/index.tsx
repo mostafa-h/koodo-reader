@@ -168,7 +168,7 @@ const Router = () => {
         <Route element={<Manager />} path="/manager/*" />
         <Route element={<Stats />} path="/stats" />
         <Route element={<OpenReader />} path="/read/:key" />
-        {/* Links and Electron tabs saved by the old reader: /epub/<key>, … */}
+        {/* Links saved by the old reader: /epub/<key>, … */}
         <Route element={<OldReaderLink />} path="/:format/:key" />
         {UiPreview && (
           <Route

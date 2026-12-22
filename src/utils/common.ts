@@ -1,10 +1,8 @@
 import { clearKoodoServiceConfig } from "./storage/koodoCleanup";
 ﻿import Plugin from "../models/Plugin";
-import { isElectron } from "react-device-detect";
 import CryptoJS from "crypto-js";
 import { CommonTool, ConfigService, CollectionUtil, AppConfig } from "./core";
 import Book from "../models/Book";
-import BookUtil from "./file/bookUtil";
 import DatabaseService from "./storage/databaseService";
 import toast from "react-hot-toast";
 import i18n from "../i18n";
@@ -44,63 +42,16 @@ export interface HighlightValue {
 }
 export const calculateFileMD5 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
-    if (isElectron) {
-      // Use the file path to compute md5 via streaming, avoid loading the
-      // whole file into memory with FileReader.
-      const filePath = (file as any).path;
-      // Only use disk-path fast path when the file actually exists on disk
-      // (file.path may also carry a virtual/cloud path).
-      if (
-        filePath &&
-        window.electronAPI?.crypto?.fileMd5 &&
-        window.electronAPI.fs.existsSync(filePath)
-      ) {
-        window.electronAPI.crypto
-          .fileMd5(filePath)
-          .then(resolve)
-          .catch((error) => {
-            // Path-only placeholders (new File([], name)) hold no bytes, so a
-            // FileReader fallback would hash empty content and store a bogus
-            // digest. Report the disk hashing error instead; files with real
-            // in-memory bytes keep the fallback.
-            if (file.slice().size === 0) {
-              reject(error);
-              return;
-            }
-            const reader = new FileReader();
-            reader.onload = (event) => {
-              const arrayBuffer = event.target?.result as ArrayBuffer;
-              resolve(
-                window.electronAPI?.crypto.md5(new Uint8Array(arrayBuffer)) ||
-                  ""
-              );
-            };
-            reader.onerror = (error) => reject(error);
-            reader.readAsArrayBuffer(file);
-          });
-      } else {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const arrayBuffer = event.target?.result as ArrayBuffer;
-          resolve(
-            window.electronAPI?.crypto.md5(new Uint8Array(arrayBuffer)) || ""
-          );
-        };
-        reader.onerror = (error) => reject(error);
-        reader.readAsArrayBuffer(file);
-      }
-    } else {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const arrayBuffer = event.target?.result as ArrayBuffer;
-        const wordArray = CryptoJS.lib.WordArray.create(
-          new Uint8Array(arrayBuffer) as any
-        );
-        resolve(CryptoJS.MD5(wordArray).toString());
-      };
-      reader.onerror = (error) => reject(error);
-      reader.readAsArrayBuffer(file);
-    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const arrayBuffer = event.target?.result as ArrayBuffer;
+      const wordArray = CryptoJS.lib.WordArray.create(
+        new Uint8Array(arrayBuffer) as any
+      );
+      resolve(CryptoJS.MD5(wordArray).toString());
+    };
+    reader.onerror = (error) => reject(error);
+    reader.readAsArrayBuffer(file);
   });
 };
 export const vexPromptAsync = (message, placeholder = "", value = "") => {
@@ -187,8 +138,6 @@ export const confirmBrowserStorageWarningAsync = async (
   isChoosingBrowserStorage = false
 ): Promise<boolean> => {
   if (
-    isElectron ||
-    // The warning is about browsers and offers this very app.
     isTauri() ||
     ConfigService.getItem("isNewUser") !== "yes" ||
     ConfigService.getItem("isStorageWarningShown") === "yes"
@@ -381,20 +330,6 @@ export const vexSelectAsync = (
     });
   });
 };
-
-export const getFormatFromAudioPath = (audioPath: string) => {
-  let format = "mp3";
-  if (audioPath.indexOf(".wav") > -1) {
-    format = "wav";
-  } else if (audioPath.indexOf(".ogg") > -1) {
-    format = "ogg";
-  } else if (audioPath.indexOf(".flac") > -1) {
-    format = "flac";
-  } else if (audioPath.indexOf(".aac") > -1) {
-    format = "aac";
-  }
-  return format;
-};
 /**
  * Returns the file name (no directory) without the last extension from a path or name.
  * Normalizes `/` and `\`, strips trailing separators, and leaves leading-dot names
@@ -508,86 +443,42 @@ export const scrollContents = (chapterTitle: string, chapterHref: string) => {
   }
 };
 export const handleFullScreen = () => {
-  if (isElectron) {
-    if (ConfigService.getReaderConfig("isOpenInMain") === "yes") {
-      window.electronAPI.invoke("enter-tab-fullscreen", "ping");
-    } else {
-      window.electronAPI.invoke("enter-fullscreen", "ping");
-    }
-  } else {
-    const el = document.documentElement as any;
-    const requestFS =
-      el.requestFullscreen ||
-      el.webkitRequestFullscreen ||
-      el.mozRequestFullScreen ||
-      el.msRequestFullscreen;
-    requestFS && requestFS.call(el);
-  }
+  const el = document.documentElement as any;
+  const requestFS =
+    el.requestFullscreen ||
+    el.webkitRequestFullscreen ||
+    el.mozRequestFullScreen ||
+    el.msRequestFullscreen;
+  requestFS && requestFS.call(el);
 };
 export const handleExitFullScreen = () => {
-  if (isElectron) {
-    if (ConfigService.getReaderConfig("isOpenInMain") === "yes") {
-      window.electronAPI.invoke("exit-tab-fullscreen", "ping");
-    } else {
-      window.electronAPI.invoke("exit-fullscreen", "ping");
-    }
-  } else {
-    const doc = document as any;
-    const exitFS =
-      doc.exitFullscreen ||
-      doc.webkitExitFullscreen ||
-      doc.mozCancelFullScreen ||
-      doc.msExitFullscreen;
-    if (exitFS && doc.fullscreenElement) {
-      exitFS.call(doc);
-    }
+  const doc = document as any;
+  const exitFS =
+    doc.exitFullscreen ||
+    doc.webkitExitFullscreen ||
+    doc.mozCancelFullScreen ||
+    doc.msExitFullscreen;
+  if (exitFS && doc.fullscreenElement) {
+    exitFS.call(doc);
   }
 };
 export const getStorageLocation = () => {
-  if (isElectron) {
-    return ConfigService.getItem("storageLocation")
-      ? ConfigService.getItem("storageLocation")
-      : window.electronAPI.sendSync("storage-location", "ping");
-  } else {
-    return ConfigService.getItem("storageLocation");
-  }
-};
-export const getAllVoices = (pluginList: Plugin[]) => {
-  let voiceList: any[] = [];
-  for (
-    let index = 0;
-    index < pluginList.filter((item) => item.type === "voice").length;
-    index++
-  ) {
-    const plugin = pluginList.filter((item) => item.type === "voice")[index];
-    voiceList.push(...(plugin.voiceList as any[]));
-  }
-  return voiceList;
+  return ConfigService.getItem("storageLocation");
 };
 export const reloadManager = () => {
-  if (isElectron) {
-    window.electronAPI.invoke("reload-main", "ping");
-  } else {
-    window.location.reload();
-  }
+  window.location.reload();
 };
 export const openExternalUrl = (
   url: string,
   isPlugin: boolean = false,
   type: string = "link"
 ) => {
-  isElectron
-    ? ConfigService.getReaderConfig("isUseBuiltIn") === "yes" || isPlugin
-      ? window.electronAPI.invoke("open-url", { url, type })
-      : window.electronAPI.shell.openExternal(url)
-    : isTauri()
+  isTauri()
       ? void openInUserBrowser(url)
       : window.open(url);
 };
 export const openInBrowser = (url: string) => {
-  isElectron
-    ? window.electronAPI.shell.openExternal(url)
-    : isTauri()
+  isTauri()
       ? void openInUserBrowser(url)
       : window.open(url);
 };
@@ -1016,53 +907,6 @@ export const generateSyncRecord = async () => {
     );
   }
 };
-export const handleContextMenu = (id: string, isInput: boolean = false) => {
-  if (!isElectron) return;
-  if (!window.electronAPI?.clipboard) return "";
-  const clipboard = window.electronAPI.clipboard;
-  const text = clipboard.readText();
-  // fill the text into the box
-  if (!isInput) {
-    let textarea = document.getElementById(id) as HTMLTextAreaElement;
-    textarea.value = text;
-    textarea.textContent = text;
-    triggerReactChange(id, text);
-  } else {
-    document.getElementById(id)?.setAttribute("value", text);
-    triggerReactChange(id, text);
-  }
-};
-function triggerReactChange(id: string, value: string) {
-  const element: any = document.getElementById(id);
-  if (!element) return;
-
-  // 设置值
-  element.value = value;
-
-  // 创建合成事件对象
-  const syntheticEvent = {
-    target: {
-      id: id,
-      value: value,
-    },
-    currentTarget: {
-      value: value,
-    },
-    preventDefault: () => {},
-    stopPropagation: () => {},
-  };
-
-  // 获取 React 实例
-  const reactPropKey = Object.keys(element).find((key) =>
-    key.startsWith("__reactProps$")
-  );
-  const reactInstance = reactPropKey ? element[reactPropKey] : null;
-
-  // 调用 onChange 处理函数
-  if (reactInstance && reactInstance.onChange) {
-    reactInstance.onChange(syntheticEvent);
-  }
-}
 export const getFullTranslationTarget = (): string => {
   const langCode =
     ConfigService.getReaderConfig("fullTranslationTarget") ||
@@ -1099,51 +943,6 @@ export const formatDateToDay = (value?: string): string => {
   if (!match) return String(value);
   return `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
 };
-export const checkMissingBook = async () => {
-  if (!isElectron) return;
-  var fs = window.electronAPI.fs;
-  var path = window.electronAPI.path;
-  let bookList = (await BookUtil.getBookList()) as Book[];
-  let failedBooks: string[] = [];
-  for (let index = 0; index < bookList.length; index++) {
-    const book = bookList[index];
-    let fileName = book.key + "." + book.format.toLowerCase();
-    let expectedPath = path.join(getStorageLocation() || "", `book`, fileName);
-    if (fs.existsSync(expectedPath)) {
-      continue;
-    }
-    // create folder if not exists
-    if (!fs.existsSync(path.join(getStorageLocation() || "", "book"))) {
-      fs.mkdirSync(path.join(getStorageLocation() || "", "book"), {
-        recursive: true,
-      });
-    }
-    if (book.path && fs.existsSync(book.path)) {
-      try {
-        fs.copyFileSync(book.path, expectedPath);
-      } catch (error) {
-        // a single book copy failure should not interrupt the whole sync
-        console.error(
-          "Failed to restore book from original path:",
-          book.name,
-          error
-        );
-        failedBooks.push(book.name);
-      }
-    }
-  }
-  if (failedBooks.length > 0) {
-    toast.error(
-      i18n.t(
-        "Failed to restore books from their original path, sync will continue"
-      ) +
-        ": " +
-        failedBooks.slice(0, 3).join(", ") +
-        (failedBooks.length > 3 ? "..." : ""),
-      { duration: 6000 }
-    );
-  }
-};
 export const checkBrokenDatabase = async () => {
   let localSyncRecords = ConfigService.getAllSyncRecord();
   let localBooks = Object.keys(localSyncRecords).filter(
@@ -1158,7 +957,6 @@ export const checkBrokenDatabase = async () => {
   return false;
 };
 export const testCORS = async (url: string) => {
-  if (isElectron) return true;
   try {
     const response = await fetch(url, {
       method: "GET", // 或 'POST' 等
@@ -1233,31 +1031,11 @@ export const compareVersions = (version1: string, version2: string) => {
 };
 export const clearAllData = async () => {
   let deviceUuid = "";
-  if (!isElectron) {
-    deviceUuid = ConfigService.getItem("fingerPrint") || "";
-  }
+  deviceUuid = ConfigService.getItem("fingerPrint") || "";
   localStorage.clear();
   sessionStorage.clear();
-  if (deviceUuid && !isElectron) {
+  if (deviceUuid) {
     ConfigService.setItem("fingerPrint", deviceUuid);
-  }
-  //clear all indexed db data
-
-  if (isElectron) {
-    let storageLocation = getStorageLocation();
-    const fs = window.electronAPI.fs;
-    let databaseList = CommonTool.databaseList;
-    for (let i = 0; i < databaseList.length; i++) {
-      await window.electronAPI.invoke("close-database", {
-        dbName: databaseList[i],
-        storagePath: getStorageLocation(),
-      });
-    }
-    if (fs.existsSync(storageLocation)) {
-      fs.rmSync(storageLocation, { recursive: true, force: true });
-    }
-    const ipcRenderer = window.electronAPI;
-    ipcRenderer.invoke("clear-all-data", {});
   }
   await localforage.clear();
 };
@@ -1768,32 +1546,6 @@ export function shouldSubmenuOpenLeft(
   return anchorLeft + SUBMENU_GAP + subWidth + CONTEXT_MENU_MARGIN > vw.width;
 }
 
-export const AUTO_IMPORT_FOLDERS_KEY = "autoImportFolders";
-
-export interface BookPathIndex {
-  existingPaths: Set<string>;
-  sizeSet: Set<number>;
-}
-
-export const getBookPathIndex = async (): Promise<BookPathIndex> => {
-  const existingPaths = new Set<string>();
-  const sizeSet = new Set<number>();
-  const bookListResult = await window.electronAPI.invoke(
-    "custom-database-command",
-    {
-      query: `SELECT path, size FROM books`,
-      dbName: "books",
-      storagePath: ConfigService.getItem("storageLocation"),
-      executeType: "all",
-    }
-  );
-  (bookListResult || []).forEach((item: any) => {
-    if (item.path) existingPaths.add(item.path);
-    if (item.size != null) sizeSet.add(item.size);
-  });
-  return { existingPaths, sizeSet };
-};
-
 export const collectSupportedFiles = (
   fs: any,
   path: any,
@@ -1820,117 +1572,6 @@ export const collectSupportedFiles = (
   return files;
 };
 
-// Lightweight dedup: only read db size/path, no file read, no md5.
-// A path match means already imported; a size match against any book in
-// the library also counts as already imported, regardless of path.
-export const scanFolderForNewBooks = async (
-  folderPath: string,
-  importFile: (file: any) => Promise<void>,
-  index?: BookPathIndex
-): Promise<number> => {
-  const fs = window.electronAPI.fs;
-  const path = window.electronAPI.path;
-  const { existingPaths, sizeSet } = index || (await getBookPathIndex());
-  const files = collectSupportedFiles(fs, path, folderPath);
-  let imported = 0;
-  for (const filePath of files) {
-    const fileName = path.basename(filePath);
-    try {
-      const stat = fs.statSync(filePath);
-      if (!stat.isFile) continue;
-      if (existingPaths.has(filePath)) continue;
-      if (sizeSet.has(stat.size)) {
-        continue;
-      }
-      const buffer = await fs.promises.readFile(filePath);
-      const arraybuffer = new Uint8Array(buffer).buffer;
-      const blob = new Blob([arraybuffer]);
-      const file: any = new File([blob], fileName);
-      file.path = filePath;
-      await importFile(file);
-      existingPaths.add(filePath);
-      imported++;
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      toast.error(
-        i18n.t("Import failed") + ": " + fileName + " - " + errorMessage
-      );
-      console.error(`Error processing file ${filePath}:`, error);
-    }
-  }
-  return imported;
-};
-
-export const getTarEntries = async (
-  filePath: string
-): Promise<{ entryPath: string; size: number; fileName: string }[]> => {
-  if (!isElectron) {
-    throw new Error("getTarEntries is only supported in Electron");
-  }
-  return await window.electronAPI.invoke("list-tar-file", { filePath });
-};
-export const getZipEntries = async (
-  filePath: string
-): Promise<{ entryPath: string; size: number; fileName: string }[]> => {
-  if (!isElectron) {
-    throw new Error("getZipEntries is only supported in Electron");
-  }
-  return await window.electronAPI.invoke("list-zip-file", { filePath });
-};
-export const clearComicTemp = () => {
-  try {
-    const fs = window.electronAPI.fs;
-    const path = window.electronAPI.path;
-    // 主进程解压漫画到 userData/uploads/comic（dirPath/comic），
-    // 不是 dirname(storageLocation)/comic；自定义书库时后者可能在允许目录外。
-    const dirPath = window.electronAPI.sendSync("user-data", "ping");
-    const base = path.join(dirPath, "comic");
-    if (fs.existsSync(base)) {
-      fs.rmSync(base, { recursive: true, force: true });
-    }
-  } catch (e) {
-    console.error("clear comic temp error", e);
-  }
-};
-const readArchiveBuffer = async (
-  channel: string,
-  entryPath: string,
-  filePath: string
-): Promise<ArrayBuffer> => {
-  const extracted: string[] = await window.electronAPI.invoke(channel, {
-    filePath,
-    entries: [entryPath],
-  });
-  const extractedPath =
-    Array.isArray(extracted) && extracted.length > 0 ? extracted[0] : "";
-  if (!extractedPath) {
-    throw new Error("Failed to extract archive entry");
-  }
-  const fs = window.electronAPI.fs;
-  const buf: Buffer = fs.readFileSync(extractedPath);
-  const arrayBuffer = new ArrayBuffer(buf.byteLength);
-  new Uint8Array(arrayBuffer).set(buf);
-  return arrayBuffer;
-};
-export const getTarBuffer = async (
-  entryPath: string,
-  filePath: string
-): Promise<ArrayBuffer> => {
-  if (!isElectron) {
-    throw new Error("getTarBuffer is only supported in Electron");
-  }
-  return readArchiveBuffer("untar-file", entryPath, filePath);
-};
-export const getZipBuffer = async (
-  entryPath: string,
-  filePath: string
-): Promise<ArrayBuffer> => {
-  if (!isElectron) {
-    throw new Error("getZipBuffer is only supported in Electron");
-  }
-  return readArchiveBuffer("unzip-file", entryPath, filePath);
-};
 export const isReadingAidMode = (format: string, bookKey: string) => {
   let isReadingRawPDF =
     format === "PDF" &&
@@ -1960,67 +1601,6 @@ export const getOfficialDictLang = () => {
     return "por";
   } else {
     return "eng";
-  }
-};
-// OCR 配置指纹：把引擎/语言等 OCR 配置做到缓存 key 里，
-// 切换 OCR 引擎或语言后旧缓存自动失效，不再命中旧结果
-const sanitizeOcrConfigValue = (value: unknown): string => {
-  const str = String(value ?? "").trim();
-  return str ? str.replace(/[^A-Za-z0-9_-]/g, "-") : "default";
-};
-
-export const getOcrConfigKey = (ocrConfig?: {
-  ocrEngine?: string;
-  ocrLang?: string;
-}): string => {
-  if (ocrConfig && (ocrConfig.ocrEngine || ocrConfig.ocrLang)) {
-    return (
-      sanitizeOcrConfigValue(ocrConfig.ocrEngine) +
-      "_" +
-      sanitizeOcrConfigValue(ocrConfig.ocrLang)
-    );
-  }
-  // 兜底：阅读器按当前 OCR 配置推导指纹
-  return ["scannedOcrEngine", "scannedOcrLang", "textOcrEngine", "textOcrLang"]
-    .map((key) => sanitizeOcrConfigValue(ConfigService.getReaderConfig(key)))
-    .join("_");
-};
-
-export const getOcrCachePath = (
-  bookKey: string,
-  chapterDocIndex: string,
-  ocrConfig?: { ocrEngine?: string; ocrLang?: string }
-): string => {
-  const electron = window.electronAPI;
-  const dirPath = electron.sendSync("user-data", "ping");
-  const ocrDir = electron.path.join(dirPath, "ocr");
-  if (!electron.fs.existsSync(ocrDir)) {
-    electron.fs.mkdirSync(ocrDir, { recursive: true });
-  }
-  return electron.path.join(
-    ocrDir,
-    bookKey + "_" + chapterDocIndex + "_" + getOcrConfigKey(ocrConfig) + ".json"
-  );
-};
-export const clearOcrCache = (bookKey: string) => {
-  if (!isElectron || !window.electronAPI || !window.electronAPI.fs) {
-    return;
-  }
-  try {
-    const electron = window.electronAPI;
-    const dirPath = electron.sendSync("user-data", "ping");
-    const ocrDir = electron.path.join(dirPath, "ocr");
-    if (!electron.fs.existsSync(ocrDir)) {
-      return;
-    }
-    const files = electron.fs.readdirSync(ocrDir);
-    files.forEach((fileName: string) => {
-      if (fileName.startsWith(bookKey + "_")) {
-        electron.fs.unlinkSync(electron.path.join(ocrDir, fileName));
-      }
-    });
-  } catch (error) {
-    console.error("Failed to clear ocr cache:", error);
   }
 };
 // “从右往左翻页”按书保存：记录开启该模式的书籍，与段落模式等阅读辅助开关一致
@@ -2161,62 +1741,6 @@ export const isFixedLayoutBook = (book: Book) => {
     book.format === "OFD" ||
     isFixedLayoutComic(book)
   );
-};
-export const getOcrCache = (
-  bookKey: string,
-  chapterDocIndex: string,
-  ocrConfig: { ocrEngine?: string; ocrLang?: string }
-) => {
-  if (!isElectron || !window.electronAPI || !window.electronAPI.fs) {
-    return null;
-  }
-  let cache = null;
-  if (isElectron && window.electronAPI && window.electronAPI.fs) {
-    try {
-      const cachePath = getOcrCachePath(bookKey, chapterDocIndex, ocrConfig);
-      const fs = window.electronAPI.fs;
-      if (fs.existsSync(cachePath)) {
-        cache = JSON.parse(fs.readFileSync(cachePath, "utf-8")) || {};
-      }
-    } catch (error) {
-      console.error("Failed to load ocr cache:", error);
-    }
-  }
-  return cache;
-};
-
-export const isRateLimitedResult = (text: string): boolean => {
-  if (!text) {
-    return false;
-  }
-  return (
-    text.includes("You have reached the daily limit") ||
-    text.includes("您已达到今日使用上限")
-  );
-};
-
-export const saveOcrCache = (
-  bookKey: string,
-  chapterDocIndex: string,
-  cache: { src?: string; text?: string },
-  ocrConfig: { ocrEngine: string; ocrLang?: string }
-) => {
-  if (!isElectron || !window.electronAPI || !window.electronAPI.fs) {
-    return;
-  }
-  if (isRateLimitedResult((cache && (cache.text || cache.src)) || "")) {
-    return;
-  }
-  try {
-    const cachePath = getOcrCachePath(bookKey, chapterDocIndex, ocrConfig);
-    window.electronAPI.fs.writeFileSync(
-      cachePath,
-      JSON.stringify(cache),
-      "utf-8"
-    );
-  } catch (error) {
-    console.error("Failed to save ocr cache:", error);
-  }
 };
 export const removeCollectionToTrash = (collectionKey: string) => {
   const collectionUtil = new CollectionUtil(ConfigService);

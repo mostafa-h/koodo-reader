@@ -18,7 +18,6 @@ import { Navigate } from "react-router-dom";
 import ViewMode from "../../../components/viewMode";
 import SelectBook from "../../../components/selectBook";
 import Book from "../../../models/Book";
-import { isElectron } from "react-device-detect";
 import DatabaseService from "../../../utils/storage/databaseService";
 import { throttle } from "../../../utils/common";
 import { useAppStore } from "../../../store/useAppStore";
@@ -501,20 +500,11 @@ const BookList = () => {
     }
 
     const visibilityChangeHandler = async () => {
-      if (document.visibilityState === "visible" && !isElectron) {
+      if (document.visibilityState === "visible") {
         await handleFinishReadingRef.current();
       }
     };
     document.addEventListener("visibilitychange", visibilityChangeHandler);
-
-    const ipcRenderer = isElectron ? window.electronAPI : null;
-    let readingFinishedHandler: ((config: any) => void) | null = null;
-    if (isElectron) {
-      readingFinishedHandler = async () => {
-        handleFinishReadingRef.current();
-      };
-      ipcRenderer.on("reading-finished", readingFinishedHandler);
-    }
 
     loadFullBooksData(displayedBooksCount);
 
@@ -526,10 +516,6 @@ const BookList = () => {
       window.removeEventListener("resize", resizeHandler);
 
       document.removeEventListener("visibilitychange", visibilityChangeHandler);
-
-      if (isElectron && readingFinishedHandler) {
-        ipcRenderer.removeListener("reading-finished", readingFinishedHandler);
-      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

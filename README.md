@@ -109,7 +109,7 @@ uses Yarn 1; Corepack fetches the right version.
 git clone https://github.com/mostafa-h/koodo-reader.git
 cd koodo-reader
 corepack enable
-yarn install --ignore-scripts
+yarn install
 yarn start
 ```
 

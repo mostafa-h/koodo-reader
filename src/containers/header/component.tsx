@@ -1,20 +1,15 @@
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import "./header.css";
 import SearchBox from "../../components/searchBox";
 import ImportLocal from "../../components/importLocal";
 import { ConfigService, CollectionUtil } from "../../utils/core";
-import { generateSnapshot } from "../../utils/file/backup";
-import { isElectron } from "react-device-detect";
-import { upgradeConfig, upgradeStorage } from "../../utils/file/common";
+import { upgradeConfig } from "../../utils/file/common";
 import toast from "react-hot-toast";
 import DatabaseService from "../../utils/storage/databaseService";
 import BookUtil from "../../utils/file/bookUtil";
 import {
   confirmBrowserStorageWarningAsync,
-  scanFolderForNewBooks,
-  AUTO_IMPORT_FOLDERS_KEY,
 } from "../../utils/common";
 import { LocalFileManager } from "../../utils/file/localFile";
 import { useAppStore } from "../../store/useAppStore";
@@ -38,7 +33,6 @@ const Header = (props: HeaderProps) => {
   const handleLocalFileDialog = useAppStore((s) => s.handleLocalFileDialog);
   const handleSetting = useAppStore((s) => s.handleSetting);
   const handleSettingMode = useAppStore((s) => s.handleSettingMode);
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleCloudSyncFunc = useAppStore((s) => s.handleCloudSyncFunc);
   const handleReadingBook = useAppStore((s) => s.handleReadingBook);
   const handleCollectionDetailDialog = useAppStore(
@@ -48,12 +42,7 @@ const Header = (props: HeaderProps) => {
     (s) => s.handleCurrentCollectionKey
   );
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [isSync, setIsSync] = useState(false);
-  const hasRunAutoImportRef = useRef<boolean>(false);
-  const readingFinishedHandlerRef = useRef<((config?: any) => void) | null>(
-    null
-  );
 
   /** Background sync with the spinning icon; errors stay quiet. */
   const runAutoSync = async () => {
@@ -93,40 +82,12 @@ const Header = (props: HeaderProps) => {
     }
   };
 
-  const autoScanFoldersOnStart = async () => {
-    if (!isElectron || hasRunAutoImportRef.current) return;
-    hasRunAutoImportRef.current = true;
-    try {
-      const folders =
-        ConfigService.getAllListConfig(AUTO_IMPORT_FOLDERS_KEY) || [];
-      if (folders.length === 0) return;
-      if (!useAppStore.getState().book.importBookFunc) {
-        console.error("Auto import: no import function available");
-        return;
-      }
-      for (const folderPath of folders) {
-        await scanFolderForNewBooks(
-          folderPath,
-          useAppStore.getState().book.importBookFunc
-        );
-      }
-    } catch (error) {
-      console.error("Auto import folder scan error:", error);
-    }
-  };
-
   const handleOpenLastReadBook = async () => {
     // Once per start: the library mounts again after the reader when both
     // share one window.
     if (triedLastReadBook) return;
     triedLastReadBook = true;
     let hasExternalFile = false;
-    //open book when app start
-    if (isElectron) {
-      hasExternalFile = await window.electronAPI.invoke(
-        "has-external-open-request"
-      );
-    }
     if (
       ConfigService.getReaderConfig("isOpenBook") === "yes" &&
       !currentBook.key &&
@@ -158,116 +119,29 @@ const Header = (props: HeaderProps) => {
     }
   };
 
-  const handleFinishUpgrade = () => {
-    handleFetchBooks();
-    setTimeout(() => {
-      if (useAppStore.getState().sidebar.mode === "home") {
-        navigate("/manager/home");
-      }
-    }, 2000);
-  };
-
   useEffect(() => {
     let visibilityHandler: (() => Promise<void>) | null = null;
-    const registeredIpcHandlers: [string, (...args: any[]) => any][] = [];
 
     const init = async () => {
-      if (isElectron) {
-        try {
-          await generateSnapshot();
-        } catch (error) {
-          console.error("Failed to generate snapshot:", error);
-        }
-      }
-      if (isElectron) {
-        const fs = window.electronAPI.fs;
-        const path = window.electronAPI.path;
-        const ipcRenderer = window.electronAPI;
-        const dirPath = ipcRenderer.sendSync("user-data", "ping");
-        if (!fs.existsSync(dirPath)) {
-          fs.mkdirSync(path.join(dirPath, "data", "book"), { recursive: true });
-        }
-
-        if (
-          ConfigService.getReaderConfig("storageLocation") &&
-          !ConfigService.getItem("storageLocation")
-        ) {
-          ConfigService.setItem(
-            "storageLocation",
-            ConfigService.getReaderConfig("storageLocation")
-          );
-        }
-
-        //Check for data update
-        //upgrade data from old version
-        let res1 = await upgradeStorage(handleFinishUpgrade);
-        let res2 = await upgradeConfig();
-        if (!res1 || !res2) {
-          console.error("upgrade failed");
-        }
-
-        const readingFinishedHandler = async () => {
-          await runAutoSync();
-        };
-        const openBookFromLinkHandler = async (config: any) => {
-          const book = await DatabaseService.getRecord(config.bookKey, "books");
-          if (book) {
-            BookUtil.redirectBook(book);
-          }
-        };
-        const openNoteFromLinkHandler = async (config: any) => {
-          const note = await DatabaseService.getRecord(config.noteKey, "notes");
-          if (!note) return;
-          const book = await DatabaseService.getRecord(note.bookKey, "books");
-          if (!book) return;
-          let bookLocation: any = {};
-          try {
-            bookLocation = JSON.parse(note.cfi) || {};
-          } catch (error) {
-            bookLocation.cfi = note.cfi;
-            bookLocation.chapterTitle = note.chapter;
-          }
-          if (bookLocation.fingerprint) {
-            bookLocation.chapterDocIndex = bookLocation.page - 1 + "";
-            bookLocation.chapterHref = "title" + (bookLocation.page - 1);
-          }
-          ConfigService.setObjectConfig(
-            note.bookKey,
-            bookLocation,
-            "recordLocation"
-          );
-          BookUtil.redirectBook(book);
-        };
-        readingFinishedHandlerRef.current = readingFinishedHandler;
-        registeredIpcHandlers.push(
-          ["reading-finished", readingFinishedHandler],
-          ["open-book-from-link", openBookFromLinkHandler],
-          ["open-note-from-link", openNoteFromLinkHandler]
-        );
-        for (const [channel, handler] of registeredIpcHandlers) {
-          ipcRenderer.on(channel, handler);
-        }
-      } else {
-        await upgradeConfig();
-        const status = await LocalFileManager.getPermissionStatus();
-        if (
-          !ConfigService.getItem("isUseLocal") &&
-          LocalFileManager.isSupported()
-        ) {
-          handleLocalFileDialog(true);
-        } else if (
-          ConfigService.getItem("isUseLocal") === "yes" &&
-          !status.directoryName
-        ) {
-          handleLocalFileDialog(true);
-        } else if (
-          ConfigService.getItem("isUseLocal") === "yes" &&
-          (status.needsReauthorization || !status.hasAccess)
-        ) {
-          handleLocalFileDialog(true);
-        } else if (!LocalFileManager.isSupported()) {
-          await confirmBrowserStorageWarningAsync();
-        }
+      await upgradeConfig();
+      const status = await LocalFileManager.getPermissionStatus();
+      if (
+        !ConfigService.getItem("isUseLocal") &&
+        LocalFileManager.isSupported()
+      ) {
+        handleLocalFileDialog(true);
+      } else if (
+        ConfigService.getItem("isUseLocal") === "yes" &&
+        !status.directoryName
+      ) {
+        handleLocalFileDialog(true);
+      } else if (
+        ConfigService.getItem("isUseLocal") === "yes" &&
+        (status.needsReauthorization || !status.hasAccess)
+      ) {
+        handleLocalFileDialog(true);
+      } else if (!LocalFileManager.isSupported()) {
+        await confirmBrowserStorageWarningAsync();
       }
       // Other parts of the app (e.g. importing books) ask for a sync here.
       handleCloudSyncFunc(async () => {
@@ -277,7 +151,6 @@ const Header = (props: HeaderProps) => {
       visibilityHandler = async () => {
         if (
           document.visibilityState === "visible" &&
-          !isElectron &&
           ConfigService.getReaderConfig("isFinishWebReading") === "yes"
         ) {
           ConfigService.setReaderConfig("isFinishWebReading", "no");
@@ -287,18 +160,10 @@ const Header = (props: HeaderProps) => {
       document.addEventListener("visibilitychange", visibilityHandler);
       await runAutoSync();
       await handleOpenLastReadBook();
-      await autoScanFoldersOnStart();
     };
     init();
 
     return () => {
-      if (isElectron && readingFinishedHandlerRef.current) {
-        const ipcRenderer = window.electronAPI;
-        for (const [channel, handler] of registeredIpcHandlers) {
-          ipcRenderer.removeListener(channel, handler);
-        }
-        readingFinishedHandlerRef.current = null;
-      }
       if (visibilityHandler) {
         document.removeEventListener("visibilitychange", visibilityHandler);
       }

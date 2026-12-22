@@ -3,8 +3,7 @@
  *
  * In the Tauri app the request goes through the native HTTP plugin, because
  * most catalogs send no CORS headers and the webview would block them. The
- * Electron app adds CORS headers itself (main.js), and the plain web build
- * can only reach catalogs that allow it.
+ * plain web build can only reach catalogs that allow it.
  */
 export const isTauri = (): boolean =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
