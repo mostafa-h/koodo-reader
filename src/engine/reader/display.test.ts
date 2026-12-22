@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { DISPLAY_KEYS, loadDisplay, MoveWatcher, WheelPager } from "./display";
+import {
+  DISPLAY_KEYS,
+  loadDisplay,
+  MoveWatcher,
+  tapSide,
+  WheelPager,
+} from "./display";
 
 describe("loadDisplay", () => {
   it("shows everything by default", () => {
@@ -89,5 +95,14 @@ describe("MoveWatcher", () => {
     expect(onMove).not.toHaveBeenCalled();
     handlers.touchmove({ touches: [at(30)] });
     expect(onMove).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("tapSide", () => {
+  it("splits the page in thirds", () => {
+    const page = { left: 100, width: 300 };
+    expect(tapSide(110, page)).toBe("left");
+    expect(tapSide(250, page)).toBe(null);
+    expect(tapSide(390, page)).toBe("right");
   });
 });

@@ -102,7 +102,10 @@ the fallback until step 8.
    length for reflowable books (exact for PDF and comics).
    Pages turn only with the arrow keys, the mouse wheel or a trackpad
    swipe (one turn per swipe), the page buttons, and swipes on touch
-   screens; clicks on the page never turn it or hide the buttons. Buttons
+   screens; clicks on the page never turn it or hide the buttons, except
+   that in distraction-free mode a finger's tap on the left or right third
+   turns the page without showing the buttons. Up/Down and PageUp/PageDown
+   turn pages too (Up/Down move a few lines when scrolling). Buttons
    for the previous/next page and chapter sit beside the progress bar, and
    Go to (toolbar, or the page number) opens a page or a chapter. Reading
    options choose what shows: title, page numbers, time left, page buttons,

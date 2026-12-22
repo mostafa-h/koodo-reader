@@ -45,19 +45,6 @@
   color: inherit;
 }
 
-.open-reader-badge {
-  font-size: var(--fs-xs, 12px);
-  padding: 2px 8px;
-  border-radius: var(--radius-pill, 999px);
-  border: 1px solid currentColor;
-  opacity: 0.6;
-}
-@media (max-width: 480px) {
-  .open-reader-badge {
-    display: none;
-  }
-}
-
 .open-reader-stage {
   /* Follow the reading theme, not the app's. */
   --scrollbar-bg: color-mix(in srgb, var(--reader-fg) 28%, transparent);

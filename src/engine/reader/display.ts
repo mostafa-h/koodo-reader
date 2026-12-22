@@ -72,8 +72,14 @@ const DRAG_PX = 10;
 export class MoveWatcher {
   private mouse: { x: number; y: number } | null = null;
   private touch: { x: number; y: number } | null = null;
+  private touchedAt = -Infinity;
 
   constructor(private readonly onMove: () => void) {}
+
+  /** Whether a click now comes from a finger rather than a mouse. */
+  isTouch() {
+    return Date.now() - this.touchedAt < 1000;
+  }
 
   /** Returns a function that stops watching. */
   watch(target: Window | Document) {
@@ -101,6 +107,7 @@ export class MoveWatcher {
   private touchStart = (e: TouchEvent) => {
     const { screenX: x, screenY: y } = e.touches[0];
     this.touch = { x, y };
+    this.touchedAt = Date.now();
   };
 
   private touchMove = (e: TouchEvent) => {
@@ -110,6 +117,15 @@ export class MoveWatcher {
       this.onMove();
   };
 }
+
+/** The side of the page a tap is on; the middle third is neither. */
+export const tapSide = (
+  x: number,
+  page: { left: number; width: number }
+): "left" | "right" | null => {
+  const at = (x - page.left) / page.width;
+  return at < 1 / 3 ? "left" : at > 2 / 3 ? "right" : null;
+};
 
 /**
  * Turns wheel events into page turns: one turn per wheel notch or per

@@ -1,5 +1,5 @@
 /**
- * The open reader (preview): shows EPUB, MOBI/AZW, FB2, CBZ and PDF with
+ * The open reader: shows EPUB, MOBI/AZW, FB2, CBZ and PDF with
  * foliate-js's <foliate-view> and pdf.js, instead of Koodo's closed engine.
  *
  * Covers reading, page turning, contents, progress, the main text and theme
@@ -84,6 +84,7 @@ import {
   DISPLAY_KEYS,
   loadDisplay,
   storedDisplayValue,
+  tapSide,
   WheelPager,
   type DisplayOptions,
 } from "../../engine/reader/display";
@@ -121,6 +122,21 @@ const SEARCH_LIMIT = 1000;
 type TocTab = "contents" | "highlights" | "bookmarks";
 
 /** A selection with where to show its menu (window coordinates). */
+/** How far the up and down keys scroll (px). */
+const SCROLL_STEP_PX = 80;
+
+/** Whether the book scrolls instead of turning pages. */
+const isScrolling = (view: any) =>
+  !view.isFixedLayout && view.renderer?.getAttribute?.("flow") === "scrolled";
+
+/** Where a click is in the window; clicks in a book page count from its frame. */
+const windowX = (event: MouseEvent, doc: Document) => {
+  const frame = doc.defaultView?.frameElement as HTMLElement | null;
+  if (doc === document || !frame) return event.clientX;
+  const box = frame.getBoundingClientRect();
+  return box.left + event.clientX * (box.width / (frame.offsetWidth || 1));
+};
+
 interface SelectionMenu extends PageSelection {
   x: number;
   top: number;
@@ -653,11 +669,46 @@ const OpenReader: React.FC = () => {
     else view.next();
   }, []);
 
+  /** Shows the buttons for a moment after the mouse moves or a drag. */
+  const poke = useCallback(() => {
+    setActive(true);
+    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = setTimeout(() => setActive(false), BUTTONS_IDLE_MS);
+  }, []);
+  const moveWatcher = useMemo(() => new MoveWatcher(poke), [poke]);
+
+  /** Up and down: a page, or a few lines when scrolling. */
+  const stepVertically = useCallback(
+    (direction: 1 | -1) => {
+      const view = viewRef.current;
+      if (view && isScrolling(view)) {
+        if (direction > 0) view.next(SCROLL_STEP_PX);
+        else view.prev(SCROLL_STEP_PX);
+      } else turn(direction > 0 ? "next" : "prev");
+    },
+    [turn]
+  );
+
   const onKey = useCallback(
     (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target && /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
-      if (event.key === "ArrowLeft") turn("left");
+      const isVertical = /^(Arrow|Page)(Up|Down)$/.test(event.key);
+      // Panels scroll with these keys, and Shift+arrows select text.
+      if (
+        isVertical &&
+        (event.shiftKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.metaKey ||
+          target?.closest?.(
+            ".open-reader-panel, .open-reader-tools, [role=dialog]"
+          ))
+      )
+        return;
+      if (event.key === "ArrowUp") stepVertically(-1);
+      else if (event.key === "ArrowDown") stepVertically(1);
+      else if (event.key === "ArrowLeft") turn("left");
       else if (event.key === "ArrowRight") turn("right");
       else if (event.key === "PageUp") turn("prev");
       else if (event.key === "PageDown" || event.key === " ") turn("next");
@@ -669,13 +720,14 @@ const OpenReader: React.FC = () => {
       } else return;
       event.preventDefault();
     },
-    [turn]
+    [turn, stepVertically]
   );
 
   /**
-   * Clicks on the page open highlights and notes and close open panels;
-   * they never turn the page or hide the buttons. Clicks come from inside a
-   * book page, or from the margins around it.
+   * Clicks on the page open highlights and notes and close open panels.
+   * Only a finger's tap in distraction-free mode turns the page: the right
+   * side goes right, the left side left. Clicks come from inside a book
+   * page, or from the margins around it.
    */
   const onPageClick = useCallback(
     (event: MouseEvent) => {
@@ -700,10 +752,24 @@ const OpenReader: React.FC = () => {
         setEditor(null);
         return;
       }
-      if ((event.target as Element).closest?.("a[href]")) return;
-      if (panel) setPanel(null);
+      if (
+        (event.target as Element).closest?.(
+          "a[href], button, input, select, textarea, summary, audio, video"
+        )
+      )
+        return;
+      if (panel) {
+        setPanel(null);
+        return;
+      }
+      // This tap only lets go of the selected text.
+      if (selection) return;
+      const host = hostRef.current;
+      if (!display.focus || !moveWatcher.isTouch() || !host) return;
+      const side = tapSide(windowX(event, doc), host.getBoundingClientRect());
+      if (side) turn(side);
     },
-    [editor, openNote, panel]
+    [display.focus, editor, moveWatcher, openNote, panel, selection, turn]
   );
   const onPageClickRef = useRef(onPageClick);
   onPageClickRef.current = onPageClick;
@@ -713,11 +779,7 @@ const OpenReader: React.FC = () => {
     (event: WheelEvent) => {
       const view = viewRef.current;
       if (!view || event.ctrlKey) return;
-      if (
-        !view.isFixedLayout &&
-        view.renderer?.getAttribute?.("flow") === "scrolled"
-      )
-        return;
+      if (isScrolling(view)) return;
       const direction = wheelRef.current.push(
         event.deltaX,
         event.deltaY,
@@ -730,14 +792,6 @@ const OpenReader: React.FC = () => {
   );
   const onWheelRef = useRef(onWheel);
   onWheelRef.current = onWheel;
-
-  /** Shows the buttons for a moment after the mouse moves or a drag. */
-  const poke = useCallback(() => {
-    setActive(true);
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-    idleTimerRef.current = setTimeout(() => setActive(false), BUTTONS_IDLE_MS);
-  }, []);
-  const moveWatcher = useMemo(() => new MoveWatcher(poke), [poke]);
 
   /** Goes to the next or previous contents entry (sections if none). */
   const goChapter = useCallback(async (direction: 1 | -1) => {
@@ -1206,6 +1260,15 @@ const OpenReader: React.FC = () => {
       DISPLAY_KEYS[name],
       storedDisplayValue(value)
     );
+    if (name === "focus" && value && moveWatcher.isTouch()) {
+      toast(
+        t("Tap the left or right side to turn pages. Drag to show buttons."),
+        {
+          id: "distraction-free",
+          duration: 5000,
+        }
+      );
+    }
   };
 
   const openGoto = () => {
@@ -1570,10 +1633,11 @@ const OpenReader: React.FC = () => {
         (display.focus ? " is-focus" : "")
       }
       // A button clicked with the mouse would keep the focus, and show its
-      // whole row for good once a key turns the page.
+      // whole row for good once a key turns the page. The progress bar would
+      // keep the arrow and page keys for itself.
       onClick={(e) => {
         const button = (e.target as Element).closest<HTMLElement>(
-          ".open-reader-toolbar button, .open-reader-foot button"
+          ".open-reader-toolbar button, .open-reader-foot button, .open-reader-foot [role=slider]"
         );
         if (e.detail > 0) button?.blur();
       }}
@@ -1643,12 +1707,6 @@ const OpenReader: React.FC = () => {
           </div>
           <span className="open-reader-spacer" />
           <div ref={rightToolsRef} className="open-reader-tools-group">
-            <span
-              className="open-reader-badge"
-              title={t("New reader (preview)")}
-            >
-              {t("Preview")}
-            </span>
             <IconButton
               icon="focus"
               label={
