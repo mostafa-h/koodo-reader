@@ -1600,5 +1600,11 @@
   "Ask before opening links in the browser": "Ask before opening links in the browser",
   "Show a message first when a link will open a window in your browser": "Show a message first when a link will open a window in your browser",
   "{{app}} needs to open your library folder again:": "{{app}} needs to open your library folder again:",
-  "Keep my data inside the app": "Keep my data inside the app"
+  "Keep my data inside the app": "Keep my data inside the app",
+  "Frosted glass window": "Frosted glass window",
+  "Your desktop shows softly through the sidebar and the library. Book pages stay solid.": "Your desktop shows softly through the sidebar and the library. Book pages stay solid.",
+  "On this version of Windows, moving the window can feel slower.": "On this version of Windows, moving the window can feel slower.",
+  "{{app}} will close and open again to change the window.": "{{app}} will close and open again to change the window.",
+  "Restart now": "Restart now",
+  "Could not change the window": "Could not change the window"
 }

@@ -1,0 +1,38 @@
+/* Frosted glass window (Windows, Settings → Appearance). Windows blurs the
+   desktop behind the page; here the page only gets see-through where that
+   reads well. Dialogs, menus, cards and the reader keep solid colours. */
+:root[data-glass] {
+  --glass-side: color-mix(in srgb, var(--app-bg) 58%, transparent);
+  --glass-main: color-mix(in srgb, var(--app-bg) 74%, transparent);
+  /* A little stronger, as the background is no longer one flat colour. */
+  --text-muted: #574e43;
+}
+:root[data-glass][data-theme="dark"] {
+  --glass-side: color-mix(in srgb, var(--app-bg) 28%, transparent);
+  --glass-main: color-mix(in srgb, var(--app-bg) 45%, transparent);
+  --text-muted: #c2b7a8;
+}
+:root[data-glass],
+:root[data-glass] body {
+  background: transparent !important;
+}
+:root[data-glass] #root {
+  background-color: transparent !important;
+}
+/* One layer for both areas, so the tints never add up. */
+:root[data-glass] .app-shell {
+  background: linear-gradient(
+    to right,
+    var(--glass-side) var(--nav-w),
+    var(--glass-main) var(--nav-w)
+  );
+}
+:root[data-glass] .app-nav {
+  background: transparent;
+}
+:root[data-glass] .stats-page {
+  background: var(--glass-main) !important;
+}
+:root[data-glass][data-theme="light"] .app-nav__item.is-active {
+  color: color-mix(in srgb, var(--accent) 72%, #000);
+}

@@ -1,3 +1,4 @@
+mod glass;
 mod window;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -8,6 +9,7 @@ pub fn run() {
     .plugin(tauri_plugin_http::init())
     // Web and mail links open in the user's own browser.
     .plugin(tauri_plugin_opener::init())
+    .invoke_handler(tauri::generate_handler![glass::set_glass, glass::tint_glass])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

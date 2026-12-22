@@ -9,6 +9,8 @@ import { ConfigService } from "../core";
 import packageJson from "../../../package.json";
 import BackgroundUtil from "../file/backgroundUtil";
 import FontUtil from "../file/fontUtil";
+import { initGlass } from "../desktop/glass";
+import "../../assets/styles/glass.css";
 
 export const syncNativeThemeSource = (appSkin: string) => {
   if (!isElectron) {
@@ -55,6 +57,7 @@ export const initTheme = () => {
   style.href = "./assets/styles/theme.css";
   document.documentElement.dataset.theme = isNightSkin ? "dark" : "light";
   document.head.appendChild(style);
+  initGlass(isNightSkin);
 };
 export const initSystemFont = async () => {
   await applyCustomSystemFont();

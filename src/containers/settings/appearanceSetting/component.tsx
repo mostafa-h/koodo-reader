@@ -14,6 +14,11 @@ import { reloadManager, parseColorInput } from "../../../utils/common";
 import SwitchRow from "../../../components/readerSettings/switchRow";
 import FontUtil from "../../../utils/file/fontUtil";
 import {
+  changeGlass,
+  glassSupport,
+  isGlassOn,
+} from "../../../utils/desktop/glass";
+import {
   applyCustomSystemCSS,
   applyCustomSystemFont,
   syncNativeThemeSource,
@@ -544,6 +549,30 @@ const AppearanceSetting = () => {
           </li>
         ))}
       </ul>
+      {glassSupport() !== "none" && (
+        <>
+          <SwitchRow
+            variant="setting"
+            title={<Trans>Frosted glass window</Trans>}
+            isEnabled={isGlassOn()}
+            onClick={() => changeGlass(!isGlassOn())}
+          />
+          <p className="setting-option-subtitle">
+            <Trans>
+              Your desktop shows softly through the sidebar and the library.
+              Book pages stay solid.
+            </Trans>
+            {glassSupport() === "slow" && (
+              <>
+                {" "}
+                <Trans>
+                  On this version of Windows, moving the window can feel slower.
+                </Trans>
+              </>
+            )}
+          </p>
+        </>
+      )}
       <SwitchRow
         variant="setting"
         title={<Trans>Custom app style</Trans>}

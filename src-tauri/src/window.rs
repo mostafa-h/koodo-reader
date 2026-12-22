@@ -19,6 +19,11 @@ pub fn create_main(app: &App) -> tauri::Result<()> {
     .decorations(false)
     .initialization_script("window.__EBUCK_CUSTOM_TITLE_BAR__ = true;");
 
+  let is_glass = crate::glass::is_on(app);
+  let builder = builder.initialization_script(crate::glass::page_script(is_glass));
+  #[cfg(windows)]
+  let builder = if is_glass { builder.transparent(true) } else { builder };
+
   builder.build()?;
   Ok(())
 }

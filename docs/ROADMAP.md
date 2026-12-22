@@ -240,6 +240,13 @@ and right-to-left and vertical text in the new renderer.
   (`src-tauri/tauri.windows.conf.json`, `src-tauri/windows/`). It offers to
   remove the `.msi` of earlier builds. After a Tauri upgrade, compare
   `windows/English.nsh` with Tauri's file: every name has to be there.
+- Frosted glass (Settings → Appearance, off by default) lets the blurred
+  desktop show through the sidebar and library. Windows only
+  (`src-tauri/src/glass.rs`, `assets/styles/glass.css`); the switch is hidden
+  elsewhere. Changing it restarts the app: the window must be created
+  see-through.
+- Later: a glass look for Android, browsers and Linux, drawn over a soft
+  picture of our own, since the desktop can't show through there.
 - Later: sign the installer, so SmartScreen shows a publisher (SignPath
   Foundation is free for open-source projects that it accepts).
 - Later: Windows 11's snap layouts menu when hovering over Maximize. The
