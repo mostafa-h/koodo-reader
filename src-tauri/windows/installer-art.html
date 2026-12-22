@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Draws the installer pictures. Open through any local web server at the
+     repository root, screenshot #sidebar and #header at their own size and save
+     as 24-bit .bmp (NSIS reads nothing else). -->
+<meta charset="utf-8" />
+<style>
+  body { margin: 0; background: #888; }
+  div { position: relative; overflow: hidden; }
+  #sidebar { width: 164px; height: 314px; background: #5c6b3c; }
+  #sidebar::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 3px; background: #4b5831; }
+  #header { width: 150px; height: 57px; background: #f6f1e7; }
+  i { position: absolute; background: currentColor; }
+  #mark { left: 34px; top: 34px; width: 92px; height: 152px; color: #f6f1e7;
+    mask: url(../../src/assets/images/brand/ebuck-mark.svg) center / contain no-repeat; }
+  #name { left: 22px; top: 222px; width: 117px; height: 55px; color: #f6f1e7;
+    /* The wordmark alone: the right part of the logo. */
+    mask: url(../../src/assets/images/brand/ebuck-logo.svg) -51px -22px / 170px 80px no-repeat; }
+  #logo { left: 22px; top: 6px; width: 96px; height: 45px; color: #2b2722;
+    mask: url(../../src/assets/images/brand/ebuck-logo.svg) center / contain no-repeat; }
+</style>
+<div id="sidebar"><i id="mark"></i><i id="name"></i></div>
+<div id="header"><i id="logo"></i></div>

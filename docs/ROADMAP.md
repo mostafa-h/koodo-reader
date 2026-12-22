@@ -236,6 +236,12 @@ and right-to-left and vertical text in the new renderer.
   off there or in Settings → General (`utils/desktop/externalLinks.ts`).
 - The webview's "http://tauri.localhost wants to…" prompts are answered by
   the app (`src-tauri/src/window.rs`), which asks in its own name first.
+- The Windows installer is the `.exe` only, with our artwork and texts
+  (`src-tauri/tauri.windows.conf.json`, `src-tauri/windows/`). It offers to
+  remove the `.msi` of earlier builds. After a Tauri upgrade, compare
+  `windows/English.nsh` with Tauri's file: every name has to be there.
+- Later: sign the installer, so SmartScreen shows a publisher (SignPath
+  Foundation is free for open-source projects that it accepts).
 - Later: Windows 11's snap layouts menu when hovering over Maximize. The
   webview covers that button, so it needs native code. Snapping by dragging
   to an edge and Win+arrow keys don't depend on it.

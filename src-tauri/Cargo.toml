@@ -1,7 +1,7 @@
 [package]
 name = "koodo-reader"
 version = "0.1.0"
-description = "Koodo Reader is a cross-platform ebook reader"
+description = "ebuck readeer, an ebook reader based on Koodo Reader"
 authors = ["App by Troye"]
 license = "AGPL-3.0"
 repository = "https://github.com/mostafa-h/koodo-reader"
