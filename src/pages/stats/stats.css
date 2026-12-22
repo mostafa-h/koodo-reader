@@ -1,4 +1,5 @@
 .stats-page {
+  border-top: var(--titlebar-h, 0px) solid transparent;
   position: fixed;
   top: 0;
   left: 0;
@@ -21,7 +22,7 @@
 
 .stats-close-btn {
   position: fixed;
-  top: 20px;
+  top: calc(20px + var(--titlebar-h, 0px));
   right: 20px;
   width: 36px;
   height: 36px;

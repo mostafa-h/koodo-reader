@@ -18,6 +18,13 @@ export const generalSettingList = [
     propName: "isDeleteShelfBook",
   },
   {
+    isElectron: false,
+    isTauri: true,
+    title: "Ask before opening links in the browser",
+    desc: "Show a message first when a link will open a window in your browser",
+    propName: "isAskBeforeLinks",
+  },
+  {
     isElectron: true,
     title: "Disable screen blanking",
     desc: "When Koodo is running, your computer won't enter sleep mode",

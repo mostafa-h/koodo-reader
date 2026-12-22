@@ -1588,5 +1588,17 @@
   "On this device": "On this device",
   "Add your own fonts in Settings → Font management.": "Add your own fonts in Settings → Font management.",
   "Lora (built in)": "Lora (built in)",
-  "This format can't be opened any more": "This format can't be opened any more"
+  "This format can't be opened any more": "This format can't be opened any more",
+  "{{app}} needs to see the fonts installed on this computer, so you can choose them for the app and your books.": "{{app}} needs to see the fonts installed on this computer, so you can choose them for the app and your books.",
+  "Allow": "Allow",
+  "Not now": "Not now",
+  "Open this link in your browser?": "Open this link in your browser?",
+  "{{app}} will open a browser window for:": "{{app}} will open a browser window for:",
+  "Ask me every time": "Ask me every time",
+  "Open browser": "Open browser",
+  "Could not open the browser": "Could not open the browser",
+  "Ask before opening links in the browser": "Ask before opening links in the browser",
+  "Show a message first when a link will open a window in your browser": "Show a message first when a link will open a window in your browser",
+  "{{app}} needs to open your library folder again:": "{{app}} needs to open your library folder again:",
+  "Keep my data inside the app": "Keep my data inside the app"
 }

@@ -18,6 +18,7 @@ import Note from "../../models/Note";
 import Bookmark from "../../models/Bookmark";
 import BookUtil from "../../utils/file/bookUtil";
 import { isTauri } from "../../utils/opds/httpFetch";
+import { openInUserBrowser } from "../../utils/desktop/externalLinks";
 import DatabaseService from "../../utils/storage/databaseService";
 import {
   AppConfig,
@@ -431,6 +432,18 @@ const OpenReader: React.FC = () => {
   // With the buttons always shown, a title that would run under them goes
   // on a second row instead.
   const isHeadBelow = isHeadCrowded && !buttonsOnDemand;
+
+  // The window's title bar lies over this page: it takes the page's text
+  // colour and hides with the buttons.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--titlebar-fg", settings.textColor);
+    root.toggleAttribute("data-titlebar-quiet", !isChromeVisible);
+    return () => {
+      root.style.removeProperty("--titlebar-fg");
+      root.removeAttribute("data-titlebar-quiet");
+    };
+  }, [settings.textColor, isChromeVisible]);
 
   const savePosition = useCallback(() => {
     if (saveTimerRef.current) {
@@ -925,7 +938,8 @@ const OpenReader: React.FC = () => {
         // Only web and mail links leave the book; never javascript: or file:.
         const href = String(event.detail.a?.href ?? "");
         if (/^(https?|mailto):/i.test(href)) {
-          window.open(href, "_blank", "noopener,noreferrer");
+          if (isTauri()) void openInUserBrowser(href);
+          else window.open(href, "_blank", "noopener,noreferrer");
         }
       });
       await view.open(foliateBook);
@@ -2246,6 +2260,7 @@ const OpenReader: React.FC = () => {
       )}
 
       <Toaster
+        containerStyle={{ top: "calc(16px + var(--titlebar-h, 0px))" }}
         toastOptions={{
           style: {
             padding: "8px 10px",

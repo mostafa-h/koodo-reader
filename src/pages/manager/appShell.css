@@ -20,6 +20,10 @@
 .app-shell.is-rail {
   --nav-w: 76px;
 }
+/* The custom title bar already leaves room above the header. */
+:root[data-titlebar] .app-shell {
+  --header-h: 60px;
+}
 @media (max-width: 767px) {
   .app-shell,
   .app-shell.is-rail {
@@ -35,7 +39,7 @@
 /* ---------- Content area ---------- */
 .app-shell__main {
   position: absolute;
-  top: var(--header-h);
+  top: calc(var(--titlebar-h, 0px) + var(--header-h));
   left: var(--nav-w);
   right: 0;
   bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
@@ -94,7 +98,7 @@
 /* ---------- Header bar ---------- */
 .app-shell .header {
   position: absolute;
-  top: 0;
+  top: var(--titlebar-h, 0px);
   left: var(--nav-w);
   right: 0;
   z-index: 2;
@@ -180,7 +184,9 @@
 }
 /* Import button, top right. */
 .app-shell .import-from-local {
-  top: calc((var(--header-h) - 40px) / 2) !important;
+  top: calc(
+    var(--titlebar-h, 0px) + (var(--header-h) - 40px) / 2
+  ) !important;
   right: var(--space-5) !important;
   left: auto !important;
   width: 136px;
@@ -234,7 +240,9 @@
   }
   /* Import becomes a square "+" button. */
   .app-shell .import-from-local {
-    top: calc((var(--header-h) - 40px) / 2) !important;
+    top: calc(
+    var(--titlebar-h, 0px) + (var(--header-h) - 40px) / 2
+  ) !important;
     right: var(--space-4) !important;
     bottom: auto !important;
     width: 40px !important;

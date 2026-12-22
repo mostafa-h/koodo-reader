@@ -12,6 +12,11 @@ import {
 import toast from "react-hot-toast";
 import { ConfigService } from "../../../utils/core";
 import SwitchRow from "../../../components/readerSettings/switchRow";
+import { isTauri } from "../../../utils/opds/httpFetch";
+import {
+  ASK_BEFORE_LINKS,
+  shouldAskBeforeLinks,
+} from "../../../utils/desktop/externalLinks";
 
 export interface SettingInfoState {
   isMergeWord: boolean;
@@ -70,6 +75,7 @@ const GeneralSetting = () => {
     isDeleteOriginal:
       ConfigService.getReaderConfig("isDeleteOriginal") === "yes",
     startupShelf: ConfigService.getReaderConfig("startupShelf") || "",
+    [ASK_BEFORE_LINKS]: shouldAskBeforeLinks(),
   });
   const [searchEngine, setSearchEngine] = useState(
     ConfigService.getReaderConfig("searchEngine") ||
@@ -142,7 +148,11 @@ const GeneralSetting = () => {
     return optionList.map((item) => {
       return (
         <div
-          style={item.isElectron ? (isElectron ? {} : { display: "none" }) : {}}
+          style={
+            (item.isElectron && !isElectron) || (item.isTauri && !isTauri())
+              ? { display: "none" }
+              : {}
+          }
           key={item.propName}
         >
           <SwitchRow

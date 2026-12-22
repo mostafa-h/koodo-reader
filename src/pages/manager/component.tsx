@@ -437,6 +437,7 @@ const Manager = () => {
       </div>
       <Sidebar />
       <Toaster
+        containerStyle={{ top: "calc(16px + var(--titlebar-h, 0px))" }}
         toastOptions={{
           style: {
             padding: "8px 10px",

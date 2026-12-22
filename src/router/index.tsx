@@ -9,6 +9,7 @@ import {
 } from "react-router-dom";
 import { changeLanguage } from "../i18n";
 import { ConfigService } from "../utils/core";
+import TitleBar from "../components/titleBar";
 import Manager from "../pages/manager";
 import Stats from "../pages/stats";
 import OpenReader from "../pages/openReader";
@@ -162,6 +163,7 @@ const Router = () => {
   }, []);
   return (
     <HashRouter>
+      <TitleBar />
       <Routes>
         <Route element={<Manager />} path="/manager/*" />
         <Route element={<Stats />} path="/stats" />

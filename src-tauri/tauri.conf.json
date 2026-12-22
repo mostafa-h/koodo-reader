@@ -12,6 +12,7 @@
   "app": {
     "windows": [
       {
+        "create": false,
         "title": "ebuck readeer",
         "width": 1050,
         "height": 660,

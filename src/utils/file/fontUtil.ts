@@ -1,5 +1,6 @@
 import { isElectron } from "react-device-detect";
 import { getStorageLocation, loadFontData } from "../common";
+import { askFontList } from "../desktop/permissions";
 import { ConfigService } from "../core";
 import { LocalFileManager } from "./localFile";
 import localforage from "localforage";
@@ -216,7 +217,9 @@ class FontUtil {
       .filter((meta): meta is FontItem => !!meta)
       .map((meta) => ({ label: meta.label, value: meta.value }));
 
-    const systemFonts = (await loadFontData()) || [];
+    const systemFonts = (await askFontList())
+      ? (await loadFontData()) || []
+      : [];
 
     return [
       { label: "Built-in font", value: "Built-in font" },

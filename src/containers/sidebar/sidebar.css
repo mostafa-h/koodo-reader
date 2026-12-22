@@ -9,6 +9,8 @@
   flex-direction: column;
   width: var(--nav-w);
   padding: var(--space-4) var(--space-3);
+  /* Runs up behind the window's title bar, where there is one. */
+  padding-top: max(var(--space-4), var(--titlebar-h, 0px));
   box-sizing: border-box;
   border-right: 1px solid var(--sidebar-divider);
   background: var(--app-bg);

@@ -226,6 +226,20 @@ the fallback until step 8.
 Known risks: PDF speed on phones,
 and right-to-left and vertical text in the new renderer.
 
+## Installed app window (done)
+
+- The window has no native frame on Windows and Linux. The page draws the
+  title bar (`components/titleBar`), which takes buttons through `actions`.
+  Every page leaves `--titlebar-h` free at its top. macOS and Android keep
+  their own; browsers show none.
+- Web links open in the user's browser after a message, which can be turned
+  off there or in Settings → General (`utils/desktop/externalLinks.ts`).
+- The webview's "http://tauri.localhost wants to…" prompts are answered by
+  the app (`src-tauri/src/window.rs`), which asks in its own name first.
+- Later: Windows 11's snap layouts menu when hovering over Maximize. The
+  webview covers that button, so it needs native code. Snapping by dragging
+  to an edge and Win+arrow keys don't depend on it.
+
 ## Dropped features and alternatives
 
 These depended on Koodo's servers, website, browser extension or links, or

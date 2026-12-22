@@ -6,6 +6,8 @@
 import { isElectron } from "react-device-detect";
 import FontUtil from "../../utils/file/fontUtil";
 import { loadFontData } from "../../utils/common";
+import { isFontListAllowed } from "../../utils/desktop/permissions";
+import { isTauri } from "../../utils/opds/httpFetch";
 import {
   BUNDLED_READING_FONT,
   injectBundledReadingFont,
@@ -59,13 +61,14 @@ export const fontChoices = async (): Promise<{
   try {
     // Never ask for permission while reading; Settings → Font management
     // is where the list is allowed.
-    const state = isElectron
-      ? "granted"
-      : (
-          await navigator.permissions?.query({
-            name: "local-fonts" as PermissionName,
-          })
-        )?.state;
+    const state =
+      isElectron || (isTauri() && isFontListAllowed())
+        ? "granted"
+        : (
+            await navigator.permissions?.query({
+              name: "local-fonts" as PermissionName,
+            })
+          )?.state;
     if (state === "granted") system = (await loadFontData()) ?? [];
   } catch {
     // Browsers without the Local Font Access API.

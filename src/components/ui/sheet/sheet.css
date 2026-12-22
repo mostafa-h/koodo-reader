@@ -10,6 +10,7 @@
   animation: ui-sheet-fade 0.2s ease;
 }
 .ui-sheet {
+  border-top: var(--titlebar-h, 0px) solid transparent;
   position: absolute;
   top: 0;
   right: 0;

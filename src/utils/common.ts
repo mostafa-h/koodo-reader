@@ -14,6 +14,8 @@ import {
   ocrTesseractLangList,
 } from "../constants/dropdownList";
 import { getBuiltinPluginDefinition } from "./plugins/catalog";
+import { isTauri } from "./opds/httpFetch";
+import { openInUserBrowser } from "./desktop/externalLinks";
 import DOMPurify, { type Config } from "dompurify";
 declare var window: any;
 /** Files the app imports: what the engine reads, plus kdz packages and
@@ -186,6 +188,8 @@ export const confirmBrowserStorageWarningAsync = async (
 ): Promise<boolean> => {
   if (
     isElectron ||
+    // The warning is about browsers and offers this very app.
+    isTauri() ||
     ConfigService.getItem("isNewUser") !== "yes" ||
     ConfigService.getItem("isStorageWarningShown") === "yes"
   ) {
@@ -576,10 +580,16 @@ export const openExternalUrl = (
     ? ConfigService.getReaderConfig("isUseBuiltIn") === "yes" || isPlugin
       ? window.electronAPI.invoke("open-url", { url, type })
       : window.electronAPI.shell.openExternal(url)
-    : window.open(url);
+    : isTauri()
+      ? void openInUserBrowser(url)
+      : window.open(url);
 };
 export const openInBrowser = (url: string) => {
-  isElectron ? window.electronAPI.shell.openExternal(url) : window.open(url);
+  isElectron
+    ? window.electronAPI.shell.openExternal(url)
+    : isTauri()
+      ? void openInUserBrowser(url)
+      : window.open(url);
 };
 const escapeExternalLinkText = (text: string) =>
   text
@@ -590,6 +600,8 @@ const escapeExternalLinkText = (text: string) =>
     .replace(/'/g, "&#39;");
 let isConfirmingExternalUrl = false;
 export const confirmOpenExternalUrl = async (url: string) => {
+  // The installed app has its own message, which can be turned off.
+  if (isTauri()) return openInUserBrowser(url);
   if (isConfirmingExternalUrl) {
     return;
   }

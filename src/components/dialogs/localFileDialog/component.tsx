@@ -13,6 +13,8 @@ import {
   LocalFileManager,
 } from "../../../utils/file/localFile";
 import { confirmBrowserStorageWarningAsync } from "../../../utils/common";
+import { isTauri } from "../../../utils/opds/httpFetch";
+import { APP_NAME } from "../../../constants/brand";
 
 const LocalFileDialog = () => {
   const handleLocalFileDialog = useAppStore((s) => s.handleLocalFileDialog);
@@ -102,7 +104,13 @@ const LocalFileDialog = () => {
               style={{ height: 120, width: "100%" }}
             />
             <div className="backup-page-warning-text">
-              {status.needsReauthorization ? (
+              {status.needsReauthorization && isTauri() ? (
+                t("{{app}} needs to open your library folder again:", {
+                  app: APP_NAME,
+                }) +
+                " " +
+                status.directoryName
+              ) : status.needsReauthorization ? (
                 t("Need to reauthorize the access to directory") +
                 " " +
                 status.directoryName +
@@ -132,7 +140,11 @@ const LocalFileDialog = () => {
                 handleClose();
               }}
             >
-              <Trans>Continue to store in the browser</Trans>
+              {isTauri() ? (
+                <Trans>Keep my data inside the app</Trans>
+              ) : (
+                <Trans>Continue to store in the browser</Trans>
+              )}
             </div>
             {status.needsReauthorization ? (
               <div

@@ -2,7 +2,9 @@
    (--reader-bg, --reader-fg); the bars use the app's design tokens. */
 .open-reader {
   position: fixed;
-  inset: 0;
+  inset: var(--titlebar-h, 0px) 0 0;
+  /* Paints the page's colour behind the window's title bar. */
+  box-shadow: 0 calc(-1 * var(--titlebar-h, 0px)) 0 var(--reader-bg);
   display: grid;
   grid-template-rows: auto 1fr auto;
   /* Long titles shrink instead of widening the window. */

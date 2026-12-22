@@ -1,7 +1,7 @@
 .setting-dialog-container {
   --setting-gutter: var(--space-7, 32px);
   width: min(980px, calc(100vw - 48px));
-  height: min(680px, calc(100vh - 48px));
+  height: min(680px, calc(100vh - 48px - 2 * var(--titlebar-h, 0px)));
   position: absolute;
   left: 50%;
   top: 50%;
@@ -149,6 +149,8 @@
   height: 100vh;
   height: 100dvh;
   border-radius: 0;
+  padding-top: var(--titlebar-h, 0px);
+  box-sizing: border-box;
 }
 .setting-dialog-container.is-narrow .setting-dialog-sidebar {
   width: 100%;
