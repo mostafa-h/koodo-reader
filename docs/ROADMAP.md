@@ -113,7 +113,7 @@ the fallback until step 8.
    show or only after the mouse moves or a finger drags (a tap doesn't
    count). Distraction-free mode leaves only the text; the title, numbers
    and progress come and go with the buttons.
-   Reading options also have a custom theme (background, text, headings,
+   Reading options also have named custom themes (background, text, headings,
    links) and a font list with search, with the device's fonts apart.
    Translate, Dictionary and Ask AI show in the selection menu only once a
    plugin or AI model for them is set up.

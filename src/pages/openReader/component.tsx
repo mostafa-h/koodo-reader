@@ -41,8 +41,9 @@ import { APP_NAME } from "../../constants/brand";
 import { IconButton } from "../../components/ui";
 import SwitchRow from "../../components/readerSettings/switchRow";
 import {
-  CUSTOM_THEME_KEY,
-  readCustomTheme,
+  CUSTOM_THEMES_KEY,
+  newThemeName,
+  readCustomThemes,
   THEME_ID_KEY,
   toHex,
   toRgba,
@@ -101,6 +102,7 @@ import { bookmarkStart, isOnPage, makeBookmark } from "./bookmarks";
 import { customFonts, loadFontInto, type FontOption } from "./fonts";
 import FontPicker from "./fontPicker";
 import CustomThemePanel from "./customThemePanel";
+import { vexComfirmAsync } from "../../utils/common";
 import {
   BUNDLED_READING_FONT,
   BUNDLED_READING_FONT_LABEL,
@@ -416,6 +418,10 @@ const OpenReader: React.FC = () => {
   /** Keys of the bookmarks on the page shown. */
   const [pageBookmarks, setPageBookmarks] = useState<string[]>([]);
   const [fonts] = useState<FontOption[]>(customFonts);
+  const [customThemes, setCustomThemes] = useState<CustomTheme[]>(() =>
+    readCustomThemes((name) => ConfigService.getReaderConfig(name))
+  );
+  const customThemesRef = useRef(customThemes);
   const [settings, setSettings] = useState(settingsRef.current);
   const [tocTab, setTocTab] = useState<TocTab>("contents");
   const [selection, setSelection] = useState<SelectionMenu | null>(null);
@@ -1331,23 +1337,47 @@ const OpenReader: React.FC = () => {
     applyHighlightLook(viewRef.current, next);
   };
 
-  const changeCustomTheme = (custom: CustomTheme) => {
-    ConfigService.setReaderConfig(CUSTOM_THEME_KEY, JSON.stringify(custom));
+  const applyCustomTheme = (custom: CustomTheme) =>
     changeTheme({
-      id: "custom",
+      id: custom.id,
       backgroundColor: toRgba(custom.background),
       textColor: toRgba(custom.text),
       custom,
     });
+  const saveCustomThemes = (list: CustomTheme[]) => {
+    customThemesRef.current = list;
+    setCustomThemes(list);
+    ConfigService.setReaderConfig(CUSTOM_THEMES_KEY, JSON.stringify(list));
   };
-  /** The colours picked before, or the ones on screen to start from. */
-  const savedCustomTheme = (): CustomTheme =>
-    readCustomTheme((name) => ConfigService.getReaderConfig(name)) ?? {
+  const changeCustomTheme = (custom: CustomTheme) => {
+    // An edit can arrive just after another theme was chosen or this one was
+    // deleted; it must not bring this one back.
+    saveCustomThemes(
+      customThemesRef.current.map((c) => (c.id === custom.id ? custom : c))
+    );
+    if (settingsRef.current.customTheme?.id === custom.id)
+      applyCustomTheme(custom);
+  };
+  /** A new theme starts from the colours on screen. */
+  const createCustomTheme = () => {
+    const from = settings.customTheme;
+    const custom: CustomTheme = {
+      id: `custom-${Date.now()}`,
+      name: newThemeName(t("My theme"), customThemesRef.current),
       background: toHex(settings.backgroundColor),
       text: toHex(settings.textColor),
-      heading: "",
-      link: "",
+      heading: from?.heading ?? "",
+      link: from?.link ?? "",
     };
+    saveCustomThemes([...customThemesRef.current, custom]);
+    applyCustomTheme(custom);
+  };
+  const deleteCustomTheme = async (custom: CustomTheme) => {
+    if (!(await vexComfirmAsync("Delete this theme?", "Delete"))) return;
+    saveCustomThemes(customThemesRef.current.filter((c) => c.id !== custom.id));
+    if (settingsRef.current.customTheme?.id === custom.id)
+      changeTheme(readingThemes[0]);
+  };
 
   const goToHref = async (href: string) => {
     await viewRef.current?.goTo(href);
@@ -2466,27 +2496,15 @@ const OpenReader: React.FC = () => {
                     {t(theme.title)}
                   </button>
                 ))}
-                <button
-                  type="button"
-                  aria-pressed={!!settings.customTheme}
-                  style={{
-                    background: savedCustomTheme().background,
-                    color: savedCustomTheme().text,
-                  }}
-                  onClick={() => {
-                    if (!settings.customTheme)
-                      changeCustomTheme(savedCustomTheme());
-                  }}
-                >
-                  {t("Custom")}
-                </button>
               </div>
-              {settings.customTheme && (
-                <CustomThemePanel
-                  theme={settings.customTheme}
-                  onChange={changeCustomTheme}
-                />
-              )}
+              <CustomThemePanel
+                themes={customThemes}
+                current={settings.customTheme}
+                onSelect={applyCustomTheme}
+                onChange={changeCustomTheme}
+                onCreate={createCustomTheme}
+                onDelete={deleteCustomTheme}
+              />
             </fieldset>
 
             <fieldset>

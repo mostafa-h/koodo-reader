@@ -5,7 +5,7 @@
 
 import {
   customThemeCSS,
-  readCustomTheme,
+  readCustomThemes,
   THEME_ID_KEY,
   toRgba,
   type CustomTheme,
@@ -54,7 +54,9 @@ const num = (value: unknown, fallback: number) => {
 /** Reads the settings; `get` is ConfigService.getReaderConfig. */
 export const loadSettings = (get: (key: string) => any): ReaderSettings => {
   const family = String(get("fontFamily") || "");
-  const custom = get(THEME_ID_KEY) === "custom" ? readCustomTheme(get) : null;
+  const custom =
+    readCustomThemes(get).find((theme) => theme.id === get(THEME_ID_KEY)) ??
+    null;
   // Other settings can change the page colours too; then it's not in use.
   const isCustomInUse =
     !!custom &&

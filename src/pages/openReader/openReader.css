@@ -752,7 +752,42 @@
   font-weight: inherit;
 }
 
-/* Custom theme */
+/* Custom themes */
+.open-reader-themes {
+  margin-top: 6px;
+}
+.open-reader-theme-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.open-reader-theme-list button {
+  padding: 7px 8px;
+  overflow: hidden;
+  border: 1px solid var(--option-border, var(--card-border));
+  border-radius: var(--radius-md, 8px);
+  font: inherit;
+  font-size: var(--fs-sm, 13px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.open-reader-theme-list button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.open-reader-theme-list .is-new {
+  padding-inline: 4px;
+  border: 1px dashed var(--text-muted);
+  background: transparent;
+  color: var(--text-color);
+}
+.open-reader-themes > .open-reader-color-row {
+  margin-top: 8px;
+}
+.open-reader-themes > .open-reader-color-row button {
+  flex: 1;
+}
 .open-reader-custom-theme {
   display: flex;
   flex-direction: column;
@@ -767,6 +802,7 @@
 .open-reader-color-parts button,
 .open-reader-color-row button,
 .open-reader-color-row input,
+.open-reader-theme-name,
 .open-reader-fonts-current,
 .open-reader-fonts-ask,
 .open-reader-fonts input {

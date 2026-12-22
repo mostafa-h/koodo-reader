@@ -1,10 +1,11 @@
 /**
- * The reader's own-colours theme. The page's background and text colours use
- * the same stored settings as the built-in themes; this keeps the colours
- * picked, so they return when "Custom" is chosen again.
+ * The reader's own-colours themes, saved by name. The page's background and
+ * text colours use the same stored settings as the built-in themes.
  */
 
 export interface CustomTheme {
+  id: string;
+  name: string;
   /** Colours as #rrggbb. */
   background: string;
   text: string;
@@ -13,8 +14,8 @@ export interface CustomTheme {
   link: string;
 }
 
-export const CUSTOM_THEME_KEY = "openReaderCustomTheme";
-/** The id of the theme in use: "custom" or a built-in theme's. */
+export const CUSTOM_THEMES_KEY = "openReaderCustomTheme";
+/** The id of the theme in use: a custom or a built-in one. */
 export const THEME_ID_KEY = "openReaderTheme";
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -35,22 +36,32 @@ export const toHex = (color: string) =>
 /** The form the reader's colours are stored in. */
 export const toRgba = (color: string) => `rgba(${channels(color).join(",")},1)`;
 
-export const readCustomTheme = (
-  get: (key: string) => any
-): CustomTheme | null => {
+/** The saved themes; anything damaged is left out. */
+export const readCustomThemes = (get: (key: string) => any): CustomTheme[] => {
   try {
-    const saved = JSON.parse(get(CUSTOM_THEME_KEY) || "null");
-    if (!saved || !HEX.test(saved.background) || !HEX.test(saved.text))
-      return null;
-    return {
-      background: saved.background,
-      text: saved.text,
-      heading: HEX.test(saved.heading) ? saved.heading : "",
-      link: HEX.test(saved.link) ? saved.link : "",
-    };
+    const saved = JSON.parse(get(CUSTOM_THEMES_KEY) || "[]");
+    // The first version kept a single theme, without an id or a name.
+    const list: any[] = Array.isArray(saved) ? saved : [saved];
+    return list
+      .filter((s) => s && HEX.test(s.background) && HEX.test(s.text))
+      .map((s) => ({
+        id: String(s.id || "custom"),
+        name: String(s.name || ""),
+        background: s.background,
+        text: s.text,
+        heading: HEX.test(s.heading) ? s.heading : "",
+        link: HEX.test(s.link) ? s.link : "",
+      }));
   } catch {
-    return null;
+    return [];
   }
+};
+
+/** The first of "My theme 1", "My theme 2"… that isn't taken. */
+export const newThemeName = (base: string, themes: CustomTheme[]) => {
+  let n = 1;
+  while (themes.some((theme) => theme.name === `${base} ${n}`)) n++;
+  return `${base} ${n}`;
 };
 
 /** WCAG contrast between two colours, 1 to 21. */

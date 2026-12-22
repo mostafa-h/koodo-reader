@@ -6,7 +6,14 @@ import {
   notePosition,
   startLocation,
 } from "./position";
-import { contrast, CUSTOM_THEME_KEY, THEME_ID_KEY, toHex } from "./customTheme";
+import {
+  contrast,
+  readCustomThemes,
+  newThemeName,
+  CUSTOM_THEMES_KEY,
+  THEME_ID_KEY,
+  toHex,
+} from "./customTheme";
 import { bookCSS, cssFamily, layoutAttributes, loadSettings } from "./settings";
 
 describe("open reader positions", () => {
@@ -193,7 +200,7 @@ describe("cssFamily", () => {
 describe("custom theme", () => {
   const stored: Record<string, string> = {
     [THEME_ID_KEY]: "custom",
-    [CUSTOM_THEME_KEY]: JSON.stringify({
+    [CUSTOM_THEMES_KEY]: JSON.stringify({
       background: "#102030",
       text: "#f0f0f0",
       heading: "",
@@ -212,9 +219,27 @@ describe("custom theme", () => {
     expect(loadSettings((key) => other[key]).customTheme).toBe(null);
   });
   it("ignores broken data and measures contrast", () => {
-    const broken = { ...stored, [CUSTOM_THEME_KEY]: '{"text":"red;}"}' };
+    const broken = { ...stored, [CUSTOM_THEMES_KEY]: '{"text":"red;}"}' };
     expect(loadSettings((key) => broken[key]).customTheme).toBe(null);
     expect(toHex("rgba(251,248,242,1)")).toBe("#fbf8f2");
     expect(contrast("#000000", "#ffffff")).toBeCloseTo(21);
+  });
+  it("keeps several themes and finds the one in use", () => {
+    const theme = (id: string, text: string) => ({
+      id,
+      name: `My theme ${id}`,
+      background: "#102030",
+      text,
+    });
+    const list = [theme("1", "#ffffff"), { id: "x" }, theme("3", "#f0f0f0")];
+    const many: Record<string, string> = {
+      ...stored,
+      [THEME_ID_KEY]: "3",
+      [CUSTOM_THEMES_KEY]: JSON.stringify(list),
+    };
+    const themes = readCustomThemes((key) => many[key]);
+    expect(themes.map((c) => c.id)).toEqual(["1", "3"]);
+    expect(loadSettings((key) => many[key]).customTheme?.id).toBe("3");
+    expect(newThemeName("My theme", themes)).toBe("My theme 2");
   });
 });
