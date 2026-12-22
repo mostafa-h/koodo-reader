@@ -100,8 +100,9 @@
   opacity: 0;
   transition: opacity var(--duration-fast, 150ms) var(--ease, ease);
 }
-:root[data-titlebar-quiet] .title-bar:hover {
-  opacity: 1;
+/* A tap must not press a button nobody sees; a mouse shows them first. */
+:root[data-titlebar-quiet] .title-bar__control {
+  pointer-events: none;
 }
 
 /* Message before a web link opens in the browser. */

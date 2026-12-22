@@ -7,7 +7,13 @@
  * aloud, and Translate, Dictionary and Ask AI for selected text. What is
  * still missing is listed in docs/ROADMAP.md (stage 4).
  */
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { isElectron } from "react-device-detect";
@@ -74,6 +80,7 @@ import {
 } from "../../engine/reader/progressMap";
 import {
   BUTTONS_IDLE_MS,
+  MoveWatcher,
   DISPLAY_KEYS,
   loadDisplay,
   storedDisplayValue,
@@ -373,7 +380,7 @@ const OpenReader: React.FC = () => {
   const [display, setDisplay] = useState<DisplayOptions>(() =>
     loadDisplay((k) => ConfigService.getReaderConfig(k))
   );
-  /** The mouse moved or the screen was touched a moment ago. */
+  /** The mouse moved or a finger dragged a moment ago. */
   const [isActive, setActive] = useState(true);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [gotoPage, setGotoPage] = useState("");
@@ -430,7 +437,9 @@ const OpenReader: React.FC = () => {
   const buttonsOnDemand = display.focus || display.buttons === "auto";
   const isChromeVisible = !buttonsOnDemand || isActive || !!panel;
   // With the buttons always shown, a title that would run under them goes
-  // on a second row instead.
+  // on a second row instead. Distraction-free, that row floats over the text,
+  // so the text keeps its place.
+  const isHeadFloating = isHeadCrowded && display.focus;
   const isHeadBelow = isHeadCrowded && !buttonsOnDemand;
 
   // The window's title bar lies over this page: it takes the page's text
@@ -717,14 +726,13 @@ const OpenReader: React.FC = () => {
   const onWheelRef = useRef(onWheel);
   onWheelRef.current = onWheel;
 
-  /** Shows the buttons for a moment after the mouse moves or a touch. */
+  /** Shows the buttons for a moment after the mouse moves or a drag. */
   const poke = useCallback(() => {
     setActive(true);
     if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
     idleTimerRef.current = setTimeout(() => setActive(false), BUTTONS_IDLE_MS);
   }, []);
-  const pokeRef = useRef(poke);
-  pokeRef.current = poke;
+  const moveWatcher = useMemo(() => new MoveWatcher(poke), [poke]);
 
   /** Goes to the next or previous contents entry (sections if none). */
   const goChapter = useCallback(async (direction: 1 | -1) => {
@@ -910,10 +918,7 @@ const OpenReader: React.FC = () => {
         doc.addEventListener("wheel", (e) => onWheelRef.current(e), {
           passive: true,
         });
-        doc.addEventListener("mousemove", () => pokeRef.current());
-        doc.addEventListener("touchstart", () => pokeRef.current(), {
-          passive: true,
-        });
+        moveWatcher.watch(doc);
         doc.addEventListener("selectionchange", () => {
           if (selectionTimerRef.current)
             clearTimeout(selectionTimerRef.current);
@@ -1097,10 +1102,12 @@ const OpenReader: React.FC = () => {
   ]);
   useEffect(() => {
     poke();
+    const stopWatching = moveWatcher.watch(window);
     return () => {
+      stopWatching();
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
     };
-  }, [poke]);
+  }, [poke, moveWatcher]);
 
   const toggleTocLock = () => {
     const locked = !isTocLocked;
@@ -1557,8 +1564,18 @@ const OpenReader: React.FC = () => {
         (isTocDocked ? " is-toc-docked" : "") +
         (display.focus ? " is-focus" : "")
       }
-      onMouseMove={poke}
-      onTouchStart={poke}
+      // A button clicked with the mouse would keep the focus, and show its
+      // whole row for good once a key turns the page.
+      onClick={(e) => {
+        const button = (e.target as Element).closest<HTMLElement>(
+          ".open-reader-toolbar button, .open-reader-foot button"
+        );
+        if (e.detail > 0) button?.blur();
+      }}
+      // A tap keeps the buttons while they show, but never brings them up.
+      onTouchStart={() => {
+        if (isActive) poke();
+      }}
       style={
         {
           "--reader-bg": settings.backgroundColor,
@@ -1569,9 +1586,7 @@ const OpenReader: React.FC = () => {
       <header
         className={
           "open-reader-top" +
-          (isHeadBelow && !display.focus && display.showTitle
-            ? " is-stacked"
-            : "")
+          (isHeadBelow && display.showTitle ? " is-stacked" : "")
         }
       >
         <div className="open-reader-bar open-reader-toolbar">
@@ -1655,58 +1670,61 @@ const OpenReader: React.FC = () => {
             />
           </div>
         </div>
-        {!display.focus &&
-          (display.showTitle || display.showPages || display.showTimeLeft) && (
-            <div
-              className={
-                "open-reader-head" +
-                (isHeadBelow && display.showTitle ? " is-below" : "") +
-                (isHeadCrowded && !isHeadBelow && isChromeVisible
-                  ? " is-hidden"
-                  : "")
-              }
-              style={
-                textBox
-                  ? { left: textBox.left, width: textBox.width }
-                  : { left: 12, right: 12 }
-              }
-            >
-              {display.showTitle && (
-                <div
-                  className="open-reader-head-side"
-                  title={
-                    progress.chapter ? `${title} · ${progress.chapter}` : title
-                  }
-                >
-                  <span className="open-reader-head-book">{title}</span>
-                  {progress.chapter && (
-                    <span className="open-reader-head-chapter">
-                      {progress.chapter}
-                    </span>
-                  )}
-                </div>
-              )}
-              <div className="open-reader-head-side is-end">
-                {display.showPages && progress.page && (
-                  <span
-                    className="open-reader-head-page"
-                    title={t("Page in this chapter")}
-                  >
-                    {progress.page}
+        {(display.showTitle || display.showPages || display.showTimeLeft) && (
+          <div
+            className={
+              "open-reader-head" +
+              (isHeadBelow && display.showTitle ? " is-below" : "") +
+              (isHeadFloating ? " is-below is-floating" : "") +
+              (isHeadCrowded &&
+              !isHeadBelow &&
+              !isHeadFloating &&
+              isChromeVisible
+                ? " is-hidden"
+                : "")
+            }
+            style={
+              textBox
+                ? { left: textBox.left, width: textBox.width }
+                : { left: 12, right: 12 }
+            }
+          >
+            {display.showTitle && (
+              <div
+                className="open-reader-head-side"
+                title={
+                  progress.chapter ? `${title} · ${progress.chapter}` : title
+                }
+              >
+                <span className="open-reader-head-book">{title}</span>
+                {progress.chapter && (
+                  <span className="open-reader-head-chapter">
+                    {progress.chapter}
                   </span>
                 )}
-                {display.showTimeLeft &&
-                  progress.minutesLeft !== undefined &&
-                  progress.minutesLeft >= 1 && (
-                    <span className="open-reader-head-time">
-                      {t("{{count}} min left in chapter", {
-                        count: Math.round(progress.minutesLeft),
-                      })}
-                    </span>
-                  )}
               </div>
+            )}
+            <div className="open-reader-head-side is-end">
+              {display.showPages && progress.page && (
+                <span
+                  className="open-reader-head-page"
+                  title={t("Page in this chapter")}
+                >
+                  {progress.page}
+                </span>
+              )}
+              {display.showTimeLeft &&
+                progress.minutesLeft !== undefined &&
+                progress.minutesLeft >= 1 && (
+                  <span className="open-reader-head-time">
+                    {t("{{count}} min left in chapter", {
+                      count: Math.round(progress.minutesLeft),
+                    })}
+                  </span>
+                )}
             </div>
-          )}
+          </div>
+        )}
       </header>
 
       <main className="open-reader-stage">
@@ -1771,7 +1789,7 @@ const OpenReader: React.FC = () => {
                 />
               </div>
             )}
-            {!display.focus && display.progress !== "none" ? (
+            {display.progress !== "none" ? (
               <ProgressBar
                 segments={segments}
                 mode={display.progress}
@@ -1785,7 +1803,7 @@ const OpenReader: React.FC = () => {
             ) : (
               <span className="open-reader-spacer" />
             )}
-            {!display.focus && display.showPages && progress.bookPage && (
+            {display.showPages && progress.bookPage && (
               <button
                 type="button"
                 className="open-reader-book-page"
@@ -2424,7 +2442,7 @@ const OpenReader: React.FC = () => {
                   aria-pressed={display.buttons === "auto"}
                   onClick={() => changeDisplay("buttons", "auto")}
                 >
-                  {t("Show on mouse move or touch")}
+                  {t("Show on mouse move or drag")}
                 </button>
               </div>
             </fieldset>

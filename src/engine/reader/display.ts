@@ -17,9 +17,9 @@ export interface DisplayOptions {
   /** Previous/next page and chapter buttons beside the progress bar. */
   showNavButtons: boolean;
   progress: ProgressMode;
-  /** "auto": buttons show when the mouse moves or the screen is touched. */
+  /** "auto": buttons show when the mouse moves or a finger drags. */
   buttons: ButtonsMode;
-  /** Distraction-free: no title, numbers or progress; buttons on demand. */
+  /** Distraction-free: buttons, title, numbers and progress on demand. */
   focus: boolean;
 }
 
@@ -58,8 +58,58 @@ export const storedDisplayValue = (
   value: DisplayOptions[keyof DisplayOptions]
 ) => (typeof value === "boolean" ? (value ? "yes" : "no") : value);
 
-/** How long buttons stay after the last mouse move or touch (ms). */
+/** How long buttons stay after the last mouse move or drag (ms). */
 export const BUTTONS_IDLE_MS = 2500;
+
+/** How far a finger moves before a touch counts as a drag (px). */
+const DRAG_PX = 10;
+
+/**
+ * Calls back when the mouse really moves or a finger drags, in the window
+ * and in the book's frames. Taps don't count, nor do the mouse events
+ * browsers send when the page changes under a mouse that lies still.
+ */
+export class MoveWatcher {
+  private mouse: { x: number; y: number } | null = null;
+  private touch: { x: number; y: number } | null = null;
+
+  constructor(private readonly onMove: () => void) {}
+
+  /** Returns a function that stops watching. */
+  watch(target: Window | Document) {
+    const pairs = [
+      ["pointermove", this.pointerMove],
+      ["touchstart", this.touchStart],
+      ["touchmove", this.touchMove],
+    ] as [string, EventListener][];
+    const options = { passive: true, capture: true };
+    pairs.forEach(([type, fn]) => target.addEventListener(type, fn, options));
+    return () =>
+      pairs.forEach(([type, fn]) =>
+        target.removeEventListener(type, fn, options)
+      );
+  }
+
+  private pointerMove = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
+    const { screenX: x, screenY: y } = e;
+    if (this.mouse && this.mouse.x === x && this.mouse.y === y) return;
+    this.mouse = { x, y };
+    this.onMove();
+  };
+
+  private touchStart = (e: TouchEvent) => {
+    const { screenX: x, screenY: y } = e.touches[0];
+    this.touch = { x, y };
+  };
+
+  private touchMove = (e: TouchEvent) => {
+    if (!this.touch) return;
+    const { screenX: x, screenY: y } = e.touches[0];
+    if (Math.hypot(x - this.touch.x, y - this.touch.y) >= DRAG_PX)
+      this.onMove();
+  };
+}
 
 /**
  * Turns wheel events into page turns: one turn per wheel notch or per

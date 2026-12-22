@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { DISPLAY_KEYS, loadDisplay, WheelPager } from "./display";
+import { describe, expect, it, vi } from "vitest";
+import { DISPLAY_KEYS, loadDisplay, MoveWatcher, WheelPager } from "./display";
 
 describe("loadDisplay", () => {
   it("shows everything by default", () => {
@@ -62,5 +62,32 @@ describe("WheelPager", () => {
 
   it("uses horizontal scrolling too", () => {
     expect(new WheelPager().push(-80, 5, 0, 0)).toBe(-1);
+  });
+});
+
+describe("MoveWatcher", () => {
+  const setup = () => {
+    const handlers: Record<string, (e: any) => void> = {};
+    const onMove = vi.fn();
+    new MoveWatcher(onMove).watch({
+      addEventListener: (type: string, fn: any) => (handlers[type] = fn),
+    } as any);
+    const at = (screenX: number, screenY = 0) => ({ screenX, screenY });
+    return { handlers, onMove, at };
+  };
+  it("ignores mouse events without movement", () => {
+    const { handlers, onMove, at } = setup();
+    handlers.pointermove({ pointerType: "mouse", ...at(5) });
+    handlers.pointermove({ pointerType: "mouse", ...at(5) });
+    expect(onMove).toHaveBeenCalledTimes(1);
+  });
+  it("counts a drag but not a tap", () => {
+    const { handlers, onMove, at } = setup();
+    handlers.touchstart({ touches: [at(5)] });
+    handlers.pointermove({ pointerType: "touch", ...at(9) });
+    handlers.touchmove({ touches: [at(9)] });
+    expect(onMove).not.toHaveBeenCalled();
+    handlers.touchmove({ touches: [at(30)] });
+    expect(onMove).toHaveBeenCalledTimes(1);
   });
 });

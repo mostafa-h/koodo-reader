@@ -107,8 +107,9 @@ the fallback until step 8.
    Go to (toolbar, or the page number) opens a page or a chapter. Reading
    options choose what shows: title, page numbers, time left, page buttons,
    progress (both, book, chapter or off), and whether the buttons always
-   show or only after the mouse moves or the screen is touched. A
-   distraction-free mode leaves only the text.
+   show or only after the mouse moves or a finger drags (a tap doesn't
+   count). Distraction-free mode leaves only the text; the title, numbers
+   and progress come and go with the buttons.
    WebKit gap: old-format MOBI (MOBI6) sections get no
    Content-Security-Policy, and on WebKit the frames must allow scripts;
    add an app-wide CSP in the Tauri build to close this.

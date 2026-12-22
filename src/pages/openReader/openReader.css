@@ -29,7 +29,6 @@
 }
 .open-reader.is-chrome-visible .open-reader-bar,
 .open-reader-bar:has(:focus-visible),
-.open-reader-bar:hover,
 .open-reader.is-chrome-visible .open-reader-ondemand,
 .open-reader-ondemand:has(:focus-visible) {
   opacity: 1;
@@ -589,6 +588,25 @@
 }
 .open-reader-head.is-hidden {
   opacity: 0;
+}
+.open-reader-head.is-floating {
+  box-sizing: border-box;
+  margin-inline: -12px;
+  padding-inline: 12px;
+  color: color-mix(in srgb, var(--reader-fg) 70%, transparent);
+  background: var(--reader-bg);
+  border-radius: 0 0 var(--radius-md, 8px) var(--radius-md, 8px);
+  opacity: 1;
+}
+/* Distraction-free: the title, numbers and progress come and go with the
+   buttons. */
+.open-reader.is-focus:not(.is-chrome-visible)
+  :is(.open-reader-head, .open-reader-progress, .open-reader-book-page):not(
+    :focus-visible,
+    :has(:focus-visible)
+  ) {
+  opacity: 0;
+  pointer-events: none;
 }
 .open-reader-head-side {
   display: flex;

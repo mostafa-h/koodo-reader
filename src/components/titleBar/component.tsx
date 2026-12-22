@@ -4,11 +4,8 @@
  * up behind it and leaves --titlebar-h free at the top.
  */
 import React, { useLayoutEffect } from "react";
-import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router-dom";
 import brandMark from "../../assets/images/brand/ebuck-mark.svg?raw";
 import { APP_NAME } from "../../constants/brand";
-import { useAppStore } from "../../store/useAppStore";
 import {
   hasCustomTitleBar,
   useDragRegion,
@@ -17,38 +14,12 @@ import {
 import WindowControls from "./windowControls";
 import "./titleBar.css";
 
-/** The sidebar's names for the library pages. */
-const PAGE_TITLES: Record<string, string> = {
-  discover: "Discover",
-  home: "Books",
-  wishlist: "Wishlist",
-  read: "Read",
-  favorite: "Favorites",
-  trash: "Deleted Books",
-  journal: "Overview",
-  note: "Notes",
-  highlight: "Highlights",
-};
-
-const usePageTitle = (): string => {
-  const { t } = useTranslation();
-  const { pathname } = useLocation();
-  const bookName = useAppStore((s) => s.book.currentBook?.name);
-  const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
-  const [, section, page] = pathname.split("/");
-  if (section === "read") return bookName || APP_NAME;
-  if (section === "stats") return t("Reading Stats");
-  if (page === "shelf") return shelfTitle ? t(shelfTitle) : APP_NAME;
-  return PAGE_TITLES[page] ? t(PAGE_TITLES[page]) : APP_NAME;
-};
-
 interface Props {
   /** Buttons or menus shown before the window controls. */
   actions?: React.ReactNode;
 }
 
 const Bar: React.FC<Props> = ({ actions }) => {
-  const title = usePageTitle();
   const { isMaximized, isFocused, isFullscreen } = useWindowState();
   const dragRegion = useDragRegion();
 
@@ -71,7 +42,7 @@ const Bar: React.FC<Props> = ({ actions }) => {
           aria-hidden="true"
           dangerouslySetInnerHTML={{ __html: brandMark }}
         />
-        <span className="title-bar__title">{title}</span>
+        <span className="title-bar__title">{APP_NAME}</span>
       </div>
       {actions && <div className="title-bar__actions">{actions}</div>}
       <WindowControls isMaximized={isMaximized} />
