@@ -3,6 +3,14 @@
  * old reader, so font, size and theme carry over between the two.
  */
 
+import {
+  customThemeCSS,
+  readCustomTheme,
+  THEME_ID_KEY,
+  toRgba,
+  type CustomTheme,
+} from "./customTheme";
+
 export interface ReaderSettings {
   fontSize: number;
   lineHeight: number;
@@ -15,6 +23,8 @@ export interface ReaderSettings {
   margin: number;
   backgroundColor: string;
   textColor: string;
+  /** The custom theme while it is in use. */
+  customTheme: CustomTheme | null;
   /** "single", "double" or "scroll". */
   readerMode: string;
   /** Text-free page turns for PDFs and comics. */
@@ -22,7 +32,7 @@ export interface ReaderSettings {
 }
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
-  fontSize: 17,
+  fontSize: 18,
   lineHeight: 1.5,
   fontFamily: "",
   textAlign: "",
@@ -31,6 +41,7 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   margin: 0,
   backgroundColor: "rgba(251,248,242,1)",
   textColor: "rgba(43,39,34,1)",
+  customTheme: null,
   readerMode: "single",
   pdfReaderMode: "single",
 };
@@ -43,6 +54,12 @@ const num = (value: unknown, fallback: number) => {
 /** Reads the settings; `get` is ConfigService.getReaderConfig. */
 export const loadSettings = (get: (key: string) => any): ReaderSettings => {
   const family = String(get("fontFamily") || "");
+  const custom = get(THEME_ID_KEY) === "custom" ? readCustomTheme(get) : null;
+  // Other settings can change the page colours too; then it's not in use.
+  const isCustomInUse =
+    !!custom &&
+    get("backgroundColor") === toRgba(custom.background) &&
+    get("textColor") === toRgba(custom.text);
   return {
     fontSize: num(get("fontSize"), DEFAULT_SETTINGS.fontSize),
     lineHeight: num(get("lineHeight"), DEFAULT_SETTINGS.lineHeight),
@@ -55,6 +72,7 @@ export const loadSettings = (get: (key: string) => any): ReaderSettings => {
       get("backgroundColor") || DEFAULT_SETTINGS.backgroundColor
     ),
     textColor: String(get("textColor") || DEFAULT_SETTINGS.textColor),
+    customTheme: isCustomInUse ? custom : null,
     readerMode: ["single", "double", "scroll"].includes(get("readerMode"))
       ? get("readerMode")
       : "single",
@@ -101,6 +119,7 @@ p, li, blockquote, dd {
 a:any-link { color: inherit; }
 pre { white-space: pre-wrap !important; }
 aside[epub|type~="footnote"] { display: none; }
+${s.customTheme ? customThemeCSS(s.customTheme) : ""}
 `;
 
 export interface LayoutAttributes {

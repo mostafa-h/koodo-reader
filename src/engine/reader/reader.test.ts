@@ -6,6 +6,7 @@ import {
   notePosition,
   startLocation,
 } from "./position";
+import { contrast, CUSTOM_THEME_KEY, THEME_ID_KEY, toHex } from "./customTheme";
 import { bookCSS, cssFamily, layoutAttributes, loadSettings } from "./settings";
 
 describe("open reader positions", () => {
@@ -186,5 +187,34 @@ describe("cssFamily", () => {
       '"Arial Bold", "Arial-BoldMT", "Arial"'
     );
     expect(cssFamily("x; } body { color: red")).toBe('"x  body  color: red"');
+  });
+});
+
+describe("custom theme", () => {
+  const stored: Record<string, string> = {
+    [THEME_ID_KEY]: "custom",
+    [CUSTOM_THEME_KEY]: JSON.stringify({
+      background: "#102030",
+      text: "#f0f0f0",
+      heading: "",
+      link: "#88ccff",
+    }),
+    backgroundColor: "rgba(16,32,48,1)",
+    textColor: "rgba(240,240,240,1)",
+  };
+  it("colours the page while it is in use", () => {
+    const css = bookCSS(loadSettings((key) => stored[key]));
+    expect(css).toContain("a:any-link { color: #88ccff !important; }");
+    expect(css).toMatch(/h6 { color: #f0f0f0 !important/);
+  });
+  it("steps back when the page colours were changed elsewhere", () => {
+    const other = { ...stored, backgroundColor: "rgba(44,47,49,1)" };
+    expect(loadSettings((key) => other[key]).customTheme).toBe(null);
+  });
+  it("ignores broken data and measures contrast", () => {
+    const broken = { ...stored, [CUSTOM_THEME_KEY]: '{"text":"red;}"}' };
+    expect(loadSettings((key) => broken[key]).customTheme).toBe(null);
+    expect(toHex("rgba(251,248,242,1)")).toBe("#fbf8f2");
+    expect(contrast("#000000", "#ffffff")).toBeCloseTo(21);
   });
 });

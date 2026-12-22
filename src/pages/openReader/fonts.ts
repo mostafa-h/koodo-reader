@@ -1,12 +1,13 @@
 /**
  * Fonts for the new reader's pages: the bundled Lora, fonts added in
- * Settings → Font management (the same list the old reader uses), and the
- * computer's own fonts when the browser already allows listing them.
+ * Settings → Font management, and the device's own fonts once allowed.
  */
 import { isElectron } from "react-device-detect";
 import FontUtil from "../../utils/file/fontUtil";
-import { loadFontData } from "../../utils/common";
-import { isFontListAllowed } from "../../utils/desktop/permissions";
+import {
+  askFontList,
+  isFontListAllowed,
+} from "../../utils/desktop/permissions";
 import { isTauri } from "../../utils/opds/httpFetch";
 import {
   BUNDLED_READING_FONT,
@@ -49,29 +50,52 @@ export const loadFontInto = async (
   doc.head.append(style);
 };
 
-/** Fonts the user added, and the computer's fonts if already allowed. */
-export const fontChoices = async (): Promise<{
-  custom: FontOption[];
-  system: FontOption[];
-}> => {
-  const custom = FontUtil.getInstalledFonts()
+/** Fonts the user added. */
+export const customFonts = (): FontOption[] =>
+  FontUtil.getInstalledFonts()
     .filter((f) => f.value !== BUNDLED_READING_FONT)
     .map((f) => ({ value: f.value, label: f.label }));
-  let system: FontOption[] = [];
+
+/** The Local Font Access API, where the browser has it. */
+const queryFonts = () =>
+  (window as { queryLocalFonts?: () => Promise<{ family: string }[]> })
+    .queryLocalFonts;
+
+/** "ask": the list needs a yes first. "none": it can't be had here. */
+export type FontAccess = "granted" | "ask" | "denied" | "none";
+
+export const systemFontAccess = async (): Promise<FontAccess> => {
+  if (!queryFonts()) return "none";
+  if (isElectron) return "granted";
+  if (isTauri()) return isFontListAllowed() ? "granted" : "ask";
   try {
-    // Never ask for permission while reading; Settings → Font management
-    // is where the list is allowed.
-    const state =
-      isElectron || (isTauri() && isFontListAllowed())
-        ? "granted"
-        : (
-            await navigator.permissions?.query({
-              name: "local-fonts" as PermissionName,
-            })
-          )?.state;
-    if (state === "granted") system = (await loadFontData()) ?? [];
+    const { state } = await navigator.permissions.query({
+      name: "local-fonts" as PermissionName,
+    });
+    return state === "prompt" ? "ask" : state;
   } catch {
-    // Browsers without the Local Font Access API.
+    return "ask";
   }
-  return { custom, system };
 };
+
+/** The device's font families, once each. */
+export const systemFonts = async (): Promise<FontOption[]> => {
+  try {
+    const fonts = (await queryFonts()?.call(window)) ?? [];
+    const families = [...new Set(fonts.map((f) => f.family))];
+    return families
+      .filter((family) => family && !family.startsWith("."))
+      .sort((a, b) => a.localeCompare(b))
+      .map((family) => ({
+        value: `"${family.replace(/"/g, "")}"`,
+        label: family,
+      }));
+  } catch (err) {
+    console.error("Could not list the fonts", err);
+    return [];
+  }
+};
+
+/** Asks for the list (call it from a click) and returns it. */
+export const allowSystemFonts = async () =>
+  (await askFontList()) ? systemFonts() : [];

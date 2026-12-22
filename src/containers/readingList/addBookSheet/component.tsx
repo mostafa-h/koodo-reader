@@ -13,6 +13,7 @@ import {
   OpenLibraryResult,
   searchOpenLibrary,
 } from "../../../utils/catalog/openLibrary";
+import SwitchRow from "../../../components/readerSettings/switchRow";
 import "./addBookSheet.css";
 
 interface Props {
@@ -244,18 +245,17 @@ const AddBookSheet: React.FC<Props> = ({ status, records, onOpenRecord, onClose 
             <fieldset className="add-book__copies">
               <legend>{t("Copies you have")}</legend>
               {COPIES.map(([kind, label]) => (
-                <label key={kind} className="add-book__check">
-                  <input
-                    type="checkbox"
-                    checked={copies.includes(kind)}
-                    onChange={() =>
-                      setCopies((prev) =>
-                        prev.includes(kind) ? prev.filter((c) => c !== kind) : [...prev, kind]
-                      )
-                    }
-                  />
-                  {t(label)}
-                </label>
+                <SwitchRow
+                  key={kind}
+                  variant="panel"
+                  title={t(label)}
+                  isEnabled={copies.includes(kind)}
+                  onClick={() =>
+                    setCopies((prev) =>
+                      prev.includes(kind) ? prev.filter((c) => c !== kind) : [...prev, kind]
+                    )
+                  }
+                />
               ))}
             </fieldset>
             <div className="add-book__actions">

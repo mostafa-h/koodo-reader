@@ -39,6 +39,15 @@ import { createReadingPlatform } from "../../utils/reader/readingPlatform";
 import { readingThemes } from "../../constants/themeList";
 import { APP_NAME } from "../../constants/brand";
 import { IconButton } from "../../components/ui";
+import SwitchRow from "../../components/readerSettings/switchRow";
+import {
+  CUSTOM_THEME_KEY,
+  readCustomTheme,
+  THEME_ID_KEY,
+  toHex,
+  toRgba,
+  type CustomTheme,
+} from "../../engine/reader/customTheme";
 import { openBook, type FoliateBook } from "../../engine/openBook";
 import { makePDF } from "../../engine/pdfBook";
 import {
@@ -89,7 +98,9 @@ import {
   type DisplayOptions,
 } from "../../engine/reader/display";
 import { bookmarkStart, isOnPage, makeBookmark } from "./bookmarks";
-import { fontChoices, loadFontInto, type FontOption } from "./fonts";
+import { customFonts, loadFontInto, type FontOption } from "./fonts";
+import FontPicker from "./fontPicker";
+import CustomThemePanel from "./customThemePanel";
 import {
   BUNDLED_READING_FONT,
   BUNDLED_READING_FONT_LABEL,
@@ -404,10 +415,7 @@ const OpenReader: React.FC = () => {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   /** Keys of the bookmarks on the page shown. */
   const [pageBookmarks, setPageBookmarks] = useState<string[]>([]);
-  const [fonts, setFonts] = useState<{
-    custom: FontOption[];
-    system: FontOption[];
-  }>({ custom: [], system: [] });
+  const [fonts] = useState<FontOption[]>(customFonts);
   const [settings, setSettings] = useState(settingsRef.current);
   const [tocTab, setTocTab] = useState<TocTab>("contents");
   const [selection, setSelection] = useState<SelectionMenu | null>(null);
@@ -693,10 +701,12 @@ const OpenReader: React.FC = () => {
     (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target && /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
-      const isVertical = /^(Arrow|Page)(Up|Down)$/.test(event.key);
-      // Panels scroll with these keys, and Shift+arrows select text.
+      const isMoveKey = /^((Arrow|Page)(Up|Down)|Arrow(Left|Right))$/.test(
+        event.key
+      );
+      // Panels use these keys themselves, and Shift+arrows select text.
       if (
-        isVertical &&
+        isMoveKey &&
         (event.shiftKey ||
           event.ctrlKey ||
           event.altKey ||
@@ -705,6 +715,9 @@ const OpenReader: React.FC = () => {
             ".open-reader-panel, .open-reader-tools, [role=dialog]"
           ))
       )
+        return;
+      // Space presses the button in focus.
+      if (event.key === " " && target?.closest?.("button, a, [role=slider]"))
         return;
       if (event.key === "ArrowUp") stepVertically(-1);
       else if (event.key === "ArrowDown") stepVertically(1);
@@ -1080,9 +1093,6 @@ const OpenReader: React.FC = () => {
         DatabaseService.getRecordsByBookKey(key, "bookmarks")
           .then((list: Bookmark[]) => !cancelled && setBookmarks(list ?? []))
           .catch((err: unknown) => console.error(err));
-        fontChoices()
-          .then((list) => !cancelled && setFonts(list))
-          .catch((err) => console.error(err));
         await showBook();
         if (cancelled) {
           // The reader was left while the book was still loading.
@@ -1300,19 +1310,44 @@ const OpenReader: React.FC = () => {
     }
   };
 
-  const changeTheme = (theme: (typeof readingThemes)[number]) => {
+  const changeTheme = (theme: {
+    id: string;
+    backgroundColor: string;
+    textColor: string;
+    custom?: CustomTheme;
+  }) => {
     const next = {
       ...settingsRef.current,
       backgroundColor: theme.backgroundColor,
       textColor: theme.textColor,
+      customTheme: theme.custom ?? null,
     };
     settingsRef.current = next;
     setSettings(next);
+    ConfigService.setReaderConfig(THEME_ID_KEY, theme.id);
     ConfigService.setReaderConfig("backgroundColor", theme.backgroundColor);
     ConfigService.setReaderConfig("textColor", theme.textColor);
     applyLayout(viewRef.current, next);
     applyHighlightLook(viewRef.current, next);
   };
+
+  const changeCustomTheme = (custom: CustomTheme) => {
+    ConfigService.setReaderConfig(CUSTOM_THEME_KEY, JSON.stringify(custom));
+    changeTheme({
+      id: "custom",
+      backgroundColor: toRgba(custom.background),
+      textColor: toRgba(custom.text),
+      custom,
+    });
+  };
+  /** The colours picked before, or the ones on screen to start from. */
+  const savedCustomTheme = (): CustomTheme =>
+    readCustomTheme((name) => ConfigService.getReaderConfig(name)) ?? {
+      background: toHex(settings.backgroundColor),
+      text: toHex(settings.textColor),
+      heading: "",
+      link: "",
+    };
 
   const goToHref = async (href: string) => {
     await viewRef.current?.goTo(href);
@@ -1602,13 +1637,6 @@ const OpenReader: React.FC = () => {
         { value: "double", label: "Two pages" },
         { value: "scroll", label: "Scroll" },
       ];
-  const fontOptions =
-    FONT_OPTIONS.includes(settings.fontFamily) ||
-    [...fonts.custom, ...fonts.system].some(
-      (f) => f.value === settings.fontFamily
-    )
-      ? FONT_OPTIONS
-      : [...FONT_OPTIONS, settings.fontFamily];
   const fontLabel = (font: string) =>
     font === ""
       ? t("Book's own font")
@@ -1620,7 +1648,14 @@ const OpenReader: React.FC = () => {
             ? t("Sans-serif")
             : font === "monospace"
               ? t("Monospace")
-              : font;
+              : (fonts.find((f) => f.value === font)?.label ??
+                // A device font: "Name", or a list that starts with its name.
+                (/^"([^"]+)"/.exec(font)?.[1] || font));
+
+  const fontOptions: FontOption[] = [
+    ...FONT_OPTIONS.map((font) => ({ value: font, label: fontLabel(font) })),
+    ...fonts,
+  ];
 
   return (
     <div
@@ -2419,6 +2454,7 @@ const OpenReader: React.FC = () => {
                     key={theme.id}
                     type="button"
                     aria-pressed={
+                      !settings.customTheme &&
                       settings.backgroundColor === theme.backgroundColor
                     }
                     style={{
@@ -2430,7 +2466,27 @@ const OpenReader: React.FC = () => {
                     {t(theme.title)}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  aria-pressed={!!settings.customTheme}
+                  style={{
+                    background: savedCustomTheme().background,
+                    color: savedCustomTheme().text,
+                  }}
+                  onClick={() => {
+                    if (!settings.customTheme)
+                      changeCustomTheme(savedCustomTheme());
+                  }}
+                >
+                  {t("Custom")}
+                </button>
               </div>
+              {settings.customTheme && (
+                <CustomThemePanel
+                  theme={settings.customTheme}
+                  onChange={changeCustomTheme}
+                />
+              )}
             </fieldset>
 
             <fieldset>
@@ -2461,14 +2517,13 @@ const OpenReader: React.FC = () => {
                     ["focus", "Distraction-free mode"],
                   ] as const
                 ).map(([name, label]) => (
-                  <label key={name} className="open-reader-check">
-                    <input
-                      type="checkbox"
-                      checked={display[name]}
-                      onChange={(e) => changeDisplay(name, e.target.checked)}
-                    />
-                    <span>{t(label)}</span>
-                  </label>
+                  <SwitchRow
+                    key={name}
+                    variant="panel"
+                    title={t(label)}
+                    isEnabled={display[name]}
+                    onClick={() => changeDisplay(name, !display[name])}
+                  />
                 ))}
               </div>
             </fieldset>
@@ -2549,42 +2604,18 @@ const OpenReader: React.FC = () => {
                   </div>
                 </fieldset>
 
-                <label className="open-reader-field">
-                  <span>{t("Font")}</span>
-                  <select
+                <fieldset>
+                  <legend>{t("Font")}</legend>
+                  <FontPicker
                     value={settings.fontFamily}
-                    onChange={(e) =>
-                      changeSetting("fontFamily", e.target.value)
-                    }
-                  >
-                    {fontOptions.map((font) => (
-                      <option key={font} value={font}>
-                        {fontLabel(font)}
-                      </option>
-                    ))}
-                    {fonts.custom.length > 0 && (
-                      <optgroup label={t("Your fonts")}>
-                        {fonts.custom.map((font) => (
-                          <option key={font.value} value={font.value}>
-                            {font.label}
-                          </option>
-                        ))}
-                      </optgroup>
-                    )}
-                    {fonts.system.length > 0 && (
-                      <optgroup label={t("On this device")}>
-                        {fonts.system.map((font) => (
-                          <option key={font.value} value={font.value}>
-                            {font.label}
-                          </option>
-                        ))}
-                      </optgroup>
-                    )}
-                  </select>
+                    label={fontLabel(settings.fontFamily)}
+                    fonts={fontOptions}
+                    onChange={(font) => changeSetting("fontFamily", font)}
+                  />
                   <small className="open-reader-hint">
                     {t("Add your own fonts in Settings → Font management.")}
                   </small>
-                </label>
+                </fieldset>
 
                 <label className="open-reader-field">
                   <span>{t("Line height")}</span>
