@@ -37,8 +37,4 @@ yarn-error.log*
 config.js*
 rewrite.sh
 bfg.jar
-kookit-extra.js
-kookit-extra.mjs
-kookit-extra-browser.js
-kookit-extra-browser.mjs
 *.exe

@@ -4,7 +4,7 @@ applyTo: "main.js"
 
 # Electron Main Process Guidelines
 
-> Electron is being replaced by Tauri (see `TAURI.md`). Fix problems here, but don't add features.
+> Tauri replaced Electron (see `TAURI.md`). This code no longer runs, because Koodo's closed library was removed.
 
 ## Purpose
 
@@ -34,7 +34,6 @@ ipcMain.handle("save-path", (_, userPath) => {
 ## Database Access
 
 - Route all SQLite work through existing `database-command` handler patterns
-- SQL schema and statements live in `kookit-extra.min.mjs`—do not duplicate schema in `main.js`
 - Reuse `dbConnection` lifecycle; close connections on app quit
 
 ## Window Lifecycle

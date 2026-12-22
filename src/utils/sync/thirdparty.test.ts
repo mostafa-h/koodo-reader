@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /**
- * Checks the open note and word sync against Koodo's closed
- * originals: given the same settings and the same server answers, both must
- * send the same requests and store the same data. The only intended
- * difference is the app name written to the services.
+ * Checks the open note and word sync. The snapshots were recorded from
+ * Koodo's closed originals before they were removed: given the same settings
+ * and server answers, the same requests must be sent and the same data
+ * stored. The only intended difference is the app name.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -20,7 +20,6 @@ vi.mock("axios", () => {
   return { default: axios, ...axios };
 });
 
-import * as closed from "../../assets/lib/kookit-extra-browser.min";
 import { ConfigService } from "../core";
 import { syncNote } from "./noteSync";
 import { syncWordToAnki, syncWordToEudic, syncWordToMaiMemo } from "./wordSync";
@@ -51,32 +50,16 @@ const snapshot = () => {
   return out;
 };
 
-/** Runs the closed and the open version from the same start; returns both. */
-const runBoth = async (
-  seed: Record<string, string>,
-  closedRun: () => Promise<any>,
-  openRun: () => Promise<any>
-) => {
-  const run = async (fn: () => Promise<any>) => {
-    localStorage.clear();
-    for (const key in seed) localStorage.setItem(key, seed[key]);
-    fetchCalls.length = 0;
-    axiosCalls.length = 0;
-    const result = await fn();
-    return {
-      result,
-      fetch: JSON.parse(JSON.stringify(fetchCalls)),
-      axios: JSON.parse(JSON.stringify(axiosCalls)),
-      state: snapshot(),
-    };
-  };
-  // The open versions write "ebuck readeer" where Koodo wrote its own name.
-  const renamed = JSON.parse(
-    JSON.stringify(await run(closedRun))
-      .replace(/Koodo Reader/g, "ebuck readeer")
-      .replace(/koodo-reader/g, "ebuck-readeer")
+/** Runs from a known start; returns what was requested and stored. */
+const record = async (seed: Record<string, string>, fn: () => Promise<any>) => {
+  localStorage.clear();
+  for (const key in seed) localStorage.setItem(key, seed[key]);
+  fetchCalls.length = 0;
+  axiosCalls.length = 0;
+  await fn();
+  return JSON.parse(
+    JSON.stringify({ fetch: fetchCalls, axios: axiosCalls, state: snapshot() })
   );
-  return { closed: renamed, open: await run(openRun) };
 };
 
 const note = {
@@ -100,7 +83,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("note sync matches the closed NoteSyncManager", () => {
+describe("note sync matches the closed original", () => {
   const thirdparty = JSON.stringify({
     notionSyncConfig: { token: "n-token", databaseId: "db-1" },
     yuqueSyncConfig: { token: "y-token", namespace: "me/notes" },
@@ -131,34 +114,23 @@ describe("note sync matches the closed NoteSyncManager", () => {
 
   const compare = async (answer: Answer) => {
     installFetch(answer);
-    const closedFs = fakeFs();
-    const openFs = fakeFs();
+    const fs = fakeFs();
     const seed = { readerConfig: allOn, thirdpartyToken: thirdparty };
-    const both = await runBoth(
-      seed,
-      () =>
-        new closed.NoteSyncManager(database, ConfigService, closedFs, path).syncNote(
-          note,
-          "book-1"
-        ),
-      () =>
-        syncNote(note as any, "book-1", {
-          getBook: database.getRecord,
-          fs: openFs as any,
-          path,
-        })
+    const run = await record(seed, () =>
+      syncNote(note as any, "book-1", {
+        getBook: database.getRecord,
+        fs: fs as any,
+        path,
+      })
     );
-    // Promise.allSettled vs Promise.all can order the services differently.
-    const sort = (calls: any[]) =>
-      [...calls].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
-    expect(sort(both.open.fetch)).toEqual(sort(both.closed.fetch));
-    expect(both.open.state).toEqual(both.closed.state);
-    expect(openFs.files).toEqual(closedFs.files);
-    return both;
+    // The services run side by side, so their order isn't fixed.
+    run.fetch.sort((a: any, b: any) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
+    expect({ fetch: run.fetch, state: run.state, files: fs.files }).toMatchSnapshot();
+    return run;
   };
 
   it("creates the book's page, doc or notebook when it doesn't exist", async () => {
-    const both = await compare((url, init) => {
+    const run = await compare((url, init) => {
       if (url.includes("notion.com/v1/databases")) return { body: { results: [] } };
       if (url.endsWith("notion.com/v1/pages")) return { body: { id: "page-1" } };
       if (url.includes("yuque.com") && init.method === "GET") return { status: 404 };
@@ -175,7 +147,7 @@ describe("note sync matches the closed NoteSyncManager", () => {
       if (url.includes("127.0.0.1:6806")) return { body: { code: 0, data: null } };
       return { body: {} };
     });
-    expect(both.open.fetch.length).toBeGreaterThan(10);
+    expect(run.fetch.length).toBeGreaterThan(10);
   });
 
   it("adds to the existing page, doc or notebook", async () => {
@@ -219,7 +191,7 @@ describe("note sync matches the closed NoteSyncManager", () => {
   });
 });
 
-describe("word sync matches the closed WordSyncManager", () => {
+describe("word sync matches the closed original", () => {
   const seed = {
     readerConfig: JSON.stringify({
       isEnableEudicSync: "yes",
@@ -245,24 +217,12 @@ describe("word sync matches the closed WordSyncManager", () => {
         return { data: { notepad: { content: "apple\n" } } };
       return {};
     };
-    const words = new closed.WordSyncManager(ConfigService);
-    const both = await runBoth(
-      seed,
-      async () => {
-        await words.syncWordToEudic("tome", "A heavy tome.");
-        await words.syncWordToAnki("tome", "A heavy tome.", "Book", "Ch 1", "big book");
-        await words.syncWordToMaiMemo("tome");
-      },
-      async () => {
-        await syncWordToEudic("tome", "A heavy tome.");
-        await syncWordToAnki("tome", "A heavy tome.", "Book", "Ch 1", "big book");
-        await syncWordToMaiMemo("tome");
-      }
-    );
-    // Browsers drop a User-Agent header, so the closed one's is ignored.
-    for (const call of both.closed.axios) delete call.headers?.["User-Agent"];
-    expect(both.open.axios).toEqual(both.closed.axios);
-    expect(both.open.state).toEqual(both.closed.state);
-    expect(both.open.axios.length).toBeGreaterThan(6);
+    const run = await record(seed, async () => {
+      await syncWordToEudic("tome", "A heavy tome.");
+      await syncWordToAnki("tome", "A heavy tome.", "Book", "Ch 1", "big book");
+      await syncWordToMaiMemo("tome");
+    });
+    expect({ axios: run.axios, state: run.state }).toMatchSnapshot();
+    expect(run.axios.length).toBeGreaterThan(6);
   });
 });

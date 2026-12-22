@@ -11,7 +11,7 @@ library, reader and reading journal. It uses Tauri 2, Vite, React 19 and Zustand
 | Book engine | `src/engine/` | Reads and shows books, with foliate-js (`src/engine/foliate/`) and pdf.js |
 | Reader | `src/pages/openReader/` | The reading page, at `/read/:key` |
 | Tauri shell | `src-tauri/` | Window, permissions, glass look, Windows installer |
-| Electron (being phased out) | `main.js`, `preload.js` | The old desktop shell. Don't add features |
+| Electron (no longer runs) | `main.js`, `preload.js` | The old desktop shell. It needed Koodo's closed library, which is gone |
 | HTTP server (optional) | `httpserver/` | Go server from Koodo Reader, used in the Docker image |
 
 In Tauri and in a browser the app takes the same path: `isElectron` is false, and books and
@@ -20,7 +20,6 @@ settings are kept in the web view's storage.
 ```
 src/
   assets/locales/     texts, one file per language (en.json is the source)
-  assets/lib/         kookit-extra: closed files left from Koodo, used by Electron and tests only
   components/         shared interface parts and dialogs
   containers/         home, discover, journal, readingList, lists, settings, sidebar
   engine/             book engine; engine/reader has the logic behind the reader
@@ -65,8 +64,8 @@ Known failures in `yarn test`: 8 tests in `dict-reader.test.ts`, and
   a book load anything from the web.
 - Don't change how positions, notes and bookmarks are stored without reading
   `src/engine/reader/legacy.ts`: existing libraries must keep working.
-- Don't edit the minified files in `src/assets/lib/`.
+- The snapshots of `core.test.ts` and `thirdparty.test.ts` were recorded from Koodo's closed library.
+  Don't update them to make a test pass.
 - Don't log tokens, passwords or full book paths.
 - Routes use `HashRouter` (react-router v7); routes with sub-paths need `/*`.
-- Electron only: a new IPC channel must also be listed at the top of `preload.js`.
 - Keep the credit to Koodo Reader and the AGPL licence.

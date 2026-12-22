@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 /**
- * Checks the open replacements against Koodo's closed originals: same
- * inputs must give the same stored data and results.
+ * Checks the open replacements for Koodo's closed library. The snapshots were
+ * recorded from the closed originals before they were removed: same inputs
+ * must give the same stored data and results. Don't update them to make a
+ * test pass, or existing libraries may stop working.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as closed from "../../assets/lib/kookit-extra-browser.min";
 import * as open from "./index";
+
+const lib: any = open;
 
 const snapshot = () => {
   const out: Record<string, string | null> = {};
@@ -25,19 +28,15 @@ const normalize = (state: Record<string, string | null>) => {
   }
   return copy;
 };
-/** Runs the same steps on both implementations from the same start. */
+/** Plain data only, so snapshots don't depend on class or undefined fields. */
+const plain = (value: any) => JSON.parse(JSON.stringify(value ?? null));
+/** Runs the steps from a known start; result and stored data must match. */
 const same = (steps: (cs: any) => any, seed: Record<string, string> = {}) => {
-  const run = (cs: any) => {
-    vi.setSystemTime(new Date(2026, 11, 19, 12, 0, 0));
-    localStorage.clear();
-    for (const k in seed) localStorage.setItem(k, seed[k]);
-    const result = steps(cs);
-    return { result, state: normalize(snapshot()) };
-  };
-  const a = run(closed.ConfigService);
-  const b = run(open.ConfigService);
-  expect(b.result).toEqual(a.result);
-  expect(b.state).toEqual(a.state);
+  vi.setSystemTime(Date.UTC(2026, 11, 19, 12));
+  localStorage.clear();
+  for (const k in seed) localStorage.setItem(k, seed[k]);
+  const result = steps(lib.ConfigService);
+  expect(plain({ result, state: normalize(snapshot()) })).toMatchSnapshot();
 };
 
 beforeEach(() => {
@@ -97,7 +96,7 @@ describe("CollectionUtil", () => {
   it("create, add, move, dissolve", () => {
     same(
       (cs) => {
-        const Util = cs === closed.ConfigService ? closed.CollectionUtil : open.CollectionUtil;
+        const Util = lib.CollectionUtil;
         const util: any = new Util(cs);
         const a = util.createCollection("Series A", ["b1", "b2"]);
         const b = util.createCollection("Series B", ["b3"]);
@@ -127,22 +126,22 @@ describe("CollectionUtil", () => {
 
 describe("HighlightUtil", () => {
   it("values and styles", () => {
-    const a: any = new closed.HighlightUtil(closed.ConfigService);
-    const b: any = new open.HighlightUtil(open.ConfigService);
+    const util = new lib.HighlightUtil(lib.ConfigService);
+    const out: Record<string, any> = {};
     for (const v of [0, 3, 5, 7, 9, "underline-#FF0000", "wavy-#00AA00", "strikethrough-#123456", "background-#abc"]) {
-      expect(b.getHighlightValue(v)).toEqual(a.getHighlightValue(v));
-      for (const overlay of [false, true])
-        for (const vertical of [false, true])
-          expect(b.buildHighlightStyleForType(v, overlay, vertical)).toBe(
-            a.buildHighlightStyleForType(v, overlay, vertical)
-          );
+      out[v] = [
+        util.getHighlightValue(v),
+        ...[false, true].flatMap((overlay) =>
+          [false, true].map((vertical) => util.buildHighlightStyleForType(v, overlay, vertical))
+        ),
+      ];
     }
     for (const t of ["background", "underline", "strikethrough", "wavy", "x"])
-      expect(b.buildHighlightPreviewStyle(t, "#111")).toEqual(a.buildHighlightPreviewStyle(t, "#111"));
-    expect(b.getNoteHighlightValue()).toEqual(a.getNoteHighlightValue());
-    expect(b.getTtsHighlightValue()).toEqual(a.getTtsHighlightValue());
-    expect(b.getSearchHighlightValue()).toEqual(a.getSearchHighlightValue());
-    expect(b.buildTtsHighlightStyle(true)).toBe(a.buildTtsHighlightStyle(true));
+      out["preview " + t] = util.buildHighlightPreviewStyle(t, "#111");
+    out.note = util.getNoteHighlightValue();
+    out.tts = [util.getTtsHighlightValue(), util.buildTtsHighlightStyle(true)];
+    out.search = util.getSearchHighlightValue();
+    expect(plain(out)).toMatchSnapshot();
   });
 });
 
@@ -157,7 +156,7 @@ describe("ReadingTimeUtil", () => {
       readingTime: JSON.stringify({ "1700000000000": 720 }),
     };
     same((cs) => {
-      const Util: any = cs === closed.ConfigService ? closed.ReadingTimeUtil : open.ReadingTimeUtil;
+      const Util: any = lib.ReadingTimeUtil;
       const util = new Util(cs, { registerUnloadHandler: () => () => {} });
       const today = new Date(2026, 11, 19);
       return [
@@ -182,58 +181,61 @@ describe("ReadingTimeUtil", () => {
 
 describe("CommonTool and SqlStatement", () => {
   it("helpers match", async () => {
-    const a: any = closed.CommonTool;
-    const b: any = open.CommonTool;
-    for (const ext of ["epub", "jpg", "azw", "docx", "djv", "nope"]) expect(b.getMimeType(ext)).toBe(a.getMimeType(ext));
-    for (const mime of ["application/pdf", "image/png", "text/rtf", "x/y"]) expect(b.getExtension(mime)).toBe(a.getExtension(mime));
-    expect(b.databaseList).toEqual(a.databaseList);
-    expect([...new Set(b.configList)]).toEqual([...new Set(a.configList)]);
+    const tool = lib.CommonTool;
     const bytes = new TextEncoder().encode("héllo wörld ".repeat(30));
-    expect(new Uint8Array(b.jsDigestSHA256(bytes))).toEqual(new Uint8Array(a.jsDigestSHA256(bytes)));
-    expect(await b.generateSHA256Hash("abc")).toBe(await a.generateSHA256Hash("abc"));
-    expect(b.arrayBufferToBase64(bytes.buffer)).toBe(a.arrayBufferToBase64(bytes.buffer));
-    const enc = a.simpleEncrypt("secret token", "key");
-    expect(b.simpleEncrypt("secret token", "key")).toBe(enc);
-    expect(b.simpleDecrypt(enc, "key")).toBe("secret token");
-    for (const p of ["anthropic", "qwen", "openai", "ollama", "custom", "x"])
-      expect(b.getDisableThinkingParams(p)).toEqual(a.getDisableThinkingParams(p));
+    const encrypted = tool.simpleEncrypt("secret token", "key");
+    expect(tool.simpleDecrypt(encrypted, "key")).toBe("secret token");
+    expect(
+      plain({
+        mime: ["epub", "jpg", "azw", "docx", "djv", "nope"].map((ext) => tool.getMimeType(ext)),
+        extension: ["application/pdf", "image/png", "text/rtf", "x/y"].map((mime) => tool.getExtension(mime)),
+        databases: tool.databaseList,
+        configs: [...new Set(tool.configList)],
+        digest: [...new Uint8Array(tool.jsDigestSHA256(bytes))].join(),
+        hash: await tool.generateSHA256Hash("abc"),
+        base64: tool.arrayBufferToBase64(bytes.buffer),
+        encrypted,
+        thinking: ["anthropic", "qwen", "openai", "ollama", "custom", "x"].map((p) => tool.getDisableThinkingParams(p)),
+      })
+    ).toMatchSnapshot();
+  });
 
-    const sa: any = closed.SqlStatement;
-    const sb: any = open.SqlStatement;
-    const squash = (s: any) => (typeof s === "string" ? s.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")").trim() : s);
-    for (const group of Object.keys(sa.sqlStatement)) {
-      expect(Object.keys(sb.sqlStatement[group]).sort()).toEqual(Object.keys(sa.sqlStatement[group]).sort());
-      for (const t of Object.keys(sa.sqlStatement[group])) {
-        const x = sa.sqlStatement[group][t];
-        const y = sb.sqlStatement[group][t];
-        if (typeof x === "function") {
-          const args = x.length === 1 ? [["a", "b"]] : ["key", "ASC", 10, 0];
-          expect(squash(y(...args))).toBe(squash(x(...args)));
-        }
-        else expect(Array.isArray(x) ? y.map(squash) : squash(y)).toEqual(Array.isArray(x) ? x.map(squash) : squash(x));
+  it("database statements and records match", () => {
+    const { sqlStatement, jsonToSqlite, sqliteToJson } = lib.SqlStatement;
+    const squash = (s: any): any =>
+      Array.isArray(s)
+        ? s.map(squash)
+        : typeof s === "string"
+          ? s.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")").trim()
+          : s;
+    const statements: Record<string, any> = {};
+    for (const group of Object.keys(sqlStatement))
+      for (const table of Object.keys(sqlStatement[group])) {
+        const x = sqlStatement[group][table];
+        const args = x.length === 1 ? [["a", "b"]] : ["key", "ASC", 10, 0];
+        statements[`${group}.${table}`] = squash(typeof x === "function" ? x(...args) : x);
       }
-    }
-    const note = { key: "n", bookKey: "b", date: { year: 2026 }, tag: ["x"], type: "weird" };
-    expect(sb.jsonToSqlite.notes(note)).toEqual(sa.jsonToSqlite.notes(note));
-    expect(sb.sqliteToJson.notes(sa.jsonToSqlite.notes(note))).toEqual(sa.sqliteToJson.notes(sa.jsonToSqlite.notes(note)));
-    const book = { key: "b", name: "N", page: undefined, isbn: 5 };
-    expect(sb.jsonToSqlite.books(book)).toEqual(sa.jsonToSqlite.books(book));
-    expect(sb.sqliteToJson.books({ key: "b", isbn: null })).toEqual(sa.sqliteToJson.books({ key: "b", isbn: null }));
-    const plugin = { key: "p", config: { a: 1 }, langList: ["en"] };
-    expect(sb.jsonToSqlite.plugins(plugin)).toEqual(sa.jsonToSqlite.plugins(plugin));
-    expect(sb.sqliteToJson.plugins(sa.jsonToSqlite.plugins(plugin))).toEqual(sa.sqliteToJson.plugins(sa.jsonToSqlite.plugins(plugin)));
-    const word = { key: "w", date: { y: 1 } };
-    expect(sb.jsonToSqlite.words(word)).toEqual(sa.jsonToSqlite.words(word));
+    expect(plain(statements)).toMatchSnapshot();
+
+    const note = jsonToSqlite.notes({ key: "n", bookKey: "b", date: { year: 2026 }, tag: ["x"], type: "weird" });
+    const plugin = jsonToSqlite.plugins({ key: "p", config: { a: 1 }, langList: ["en"] });
+    expect(
+      plain([
+        note,
+        sqliteToJson.notes(note),
+        jsonToSqlite.books({ key: "b", name: "N", page: undefined, isbn: 5 }),
+        sqliteToJson.books({ key: "b", isbn: null }),
+        plugin,
+        sqliteToJson.plugins(plugin),
+        jsonToSqlite.words({ key: "w", date: { y: 1 } }),
+      ])
+    ).toMatchSnapshot();
   });
 });
 
 describe("AppConfig", () => {
-  it("has the same reader data as KookitConfig", () => {
-    const original: any = (closed as any).KookitConfig;
-    for (const [key, value] of Object.entries(open.AppConfig)) {
-      expect(value, key).toEqual(original[key]);
-    }
-    // Koodo's own server and sign-in settings are left out on purpose.
+  it("has Koodo's reader data, without its server and sign-in settings", () => {
+    expect(plain(open.AppConfig)).toMatchSnapshot();
     for (const key of ["CloudConfig", "ThirdpartyConfig", "LoginAuthRequest", "CloudMode"]) {
       expect(key in open.AppConfig).toBe(false);
     }

@@ -38,10 +38,11 @@ current sync with a real provider (e.g. Koofr) on phone and PC.
 - "Get metadata" in Edit book now searches Open Library.
 - Note export (Notion, Yuque, Readwise, IMA, SiYuan, Markdown), word export
   (Eudic, Anki, MaiMemo) are now open code in `utils/sync/`, checked
-  against the closed originals in `utils/sync/thirdparty.test.ts`.
+  against answers recorded from the closed originals in
+  `utils/sync/thirdparty.test.ts`.
   KOReader progress sync was later dropped (see below).
-- Left: the Electron main process still loads `kookit-extra.min.mjs`.
-  It goes away with Electron, after the Tauri move.
+- `kookit-extra`, the last closed library, is removed. The Electron main
+  process needed it, so the Electron app no longer runs.
 
 ## Open-core stages
 
@@ -226,9 +227,8 @@ the fallback until step 8.
    scaling, comic two-page and right-to-left layouts, drawing on pages,
    pre-caching, OCR of scanned pages, Discord status. Brightness and
    auto-scroll were not rebuilt either (step 6).
-   Left: `kookit-extra.min.mjs` in the Electron main process (goes with
-   Electron); its browser copy is used only by tests that compare the
-   open code with it.
+   `kookit-extra` followed later. The tests that compared the open code
+   with it now compare with answers recorded from it.
 
 Known risks: PDF speed on phones,
 and right-to-left and vertical text in the new renderer.
@@ -279,5 +279,5 @@ so existing libraries still load.
 | `koodo-reader://` links (Copy book link, Copy note link) | `ebuck-readeer://` links with the Tauri deep-link plugin. |
 | Koodo website links (help, tutorials, app download) and the footer | Our own docs in this repository; downloads point to GitHub releases. |
 
-Still left: the Electron main process uses `kookit-extra.min.mjs` and the
-`koodo-reader://` protocol. Both go away with Electron, after the Tauri move.
+Still left: the Electron files (`main.js`, `preload.js`, the native modules
+and the `koodo-reader://` protocol). They no longer run and can be removed.

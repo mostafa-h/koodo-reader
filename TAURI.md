@@ -4,8 +4,8 @@ ebuck readeer ships as a [Tauri 2](https://tauri.app) app, so the same React cod
 Windows and Android, and can be built for macOS and Linux (not tested yet).
 
 The Electron files from Koodo Reader (`main.js`, `preload.js`, the `build` section of
-`package.json`) are still in the repository but are being phased out. Don't ship them: they
-still carry Koodo Reader's name and ids.
+`package.json`) are still in the repository but no longer run: they needed Koodo's closed
+library, which has been removed. `yarn dev` and `yarn release` therefore don't work.
 
 ## How it works
 

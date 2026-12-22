@@ -1,0 +1,987 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`note sync matches the closed original > adds to the existing page, doc or notebook 1`] = `
+{
+  "fetch": [
+    {
+      "body": {
+        "data": "---
+
+### Chapter 2
+
+> A highlighted sentence.
+
+📝 My thought
+
+*Added on 2026-03-07*
+
+",
+        "dataType": "markdown",
+        "parentID": "d",
+      },
+      "headers": {
+        "Authorization": "Token s-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "http://127.0.0.1:6806/api/block/appendBlock",
+    },
+    {
+      "body": {},
+      "headers": {
+        "Authorization": "Token s-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "http://127.0.0.1:6806/api/notebook/lsNotebooks",
+    },
+    {
+      "body": {
+        "stmt": "SELECT id FROM blocks WHERE type='d' AND hpath='/Nice Book_ Part_1' LIMIT 1",
+      },
+      "headers": {
+        "Authorization": "Token s-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "http://127.0.0.1:6806/api/query/sql",
+    },
+    {
+      "body": {
+        "children": [
+          {
+            "divider": {},
+            "object": "block",
+            "type": "divider",
+          },
+          {
+            "heading_3": {
+              "rich_text": [
+                {
+                  "text": {
+                    "content": "Chapter 2",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "object": "block",
+            "type": "heading_3",
+          },
+          {
+            "object": "block",
+            "quote": {
+              "rich_text": [
+                {
+                  "text": {
+                    "content": "A highlighted sentence.",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "type": "quote",
+          },
+          {
+            "object": "block",
+            "paragraph": {
+              "rich_text": [
+                {
+                  "text": {
+                    "content": "📝 My thought",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "type": "paragraph",
+          },
+          {
+            "object": "block",
+            "paragraph": {
+              "rich_text": [
+                {
+                  "annotations": {
+                    "color": "gray",
+                    "italic": true,
+                  },
+                  "text": {
+                    "content": "Added on 2026-03-07",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "type": "paragraph",
+          },
+        ],
+      },
+      "headers": {
+        "Authorization": "Bearer n-token",
+        "Content-Type": "application/json",
+        "Notion-Version": "2022-06-28",
+      },
+      "method": "PATCH",
+      "url": "https://api.notion.com/v1/blocks/p/children",
+    },
+    {
+      "body": {
+        "filter": {
+          "property": "title",
+          "title": {
+            "equals": "Nice Book: Part/1",
+          },
+        },
+      },
+      "headers": {
+        "Authorization": "Bearer n-token",
+        "Content-Type": "application/json",
+        "Notion-Version": "2022-06-28",
+      },
+      "method": "POST",
+      "url": "https://api.notion.com/v1/databases/db-1/query",
+    },
+    {
+      "body": {
+        "content": "
+---
+
+### Chapter 2
+
+> A highlighted sentence.
+
+**Note:** My thought
+
+*2026-03-07*
+",
+        "content_format": 1,
+        "note_id": "x",
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "ima-openapi-apikey": "ima-key",
+        "ima-openapi-clientid": "ima-id",
+      },
+      "method": "POST",
+      "url": "https://ima.qq.com/openapi/note/v1/append_doc",
+    },
+    {
+      "body": {
+        "end": 20,
+        "query_info": {
+          "title": "Nice Book: Part/1",
+        },
+        "search_type": 0,
+        "start": 0,
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "ima-openapi-apikey": "ima-key",
+        "ima-openapi-clientid": "ima-id",
+      },
+      "method": "POST",
+      "url": "https://ima.qq.com/openapi/note/v1/search_note",
+    },
+    {
+      "body": {
+        "highlights": [
+          {
+            "author": "Ann Author",
+            "category": "books",
+            "highlighted_at": "2026-03-07",
+            "note": "My thought",
+            "source_type": "ebuck-readeer",
+            "text": "A highlighted sentence.",
+            "title": "Nice Book: Part/1",
+          },
+        ],
+      },
+      "headers": {
+        "Authorization": "Token r-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "https://readwise.io/api/v2/highlights/",
+    },
+    {
+      "body": {
+        "body": "old
+---
+
+### Chapter 2
+
+> A highlighted sentence.
+
+📝 My thought
+
+*Added on 2026-03-07*
+
+",
+        "format": "markdown",
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Auth-Token": "y-token",
+      },
+      "method": "PUT",
+      "url": "https://www.yuque.com/api/v2/repos/me/notes/docs/5",
+    },
+    {
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Auth-Token": "y-token",
+      },
+      "method": "GET",
+      "url": "https://www.yuque.com/api/v2/repos/me/notes/docs/nice-book-part-1-5c1a62f0c634bcf6",
+    },
+  ],
+  "files": {
+    "/notes/Nice Book_ Part_1.md": "# Nice Book: Part/1
+**Author:** Ann Author
+
+
+---
+
+### Chapter 2
+
+> A highlighted sentence.
+
+📝 My thought
+
+*Added on 2026-03-07*
+
+",
+  },
+  "state": {
+    "readerConfig": "{"isEnableNotionSync":"yes","isEnableYuqueSync":"yes","isEnableReadwiseSync":"yes","isEnableImaSync":"yes","isEnableSiYuanSync":"yes","isEnableMarkdownSync":"yes"}",
+    "thirdpartyToken": "{"notionSyncConfig":{"token":"n-token","databaseId":"db-1"},"yuqueSyncConfig":{"token":"y-token","namespace":"me/notes"},"readwiseSyncConfig":{"accessToken":"r-token"},"imaSyncConfig":{"clientId":"ima-id","apiKey":"ima-key","folderId":"f1"},"siyuanSyncConfig":{"serverUrl":"http://127.0.0.1:6806","token":"s-token"},"markdownSyncConfig":{"folder":"/notes"}}",
+  },
+}
+`;
+
+exports[`note sync matches the closed original > creates the book's page, doc or notebook when it doesn't exist 1`] = `
+{
+  "fetch": [
+    {
+      "body": {
+        "data": "---
+
+### Chapter 2
+
+> A highlighted sentence.
+
+📝 My thought
+
+*Added on 2026-03-07*
+
+",
+        "dataType": "markdown",
+        "parentID": "doc1",
+      },
+      "headers": {
+        "Authorization": "Token s-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "http://127.0.0.1:6806/api/block/appendBlock",
+    },
+    {
+      "body": {
+        "markdown": "**Author:** Ann Author
+",
+        "notebook": "nb1",
+        "path": "/Nice Book_ Part_1",
+      },
+      "headers": {
+        "Authorization": "Token s-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "http://127.0.0.1:6806/api/filetree/createDocWithMd",
+    },
+    {
+      "body": {
+        "name": "ebuck readeer",
+      },
+      "headers": {
+        "Authorization": "Token s-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "http://127.0.0.1:6806/api/notebook/createNotebook",
+    },
+    {
+      "body": {},
+      "headers": {
+        "Authorization": "Token s-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "http://127.0.0.1:6806/api/notebook/lsNotebooks",
+    },
+    {
+      "body": {
+        "stmt": "SELECT id FROM blocks WHERE type='d' AND hpath='/Nice Book_ Part_1' LIMIT 1",
+      },
+      "headers": {
+        "Authorization": "Token s-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "http://127.0.0.1:6806/api/query/sql",
+    },
+    {
+      "body": {
+        "children": [
+          {
+            "divider": {},
+            "object": "block",
+            "type": "divider",
+          },
+          {
+            "heading_3": {
+              "rich_text": [
+                {
+                  "text": {
+                    "content": "Chapter 2",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "object": "block",
+            "type": "heading_3",
+          },
+          {
+            "object": "block",
+            "quote": {
+              "rich_text": [
+                {
+                  "text": {
+                    "content": "A highlighted sentence.",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "type": "quote",
+          },
+          {
+            "object": "block",
+            "paragraph": {
+              "rich_text": [
+                {
+                  "text": {
+                    "content": "📝 My thought",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "type": "paragraph",
+          },
+          {
+            "object": "block",
+            "paragraph": {
+              "rich_text": [
+                {
+                  "annotations": {
+                    "color": "gray",
+                    "italic": true,
+                  },
+                  "text": {
+                    "content": "Added on 2026-03-07",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "type": "paragraph",
+          },
+        ],
+      },
+      "headers": {
+        "Authorization": "Bearer n-token",
+        "Content-Type": "application/json",
+        "Notion-Version": "2022-06-28",
+      },
+      "method": "PATCH",
+      "url": "https://api.notion.com/v1/blocks/page-1/children",
+    },
+    {
+      "body": {
+        "filter": {
+          "property": "title",
+          "title": {
+            "equals": "Nice Book: Part/1",
+          },
+        },
+      },
+      "headers": {
+        "Authorization": "Bearer n-token",
+        "Content-Type": "application/json",
+        "Notion-Version": "2022-06-28",
+      },
+      "method": "POST",
+      "url": "https://api.notion.com/v1/databases/db-1/query",
+    },
+    {
+      "body": {
+        "parent": {
+          "database_id": "db-1",
+        },
+        "properties": {
+          "title": {
+            "title": [
+              {
+                "text": {
+                  "content": "Nice Book: Part/1",
+                },
+              },
+            ],
+          },
+        },
+      },
+      "headers": {
+        "Authorization": "Bearer n-token",
+        "Content-Type": "application/json",
+        "Notion-Version": "2022-06-28",
+      },
+      "method": "POST",
+      "url": "https://api.notion.com/v1/pages",
+    },
+    {
+      "body": {
+        "content": "# Nice Book: Part/1
+
+
+---
+
+### Chapter 2
+
+> A highlighted sentence.
+
+**Note:** My thought
+
+*2026-03-07*
+",
+        "content_format": 1,
+        "folder_id": "f1",
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "ima-openapi-apikey": "ima-key",
+        "ima-openapi-clientid": "ima-id",
+      },
+      "method": "POST",
+      "url": "https://ima.qq.com/openapi/note/v1/import_doc",
+    },
+    {
+      "body": {
+        "end": 20,
+        "query_info": {
+          "title": "Nice Book: Part/1",
+        },
+        "search_type": 0,
+        "start": 0,
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "ima-openapi-apikey": "ima-key",
+        "ima-openapi-clientid": "ima-id",
+      },
+      "method": "POST",
+      "url": "https://ima.qq.com/openapi/note/v1/search_note",
+    },
+    {
+      "body": {
+        "highlights": [
+          {
+            "author": "Ann Author",
+            "category": "books",
+            "highlighted_at": "2026-03-07",
+            "note": "My thought",
+            "source_type": "ebuck-readeer",
+            "text": "A highlighted sentence.",
+            "title": "Nice Book: Part/1",
+          },
+        ],
+      },
+      "headers": {
+        "Authorization": "Token r-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "https://readwise.io/api/v2/highlights/",
+    },
+    {
+      "body": {
+        "body": "# Nice Book: Part/1
+
+",
+        "format": "markdown",
+        "slug": "nice-book-part-1-5c1a62f0c634bcf6",
+        "title": "Nice Book: Part/1",
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Auth-Token": "y-token",
+      },
+      "method": "POST",
+      "url": "https://www.yuque.com/api/v2/repos/me/notes/docs",
+    },
+    {
+      "body": {
+        "body": "# Nice
+
+
+---
+
+### Chapter 2
+
+> A highlighted sentence.
+
+📝 My thought
+
+*Added on 2026-03-07*
+
+",
+        "format": "markdown",
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Auth-Token": "y-token",
+      },
+      "method": "PUT",
+      "url": "https://www.yuque.com/api/v2/repos/me/notes/docs/9",
+    },
+    {
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Auth-Token": "y-token",
+      },
+      "method": "GET",
+      "url": "https://www.yuque.com/api/v2/repos/me/notes/docs/nice-book-part-1-5c1a62f0c634bcf6",
+    },
+  ],
+  "files": {
+    "/notes/Nice Book_ Part_1.md": "# Nice Book: Part/1
+**Author:** Ann Author
+
+
+---
+
+### Chapter 2
+
+> A highlighted sentence.
+
+📝 My thought
+
+*Added on 2026-03-07*
+
+",
+  },
+  "state": {
+    "readerConfig": "{"isEnableNotionSync":"yes","isEnableYuqueSync":"yes","isEnableReadwiseSync":"yes","isEnableImaSync":"yes","isEnableSiYuanSync":"yes","isEnableMarkdownSync":"yes"}",
+    "thirdpartyToken": "{"notionSyncConfig":{"token":"n-token","databaseId":"db-1"},"yuqueSyncConfig":{"token":"y-token","namespace":"me/notes"},"readwiseSyncConfig":{"accessToken":"r-token"},"imaSyncConfig":{"clientId":"ima-id","apiKey":"ima-key","folderId":"f1"},"siyuanSyncConfig":{"serverUrl":"http://127.0.0.1:6806","token":"s-token"},"markdownSyncConfig":{"folder":"/notes"}}",
+  },
+}
+`;
+
+exports[`note sync matches the closed original > uses the database inside a Notion page given instead of a database 1`] = `
+{
+  "fetch": [
+    {
+      "body": {},
+      "headers": {
+        "Authorization": "Token s-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "http://127.0.0.1:6806/api/notebook/lsNotebooks",
+    },
+    {
+      "headers": {
+        "Authorization": "Bearer n-token",
+        "Notion-Version": "2022-06-28",
+      },
+      "method": "GET",
+      "url": "https://api.notion.com/v1/blocks/db-1/children",
+    },
+    {
+      "body": {
+        "children": [
+          {
+            "divider": {},
+            "object": "block",
+            "type": "divider",
+          },
+          {
+            "heading_3": {
+              "rich_text": [
+                {
+                  "text": {
+                    "content": "Chapter 2",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "object": "block",
+            "type": "heading_3",
+          },
+          {
+            "object": "block",
+            "quote": {
+              "rich_text": [
+                {
+                  "text": {
+                    "content": "A highlighted sentence.",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "type": "quote",
+          },
+          {
+            "object": "block",
+            "paragraph": {
+              "rich_text": [
+                {
+                  "text": {
+                    "content": "📝 My thought",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "type": "paragraph",
+          },
+          {
+            "object": "block",
+            "paragraph": {
+              "rich_text": [
+                {
+                  "annotations": {
+                    "color": "gray",
+                    "italic": true,
+                  },
+                  "text": {
+                    "content": "Added on 2026-03-07",
+                  },
+                  "type": "text",
+                },
+              ],
+            },
+            "type": "paragraph",
+          },
+        ],
+      },
+      "headers": {
+        "Authorization": "Bearer n-token",
+        "Content-Type": "application/json",
+        "Notion-Version": "2022-06-28",
+      },
+      "method": "PATCH",
+      "url": "https://api.notion.com/v1/blocks/p/children",
+    },
+    {
+      "body": {
+        "filter": {
+          "property": "title",
+          "title": {
+            "equals": "Nice Book: Part/1",
+          },
+        },
+      },
+      "headers": {
+        "Authorization": "Bearer n-token",
+        "Content-Type": "application/json",
+        "Notion-Version": "2022-06-28",
+      },
+      "method": "POST",
+      "url": "https://api.notion.com/v1/databases/db-1/query",
+    },
+    {
+      "body": {
+        "filter": {
+          "property": "title",
+          "title": {
+            "equals": "Nice Book: Part/1",
+          },
+        },
+      },
+      "headers": {
+        "Authorization": "Bearer n-token",
+        "Content-Type": "application/json",
+        "Notion-Version": "2022-06-28",
+      },
+      "method": "POST",
+      "url": "https://api.notion.com/v1/databases/db-2/query",
+    },
+    {
+      "body": {
+        "content": "# Nice Book: Part/1
+
+
+---
+
+### Chapter 2
+
+> A highlighted sentence.
+
+**Note:** My thought
+
+*2026-03-07*
+",
+        "content_format": 1,
+        "folder_id": "f1",
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "ima-openapi-apikey": "ima-key",
+        "ima-openapi-clientid": "ima-id",
+      },
+      "method": "POST",
+      "url": "https://ima.qq.com/openapi/note/v1/import_doc",
+    },
+    {
+      "body": {
+        "end": 20,
+        "query_info": {
+          "title": "Nice Book: Part/1",
+        },
+        "search_type": 0,
+        "start": 0,
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "ima-openapi-apikey": "ima-key",
+        "ima-openapi-clientid": "ima-id",
+      },
+      "method": "POST",
+      "url": "https://ima.qq.com/openapi/note/v1/search_note",
+    },
+    {
+      "body": {
+        "highlights": [
+          {
+            "author": "Ann Author",
+            "category": "books",
+            "highlighted_at": "2026-03-07",
+            "note": "My thought",
+            "source_type": "ebuck-readeer",
+            "text": "A highlighted sentence.",
+            "title": "Nice Book: Part/1",
+          },
+        ],
+      },
+      "headers": {
+        "Authorization": "Token r-token",
+        "Content-Type": "application/json",
+      },
+      "method": "POST",
+      "url": "https://readwise.io/api/v2/highlights/",
+    },
+    {
+      "body": {
+        "body": "# Nice Book: Part/1
+
+",
+        "format": "markdown",
+        "slug": "nice-book-part-1-5c1a62f0c634bcf6",
+        "title": "Nice Book: Part/1",
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Auth-Token": "y-token",
+      },
+      "method": "POST",
+      "url": "https://www.yuque.com/api/v2/repos/me/notes/docs",
+    },
+    {
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Auth-Token": "y-token",
+      },
+      "method": "GET",
+      "url": "https://www.yuque.com/api/v2/repos/me/notes/docs/nice-book-part-1-5c1a62f0c634bcf6",
+    },
+  ],
+  "files": {
+    "/notes/Nice Book_ Part_1.md": "# Nice Book: Part/1
+**Author:** Ann Author
+
+
+---
+
+### Chapter 2
+
+> A highlighted sentence.
+
+📝 My thought
+
+*Added on 2026-03-07*
+
+",
+  },
+  "state": {
+    "readerConfig": "{"isEnableNotionSync":"yes","isEnableYuqueSync":"yes","isEnableReadwiseSync":"yes","isEnableImaSync":"yes","isEnableSiYuanSync":"yes","isEnableMarkdownSync":"yes"}",
+    "thirdpartyToken": "{"notionSyncConfig":{"token":"n-token","databaseId":"db-1"},"yuqueSyncConfig":{"token":"y-token","namespace":"me/notes"},"readwiseSyncConfig":{"accessToken":"r-token"},"imaSyncConfig":{"clientId":"ima-id","apiKey":"ima-key","folderId":"f1"},"siyuanSyncConfig":{"serverUrl":"http://127.0.0.1:6806","token":"s-token"},"markdownSyncConfig":{"folder":"/notes"}}",
+  },
+}
+`;
+
+exports[`word sync matches the closed original > sends the same requests on first use and saves the same ids 1`] = `
+{
+  "axios": [
+    {
+      "headers": {
+        "Authorization": "NIS e",
+        "Content-Type": "application/json",
+      },
+      "method": "get",
+      "url": "https://api.frdic.com/api/open/v1/studylist/category?language=en",
+    },
+    {
+      "body": {
+        "category_ids": [
+          "c7",
+        ],
+        "context_line": "A heavy tome.",
+        "language": "en",
+        "word": "tome",
+      },
+      "headers": {
+        "Authorization": "NIS e",
+        "Content-Type": "application/json",
+      },
+      "method": "post",
+      "url": "https://api.frdic.com/api/open/v1/studylist/word",
+    },
+    {
+      "body": {
+        "action": "modelNames",
+        "key": "k",
+        "params": {},
+        "version": 6,
+      },
+      "method": "post",
+      "url": "http://127.0.0.1:8765",
+    },
+    {
+      "body": {
+        "action": "createModel",
+        "key": "k",
+        "params": {
+          "cardTemplates": [
+            {
+              "Back": "{{Definition}}",
+              "Front": "<b>{{Word}}</b><br><br>{{Sentence}}<br><br><i>{{Book}}</i><br>{{Chapter}}",
+              "Name": "Card 1",
+            },
+          ],
+          "inOrderFields": [
+            "Word",
+            "Sentence",
+            "Book",
+            "Chapter",
+            "Definition",
+          ],
+          "modelName": "ebuck readeer Word",
+        },
+        "version": 6,
+      },
+      "method": "post",
+      "url": "http://127.0.0.1:8765",
+    },
+    {
+      "body": {
+        "action": "addNote",
+        "key": "k",
+        "params": {
+          "note": {
+            "deckName": "Words",
+            "fields": {
+              "Book": "Book",
+              "Chapter": "Ch 1",
+              "Definition": "big book",
+              "Sentence": "A heavy tome.",
+              "Word": "tome",
+            },
+            "modelName": "ebuck readeer Word",
+            "options": {
+              "allowDuplicate": false,
+            },
+            "tags": [],
+          },
+        },
+        "version": 6,
+      },
+      "method": "post",
+      "url": "http://127.0.0.1:8765",
+    },
+    {
+      "headers": {
+        "Accept": "application/json",
+        "Authorization": "Bearer m",
+        "Content-Type": "application/json",
+      },
+      "method": "get",
+      "url": "https://open.maimemo.com/open/api/v1/memo/notepads",
+    },
+    {
+      "body": {
+        "notepad": {
+          "brief": "Reading",
+          "content": "tome",
+          "status": "PUBLISHED",
+          "tags": [],
+          "title": "Reading",
+        },
+      },
+      "headers": {
+        "Accept": "application/json",
+        "Authorization": "Bearer m",
+        "Content-Type": "application/json",
+      },
+      "method": "post",
+      "url": "https://open.maimemo.com/open/api/v1/memo/notepads",
+    },
+    {
+      "headers": {
+        "Accept": "application/json",
+        "Authorization": "Bearer m",
+        "Content-Type": "application/json",
+      },
+      "method": "get",
+      "url": "https://open.maimemo.com/open/api/v1/memo/notepads/np1",
+    },
+    {
+      "body": {
+        "id": "np1",
+        "notepad": {
+          "brief": "Reading",
+          "content": "apple
+tome",
+          "status": "PUBLISHED",
+          "tags": [],
+          "title": "Reading",
+        },
+      },
+      "headers": {
+        "Accept": "application/json",
+        "Authorization": "Bearer m",
+        "Content-Type": "application/json",
+      },
+      "method": "post",
+      "url": "https://open.maimemo.com/open/api/v1/memo/notepads/np1",
+    },
+  ],
+  "state": {
+    "readerConfig": "{"isEnableEudicSync":"yes","isEnableAnkiSync":"yes","isEnableMaiMemoSync":"yes"}",
+    "thirdpartyToken": "{"eudicSyncConfig":{"accessToken":"e","language":"en","categoryName":"Books","categoryId":"c7"},"ankiSyncConfig":{"deckName":"Words","apiKey":"k","modelName":"ebuck readeer Word"},"maimemoSyncConfig":{"accessToken":"m","notepadName":" Reading ","notepadId":"np1"}}",
+  },
+}
+`;
