@@ -2,7 +2,7 @@
   "name": "koodo-reader",
   "main": "main.js",
   "version": "2.5.1",
-  "description": "Koodo Reader is a cross-platform ebook reader",
+  "description": "ebuck readeer, an ebook library, reader and reading journal based on Koodo Reader",
   "author": {
     "name": "App by Troye",
     "email": "feedback@koodoreader.com"
@@ -12,7 +12,9 @@
     "npm": ">=6.0.0"
   },
   "packageManager": "yarn@1.22.22",
-  "repository": "https://github.com/koodo-reader/koodo-reader",
+  "homepage": "https://github.com/mostafa-h/koodo-reader#readme",
+  "license": "AGPL-3.0",
+  "repository": "https://github.com/mostafa-h/koodo-reader",
   "private": false,
   "resolutions": {
     "node-gyp": "^10.0.0"

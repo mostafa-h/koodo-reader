@@ -1,168 +1,50 @@
-<div align="left">
-
-[简体中文](./README_cn.md) | [English](./README.md) | हिंदी |[Português](./README_pt.md) | [Indonesian](./README_id.md)
-
-</div>
-
-<div align="center" >
-  <img src="https://dl.koodoreader.com/screenshots/logo.png" width="96px" height="96px"/>
-</div>
-
-<h1 align="center">
-  कूडो रीडर
-</h1>
-
-<h3 align="center">
-  एक क्रॉस-प्लेटफ़ॉर्म ईबुक रीडर
-</h3>
 <div align="center">
 
-[डाउनलोड](https://koodoreader.com/en) | [समीक्षा](https://web.koodoreader.com) | [रोडमैप](https://koodoreader.com/en/roadmap) | [आलेख](https://koodoreader.com/en/document)
+<img src="./docs/images/logo.png" width="96" height="96" alt="ebuck readeer"/>
+
+# ebuck readeer
+
+**Windows, Android और ब्राउज़र के लिए ई-बुक लाइब्रेरी, रीडर और पढ़ने की डायरी।**
+
+[English](./README.md) | [简体中文](./README_cn.md) | हिंदी | [Indonesia](./README_id.md) | [Português](./README_pt.md) | [Türkçe](./README_tr.md)
+
+<img src="./docs/images/library.webp" width="860" alt="ebuck readeer"/>
 
 </div>
 
-## समीक्षा
+ebuck readeer आपकी किताबें, जो आप पढ़ना चाहते हैं और जो पढ़ चुके हैं, सब एक जगह रखता है। यह [Koodo Reader](https://github.com/koodo-reader/koodo-reader) का फ़ोर्क है, जिसमें नया डिज़ाइन, नया ओपन-सोर्स बुक इंजन और Electron की जगह [Tauri 2](https://tauri.app) है। न खाता चाहिए, न कोई ट्रैकिंग है।
 
-<div align="center">
-  <br/>
-  <br/>
-  <img src="https://dl.koodoreader.com/screenshots/7.png" width="800px">
-  <br/>
-  <br/>
-  <img src="https://dl.koodoreader.com/screenshots/8.png" width="800px">
-  <br/>
-  <br/>
-</div>
+पूरी जानकारी [अंग्रेज़ी README](./README.md) में है।
 
-## विशेषता
+| | |
+| --- | --- |
+| <img src="./docs/images/reader.webp" alt="Reader"/> | <img src="./docs/images/themes.webp" alt="Themes"/> |
 
-- प्रारूप:
-  - EPUB (**.epub**)
-  - PDF (**.pdf**)
-  - डीआरएम मुक्त मोबिपॉकेट (**.mobi**) और Kindle (**.azw3**, **.azw**)
-  - प्लेन टेक्स्ट (**.txt**)
-  - उपन्यास पुस्तक (**.fb2**)
-  - UMD ebook (**.umd**)
-  - हास्य पुस्तक पुरालेख (**.cbr**, **.cbz**, **.cbt**, **.cb7**)
-  - PowerPoint प्रस्तुति (**.pptx**, **.ppt**)
-  - XPS दस्तावेज़ (**.xps**, **.oxps**)
-  - DjVu दस्तावेज़ (**.djvu**, **.djv**)
-  - OFD दस्तावेज़ (**.ofd**)
-  - CAJ दस्तावेज़ (**.caj**, आयात के समय PDF में परिवर्तित)
-  - रिच टेक्स्ट (**.md**, **.docx**, **.doc**, **.rtf**)
-  - हाइपरटेक्सट (**.html**, **.xml**, **.xhtml**, **.mhtml**, **.htm**)
-- प्लेटफार्म: **Windows**, **macOS**, **Linux** and **Web**
-- अपना डेटा यहां सहेजें **OneDrive**, **Google Drive**, **Dropbox**, **iCloud**, **Yandex Disk**, **FTP**, **SFTP**, **SMB**, **WebDAV**, **S3**, **S3 Compatible**
-- स्रोत फ़ोल्डर को कस्टमाइज़ करें और वनड्राइव, आईक्लाउड, ड्रॉपबॉक्स आदि का उपयोग करके कई डिवाइसों के बीच सिंक्रनाइज़ करें।
-- एकल-स्तंभ, दो-स्तंभ, या निरंतर स्क्रॉलिंग लेआउट
-- टेक्स्ट-टू-स्पीच, अनुवाद, शब्दकोश, टच स्क्रीन समर्थन, बैच आयात
-- अपनी पुस्तकों में बुकमार्क, नोट्स, हाइलाइट्स जोड़ें
-- फ़ॉन्ट आकार, फ़ॉन्ट परिवार, लाइन-स्पेसिंग, पैराग्राफ़ रिक्ति, पृष्ठभूमि रंग, टेक्स्ट रंग, मार्जिन और द्य्रुति समायोजित करें
-- रात्रि मोड और थीम रंग
-- टेक्स्ट हाइलाइट, अंडरलाइन, बोल्डनेस, इटैलिक और शैडो
+## विशेषताएँ
 
-## इंस्टालेशन
+- **फ़ॉर्मेट:** EPUB, PDF, MOBI, AZW, AZW3 (बिना DRM), FB2, FBZ, CBZ, TXT, Markdown, DOCX, HTML; CAJ को PDF में बदला जाता है
+- **पढ़ना:** एक पेज, दो पेज या स्क्रॉल; अपने रंगों की थीम और फ़ॉन्ट; खोज, बुकमार्क, हाइलाइट, नोट्स और ज़ोर से पढ़ना
+- **लाइब्रेरी:** शेल्फ़, पसंदीदा, विशलिस्ट और पढ़ी हुई किताबों की सूची (बिना फ़ाइल के भी), Goodreads या StoryGraph CSV का आयात
+- **डायरी:** दैनिक और वार्षिक लक्ष्य, लगातार पढ़ने के दिन और पढ़ने का समय
+- **खोजें:** Project Gutenberg की मुफ़्त किताबें और कोई भी OPDS कैटलॉग
+- **सिंक:** आपके अपने WebDAV से पढ़ने की स्थिति, नोट्स और सूचियाँ (किताबों की फ़ाइलें अभी नहीं), और पूरी लाइब्रेरी का बैकअप
 
-- डेस्कटॉप संस्करण:
-  - स्थिर संस्करण (अनुशंसित): [डाउनलोड](https://koodoreader.com/en)
-  - डेवलपर संस्करण: [डाउनलोड](https://github.com/koodo-reader/koodo-reader/releases/latest) ( नई सुविधा और बग फिक्स के साथ, लेकिन कुछ अज्ञात बग उत्पन्न हो सकते हैं)
-- वेब संस्करण：[समीक्षा](https://web.koodoreader.com)
-- स्कूप के साथ इंस्टाल करें:
+## इंस्टॉल
 
-```shell
-scoop bucket add extras
-scoop install extras/koodo-reader
+अभी तैयार डाउनलोड उपलब्ध नहीं हैं। GitHub पर **Actions → Tauri build → Run workflow** चलाएँ, फिर **Artifacts** से Windows इंस्टॉलर या Android APK डाउनलोड करें।
+
+## डेवलपमेंट
+
+```bash
+git clone https://github.com/mostafa-h/koodo-reader.git
+cd koodo-reader
+corepack enable
+yarn install --ignore-scripts
+yarn start
 ```
 
-- विंगेट के साथ इंस्टॉल करें:
+http://127.0.0.1:3000
 
-```shell
-winget install AppByTroye.KoodoReader
-```
+## आभार और लाइसेंस
 
-- फ्लैथब के साथ इंस्टॉल करें:
-
-```shell
-flatpak install flathub io.github.troyeguo.koodo-reader
-```
-
-- स्नैप स्टोर के साथ इंस्टॉल करें:
-
-```shell
-sudo snap install koodo-reader
-```
-
-- डॉकर के साथ इंस्टॉल करें:
-
-[Installation Guide](https://koodoreader.com/en/deploy-docker)
-
-## स्क्रीनशॉट
-
-<table align="center" width="100%">
-  <tr>
-    <td align="center" width="50%">
-      <b>पुस्तक सूची</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/1.png" width="100%"></kbd>
-    </td>
-    <td align="center" width="50%">
-      <b>पुस्तक प्रदर्शन</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/5.png" width="100%"></kbd>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <b>सूची मोड</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/2.png" width="100%"></kbd>
-    </td>
-    <td align="center" width="50%">
-      <b>कवर मोड</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/3.png" width="100%"></kbd>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <b>पाठक मेनू</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/6.png" width="100%"></kbd>
-    </td>
-    <td align="center" width="50%">
-      <b>डार्क मोड</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/4.png" width="100%"></kbd>
-    </td>
-  </tr>
-</table>
-
-## विकास
-
-सुनिश्चित करें कि आपने यार्न और गिट इंस्टॉल किया है
-
-1. रेपो डाउनलोड करें
-
-   ```
-   git clone https://github.com/koodo-reader/koodo-reader.git
-   ```
-
-2. डेस्कटॉप मोड में प्रवेश करें
-
-   ```
-   yarn
-   yarn dev
-   ```
-
-3. वेब मोड में प्रवेश करें
-
-   ```
-   yarn
-   yarn start
-   ```
+यह App by Troye और योगदानकर्ताओं के Koodo Reader पर आधारित एक अलग प्रोजेक्ट है; कृपया इस ऐप की समस्याएँ उन्हें न भेजें। लाइसेंस: [GNU AGPL 3.0](./LICENSE)।

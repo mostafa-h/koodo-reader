@@ -4,6 +4,8 @@ applyTo: "main.js"
 
 # Electron Main Process Guidelines
 
+> Electron is being replaced by Tauri (see `TAURI.md`). Fix problems here, but don't add features.
+
 ## Purpose
 
 Review rules for `main.js`—IPC handlers, windows, SQLite, cloud sync, and native integrations.

@@ -1,168 +1,50 @@
-<div align="left">
-
-[简体中文](./README_cn.md) | [हिंदी](./README_hi.md) | Português | [English](./README.md) | [Indonesian](./README_id.md)
-
-</div>
-
-<div align="center" >
-  <img src="https://dl.koodoreader.com/screenshots/logo.png" width="96px" height="96px"/>
-</div>
-
-<h1 align="center">
-  Koodo Reader
-</h1>
-
-<h3 align="center">
-  Um leitor de livros digitais multiplataforma
-</h3>
 <div align="center">
 
-[Baixar](https://koodoreader.com/en) | [Pré-visualizar](https://web.koodoreader.com) | [Roadmap](https://koodoreader.com/en/roadmap) | [Documento](https://koodoreader.com/en/document)
+<img src="./docs/images/logo.png" width="96" height="96" alt="ebuck readeer"/>
+
+# ebuck readeer
+
+**Biblioteca de ebooks, leitor e diário de leitura para Windows, Android e navegador.**
+
+[English](./README.md) | [简体中文](./README_cn.md) | [हिंदी](./README_hi.md) | [Indonesia](./README_id.md) | Português | [Türkçe](./README_tr.md)
+
+<img src="./docs/images/library.webp" width="860" alt="ebuck readeer"/>
 
 </div>
 
-## Pré-visualizar
+O ebuck readeer reúne os seus livros, os que quer ler e os que já leu. É um fork do [Koodo Reader](https://github.com/koodo-reader/koodo-reader) com um novo design, um novo motor de livros de código aberto e [Tauri 2](https://tauri.app) no lugar do Electron. Sem conta e sem rastreamento.
 
-<div align="center">
-  <br/>
-  <br/>
-  <img src="https://dl.koodoreader.com/screenshots/7.png" width="800px">
-  <br/>
-  <br/>
-  <img src="https://dl.koodoreader.com/screenshots/8.png" width="800px">
-  <br/>
-  <br/>
-</div>
+A descrição completa está no [README em inglês](./README.md).
 
-## Características
+| | |
+| --- | --- |
+| <img src="./docs/images/reader.webp" alt="Reader"/> | <img src="./docs/images/themes.webp" alt="Themes"/> |
 
-- Formatos suportados:
-  - EPUB (**.epub**)
-  - PDF (**.pdf**)
-  - Formato sem DRM (**.mobi**) e Kindle (**.azw3**, **.azw**)
-  - Texto puro (**.txt**)
-  - FictionBook (**.fb2**)
-  - UMD ebook (**.umd**)
-  - Arquivo de quadrinhos (**.cbr**, **.cbz**, **.cbt**, **.cb7**)
-  - Apresentação do PowerPoint (**.pptx**, **.ppt**)
-  - Documento XPS (**.xps**, **.oxps**)
-  - Documento DjVu (**.djvu**, **.djv**)
-  - Documento OFD (**.ofd**)
-  - Documento CAJ (**.caj**, convertido em PDF na importação)
-  - Texto rico (**.md**, **.docx**, **.doc**, **.rtf**)
-  - Hiper texto (**.html**, **.xml**, **.xhtml**, **.mhtml**, **.htm**)
-- Plataformas suportadas: **Windows**, **macOS**, **Linux** e **Web**
-- Guarde seus dados no **OneDrive**, **Google Drive**, **Dropbox**, **iCloud**, **Yandex Disk**, **FTP**, **SFTP**, **WebDAV**, **SMB**, **S3**, **S3 Compatible**
-- Personalize a pasta de origem e sincronize entre varios dispositivos usando OneDrive, iCloud, Dropbox, etc..
-- Layouts de uma coluna, duas colunas ou de rolagem continua
-- Text para fala, tradução, controles deslizante de progresso, suporte a tela sensível ao toque, importação em lote
-- Adicione marcadores, notas e destaques aos seus livros
-- Ajuste o tamanho da fonte, tipo da fonte, espaçamento entre linhas, espaçamento entre parágrafos, cor de fundo, cor do texto, margens e brilho
-- Modo noturno e cores nos temas
-- Destaque de texto, sublinhado, negrito, itálico e sombra
+## Recursos
+
+- **Formatos:** EPUB, PDF, MOBI, AZW, AZW3 (sem DRM), FB2, FBZ, CBZ, TXT, Markdown, DOCX, HTML; CAJ é convertido em PDF
+- **Leitura:** uma página, duas páginas ou rolagem; temas de cores e fontes próprios; busca, marcadores, destaques, notas e leitura em voz alta
+- **Biblioteca:** estantes, favoritos, lista de desejos e lista de lidos (mesmo sem arquivo), importação de CSV do Goodreads ou StoryGraph
+- **Diário:** metas diárias e anuais, dias seguidos e tempo de leitura
+- **Descobrir:** livros gratuitos do Project Gutenberg e qualquer catálogo OPDS
+- **Sincronização:** posição de leitura, notas e listas pelo seu próprio WebDAV (os arquivos dos livros ainda não), e backup da biblioteca inteira
 
 ## Instalação
 
-- Versão para computador:
-  - Versão estável (Recomendada): [Baixar](https://koodoreader.com/en)
-  - Versão do desenvolvedor: [Baixar](https://github.com/koodo-reader/koodo-reader/releases/latest) (Com novos recursos e correção de bugs, mas podendo ainda conter alguns problemas desconhecidos)
-- Versão para Web：[Pré-visualizar](https://web.koodoreader.com)
-- Instalar com o Scoop:
+Ainda não há downloads prontos. No GitHub, abra **Actions → Tauri build → Run workflow** e baixe o instalador do Windows ou o APK do Android em **Artifacts**.
 
-```shell
-scoop bucket add extras
-scoop install extras/koodo-reader
+## Desenvolvimento
+
+```bash
+git clone https://github.com/mostafa-h/koodo-reader.git
+cd koodo-reader
+corepack enable
+yarn install --ignore-scripts
+yarn start
 ```
 
-- Instalar com o Winget:
+http://127.0.0.1:3000
 
-```shell
-winget install AppByTroye.KoodoReader
-```
+## Créditos e licença
 
-- Instalar com o Flathub:
-
-```shell
-flatpak install flathub io.github.troyeguo.koodo-reader
-```
-
-- Instalar com o Snap Store:
-
-```shell
-sudo snap install koodo-reader
-```
-
-- Instalar com o Docker:
-
-[Installation Guide](https://koodoreader.com/en/deploy-docker)
-
-## Capturas de tela
-
-<table align="center" width="100%">
-  <tr>
-    <td align="center" width="50%">
-      <b>Lista de livros</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/1.png" width="100%"></kbd>
-    </td>
-    <td align="center" width="50%">
-      <b>exposição de livro</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/5.png" width="100%"></kbd>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <b>Modo em lista</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/2.png" width="100%"></kbd>
-    </td>
-    <td align="center" width="50%">
-      <b>Modo de capa</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/3.png" width="100%"></kbd>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <b>Opções de leitura</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/6.png" width="100%"></kbd>
-    </td>
-    <td align="center" width="50%">
-      <b>Modo escuro e cores do tema</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/4.png" width="100%"></kbd>
-    </td>
-  </tr>
-</table>
-
-## Desenvolver
-
-Certifique-se de ter instalado yarn e git, a versão.
-
-1. Baixe o repositório
-
-   ```
-   git clone https://github.com/koodo-reader/koodo-reader.git
-   ```
-
-2. Entre no modo de desktop
-
-   ```
-   yarn
-   yarn dev
-   ```
-
-3. Entre no modo web
-
-   ```
-   yarn
-   yarn start
-   ```
+Baseado no Koodo Reader, de App by Troye e colaboradores, mas é um projeto separado; não relate a eles os problemas deste aplicativo. Licença [GNU AGPL 3.0](./LICENSE).

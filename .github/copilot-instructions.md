@@ -1,60 +1,32 @@
-# Koodo Reader – Code Review Standards
+# ebuck readeer: code review standards
 
-## Security Critical Issues
+ebuck readeer is a **Tauri 2 + React 19 + Zustand** ebook app, a fork of Koodo Reader.
+[AGENTS.md](../AGENTS.md) describes the code. Path-specific rules are in `.github/instructions/`.
 
-- Validate all IPC arguments from the renderer before filesystem, DB, or shell operations
-- Never log tokens, passwords, or full book-file paths at info level (use `electron-log` at debug)
-- Flag any new `eval()` call; existing plugin TTS/dictionary paths in the main process are intentional
-- Sanitize HTML injected into reader iframes (style/note utilities in `src/utils/reader/`)
-- Check for hardcoded credentials, API keys, or secrets in code and config files
-- Review authentication and authorization on any new OPDS or cloud-sync endpoints
+## Security
 
-## Performance Red Flags
+- Book content is untrusted. Pages stay in sandboxed frames without scripts; clean any HTML
+  taken from a book before it reaches the app's own page
+- Never log tokens, passwords or full book paths
+- Flag new `eval()` calls, and any hardcoded key or secret
+- New Tauri commands and capabilities: check their input and grant only what is needed
+- Data goes only where the user sent it (their WebDAV, a plugin they added). No tracking
 
-- Flag synchronous file I/O on the Electron main thread (`fs.readFileSync` / `fs.writeFileSync`)
-- Identify N+1 database query patterns or missing batch operations
-- Ensure resize/scroll event handlers are throttled (see existing `RESIZE_THROTTLE_MS` pattern)
-- Verify resource cleanup on window close and reader exit (downloads, DB connections, temp files)
+## Performance
 
-## Code Quality Essentials
+- Throttle resize, scroll and mouse-move handlers (`throttle` in `src/utils/common.ts`)
+- Load large libraries (pdf.js, document converters) only when needed
+- Release object URLs, listeners and book documents when the reader closes
 
-- All user-visible strings must use `react-i18next` (`t("key")`) — never hardcode English text
-- Never open SQLite directly from the renderer — all DB work goes through the `database-command` IPC channel
-- Avoid `any` in TypeScript; define interfaces in co-located `interface.tsx` files
-- Remove dead code, commented-out blocks, and unused imports before merging
+## Quality
 
-## Review Style
+- All visible text goes through `t("key")`, with the key in `src/assets/locales/en.json`
+- Avoid `any`; remove dead code and unused imports
+- Positions, notes and bookmarks keep the stored formats described in `docs/ROADMAP.md`, so
+  existing libraries keep working
+- Changes to `src/engine/` or `src/pages/openReader/` need a try with a real EPUB and PDF, on a
+  desktop and a phone size
 
-- Be specific and actionable; explain the "why" behind each recommendation
-- Prioritize security vulnerabilities and main-thread-blocking issues above style comments
-- Ask a clarifying question when intent around IPC channels or window lifecycle is ambiguous
-- Acknowledge good patterns when you see them
+## Style
 
-## Testing Standards
-
-- Changes to `src/utils/reader/` (live iframe rendering) require manual verification for layout regressions
-- New IPC handlers must handle error paths; do not silently swallow failures
-- New i18n keys in `en.json` must have corresponding `t()` call sites in `src/`
-
----
-
-## Architecture Context
-
-Koodo Reader is an **Electron + React (CRA) + Redux** cross-platform ebook reader.
-
-| Layer | Location | Role |
-| ----- | -------- | ---- |
-| Electron main | `main.js` | IPC handlers, SQLite via `better-sqlite3`, cloud sync, native integrations |
-| React renderer | `src/` | UI, Redux state, book rendering |
-| Reader engine | `src/assets/lib/kookit-extra.min.mjs` | Closed-source ESM — book parsing, SQL statements, sync utilities |
-| HTTP server | `httpserver/` | Optional Go server for KOReader / OPDS integration |
-
-**Key IPC channels:** `open-book`, `new-tab`, `exit-tab`, `database-command`, `cloud-upload/download`, `discord-rpc-update`, `prompt-biometric-auth`
-
-**Redux slices:** `book`, `reader`, `manager`, `viewArea`, `backupPage`, `sidebar`, `progressPanel`
-
-**Container pattern:** `index.tsx` (Redux connect) → `component.tsx` → `interface.tsx` in `src/containers/`
-
-**Window modes:** `new-tab` → `WebContentsView` overlay (in-app); `open-book` → separate `BrowserWindow`. Reader close is two-phase: `before-reader-close` → flush data → `reader-close-ready`.
-
-Path-specific review rules are in `.github/instructions/` for `main.js`, `src/**/*.{ts,tsx}`, `httpserver/**`, and `src/assets/locales/**`.
+- Be specific, explain why, and put security and data loss before style

@@ -1,253 +1,149 @@
-<div align="left">
-
-[简体中文](./README_cn.md) | [हिंदी](./README_hi.md)
-|[Português](./README_pt.md) | [Indonesian](./README_id.md) | English | [Türkçe](./README_tr.md)
-
-</div>
-
-<div align="center" >
-  <img src="https://dl.koodoreader.com/screenshots/logo.png" width="96px" height="96px"/>
-</div>
-
-<h1 align="center">
-  Koodo Reader
-</h1>
-
-<h3 align="center">
-  A cross-platform ebook reader
-</h3>
 <div align="center">
 
-[Download](https://koodoreader.com/en) | [Preview](https://web.koodoreader.com) | [Roadmap](https://koodoreader.com/en/roadmap) | [Document](https://koodoreader.com/en/document) | [Plugins](https://koodoreader.com/en/plugin)
+<img src="./docs/images/logo.png" width="96" height="96" alt="ebuck readeer logo"/>
+
+# ebuck readeer
+
+**A calm ebook library, reader and reading journal for Windows, Android and the browser.**
+
+English | [简体中文](./README_cn.md) | [हिंदी](./README_hi.md) | [Indonesia](./README_id.md) | [Português](./README_pt.md) | [Türkçe](./README_tr.md)
+
+[Features](#features) · [Install](#install) · [Develop](#develop) · [Roadmap](./docs/ROADMAP.md) · [Credits](#credits-and-licence)
+
+<img src="./docs/images/library.webp" width="860" alt="The library: book covers in a grid, with the sidebar on the left"/>
 
 </div>
 
-## Preview
+ebuck readeer keeps your books, what you want to read, and what you have
+read in one place. It is a fork of
+[Koodo Reader](https://github.com/koodo-reader/koodo-reader) with a new
+design, a new open-source book engine and a [Tauri 2](https://tauri.app)
+app instead of Electron. There is no account and no tracking.
 
-<div align="center">
-  <br/>
-  <br/>
-  <img src="https://dl.koodoreader.com/screenshots/7.png" width="800px">
-  <br/>
-  <br/>
-  <img src="https://dl.koodoreader.com/screenshots/8.png" width="800px">
-  <br/>
-  <br/>
-</div>
+## Screenshots
+
+| Reading | Your own themes |
+| --- | --- |
+| <img src="./docs/images/reader.webp" alt="A page of Moby-Dick in the reader"/> | <img src="./docs/images/themes.webp" alt="Reading options with saved custom themes"/> |
+| **Reading journal** | **Books you have read** |
+| <img src="./docs/images/journal.webp" alt="Daily and yearly goals, streak and reading time"/> | <img src="./docs/images/read.webp" alt="The Read list with ratings and the copies you own"/> |
+| **Dark look** | |
+| <img src="./docs/images/dark.webp" alt="The library in the dark look"/> | |
+
+**On a phone**
+
+<p>
+  <img src="./docs/images/phone-library.webp" width="240" alt="Library on a phone"/>
+  <img src="./docs/images/phone-reader.webp" width="240" alt="Reader on a phone"/>
+  <img src="./docs/images/phone-journal.webp" width="240" alt="Journal on a phone"/>
+</p>
 
 ## Features
 
-- Format support:
-  - EPUB (**.epub**)
-  - PDF (**.pdf**)
-  - DRM-free Mobipocket (**.mobi**) and Kindle (**.azw3**, **.azw**)
-  - Plain-text (**.txt**)
-  - FictionBook (**.fb2**)
-  - UMD ebook (**.umd**)
-  - Compiled HTML Help (**.chm**)
-  - Comic book archive (**.cbr**, **.cbz**, **.cbt**, **.cb7**)
-  - PowerPoint presentation (**.pptx**, **.ppt**)
-  - XML Paper Specification (**.xps**, **.oxps**)
-  - DjVu document (**.djvu**, **.djv**)
-  - Open Fixed-layout Document (**.ofd**)
-  - CAJ document (**.caj**, converted to PDF on import)
-  - Rich text (**.md**, **.docx**, **.doc**, **.rtf**)
-  - HyperText (**.html**, **.xml**, **.xhtml**, **.mhtml**, **.htm**)
-- Platform support: **Windows**, **macOS**, **Linux**, **Android**, **iOS** and **Web**
-- Sync and backup your data with **OneDrive**, **Google Drive**, **Dropbox**, **iCloud**, **MEGA**, **pCloud**, **Yandex Disk**, **Box**, **FTP**, **SFTP**, **WebDAV**, **SMB**, or **Object Storage**
-- Easily import books from **OneDrive**, **Google Drive**, **MEGA**, **Yandex Disk**, **Box**, **FTP**, **SFTP**, **WebDAV**, **SMB**, or **Object Storage**
-- Use your custom AI model to power AI Translation, AI Dictionary, AI Summarization, and AI Encyclopedia
-- Sync reading progress with **KOReader**
-- Sync notes and highlights to **Readwise**, **Notion**, **Obsidian**, **Joplin**, and more
-- Support local MDX dictionary lookup
-- Automatically sync words to **Anki** and **Eudic**
-- Protect your library with password, PIN, Windows Hello, Touch ID, and more
-- One-click export of all books
-- One-click export of notes and highlights, supporting **CSV**, **Markdown**, **HTML**, **TXT**, and **PDF**
-- Privacy-first design: no tracking services, and no proactive uploading of your reading data or personal information
-- Support **OPDS** protocol and share your library as an **OPDS** feed
-- Support browser extension to save anything on the web to your library
-- Built-in 50+ plugins for translation, dictionaries, and text-to-speech, with support for custom plugins
-- Support vertical layout book
-- Support reading statistics
-- Built-in **Paddle** and **Tesseract** OCR engines
-- Support library snapshots and version control
-- Single-column, two-column or continuous scrolling layouts
-- Text-to-speech, translation, dictionary, touch screen support, and batch import
-- Add bookmarks, notes, and highlights to your books
-- Adjust font size, font family, line-spacing, paragraph spacing, background color, text color, margins, and brightness
-- Night mode and theme color
-- Text highlighting, underline, boldness, italics, and shadow
+### Reading
 
-## Installation
+- **Formats:** EPUB, PDF, MOBI, AZW, AZW3 (without DRM), FB2, FBZ, CBZ,
+  TXT, Markdown, DOCX and HTML. CAJ files are converted to PDF.
+- **Layout:** one page, two pages or scrolling. Font size, line, letter and
+  paragraph spacing, margins and alignment.
+- **Themes:** Light, Sepia and Dark, plus up to 50 themes of your own with
+  colours for the background, text, headings and links.
+- **Fonts:** built-in fonts, fonts you add, and the fonts on your computer,
+  with a search box.
+- **Turning pages:** arrow keys, Page Up/Page Down, mouse wheel, trackpad or
+  a swipe. In distraction-free mode, tap the right or left side on a phone.
+- **Finding your way:** contents, search, bookmarks, go to page or chapter,
+  and a progress bar that shows the chapter you are in.
+- **Highlights and notes** in several colours and styles.
+- **Read aloud** with your device's voices, sentence by sentence.
+- **Translate, Dictionary and Ask AI** appear once you add a plugin or your
+  own AI model for them in Settings.
 
-### Desktop version: [Download](https://koodoreader.com/en/download)
+### Library and journal
 
-### Web version：[Visit](https://web.koodoreader.com)
+- Shelves, favourites, tags for notes, and grid, list or cover views.
+- **Wishlist** and **Read** lists, also for books you don't have as a file:
+  search Open Library, type the details, or import a Goodreads or
+  StoryGraph CSV. Add ratings and note which copies you own.
+- **Journal** with daily and yearly goals, streaks and reading time.
+- **Discover** free books from Project Gutenberg, or add any OPDS catalogue
+  (Calibre, Kavita, Komga and others).
+- Export notes and highlights as CSV, Markdown, HTML, TXT, PDF or JSON.
 
-### Android version：[Download](https://koodoreader.com/en/download)
+### Sync and backup
 
-### iOS version：[Download](https://koodoreader.com/en/download)
+- Sync reading positions, notes, highlights, bookmarks, lists and reading
+  time between devices through **your own WebDAV storage**, such as Koofr,
+  Nextcloud or a NAS. Book files are not synced yet.
+- Back up the whole library, books included, to one file.
 
-### Browser extension：[Download](https://www.koodoreader.com/en/use-extension)
+### Platforms
 
-### Install with Scoop:
+| Platform | State |
+| --- | --- |
+| Windows 10/11 | Installer (`.exe`), with an optional frosted glass look |
+| Android | APK for 64-bit ARM phones |
+| Browser | Works in Chrome and Edge; books stay in the browser's own storage |
+| macOS, Linux | Can be built from source, not tested |
 
-```shell
-scoop bucket add extras
-scoop install extras/koodo-reader
-```
+## Install
 
-### Install with Winget:
+There are no ready-made downloads yet. Build the apps on GitHub, without
+installing anything:
 
-```shell
-winget install AppByTroye.KoodoReader
-```
+1. Fork this repository, or use your own copy.
+2. Open **Actions → Tauri build → Run workflow**.
+3. When it finishes, open the run and download from **Artifacts**:
+   `ebuck-readeer-windows` or `ebuck-readeer-android`.
 
-### Install with Flathub:
-
-```shell
-flatpak install flathub io.github.troyeguo.koodo-reader
-```
-
-### Install with Snap Store:
-
-```shell
-sudo snap install koodo-reader
-```
-
-### Install with Docker:
-
-[Installation Guide](https://koodoreader.com/en/deploy-docker)
-
-## Screenshot
-
-<table align="center" width="100%">
-  <tr>
-    <td align="center" width="50%">
-      <b>Book list</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/1.png" width="100%"></kbd>
-    </td>
-    <td align="center" width="50%">
-      <b>Book display</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/5.png" width="100%"></kbd>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <b>List mode</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/2.png" width="100%"></kbd>
-    </td>
-    <td align="center" width="50%">
-      <b>Cover mode</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/3.png" width="100%"></kbd>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <b>Reader menu</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/6.png" width="100%"></kbd>
-    </td>
-    <td align="center" width="50%">
-      <b>Dark mode</b>
-      <br/>
-      <br/>
-      <kbd><img src="https://dl.koodoreader.com/screenshots/4.png" width="100%"></kbd>
-    </td>
-  </tr>
-</table>
+The installer isn't signed, so Windows SmartScreen may warn you: choose
+**More info → Run anyway**. On Android, allow installing from the app you
+open the APK with.
 
 ## Develop
 
-Make sure that you have installed yarn and git
+You need [Node.js](https://nodejs.org) 22.12 or newer and Git. The project
+uses Yarn 1; Corepack fetches the right version.
 
-1. Download the repo
+```bash
+git clone https://github.com/mostafa-h/koodo-reader.git
+cd koodo-reader
+corepack enable
+yarn install --ignore-scripts
+yarn start
+```
 
-   ```
-   git clone https://github.com/koodo-reader/koodo-reader.git
-   ```
+Then open http://127.0.0.1:3000.
 
-2. Enter desktop mode
+| Command | What it does |
+| --- | --- |
+| `yarn start` | Runs the app in the browser |
+| `yarn tauri:dev` | Runs the desktop app (needs Rust) |
+| `yarn build` | Builds the web version into `build/` |
+| `yarn test` | Runs the unit tests |
+| `yarn typecheck` | Checks the types |
 
-   ```
-   yarn
-   yarn dev
-   ```
-
-3. Enter web mode
-
-   ```
-   yarn
-   yarn start
-   ```
+[TAURI.md](./TAURI.md) explains the desktop and Android builds.
+[AGENTS.md](./AGENTS.md) describes how the code is organised.
+[docs/ROADMAP.md](./docs/ROADMAP.md) lists what is done and what is next.
 
 ## Translation
 
-### Edit current language
+The app's texts are in [`src/assets/locales`](./src/assets/locales), one
+file per language, with [`en.json`](./src/assets/locales/en.json) as the
+source. Most languages come from Koodo Reader and are about three quarters
+complete; texts without a translation show in English. To help, edit a
+language's file, or copy `en.json` to start a new one, and open a pull
+request.
 
-1. Select your target language from the following list.
+## Credits and licence
 
-2. Click the view button to examine the source file. The untranslated terms are listed at the bottom of each file.
+ebuck readeer is based on
+[Koodo Reader](https://github.com/koodo-reader/koodo-reader) by App by Troye
+and its contributors. It is a separate project, so please don't take problems with
+this app to them.
 
-3. Translate the terms to your target language based on the given English reference
+It also builds on [foliate-js](https://github.com/johnfactotum/foliate-js),
+[PDF.js](https://github.com/mozilla/pdf.js) and [Tauri](https://tauri.app).
 
-4. Submit the translation file or just translation snippets based on the amount of your translation to [this link](https://github.com/koodo-reader/koodo-reader/issues/new?assignees=&labels=submit+translation&projects=&template=submit_translation.yml). Pull request is also welcomed.
-
-| Language(A-Z)   | Code  | View                                    |
-| --------------- | ----- | --------------------------------------- |
-| Amharic         | am    | [View](./src/assets/locales/am.json)    |
-| Arabic          | ar    | [View](./src/assets/locales/ar.json)    |
-| Armenian        | hy    | [View](./src/assets/locales/hy.json)    |
-| Bengali         | bn    | [View](./src/assets/locales/bn.json)    |
-| Bulgarian       | bg    | [View](./src/assets/locales/bg.json)    |
-| Chinese (CN)    | zh-CN | [View](./src/assets/locales/zh-CN.json) |
-| Chinese (MO)    | zh-MO | [View](./src/assets/locales/zh-MO.json) |
-| Chinese (TW)    | zh-TW | [View](./src/assets/locales/zh-TW.json) |
-| Czech           | cs    | [View](./src/assets/locales/cs.json)    |
-| Danish          | da    | [View](./src/assets/locales/da.json)    |
-| Dutch           | nl    | [View](./src/assets/locales/nl.json)    |
-| English         | en    | [View](./src/assets/locales/en.json)    |
-| Finnish         | fi    | [View](./src/assets/locales/fi.json)    |
-| French          | fr    | [View](./src/assets/locales/fr.json)    |
-| German          | de    | [View](./src/assets/locales/de.json)    |
-| Greek           | el    | [View](./src/assets/locales/el.json)    |
-| Hindi           | hi    | [View](./src/assets/locales/hi.json)    |
-| Hungarian       | hu    | [View](./src/assets/locales/hu.json)    |
-| Indonesian      | id    | [View](./src/assets/locales/id.json)    |
-| Interlingue     | ie    | [View](./src/assets/locales/ie.json)    |
-| Irish           | ga    | [View](./src/assets/locales/ga.json)    |
-| Italian         | it    | [View](./src/assets/locales/it.json)    |
-| Japanese        | ja    | [View](./src/assets/locales/ja.json)    |
-| Korean          | ko    | [View](./src/assets/locales/ko.json)    |
-| Persian         | fa    | [View](./src/assets/locales/fa.json)    |
-| Polish          | pl    | [View](./src/assets/locales/pl.json)    |
-| Portuguese      | pt    | [View](./src/assets/locales/pt.json)    |
-| Portuguese (BR) | pt-BR | [View](./src/assets/locales/pt-BR.json) |
-| Romanian        | ro    | [View](./src/assets/locales/ro.json)    |
-| Russian         | ru    | [View](./src/assets/locales/ru.json)    |
-| Slovenian       | sl    | [View](./src/assets/locales/sl.json)    |
-| Spanish         | es    | [View](./src/assets/locales/es.json)    |
-| Swedish         | sv    | [View](./src/assets/locales/sv.json)    |
-| Tamil           | ta    | [View](./src/assets/locales/ta.json)    |
-| Thai            | th    | [View](./src/assets/locales/th.json)    |
-| Tagalog         | tl    | [View](./src/assets/locales/tl.json)    |
-| Tibetan         | bo    | [View](./src/assets/locales/bo.json)    |
-| Turkish         | tr    | [View](./src/assets/locales/tr.json)    |
-| Ukrainian       | uk    | [View](./src/assets/locales/uk.json)    |
-| Vietnamese      | vi    | [View](./src/assets/locales/vi.json)    |
-
-### Add new language
-
-1. If you can't find your target language from the above list, download the English source file from [this link](./src/assets/locales/en.json).
-
-2. When you're finished translating, submit the source file to [this link](https://github.com/koodo-reader/koodo-reader/issues/new?assignees=&labels=submit+translation&projects=&template=submit_translation.yml). Pull requests are also welcome.
+Free software under the [GNU AGPL 3.0](./LICENSE), like Koodo Reader.

@@ -1,8 +1,11 @@
-# ebuck readeer (Koodo Reader fork) on Tauri 2
+# Building ebuck readeer with Tauri 2
 
-This branch (`tauri-koodo-reader`) adds a [Tauri 2](https://tauri.app) shell next to the
-existing Electron app, so the same React code can ship to Windows, macOS, Linux and Android.
-Electron is untouched: `yarn dev` and `yarn release` still work as before.
+ebuck readeer ships as a [Tauri 2](https://tauri.app) app, so the same React code runs on
+Windows and Android, and can be built for macOS and Linux (not tested yet).
+
+The Electron files from Koodo Reader (`main.js`, `preload.js`, the `build` section of
+`package.json`) are still in the repository but are being phased out. Don't ship them: they
+still carry Koodo Reader's name and ids.
 
 ## How it works
 
@@ -10,9 +13,11 @@ Electron is untouched: `yarn dev` and `yarn release` still work as before.
 - Inside Tauri the React app runs its **browser path** (the same one the web/Docker version
   uses), because `isElectron` is false there. Books and settings are kept in the web view's
   storage (IndexedDB), not in the Electron SQLite database.
-- Electron-only features (local SQLite, OCR, system TTS voices, Discord status, multi-window
-  tabs, tray, auto-launch) are not available yet. They come back one by one through Tauri
-  plugins.
+- On Windows and Linux the page draws its own title bar. Web links open in the browser, and
+  the web view's permission questions are asked by the app itself (`src-tauri/src/window.rs`).
+- Frosted glass (`src-tauri/src/glass.rs`) is a Windows-only option in Settings → Appearance.
+- Features that only the Electron app had (local SQLite, OCR, tray, auto-launch, several
+  windows) are not available. See [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 ## Develop on your PC
 
@@ -62,7 +67,7 @@ If the phone can't reach the dev server, run `yarn tauri android dev --host`.
 
 ## Build in the cloud (GitHub Actions)
 
-`.github/workflows/tauri-build.yml` builds the Windows installer (`.msi` + `.exe`) and an
+`.github/workflows/tauri-build.yml` builds the Windows installer (`.exe`) and an
 Android APK. It only runs when started by hand:
 **Actions → Tauri build → Run workflow**. Download the results from the run's **Artifacts**.
 
@@ -79,12 +84,13 @@ For a signed release APK, add these repository secrets:
 Create a keystore once (keep it safe, every update must use the same one):
 
 ```bash
-keytool -genkey -v -keystore koodo.keystore -alias koodo -keyalg RSA -keysize 2048 -validity 10000
-base64 -w0 koodo.keystore   # paste the output into ANDROID_KEYSTORE_BASE64
+keytool -genkey -v -keystore ebuck.keystore -alias ebuck -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 ebuck.keystore   # paste the output into ANDROID_KEYSTORE_BASE64
 ```
 
-## Next steps
+## The Windows installer
 
-1. Mobile layout fixes (small screens, touch).
-2. Add an `isTauri` check and move features over with plugins: dialog, fs, opener, store, os,
-   deep-link, updater.
+Its artwork and texts are in `src-tauri/tauri.windows.conf.json` and `src-tauri/windows/`. After
+a Tauri upgrade, compare `windows/English.nsh` with Tauri's own file: every name has to be there.
+
+The installer isn't signed yet, so SmartScreen may warn about it.

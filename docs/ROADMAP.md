@@ -75,10 +75,9 @@ the fallback until step 8.
    (about 0.5 s against 0.2 s, mostly loading pdf.js).
    CBZ in the Electron build keeps its own import path (the file stays
    where it is).
-3. **Reader view (done, preview).** Settings → General → "Open books in
-   the new reader (preview)" opens EPUB, MOBI/AZW/AZW3, FB2, CBZ and PDF
-   in a new reader page (`pages/openReader`, route `/read/:key`). It is off
-   by default; the old reader is unchanged. It uses `<foliate-view>`
+3. **Reader view (done).** It began as a preview next to the old reader,
+   which step 8 removed. It opens EPUB, MOBI/AZW/AZW3, FB2, CBZ and PDF
+   in a new reader page (`pages/openReader`, route `/read/:key`). It uses `<foliate-view>`
    (paginated, scrolled, one or two pages, fixed layout for comics) and,
    for PDF, `engine/pdfBook.ts` on `pdfjs-dist`, with pdf.js's fonts,
    cmaps and wasm files in `lib/pdfjs-dist/`. It has page turning (keys,

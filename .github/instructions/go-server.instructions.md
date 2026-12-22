@@ -4,6 +4,8 @@ applyTo: "httpserver/**"
 
 # Go HTTP Server Guidelines
 
+> The server comes from Koodo Reader and is optional; the app itself doesn't use its KOReader sync.
+
 ## Purpose
 
 Review rules for the optional Go server used for KOReader and OPDS integration.

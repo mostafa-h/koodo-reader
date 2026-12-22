@@ -35,7 +35,7 @@ const AboutSetting = () => {
       </p>
       <LinkRow label="Source code" url={SOURCE_URL} />
       <LinkRow label="Koodo Reader (original project)" url={UPSTREAM_URL} />
-      <LinkRow label="Licence" url={SOURCE_URL + "/blob/main/LICENSE"} />
+      <LinkRow label="Licence" url={SOURCE_URL + "/blob/HEAD/LICENSE"} />
 
       {isElectron && (
         <div className="setting-dialog-new-title">
