@@ -93,6 +93,7 @@ import {
   BUNDLED_READING_FONT,
   BUNDLED_READING_FONT_LABEL,
 } from "../../utils/reader/readingDefaults";
+import { useHasPlugin } from "../../utils/plugins/available";
 import TextTools, {
   closeTextTool,
   openTextTool,
@@ -410,6 +411,10 @@ const OpenReader: React.FC = () => {
     speechRate(ConfigService.getReaderConfig("voiceSpeed"))
   );
   const [sectionIndex, setSectionIndex] = useState(0);
+  // These need a plugin; without one their buttons stay away.
+  const canTranslate = useHasPlugin("translation");
+  const canLookUp = useHasPlugin("dictionary");
+  const canAskAI = useHasPlugin("assistant");
   const isToolOpen = useAppStore((s) => s.viewArea.isOpenMenu);
   // A text tool pinned to the right takes that side of the window.
   const isToolDocked = useAppStore(
@@ -2194,15 +2199,21 @@ const OpenReader: React.FC = () => {
           <button type="button" onClick={copySelection}>
             {t("Copy")}
           </button>
-          <button type="button" onClick={() => showTextTool("trans")}>
-            {t("Translate")}
-          </button>
-          <button type="button" onClick={() => showTextTool("dict")}>
-            {t("Dictionary")}
-          </button>
-          <button type="button" onClick={() => showTextTool("assistant")}>
-            {t("Ask AI")}
-          </button>
+          {canTranslate && (
+            <button type="button" onClick={() => showTextTool("trans")}>
+              {t("Translate")}
+            </button>
+          )}
+          {canLookUp && (
+            <button type="button" onClick={() => showTextTool("dict")}>
+              {t("Dictionary")}
+            </button>
+          )}
+          {canAskAI && (
+            <button type="button" onClick={() => showTextTool("assistant")}>
+              {t("Ask AI")}
+            </button>
+          )}
           <button type="button" onClick={readSelection}>
             {t("Read aloud")}
           </button>

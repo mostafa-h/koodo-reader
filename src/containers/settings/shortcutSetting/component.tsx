@@ -14,10 +14,13 @@ import {
   resetShortcutConfig,
   saveShortcutConfig,
 } from "../../../utils/reader/shortcutUtil";
+import { useHasPlugin } from "../../../utils/plugins/available";
 import "./shortcutSetting.css";
 
 const ShortcutSetting = () => {
   const { t } = useTranslation();
+  const canTranslate = useHasPlugin("translation");
+  const canLookUp = useHasPlugin("dictionary");
   const configRef = useRef<ShortcutConfig>(getShortcutConfig());
   const [, forceUpdate] = useReducer((x) => x + 1, 0);
   const [recording, setRecording] = useState<{
@@ -40,9 +43,7 @@ const ShortcutSetting = () => {
     if (event.keyCode === 27) {
       const action = recording.action as ShortcutAction;
       if (config[action][recording.index]?.keyCode === 0) {
-        config[action] = config[action].filter(
-          (_, i) => i !== recording.index
-        );
+        config[action] = config[action].filter((_, i) => i !== recording.index);
         persistConfig();
       }
       setRecording(null);
@@ -140,6 +141,12 @@ const ShortcutSetting = () => {
         if (item.isElectron && !isElectron) {
           return null;
         }
+        if (
+          (item.action === "selectionTranslate" && !canTranslate) ||
+          (item.action === "selectionDict" && !canLookUp)
+        ) {
+          return null;
+        }
         return (
           <div className="shortcut-setting-row" key={item.action}>
             <div className="shortcut-setting-header setting-dialog-new-title">
@@ -163,9 +170,7 @@ const ShortcutSetting = () => {
                 <Trans>Customize</Trans>
               </span>
             </div>
-            <div className="shortcut-chip-list">
-              {renderChips(item.action)}
-            </div>
+            <div className="shortcut-chip-list">{renderChips(item.action)}</div>
           </div>
         );
       })}
