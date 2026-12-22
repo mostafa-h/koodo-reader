@@ -1,3 +1,6 @@
+// ebuck readeer: the app's scrollbars, which page styles can't reach here.
+import scrollbarCSS from '../../assets/styles/scrollbar.css?inline'
+
 // ebuck readeer: book pages may run scripts only where WebKit needs it for
 // events (https://bugs.webkit.org/show_bug.cgi?id=218086); EPUB pages also
 // get a Content-Security-Policy that blocks scripts (src/engine/openBook.ts).
@@ -64,7 +67,8 @@ export class FixedLayout extends HTMLElement {
             justify-content: center;
             align-items: center;
             overflow: auto;
-        }`)
+        }
+        ${scrollbarCSS}`)
 
         this.#observer.observe(this)
     }

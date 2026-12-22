@@ -1,3 +1,6 @@
+// ebuck readeer: the app's scrollbars, which page styles can't reach here.
+import scrollbarCSS from '../../assets/styles/scrollbar.css?inline'
+
 // ebuck readeer: book pages may run scripts only where WebKit needs it for
 // events (https://bugs.webkit.org/show_bug.cgi?id=218086); EPUB pages also
 // get a Content-Security-Policy that blocks scripts (src/engine/openBook.ts).
@@ -526,6 +529,7 @@ export class Paginator extends HTMLElement {
             grid-row: 1 / -1;
             overflow: auto;
         }
+        ${scrollbarCSS}
         #header {
             grid-column: 3 / 4;
             grid-row: 1;

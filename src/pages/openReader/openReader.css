@@ -60,6 +60,9 @@
 }
 
 .open-reader-stage {
+  /* Follow the reading theme, not the app's. */
+  --scrollbar-bg: color-mix(in srgb, var(--reader-fg) 28%, transparent);
+  --scrollbar-hover: color-mix(in srgb, var(--reader-fg) 50%, transparent);
   position: relative;
   min-height: 0;
 }

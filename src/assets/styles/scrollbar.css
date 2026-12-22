@@ -1,0 +1,49 @@
+/* Every scrollbar: no arrows, no track. A thin line that grows under the
+   mouse; the space it takes stays the same, so nothing moves. Also loaded
+   into the reader's shadow roots (src/engine/foliate).
+   Don't set scrollbar-width or scrollbar-color on elements, except
+   scrollbar-width: none: in Chromium they switch all of this off and bring
+   the system's bar with arrows back. */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+  background: transparent;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background-color: var(--scrollbar-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  /* The see-through border belongs to the thumb, so it is easy to catch. */
+  ::-webkit-scrollbar-thumb {
+    min-width: 36px;
+    min-height: 36px;
+    border: 4px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 2px;
+    background-color: var(--scrollbar-hover);
+  }
+}
+/* Firefox has only these. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-bg) transparent;
+  }
+}

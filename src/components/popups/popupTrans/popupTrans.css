@@ -136,28 +136,6 @@
   font-size: 13px;
   margin-right: 4px;
 }
-/* 滚动条样式 - 仅在悬停时显示 */
-.trans-service-selector-container::-webkit-scrollbar {
-  height: 4px; /* 滚动条高度 */
-}
-
-.trans-service-selector-container::-webkit-scrollbar-track {
-  background: transparent; /* 轨道背景透明 */
-}
-
-.trans-service-selector-container::-webkit-scrollbar-thumb {
-  background: transparent; /* 默认透明 */
-  border-radius: 2px;
-  transition: background 0.3s ease;
-}
-
-.trans-service-selector-container:hover::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2); /* 悬停时显示 */
-}
-
-.trans-service-selector-container::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.4); /* 滚动条本身悬停时加深 */
-}
 .trans-button-container {
   position: absolute;
   bottom: 8px;

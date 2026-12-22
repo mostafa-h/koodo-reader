@@ -34,35 +34,13 @@
   overflow-y: hidden;
   width: max-content;
   min-width: calc(100% - 20px);
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+  /* Shows on hover only. */
+  --scrollbar-bg: transparent;
 }
 
 .tag-container:hover {
-  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+  --scrollbar-bg: rgba(128, 128, 128, 0.4);
 }
-
-.tag-container::-webkit-scrollbar {
-  height: 4px;
-}
-
-.tag-container::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.tag-container::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 2px;
-}
-
-.tag-container:hover::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-.tag-container:hover::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.2);
-}
-
 .note-tag-container {
   display: flex;
   flex-direction: column;
