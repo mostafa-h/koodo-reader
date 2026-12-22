@@ -17,6 +17,7 @@ import Book from "../../models/Book";
 import Note from "../../models/Note";
 import Bookmark from "../../models/Bookmark";
 import BookUtil from "../../utils/file/bookUtil";
+import { isTauri } from "../../utils/opds/httpFetch";
 import DatabaseService from "../../utils/storage/databaseService";
 import {
   AppConfig,
@@ -315,6 +316,14 @@ const exitReader = () => {
         : "exit-reader",
       "ping"
     );
+  } else if (isTauri()) {
+    // The reader shares the app's only window: closing it would quit the app.
+    if (BookUtil.openedInWindow) {
+      BookUtil.openedInWindow = false;
+      window.history.back();
+    } else {
+      window.location.hash = "#/manager/home";
+    }
   } else {
     window.close();
     // A tab the app did not open cannot close itself.
@@ -956,9 +965,15 @@ const OpenReader: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
+    const closeBook = () => {
+      viewRef.current?.close?.();
+      viewRef.current?.remove();
+      foliateRef.current?.destroy?.();
+    };
     const run = async () => {
       try {
         const book: Book | null = await DatabaseService.getRecord(key, "books");
+        if (cancelled) return;
         if (!book) throw new Error(t("Book not exists"));
         bookRef.current = book;
         setTitle(book.name);
@@ -991,7 +1006,11 @@ const OpenReader: React.FC = () => {
           .then((list) => !cancelled && setFonts(list))
           .catch((err) => console.error(err));
         await showBook();
-        if (cancelled) return;
+        if (cancelled) {
+          // The reader was left while the book was still loading.
+          closeBook();
+          return;
+        }
         setStatus("ready");
         ConfigService.setListConfig(
           collectionUtil.getRecentBookKey(key),
@@ -1024,9 +1043,10 @@ const OpenReader: React.FC = () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("beforeunload", savePosition);
-      viewRef.current?.close?.();
-      viewRef.current?.remove();
-      foliateRef.current?.destroy?.();
+      closeBook();
+      // The library may be shown next in this window.
+      window.currentBookKey = "";
+      document.title = APP_NAME;
     };
     // Runs once per book.
     // eslint-disable-next-line react-hooks/exhaustive-deps

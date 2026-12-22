@@ -28,6 +28,8 @@ export interface HeaderProps {
 const collectionUtil = new CollectionUtil(ConfigService);
 declare var window: any;
 
+let triedLastReadBook = false;
+
 const Header = (props: HeaderProps) => {
   const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
   const currentBook = useAppStore((s) => s.book.currentBook);
@@ -114,6 +116,10 @@ const Header = (props: HeaderProps) => {
   };
 
   const handleOpenLastReadBook = async () => {
+    // Once per start: the library mounts again after the reader when both
+    // share one window.
+    if (triedLastReadBook) return;
+    triedLastReadBook = true;
     let hasExternalFile = false;
     //open book when app start
     if (isElectron) {

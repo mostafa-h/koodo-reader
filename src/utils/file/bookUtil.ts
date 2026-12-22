@@ -9,29 +9,15 @@ import Book from "../../models/Book";
 import i18n from "../../i18n";
 import { LocalFileManager } from "./localFile";
 import { isEngineFormat } from "../../engine/metadata";
+import { isTauri } from "../opds/httpFetch";
 
 /** Every book opens in the reader page at /read/<key>. */
 const readerRoute = (_book: BookModel) => "read";
 declare var window: any;
 
 class BookUtil {
-  private static isDownloading = false;
-  private static downloadResolvers: Array<() => void> = [];
-
-  static async waitForDownload(): Promise<void> {
-    return new Promise((resolve) => {
-      BookUtil.downloadResolvers.push(resolve);
-    });
-  }
-
-  static startNextDownload(): void {
-    if (BookUtil.downloadResolvers.length > 0) {
-      const next = BookUtil.downloadResolvers.shift();
-      if (next) next();
-    } else {
-      BookUtil.isDownloading = false;
-    }
-  }
+  /** True once the app itself showed the reader in this window. */
+  static openedInWindow = false;
 
   static async addBook(
     key: string,
@@ -105,7 +91,7 @@ class BookUtil {
     bookPath: string,
     bookSize?: number
   ) {
-    return new Promise<boolean>((resolve) => {
+    return new Promise<boolean>((resolve, reject) => {
       if (isElectron) {
         var fs = window.electronAPI.fs;
         var path = window.electronAPI.path;
@@ -138,7 +124,8 @@ class BookUtil {
           LocalFileManager.fileExists(key + "." + format, "book").then(
             (exists) => {
               resolve(exists);
-            }
+            },
+            reject
           );
         } else {
           localforage.getItem(key).then((result) => {
@@ -147,7 +134,7 @@ class BookUtil {
             } else {
               resolve(false);
             }
-          });
+          }, reject);
         }
       }
     });
@@ -241,31 +228,21 @@ class BookUtil {
       return;
     }
 
-    // Wait for any ongoing download to complete before starting a new one
-    if (BookUtil.isDownloading) {
-      toast.loading(i18n.t("Waiting for download..."), {
-        id: toastId,
-        position: "bottom-center",
-      });
-      await BookUtil.waitForDownload();
-    }
-
-    BookUtil.isDownloading = true;
-
-    if (
-      !(await this.isBookExist(
+    let exists = false;
+    try {
+      exists = await this.isBookExist(
         book.key,
         book.format.toLowerCase(),
         book.path,
         book.size
-      ))
-    ) {
+      );
+    } catch (error) {
+      console.error("Could not look for the book file", error);
+    }
+    if (!exists) {
       toast.error(i18n.t("Book not exists"), { id: toastId });
-      BookUtil.startNextDownload();
       return;
     }
-
-    BookUtil.startNextDownload();
 
     let ref = readerRoute(book);
 
@@ -304,6 +281,11 @@ class BookUtil {
           isAlwaysOnTop: ConfigService.getReaderConfig("isAlwaysOnTop"),
         });
       }
+    } else if (isTauri()) {
+      // The Tauri window ignores window.open, so the reader takes the
+      // library's place and its exit button goes back.
+      BookUtil.openedInWindow = true;
+      window.location.hash = `#/${ref}/${book.key}`;
     } else {
       window.open(
         `${window.location.href.split("#")[0]}#/${ref}/${book.key}?title=${
