@@ -69,3 +69,35 @@ export const findMatches = <T extends MatchableBook>(
   target: MatchableBook,
   candidates: T[]
 ) => candidates.filter((candidate) => isSameBook(target, candidate));
+
+export interface SearchableRecord {
+  title: string;
+  author: string;
+  status: "want" | "read";
+  linkedBookKey?: string;
+}
+
+/**
+ * Wishlist and Read records for a library search. `readingStatus` is the
+ * library's own filter ("", "reading", "unread" or "finished"). A record
+ * whose e-book is already among the library results is left out.
+ */
+export const searchRecords = <T extends SearchableRecord>(
+  records: T[],
+  keyword: string,
+  readingStatus = "",
+  shownBookKeys: string[] = []
+) => {
+  const needle = keyword.trim().toLowerCase();
+  const shown = new Set(shownBookKeys);
+  return records.filter((record) => {
+    if (record.linkedBookKey && shown.has(record.linkedBookKey)) return false;
+    if (readingStatus === "reading") return false;
+    if (readingStatus === "unread" && record.status !== "want") return false;
+    if (readingStatus === "finished" && record.status !== "read") return false;
+    return (
+      (record.title || "").toLowerCase().includes(needle) ||
+      (record.author || "").toLowerCase().includes(needle)
+    );
+  });
+};

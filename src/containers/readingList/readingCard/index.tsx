@@ -1,0 +1,70 @@
+import React from "react";
+import { useTranslation } from "react-i18next";
+import { BookCover } from "../../../components/ui";
+import CopyBadges, { Availability, AVAILABILITY_LABELS } from "../copyBadges";
+
+interface Props {
+  title: string;
+  author: string;
+  cover?: string;
+  availability: Availability[];
+  rating?: number;
+  /** Name of the list the book is in, for places that mix lists. */
+  listName?: string;
+  onClick: () => void;
+}
+
+/** A Wishlist or Read book: cover, title, author, stars and copies. */
+const ReadingCard: React.FC<Props> = ({
+  title,
+  author,
+  cover,
+  availability,
+  rating,
+  listName,
+  onClick,
+}) => {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="reading-card"
+      onClick={onClick}
+      aria-label={[
+        title,
+        author,
+        listName,
+        availability.length
+          ? availability.map((kind) => t(AVAILABILITY_LABELS[kind])).join(", ")
+          : t("No copy"),
+        rating ? t("{{count}} stars", { count: rating }) : "",
+      ]
+        .filter(Boolean)
+        .join(", ")}
+    >
+      <span className="reading-card__cover">
+        <BookCover src={cover} title={title} author={author} width="100%" />
+      </span>
+      {listName && (
+        <span className="reading-card__list" aria-hidden="true">
+          {listName}
+        </span>
+      )}
+      <span className="reading-card__title">{title}</span>
+      {author && <span className="reading-card__author">{author}</span>}
+      {rating ? (
+        <span className="reading-card__rating" aria-hidden="true">
+          {"★".repeat(rating)}
+          <span className="reading-card__rating-empty">
+            {"★".repeat(5 - rating)}
+          </span>
+        </span>
+      ) : null}
+      <span className="reading-card__badges" aria-hidden="true">
+        <CopyBadges items={availability} compact />
+      </span>
+    </button>
+  );
+};
+
+export default ReadingCard;

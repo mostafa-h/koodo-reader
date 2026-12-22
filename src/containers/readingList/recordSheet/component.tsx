@@ -125,7 +125,7 @@ const RecordSheet: React.FC<Props> = ({
     <Sheet title={record.title} hideTitle onClose={onClose} className="record-sheet">
       <div className="record-sheet__hero">
         <div className="record-sheet__cover">
-          <BookCover src={cover} title={record.title} author={record.author} width={120} />
+          <BookCover src={cover} title={record.title} author={record.author} width={96} />
         </div>
         <div className="record-sheet__heading">
           <p className="record-sheet__title" aria-hidden="true">

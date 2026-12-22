@@ -36,6 +36,7 @@ const initialManager = {
   deletedBooks: [] as BookModel[],
   searchResults: [] as number[],
   isSearch: false,
+  searchKeyword: "",
   isShowPopupNote: false,
   isAboutOpen: false,
   isAuthed: false,
@@ -274,6 +275,7 @@ export type AppActionName =
   | "handleScalePageDialog"
   | "handleSearch"
   | "handleSearchResults"
+  | "handleSearchKeyword"
   | "handleSelectBook"
   | "handleSelectedBooks"
   | "handleSetting"
@@ -366,6 +368,8 @@ export const useAppStore = create<AppState>()((set, get) => {
       setManager({ bookSortCode }),
     handleNoteSortCode: (noteSortCode: { sort: number; order: number }) =>
       setManager({ noteSortCode }),
+    handleSearchKeyword: (searchKeyword: string) =>
+      setManager({ searchKeyword }),
     handleSearchResults: (searchResults: number[]) =>
       setManager({ searchResults }),
     handleFetchBooks: async () => {

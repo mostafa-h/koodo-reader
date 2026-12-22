@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { BookCover, Button, Chip, Icon } from "../../components/ui";
+import { Button, Chip, Icon } from "../../components/ui";
 import LibrarySwitcher from "../../components/librarySwitcher";
 import BookModel from "../../models/Book";
 import { useAppStore } from "../../store/useAppStore";
@@ -20,7 +20,8 @@ import {
 import { csvToDrafts } from "../../utils/catalog/csvImport";
 import { isSameBook } from "../../utils/catalog/matching";
 import { getProgress, useBookDetails } from "../home/useHomeData";
-import CopyBadges, { Availability, AVAILABILITY_LABELS } from "./copyBadges";
+import { Availability, AVAILABILITY_LABELS } from "./copyBadges";
+import ReadingCard from "./readingCard";
 import RecordSheet, { RecordLike } from "./recordSheet";
 import AddBookSheet from "./addBookSheet";
 import { useLibraryRecords } from "./useLibraryRecords";
@@ -272,36 +273,14 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
 
   const renderCard = (entry: Entry) => (
     <li key={entry.id}>
-      <button
-        type="button"
-        className="reading-card"
+      <ReadingCard
+        title={entry.title}
+        author={entry.author}
+        cover={entry.cover}
+        availability={entry.availability}
+        rating={status === "read" ? entry.rating : undefined}
         onClick={() => openEntry(entry)}
-        aria-label={[
-          entry.title,
-          entry.author,
-          entry.availability.length
-            ? entry.availability.map((kind) => t(AVAILABILITY_LABELS[kind])).join(", ")
-            : t("No copy"),
-          entry.rating ? t("{{count}} stars", { count: entry.rating }) : "",
-        ]
-          .filter(Boolean)
-          .join(", ")}
-      >
-        <span className="reading-card__cover">
-          <BookCover src={entry.cover} title={entry.title} author={entry.author} width="100%" />
-        </span>
-        <span className="reading-card__title">{entry.title}</span>
-        {entry.author && <span className="reading-card__author">{entry.author}</span>}
-        {status === "read" && entry.rating ? (
-          <span className="reading-card__rating" aria-hidden="true">
-            {"★".repeat(entry.rating)}
-            <span className="reading-card__rating-empty">{"★".repeat(5 - entry.rating)}</span>
-          </span>
-        ) : null}
-        <span className="reading-card__badges" aria-hidden="true">
-          <CopyBadges items={entry.availability} compact />
-        </span>
-      </button>
+      />
     </li>
   );
 

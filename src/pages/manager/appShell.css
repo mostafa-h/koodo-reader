@@ -44,7 +44,7 @@
 /* ---------- Side column ---------- */
 @media (min-width: 1280px) {
   .app-shell {
-    --side-w: 368px;
+    --side-w: var(--side-panel-w);
   }
 }
 .app-side {

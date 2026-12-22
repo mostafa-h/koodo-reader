@@ -5,7 +5,7 @@
 }
 .record-sheet__cover {
   flex-shrink: 0;
-  width: 120px;
+  width: 96px;
 }
 .record-sheet__heading {
   min-width: 0;
@@ -14,7 +14,7 @@
 .record-sheet__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   line-height: 1.15;
   word-break: break-word;
 }
@@ -301,12 +301,4 @@
   background: #a33a2c;
   border-color: #a33a2c;
   color: #fff;
-}
-@media (max-width: 480px) {
-  .record-sheet__cover {
-    width: 96px;
-  }
-  .record-sheet__title {
-    font-size: var(--fs-lg);
-  }
 }

@@ -23,6 +23,9 @@ import { throttle } from "../../../utils/common";
 import { useAppStore } from "../../../store/useAppStore";
 import Chip from "../../../components/ui/chip";
 import Button from "../../../components/ui/button";
+import CatalogSearchResults from "../../readingList/searchResults";
+import { useCatalogBooks } from "../../../utils/catalog/catalogStore";
+import { searchRecords } from "../../../utils/catalog/matching";
 import LibrarySwitcher from "../../../components/librarySwitcher";
 import {
   buildRowOffsets,
@@ -79,6 +82,8 @@ const BookList = () => {
   const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
   const searchResults = useAppStore((s) => s.manager.searchResults);
   const isSearch = useAppStore((s) => s.manager.isSearch);
+  const searchKeyword = useAppStore((s) => s.manager.searchKeyword);
+  const catalogBooks = useCatalogBooks();
   const isSelectBook = useAppStore((s) => s.manager.isSelectBook);
   const viewMode = useAppStore((s) => s.manager.viewMode);
   const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
@@ -326,6 +331,26 @@ const BookList = () => {
     state.isHideShelfBook,
     state.readingStatusFilter,
   ]);
+
+  // Wishlist and Read books without a file are listed under the results.
+  const catalogResults = useMemo(
+    () =>
+      isSearch
+        ? searchRecords(
+            catalogBooks,
+            searchKeyword,
+            state.readingStatusFilter,
+            (searchResults as any[]).map((item) => item.key)
+          )
+        : [],
+    [
+      isSearch,
+      catalogBooks,
+      searchKeyword,
+      state.readingStatusFilter,
+      searchResults,
+    ]
+  );
 
   const displayedBooks = useMemo(() => {
     if (isSearch) {
@@ -737,10 +762,13 @@ const BookList = () => {
   if (!books) {
     return null;
   }
-  if ((state.favoriteBooks === 0 && mode === "favorite") || !books[0]) {
+  if (
+    !isSearch &&
+    ((state.favoriteBooks === 0 && mode === "favorite") || !books[0])
+  ) {
     return <Navigate to="/manager/empty" replace />;
   }
-  const totalBookCount = listData.totalBookCount;
+  const totalBookCount = listData.totalBookCount + catalogResults.length;
   const pageTitle = isSearch
     ? t("Search results")
     : mode === "favorite"
@@ -833,6 +861,16 @@ const BookList = () => {
             <div
               style={{ ...spacerStyle, height: bottomSpacerHeight }}
             />
+            {isSearch && totalBookCount === 0 && (
+              <li className="book-list-filter-empty" role="status">
+                <p className="book-list-filter-empty__title">
+                  {t("No books found")}
+                </p>
+              </li>
+            )}
+            {catalogResults.length > 0 && (
+              <CatalogSearchResults records={catalogResults} />
+            )}
           </ul>
         </div>
       </div>

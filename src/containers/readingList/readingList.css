@@ -240,3 +240,30 @@
 .reading-list__empty--small p {
   margin-bottom: var(--space-3);
 }
+
+/* Wishlist and Read books under the library's search results. */
+.reading-results {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  list-style: none;
+  /* The list's own padding plus this lines up with the page title. */
+  padding: var(--space-5) calc(var(--page-x) - 14px) 0;
+  font-family: var(--font-ui);
+}
+@media (max-width: 767px) {
+  .reading-results {
+    padding-inline: calc(var(--page-x) - var(--space-2));
+  }
+}
+.reading-results__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-lg);
+  color: var(--text-strong);
+}
+.reading-card__list {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--accent);
+}

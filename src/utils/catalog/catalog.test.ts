@@ -4,10 +4,38 @@ import {
   findMatches,
   isSameBook,
   normalizeTitle,
+  searchRecords,
   toIsbn13,
 } from "./matching";
 import { csvToDrafts, parseCsv } from "./csvImport";
 import { mapOpenLibraryDoc } from "./openLibrary";
+
+describe("searchRecords", () => {
+  const list = [
+    { title: "Dubliners", author: "James Joyce", status: "read" as const },
+    { title: "Ulysses", author: "James Joyce", status: "want" as const },
+    { title: "Moby-Dick", author: "Herman Melville", status: "want" as const, linkedBookKey: "1" },
+  ];
+  const titles = (...args: any[]) =>
+    searchRecords(list, args[0], args[1], args[2]).map((r) => r.title);
+
+  it("matches part of the title or author, ignoring case and outer spaces", () => {
+    expect(titles(" DUBL ")).toEqual(["Dubliners"]);
+    expect(titles("joyce")).toEqual(["Dubliners", "Ulysses"]);
+    expect(titles("tolstoy")).toEqual([]);
+  });
+
+  it("follows the reading status filter", () => {
+    expect(titles("joyce", "finished")).toEqual(["Dubliners"]);
+    expect(titles("joyce", "unread")).toEqual(["Ulysses"]);
+    expect(titles("joyce", "reading")).toEqual([]);
+  });
+
+  it("leaves out records whose e-book is already shown", () => {
+    expect(titles("moby", "", ["1"])).toEqual([]);
+    expect(titles("moby", "", ["2"])).toEqual(["Moby-Dick"]);
+  });
+});
 
 describe("matching", () => {
   it("converts ISBN-10 to ISBN-13", () => {

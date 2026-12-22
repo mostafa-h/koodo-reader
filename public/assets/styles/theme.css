@@ -64,6 +64,7 @@
   /* Legacy names, mapped to the palette */
   --app-bg: #f6f1e7; /* parchment */
   --side-bg: #fffdf9; /* side column */
+  --side-panel-w: 368px; /* side column, and panels that slide over it */
   --text-color: var(--text-strong);
   --text-weak: var(--text-muted);
   --link-color: var(--accent);

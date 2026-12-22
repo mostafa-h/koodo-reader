@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import "./searchBox.css";
 import { ConfigService, CollectionUtil } from "../../utils/core";
 import ConfigUtil from "../../utils/file/configUtil";
@@ -18,6 +19,9 @@ export interface SearchBoxProps {
 
 const collectionUtil = new CollectionUtil(ConfigService);
 
+// Pages that show library search results themselves.
+const RESULT_PAGES = /^\/manager\/(home|shelf|favorite|note|highlight)$/;
+
 const SearchBox = (props: SearchBoxProps) => {
   const htmlBook = useAppStore((s) => s.reader.htmlBook);
   const isNavLocked = useAppStore((s) => s.reader.isNavLocked);
@@ -26,6 +30,10 @@ const SearchBox = (props: SearchBoxProps) => {
   const tabMode = useAppStore((s) => s.sidebar.mode);
   const handleSearchResults = useAppStore((s) => s.handleSearchResults);
   const handleSearch = useAppStore((s) => s.handleSearch);
+  const handleSearchKeyword = useAppStore((s) => s.handleSearchKeyword);
+  const handleMode = useAppStore((s) => s.handleMode);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { t } = useTranslation();
   const searchBoxRef = useRef<HTMLInputElement>(null);
   const [isFocused, setIsFocused] = useState(false);
@@ -66,6 +74,16 @@ const SearchBox = (props: SearchBoxProps) => {
     return results;
   };
 
+  const showResults = (keyword: string, results: any[]) => {
+    handleSearchKeyword(keyword);
+    handleSearchResults(results);
+    handleSearch(true);
+    if (!RESULT_PAGES.test(pathname)) {
+      handleMode("home");
+      navigate("/manager/home");
+    }
+  };
+
   const search = async (q: string) => {
     props.handleNavSearchState?.("searching");
     let searchList = await htmlBook.rendition.doSearch(q);
@@ -97,11 +115,10 @@ const SearchBox = (props: SearchBoxProps) => {
     }
     let keyword = (
       document.querySelector(".header-search-box") as HTMLInputElement
-    ).value.toLowerCase();
+    ).value.trim().toLowerCase();
     let results = await handleGetSearchResults(keyword);
     if (results) {
-      handleSearchResults(results);
-      handleSearch(true);
+      showResults(keyword, results);
       if (props.mode === "nav") {
         props.handleNavSearchState?.("done");
       }
@@ -118,11 +135,10 @@ const SearchBox = (props: SearchBoxProps) => {
     }
     setIsFocused(false);
     if (event && event.keyCode === 13) {
-      let keyword = event.target.value.toLowerCase();
+      let keyword = event.target.value.trim().toLowerCase();
       let results = await handleGetSearchResults(keyword);
       if (results) {
-        handleSearchResults(results);
-        handleSearch(true);
+        showResults(keyword, results);
         if (props.mode === "nav") {
           props.handleNavSearchState?.("done");
         }
