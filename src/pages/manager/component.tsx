@@ -5,7 +5,13 @@ import "./manager.css";
 import "./appShell.css";
 import Sidebar from "../../containers/sidebar";
 import BottomNav from "../../containers/bottomNav";
-import { TABLET_QUERY, useMediaQuery } from "../../utils/hooks/useMediaQuery";
+import {
+  SIDE_COLUMN_QUERY,
+  TABLET_QUERY,
+  useMediaQuery,
+} from "../../utils/hooks/useMediaQuery";
+import { SideColumn } from "../../components/sideColumn";
+import ReadingOverview from "../../containers/readingOverview";
 import Header from "../../containers/header";
 import DeleteDialog from "../../components/dialogs/deleteDialog";
 import EditDialog from "../../components/dialogs/editDialog";
@@ -14,7 +20,7 @@ import SortDialog from "../../components/dialogs/sortBookDialog";
 import LocalFileDialog from "../../components/dialogs/localFileDialog";
 import { Trans } from "react-i18next";
 import SettingDialog from "../../components/dialogs/settingDialog";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { routes } from "../../router/routes";
 import LoadingDialog from "../../components/dialogs/loadingDialog";
 import { Toaster } from "react-hot-toast";
@@ -108,6 +114,9 @@ const Manager = () => {
   const handleSetting = useAppStore((s) => s.handleSetting);
   const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
   const isTablet = useMediaQuery(TABLET_QUERY);
+  const hasSideColumn = useMediaQuery(SIDE_COLUMN_QUERY);
+  // The journal fills the side column itself.
+  const isJournal = useLocation().pathname === "/manager/journal";
   const handleCollectionDialog = useAppStore((s) => s.handleCollectionDialog);
   const handleCollectionDetailDialog = useAppStore(
     (s) => s.handleCollectionDetailDialog
@@ -424,6 +433,9 @@ const Manager = () => {
       {isOpenCollectionDialog && <CollectionDialog />}
       {isOpenCollectionDetailDialog && <CollectionDetailDialog />}
       {isOpenAddCollectionDialog && <AddCollectionDialog />}
+      {hasSideColumn && (
+        <SideColumn>{!isJournal && <ReadingOverview />}</SideColumn>
+      )}
       <main className="app-shell__main">
         {(!books || books.length === 0) && state.totalBooks ? null : (
           <Routes>

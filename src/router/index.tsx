@@ -11,7 +11,6 @@ import { changeLanguage } from "../i18n";
 import { ConfigService } from "../utils/core";
 import TitleBar from "../components/titleBar";
 import Manager from "../pages/manager";
-import Stats from "../pages/stats";
 import OpenReader from "../pages/openReader";
 import _Redirect from "../pages/redirect";
 
@@ -166,7 +165,10 @@ const Router = () => {
       <TitleBar />
       <Routes>
         <Route element={<Manager />} path="/manager/*" />
-        <Route element={<Stats />} path="/stats" />
+        <Route
+          element={<Navigate to="/manager/stats" replace />}
+          path="/stats"
+        />
         <Route element={<OpenReader />} path="/read/:key" />
         {/* Links saved by the old reader: /epub/<key>, … */}
         <Route element={<OldReaderLink />} path="/:format/:key" />

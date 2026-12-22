@@ -26,7 +26,7 @@ const BottomNav: React.FC = () => {
   };
 
   const inLibrary = ["home", "favorite", "trash", "shelf", "wishlist", "read"].includes(mode);
-  const inJournal = ["journal", "note", "highlight"].includes(mode);
+  const inJournal = ["journal", "note", "highlight", "stats"].includes(mode);
 
   const items: {
     id: string;

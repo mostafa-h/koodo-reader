@@ -1,14 +1,9 @@
 .stats-page {
-  border-top: var(--titlebar-h, 0px) solid transparent;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   overflow-y: auto;
-  z-index: 1000;
   box-sizing: border-box;
-  padding: 40px 60px 60px 60px;
+  padding: var(--space-6) var(--page-x) var(--space-8);
   font-family: var(--font-ui);
 }
 /* Cards follow the Journal's card style. */
@@ -20,33 +15,12 @@
   border-radius: var(--radius-lg);
 }
 
-.stats-close-btn {
-  position: fixed;
-  top: calc(20px + var(--titlebar-h, 0px));
-  right: 20px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 16px;
-  z-index: 1001;
-  transition: background 0.2s;
-}
-
-.stats-close-btn:hover {
-  background: var(--hover-bg);
-}
-
 .stats-title {
   font-family: var(--font-display);
   font-size: var(--fs-2xl);
   font-weight: 400;
   line-height: var(--lh-tight);
-  margin-bottom: 32px;
-  margin-top: 10px;
+  margin: 0 0 var(--space-6);
 }
 
 /* ── Section titles ── */
@@ -62,7 +36,7 @@
 .stats-chart-wrapper {
   border-radius: 16px;
   padding: 24px;
-  margin-bottom: 40px;
+  margin-bottom: var(--space-5);
 }
 
 .stats-chart-header {
@@ -134,7 +108,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 20px;
-  margin-bottom: 40px;
+  margin-bottom: var(--space-5);
 }
 
 .stats-card {
@@ -213,7 +187,7 @@
 .stats-leaderboard-wrapper {
   border-radius: 16px;
   padding: 24px;
-  margin-bottom: 40px;
+  margin-bottom: var(--space-5);
 }
 
 .stats-leaderboard {
@@ -310,9 +284,6 @@
 }
 
 @media (max-width: 900px) {
-  .stats-page {
-    padding: 40px 20px 60px 20px;
-  }
   .stats-cards {
     grid-template-columns: repeat(2, 1fr);
   }

@@ -1,33 +1,26 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { ConfigService } from "../../utils/core";
 import {
   BookCard,
   BookCover,
   BookRail,
   Button,
-  IconButton,
-  MiniCalendar,
   ProgressBar,
-  ProgressRing,
   SectionHeader,
-  StatTile,
 } from "../../components/ui";
 import BookModel from "../../models/Book";
 import { useAppStore } from "../../store/useAppStore";
 import BookUtil from "../../utils/file/bookUtil";
 import { vexPromptAsync } from "../../utils/common";
-import { PHONE_QUERY, useMediaQuery } from "../../utils/hooks/useMediaQuery";
 import {
-  formatDuration,
-  plainText,
-  useBookDetails,
-  useHomeData,
-} from "./useHomeData";
+  PHONE_QUERY,
+  SIDE_COLUMN_QUERY,
+  useMediaQuery,
+} from "../../utils/hooks/useMediaQuery";
+import ReadingOverview from "../readingOverview";
+import { plainText, useBookDetails, useHomeData } from "./useHomeData";
 import "./home.css";
-
-const DEFAULT_GOAL_MINUTES = 30;
 
 const greetingKey = (hour: number) =>
   hour < 5
@@ -42,6 +35,7 @@ const Home: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isPhone = useMediaQuery(PHONE_QUERY);
+  const hasSideColumn = useMediaQuery(SIDE_COLUMN_QUERY);
   const books = useAppStore((s) => s.manager.books);
   const handleReadingBook = useAppStore((s) => s.handleReadingBook);
   const handleDetailDialog = useAppStore((s) => s.handleDetailDialog);
@@ -49,11 +43,6 @@ const Home: React.FC = () => {
   const handleShelf = useAppStore((s) => s.handleShelf);
   const isSearch = useAppStore((s) => s.manager.isSearch);
   const data = useHomeData(books);
-  const [goal, setGoal] = React.useState(
-    () =>
-      parseInt(ConfigService.getReaderConfig("dailyReadingGoal") || "", 10) ||
-      DEFAULT_GOAL_MINUTES
-  );
 
   // Mark Home as the active page in the navigation.
   React.useEffect(() => {
@@ -93,18 +82,6 @@ const Home: React.FC = () => {
     handleMode(mode);
     navigate(`/manager/${mode}`);
   };
-  const editGoal = async () => {
-    const input = await vexPromptAsync(
-      t("Daily reading goal (minutes)"),
-      String(DEFAULT_GOAL_MINUTES),
-      String(goal)
-    );
-    const value = parseInt(String(input ?? ""), 10);
-    if (value > 0 && value <= 1440) {
-      ConfigService.setReaderConfig("dailyReadingGoal", String(value));
-      setGoal(value);
-    }
-  };
   const importBooks = () => {
     const input = document.querySelector<HTMLInputElement>(
       ".import-from-local input[type=file]"
@@ -118,8 +95,6 @@ const Home: React.FC = () => {
     day: "numeric",
     month: "long",
   }).format(now);
-  const today = formatDuration(data.todaySeconds);
-  const week = formatDuration(data.weekSeconds);
   const todayMinutes = Math.round(data.todaySeconds / 60);
   const featured = data.featured ? records[data.featured] : undefined;
   const description = featured ? plainText(featured.description) : "";
@@ -164,51 +139,6 @@ const Home: React.FC = () => {
       </div>
     );
   }
-
-  const aside = (
-    <aside className="home__aside" aria-label={t("Reading overview")}>
-      <section className="home__panel">
-        <MiniCalendar
-          readingTime={data.daily}
-          variant={isPhone ? "week" : "month"}
-        />
-      </section>
-
-      <section className="home__panel">
-        <div className="home__goal">
-          <ProgressRing
-            value={goal ? todayMinutes / goal : 0}
-            label={t("Daily reading goal")}
-            size={64}
-          >
-            {Math.min(999, todayMinutes)}
-          </ProgressRing>
-          <div className="home__goal-text">
-            <div className="home__goal-title">{t("Daily goal")}</div>
-            <div className="home__goal-sub">
-              {t("{{done}} of {{goal}} minutes", { done: todayMinutes, goal })}
-            </div>
-          </div>
-          <IconButton icon="edit" size="sm" label={t("Change daily goal")} onClick={editGoal} />
-        </div>
-        <div className="home__stats">
-          <StatTile icon="clock" label={t("Today")} value={today.value} unit={today.unit} />
-          <StatTile icon="clock" label={t("Last 7 days")} value={week.value} unit={week.unit} />
-          <StatTile icon="flame" label={t("Streak")} value={data.streak} unit={t("days")} />
-          <StatTile icon="check" label={t("Finished")} value={data.finishedCount} unit={t("books")} />
-        </div>
-        <Button
-          variant="quiet"
-          size="sm"
-          icon="chart"
-          className="home__stats-link"
-          onClick={() => navigate("/stats")}
-        >
-          {t("Reading Stats")}
-        </Button>
-      </section>
-    </aside>
-  );
 
   return (
     <div className="home">
@@ -288,7 +218,7 @@ const Home: React.FC = () => {
             </section>
           )}
 
-          {isPhone && aside}
+          {isPhone && <ReadingOverview />}
 
           <section className="home__section">
             <SectionHeader
@@ -344,7 +274,7 @@ const Home: React.FC = () => {
           )}
         </div>
 
-        {!isPhone && aside}
+        {!isPhone && !hasSideColumn && <ReadingOverview />}
       </div>
     </div>
   );

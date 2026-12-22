@@ -31,7 +31,11 @@
   background: transparent;
 }
 :root[data-glass] .stats-page {
-  background: var(--glass-main) !important;
+  background: transparent !important;
+}
+/* On top of the main tint, so it reads lighter than the page. */
+:root[data-glass] .app-side {
+  background: color-mix(in srgb, var(--side-bg) 60%, transparent);
 }
 :root[data-glass][data-theme="light"] .app-nav__item.is-active {
   color: color-mix(in srgb, var(--accent) 72%, #000);

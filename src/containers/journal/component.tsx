@@ -10,6 +10,7 @@ import {
   SectionHeader,
   StatTile,
 } from "../../components/ui";
+import { SideContent } from "../../components/sideColumn";
 import BookModel from "../../models/Book";
 import { useAppStore } from "../../store/useAppStore";
 import { vexPromptAsync } from "../../utils/common";
@@ -164,88 +165,90 @@ const Journal: React.FC = () => {
           </p>
         </header>
 
-        {/* Goals */}
-        <section className="journal__goals" aria-label={t("Goals")}>
-          <div className="journal-card journal-goal">
-            <ProgressRing
-              value={todayMinutes / dailyGoal}
-              label={t("Daily goal")}
-              size={88}
-              strokeWidth={7}
-            >
-              <span className="journal-goal__ring-value">{todayMinutes}</span>
-              <span className="journal-goal__ring-unit">{t("min")}</span>
-            </ProgressRing>
-            <div className="journal-goal__text">
-              <h2 className="journal-goal__title">{t("Today")}</h2>
-              <p className="journal-goal__sub">
-                {todayMinutes >= dailyGoal
-                  ? t("Goal reached. Well read!")
-                  : t("{{left}} of {{goal}} minutes to go", {
-                      left: dailyGoal - todayMinutes,
-                      goal: dailyGoal,
-                    })}
-              </p>
-              <Button
-                variant="quiet"
-                size="sm"
-                icon="edit"
-                onClick={() => editGoal("daily")}
+        <SideContent>
+          {/* Goals */}
+          <section className="journal__goals" aria-label={t("Goals")}>
+            <div className="journal-card journal-goal">
+              <ProgressRing
+                value={todayMinutes / dailyGoal}
+                label={t("Daily goal")}
+                size={88}
+                strokeWidth={7}
               >
-                {t("Daily goal")}: {dailyGoal} {t("min")}
-              </Button>
+                <span className="journal-goal__ring-value">{todayMinutes}</span>
+                <span className="journal-goal__ring-unit">{t("min")}</span>
+              </ProgressRing>
+              <div className="journal-goal__text">
+                <h2 className="journal-goal__title">{t("Today")}</h2>
+                <p className="journal-goal__sub">
+                  {todayMinutes >= dailyGoal
+                    ? t("Goal reached. Well read!")
+                    : t("{{left}} of {{goal}} minutes to go", {
+                        left: dailyGoal - todayMinutes,
+                        goal: dailyGoal,
+                      })}
+                </p>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  icon="edit"
+                  onClick={() => editGoal("daily")}
+                >
+                  {t("Daily goal")}: {dailyGoal} {t("min")}
+                </Button>
+              </div>
             </div>
-          </div>
 
-          <div className="journal-card journal-goal">
-            <ProgressRing
-              value={data.finishedThisYear / yearlyGoal}
-              label={t("Yearly goal")}
-              size={88}
-              strokeWidth={7}
-            >
-              <span className="journal-goal__ring-value">
-                {data.finishedThisYear}
+            <div className="journal-card journal-goal">
+              <ProgressRing
+                value={data.finishedThisYear / yearlyGoal}
+                label={t("Yearly goal")}
+                size={88}
+                strokeWidth={7}
+              >
+                <span className="journal-goal__ring-value">
+                  {data.finishedThisYear}
+                </span>
+                <span className="journal-goal__ring-unit">/ {yearlyGoal}</span>
+              </ProgressRing>
+              <div className="journal-goal__text">
+                <h2 className="journal-goal__title">
+                  {t("{{year}} reading goal", { year })}
+                </h2>
+                <p className="journal-goal__sub">
+                  {data.finishedThisYear >= yearlyGoal
+                    ? t("Goal reached. Well read!")
+                    : t("{{count}} books finished this year", {
+                        count: data.finishedThisYear,
+                      })}
+                </p>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  icon="edit"
+                  onClick={() => editGoal("yearly")}
+                >
+                  {t("Yearly goal")}: {yearlyGoal}
+                </Button>
+              </div>
+            </div>
+
+            <div className="journal-card journal-streak">
+              <span className="journal-streak__icon" aria-hidden="true">
+                <Icon name="flame" size={28} />
               </span>
-              <span className="journal-goal__ring-unit">/ {yearlyGoal}</span>
-            </ProgressRing>
-            <div className="journal-goal__text">
-              <h2 className="journal-goal__title">
-                {t("{{year}} reading goal", { year })}
-              </h2>
-              <p className="journal-goal__sub">
-                {data.finishedThisYear >= yearlyGoal
-                  ? t("Goal reached. Well read!")
-                  : t("{{count}} books finished this year", {
-                      count: data.finishedThisYear,
-                    })}
-              </p>
-              <Button
-                variant="quiet"
-                size="sm"
-                icon="edit"
-                onClick={() => editGoal("yearly")}
-              >
-                {t("Yearly goal")}: {yearlyGoal}
-              </Button>
+              <div>
+                <p className="journal-streak__value">
+                  {t("{{count}} days", { count: data.current })}
+                </p>
+                <p className="journal-goal__sub">{t("Current streak")}</p>
+                <p className="journal-streak__best">
+                  {t("Longest: {{count}} days", { count: data.longest })}
+                </p>
+              </div>
             </div>
-          </div>
-
-          <div className="journal-card journal-streak">
-            <span className="journal-streak__icon" aria-hidden="true">
-              <Icon name="flame" size={28} />
-            </span>
-            <div>
-              <p className="journal-streak__value">
-                {t("{{count}} days", { count: data.current })}
-              </p>
-              <p className="journal-goal__sub">{t("Current streak")}</p>
-              <p className="journal-streak__best">
-                {t("Longest: {{count}} days", { count: data.longest })}
-              </p>
-            </div>
-          </div>
-        </section>
+          </section>
+        </SideContent>
 
         {/* Totals */}
         <section className="journal__stats" aria-label={t("Totals")}>
@@ -342,48 +345,51 @@ const Journal: React.FC = () => {
               })}
             </div>
           </section>
-
-          {/* Most read */}
-          <section className="journal-card">
-            <SectionHeader level={2} title={t("Most read")} />
-            {data.topBooks.length === 0 ? (
-              <p className="journal__empty">{t("No reading time yet.")}</p>
-            ) : (
-              <ol className="journal-top">
-                {data.topBooks.map(({ key, seconds }, index) => {
-                  const book = records[key];
-                  if (!book) return null;
-                  const share = seconds / data.topBooks[0].seconds;
-                  return (
-                    <li key={key}>
-                      <button
-                        type="button"
-                        className="journal-top__item"
-                        onClick={() => showDetails(book)}
-                      >
-                        <span className="journal-top__rank">{index + 1}</span>
-                        <BookCover
-                          title={book.name}
-                          author={book.author}
-                          src={covers[key]}
-                          width={36}
-                        />
-                        <span className="journal-top__text">
-                          <span className="journal-top__name">{book.name}</span>
-                          <span className="journal-top__meter">
-                            <span style={{ width: `${share * 100}%` }} />
+          <SideContent>
+            {/* Most read */}
+            <section className="journal-card">
+              <SectionHeader level={2} title={t("Most read")} />
+              {data.topBooks.length === 0 ? (
+                <p className="journal__empty">{t("No reading time yet.")}</p>
+              ) : (
+                <ol className="journal-top">
+                  {data.topBooks.map(({ key, seconds }, index) => {
+                    const book = records[key];
+                    if (!book) return null;
+                    const share = seconds / data.topBooks[0].seconds;
+                    return (
+                      <li key={key}>
+                        <button
+                          type="button"
+                          className="journal-top__item"
+                          onClick={() => showDetails(book)}
+                        >
+                          <span className="journal-top__rank">{index + 1}</span>
+                          <BookCover
+                            title={book.name}
+                            author={book.author}
+                            src={covers[key]}
+                            width={36}
+                          />
+                          <span className="journal-top__text">
+                            <span className="journal-top__name">
+                              {book.name}
+                            </span>
+                            <span className="journal-top__meter">
+                              <span style={{ width: `${share * 100}%` }} />
+                            </span>
                           </span>
-                        </span>
-                        <span className="journal-top__time">
-                          {duration(seconds)}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </section>
+                          <span className="journal-top__time">
+                            {duration(seconds)}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </section>
+          </SideContent>
         </div>
 
         {/* The year */}
@@ -499,7 +505,7 @@ const Journal: React.FC = () => {
           <button
             type="button"
             className="journal__footer-link"
-            onClick={() => navigate("/stats")}
+            onClick={() => navigate("/manager/stats")}
           >
             {t("Detailed reading stats")}
             <Icon name="arrow-right" size={16} />

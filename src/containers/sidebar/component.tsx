@@ -415,7 +415,8 @@ const Sidebar = () => {
               id: "stats",
               icon: "chart",
               label: t("Reading Stats"),
-              onClick: () => navigate("/stats"),
+              active: mode === "stats",
+              onClick: () => handleSidebar("stats"),
             })}
           </ul>
         </div>

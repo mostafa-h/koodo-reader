@@ -18,6 +18,7 @@ import {
   ReadingRange,
 } from "../../components/stats/types";
 import { formatDayLabel } from "../../components/stats/utils";
+import { useAppStore } from "../../store/useAppStore";
 import "./stats.css";
 
 const PRESET_LABELS: Record<Preset, string> = {
@@ -91,6 +92,21 @@ export interface StatsState {
 const Stats = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const handleMode = useAppStore((s) => s.handleMode);
+  const isSearch = useAppStore((s) => s.manager.isSearch);
+
+  useEffect(() => {
+    handleMode("stats");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Search results are shown in the library list.
+  useEffect(() => {
+    if (isSearch) {
+      handleMode("home");
+      navigate("/manager/home");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSearch]);
   const readingTimeUtilRef = useRef<InstanceType<
     typeof ReadingTimeUtil
   > | null>(null);
@@ -385,21 +401,10 @@ const Stats = () => {
 
   return (
     <div className="stats-page" style={pageStyle}>
-      {/* Close button */}
-      <div
-        className="stats-close-btn"
-        style={{ color: textColor }}
-        onClick={() => {
-          navigate("/manager/journal");
-        }}
-      >
-        <span className="icon-close"></span>
-      </div>
-
       {/* Title */}
-      <div className="stats-title">
+      <h1 className="stats-title">
         <Trans>Reading Stats</Trans>
-      </div>
+      </h1>
 
       {!isLoading && (
         <>

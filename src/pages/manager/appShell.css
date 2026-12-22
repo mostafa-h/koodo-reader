@@ -8,11 +8,15 @@
  *   >= 1024px  full sidebar (or the narrow rail if the user collapsed it)
  *   768-1023   narrow icon rail
  *   < 768      no sidebar; bottom navigation bar
+ *   >= 1280    lighter side column on the right, the full height of the window
  */
 .app-shell {
   --nav-w: 240px;
   --header-h: 72px;
   --bottom-nav-h: 0px;
+  --side-w: 0px;
+  /* Every page and the header start at this distance from the navigation. */
+  --page-x: var(--space-6);
   position: relative;
   overflow: hidden;
   background: var(--app-bg);
@@ -30,10 +34,48 @@
     --nav-w: 0px;
     --header-h: 64px;
     --bottom-nav-h: 64px;
+    --page-x: var(--space-4);
   }
   .app-shell .app-nav {
     display: none;
   }
+}
+
+/* ---------- Side column ---------- */
+@media (min-width: 1280px) {
+  .app-shell {
+    --side-w: 368px;
+  }
+}
+.app-side {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--side-w);
+  box-sizing: border-box;
+  padding-top: calc(var(--titlebar-h, 0px) + var(--header-h));
+  background: var(--side-bg);
+}
+.app-side__content {
+  height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-5) var(--space-7);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+}
+.app-side__content > * {
+  flex: none;
+}
+/* Outlined on the column, not a second shade on top of it. */
+.app-side .overview__panel,
+.app-side .journal-card {
+  background: transparent;
 }
 
 /* ---------- Content area ---------- */
@@ -41,7 +83,7 @@
   position: absolute;
   top: calc(var(--titlebar-h, 0px) + var(--header-h));
   left: var(--nav-w);
-  right: 0;
+  right: var(--side-w);
   bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
@@ -79,7 +121,7 @@
   bottom: auto !important;
   width: auto !important;
   height: auto;
-  padding: var(--space-5) var(--space-6) var(--space-4);
+  padding: var(--space-5) var(--page-x) var(--space-4);
   font-size: var(--fs-sm);
 }
 .app-shell__main:has(> .book-list-header) > .book-list-container-parent {
@@ -109,7 +151,7 @@
   height: var(--header-h);
   margin-left: 0 !important;
   /* Room on the right for the Import button, which is fixed-positioned. */
-  padding: 0 176px 0 var(--space-5);
+  padding: 0 152px 0 var(--page-x);
   box-sizing: border-box;
   overflow: visible;
 }
@@ -189,9 +231,12 @@
   ) !important;
   right: var(--space-5) !important;
   left: auto !important;
-  width: 136px;
+  width: 112px;
   height: 40px;
   margin: 0 !important;
+  /* The label is centred beside the arrow, not under it. */
+  padding-right: 30px !important;
+  box-sizing: border-box;
   border-radius: var(--radius-md);
   line-height: 40px;
   font-size: var(--fs-sm);
@@ -212,9 +257,6 @@
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1023px) {
-  .app-shell .header {
-    padding-left: var(--space-4);
-  }
   .app-shell .header-report-container {
     display: none;
   }
@@ -247,6 +289,7 @@
     bottom: auto !important;
     width: 40px !important;
     min-width: 40px;
+    padding-right: 0 !important;
     overflow: hidden;
     font-size: 0;
   }
@@ -277,4 +320,32 @@
 }
 .app-shell__main .book-list-total-page {
   white-space: nowrap;
+}
+
+/* Import sits on the side column, so the header needs no room for it. */
+@media (min-width: 1280px) {
+  .app-shell .header {
+    right: var(--side-w);
+    padding-right: var(--page-x);
+  }
+}
+
+/* ---------- Notes and highlights ---------- */
+.app-shell__main .note-list-header {
+  padding: var(--space-5) var(--page-x) var(--space-3);
+}
+.app-shell__main .card-list-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  align-content: start;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  padding: 0 var(--page-x) var(--space-6);
+}
+.app-shell__main .card-list-item {
+  float: none;
+  bottom: 0;
+  width: auto !important;
+  min-width: 0;
+  border: 0;
 }
