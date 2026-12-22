@@ -3,6 +3,7 @@ package io.github.mostafah.koodoreader
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
 import android.webkit.JavascriptInterface
@@ -17,7 +18,8 @@ import org.json.JSONObject
 /**
  * Lets the page keep its library in a folder of the phone. The webview offers
  * showDirectoryPicker() but leaves the picking to the app, and forgets the
- * folder afterwards. The page's side is src/utils/mobile/nativeFolder.ts.
+ * folder afterwards. Downloads are left to the app too, so backups and exports
+ * are saved from here. The page's side is src/utils/mobile/nativeFolder.ts.
  */
 @Keep
 class LocalFolder(private val activity: MainActivity, private val page: WebView) {
@@ -52,6 +54,11 @@ class LocalFolder(private val activity: MainActivity, private val page: WebView)
       activity.runOnUiThread { pick(id) }
       return
     }
+    if (method == "pickTarget") {
+      val name = JSONArray(args).getString(0)
+      activity.runOnUiThread { pickTarget(id, name) }
+      return
+    }
     worker.execute { answer(id) { run(method, JSONArray(args)) } }
   }
 
@@ -73,6 +80,8 @@ class LocalFolder(private val activity: MainActivity, private val page: WebView)
     "writePart" -> store.writePart(args.getInt(0), args.getString(1)).let { null }
     "finishWrite" -> store.finishWrite(args.getInt(0), args.getString(1)).let { null }
     "dropWrite" -> store.dropWrite(args.getInt(0)).let { null }
+    "finishTarget" -> store.finishTarget(args.getInt(0), args.getInt(1)).let { null }
+    "dropTarget" -> store.dropTarget(args.getInt(0)).let { null }
     else -> throw IllegalArgumentException(method)
   }
 
@@ -94,18 +103,26 @@ class LocalFolder(private val activity: MainActivity, private val page: WebView)
         )
       )
     }
+    launch(id, intent) { uri ->
+      store.choose(uri)
+      store.name() ?: ""
+    }
+  }
+
+  private fun pickTarget(id: Int, name: String) {
+    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+      .addCategory(Intent.CATEGORY_OPENABLE)
+      .setType(FolderStore.FILE_TYPE)
+      .putExtra(Intent.EXTRA_TITLE, name)
+    launch(id, intent, store::addTarget)
+  }
+
+  /** Answers with null when the user goes back without choosing. */
+  private fun launch(id: Int, intent: Intent, onChosen: (Uri) -> Any) {
     try {
       activity.launchActivityForResult(intent) { result ->
-        val uri = result?.data?.data
-        worker.execute {
-          answer(id) {
-            if (result?.resultCode != Activity.RESULT_OK || uri == null) null
-            else {
-              store.choose(uri)
-              store.name() ?: ""
-            }
-          }
-        }
+        val uri = if (result?.resultCode == Activity.RESULT_OK) result.data?.data else null
+        worker.execute { answer(id) { uri?.let(onChosen) } }
       }
     } catch (e: ActivityNotFoundException) {
       worker.execute { answer(id) { throw e } }

@@ -3,7 +3,7 @@ import DictHistory from "../../models/DictHistory";
 import Note, { normalizeNoteType } from "../../models/Note";
 import BookUtil from "./bookUtil";
 import JSZip from "jszip";
-import { saveAs } from "file-saver";
+import { saveFile } from "./saveFile";
 import { ConfigService, HighlightUtil } from "../core";
 import i18n from "../../i18n";
 import toast from "react-hot-toast";
@@ -79,11 +79,10 @@ export const exportBooks = async (
       return getBookName(item);
     });
 
-    saveAs(
+    return await saveFile(
       await zipFilesToBlob(booksBuffers, bookNames),
       `ebuck-readeer-Book-${getFileTimestamp()}.zip`
     );
-    return "success";
   } catch (error) {
     console.error("Failed to export books:", error);
     toast.error(i18n.t("Failed to export"), { id: "exporting" });
@@ -131,8 +130,8 @@ const buildBookPackageContent = async (
 };
 
 // 导出图书包：
-// - 单本：直接 saveAs 一个 .kdz
-// - 其余：多个 .kdz 打成一个 zip 后 saveAs
+// - 单本：直接保存一个 .kdz
+// - 其余：多个 .kdz 打成一个 zip 后保存
 export const exportBookPackage = async (
   books: Book[]
 ): Promise<ExportResult> => {
@@ -155,21 +154,25 @@ export const exportBookPackage = async (
       )) as Uint8Array;
       contents.push(content);
     }
+    let result: ExportResult;
     if (books.length === 1) {
       const blob = new Blob([contents[0] as BlobPart], { type: KDZ_MIME });
-      saveAs(blob, sanitizeFileName(books[0].name) + ".kdz");
+      result = await saveFile(
+        blob,
+        sanitizeFileName(books[0].name) + ".kdz"
+      );
     } else {
       const zip = new JSZip();
       books.forEach((book, index) => {
         zip.file(sanitizeFileName(book.name) + ".kdz", contents[index]);
       });
-      saveAs(
+      result = await saveFile(
         await zip.generateAsync({ type: "blob" }),
         getZipFileName("Book", "kdz")
       );
     }
     toast.dismiss("exporting");
-    return "success";
+    return result;
   } catch (error) {
     console.error("Failed to export book packages:", error);
     toast.dismiss("exporting");
@@ -273,11 +276,10 @@ export const exportNotes = async (
           convertNotesData(bookData, format)
         );
       });
-      saveAs(
+      return await saveFile(
         await zip.generateAsync({ type: "blob" }),
         getZipFileName("Note", format)
       );
-      return "success";
     } catch (error) {
       console.error("Failed to export notes:", error);
       return "failed";
@@ -296,11 +298,10 @@ export const exportNotes = async (
         const blob = await generateHTMLAsPDFBlob(convertNotesToHTML(bookData));
         zip.file(`${sanitizeFileName(bookName)}.pdf`, blob);
       }
-      saveAs(
+      return await saveFile(
         await zip.generateAsync({ type: "blob" }),
         getZipFileName("Note", format)
       );
-      return "success";
     } catch (error) {
       console.error("Failed to export notes:", error);
       return "failed";
@@ -309,37 +310,36 @@ export const exportNotes = async (
 
   try {
     if (format === "md") {
-      saveAs(
+      return await saveFile(
         toBlob(convertNotesToMarkdown(data), "md"),
         `ebuck-readeer-Note-${fileDate}.md`
       );
     } else if (format === "txt") {
-      saveAs(
+      return await saveFile(
         toBlob(convertNotesToTxt(data), "txt"),
         `ebuck-readeer-Note-${fileDate}.txt`
       );
     } else if (format === "html") {
-      saveAs(
+      return await saveFile(
         toBlob(convertNotesToHTML(data), "html"),
         `ebuck-readeer-Note-${fileDate}.html`
       );
     } else if (format === "pdf") {
-      await exportHTMLAsPDF(
+      return await exportHTMLAsPDF(
         convertNotesToHTML(data),
         `ebuck-readeer-Note-${fileDate}.pdf`
       );
     } else if (format === "json") {
-      saveAs(
+      return await saveFile(
         toBlob(JSON.stringify(data, null, 2), "json"),
         `ebuck-readeer-Note-${fileDate}.json`
       );
     } else {
-      saveAs(
+      return await saveFile(
         toBlob(convertArrayToCSV(data), "csv"),
         `ebuck-readeer-Note-${fileDate}.csv`
       );
     }
-    return "success";
   } catch (error) {
     console.error("Failed to export notes:", error);
     return "failed";
@@ -415,11 +415,10 @@ export const exportHighlights = async (
           convertHighlightsData(bookData, format)
         );
       });
-      saveAs(
+      return await saveFile(
         await zip.generateAsync({ type: "blob" }),
         getZipFileName("Highlight", format)
       );
-      return "success";
     } catch (error) {
       console.error("Failed to export highlights:", error);
       return "failed";
@@ -440,11 +439,10 @@ export const exportHighlights = async (
         );
         zip.file(`${sanitizeFileName(bookName)}.pdf`, blob);
       }
-      saveAs(
+      return await saveFile(
         await zip.generateAsync({ type: "blob" }),
         getZipFileName("Highlight", format)
       );
-      return "success";
     } catch (error) {
       console.error("Failed to export highlights:", error);
       return "failed";
@@ -453,37 +451,36 @@ export const exportHighlights = async (
 
   try {
     if (format === "md") {
-      saveAs(
+      return await saveFile(
         toBlob(convertHighlightsToMarkdown(data), "md"),
         `ebuck-readeer-Highlight-${fileDate}.md`
       );
     } else if (format === "txt") {
-      saveAs(
+      return await saveFile(
         toBlob(convertHighlightsToTxt(data), "txt"),
         `ebuck-readeer-Highlight-${fileDate}.txt`
       );
     } else if (format === "html") {
-      saveAs(
+      return await saveFile(
         toBlob(convertHighlightsToHTML(data), "html"),
         `ebuck-readeer-Highlight-${fileDate}.html`
       );
     } else if (format === "pdf") {
-      await exportHTMLAsPDF(
+      return await exportHTMLAsPDF(
         convertHighlightsToHTML(data),
         `ebuck-readeer-Highlight-${fileDate}.pdf`
       );
     } else if (format === "json") {
-      saveAs(
+      return await saveFile(
         toBlob(JSON.stringify(data, null, 2), "json"),
         `ebuck-readeer-Highlight-${fileDate}.json`
       );
     } else {
-      saveAs(
+      return await saveFile(
         toBlob(convertArrayToCSV(data), "csv"),
         `ebuck-readeer-Highlight-${fileDate}.csv`
       );
     }
-    return "success";
   } catch (error) {
     console.error("Failed to export highlights:", error);
     return "failed";
@@ -517,13 +514,12 @@ export const exportDictionaryHistory = async (
   let data = mapWordsToExportData(dictHistory, books);
 
   try {
-    saveAs(
+    return await saveFile(
       format === "json"
         ? toBlob(JSON.stringify(data, null, 2), "json")
         : new Blob([convertArrayToCSV(data)], { type: "text/csv,charset=UTF-8" }),
       `ebuck-readeer-Dictionary-History-${getFileTimestamp()}.${format}`
     );
-    return "success";
   } catch (error) {
     console.error("Failed to export dictionary history:", error);
     return "failed";
@@ -938,9 +934,9 @@ const generateHTMLAsPDFBlob = async (htmlContent: string): Promise<Blob> => {
 export const exportHTMLAsPDF = async (
   htmlContent: string,
   fileName: string
-): Promise<void> => {
+): Promise<ExportResult> => {
   const blob = await generateHTMLAsPDFBlob(htmlContent);
   // generateHTMLAsPDFBlob fallback 时返回 HTML Blob，调整文件名后缀
   const isHTML = blob.type.startsWith("text/html");
-  saveAs(blob, isHTML ? fileName.replace(/\.pdf$/, ".html") : fileName);
+  return saveFile(blob, isHTML ? fileName.replace(/\.pdf$/, ".html") : fileName);
 };

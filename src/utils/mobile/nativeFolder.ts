@@ -81,18 +81,39 @@ const readFile = async (path: string) => {
   }
 };
 
-const writeFile = async (path: string, content: Blob) => {
-  const token = await call("openWrite");
+/** Sends the content over in parts; [finish] then puts it in its place. */
+const send = async (content: Blob, finish: (token: number) => Promise<any>) => {
+  const token: number = await call("openWrite");
   try {
     for (let i = 0; i < content.size; i += PART) {
       const part = await content.slice(i, i + PART).arrayBuffer();
       await call("writePart", token, toBase64(new Uint8Array(part)));
     }
-    await call("finishWrite", token, path);
+    await finish(token);
   } catch (error) {
     call("dropWrite", token).catch(() => {});
     throw error;
   }
+};
+
+const writeFile = (path: string, content: Blob) =>
+  send(content, (token) => call("finishWrite", token, path));
+
+/** Shows Android's save screen; false when the user goes back. */
+export const saveWithAndroid = async (content: Blob, name: string) => {
+  const target: number | null = await call(
+    "pickTarget",
+    name.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_")
+  );
+  if (target === null) return false;
+  try {
+    await send(content, (token) => call("finishTarget", token, target));
+  } catch (error) {
+    // Leaves no empty file behind.
+    call("dropTarget", target).catch(() => {});
+    throw error;
+  }
+  return true;
 };
 
 const notFound = (path: string) => new DOMException(path, "NotFoundError");

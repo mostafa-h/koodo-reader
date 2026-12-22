@@ -9,7 +9,7 @@ import {
   sanitizeUnsafeHtml,
 } from "../../../utils/common";
 import toast from "react-hot-toast";
-import { saveAs } from "file-saver";
+import { saveFile } from "../../../utils/file/saveFile";
 import { chatStream } from "../../../utils/request/common";
 import { marked } from "marked";
 import { sampleQuestion } from "../../../constants/settingList";
@@ -488,7 +488,7 @@ const PopupAssist = (props: PopupAssistProps) => {
       );
     });
   };
-  const handleExportChatHistory = () => {
+  const handleExportChatHistory = async () => {
     const messages =
       stateRef.current.mode === "ask"
         ? stateRef.current.askHistory
@@ -512,13 +512,19 @@ const PopupAssist = (props: PopupAssistProps) => {
       exportedAt: now.toISOString(),
       messages,
     };
-    saveAs(
-      new Blob([JSON.stringify(exportData, null, 2)], {
-        type: "application/json;charset=UTF-8",
-      }),
-      `ebuck-readeer-${modeLabel}-Assistant-${bookName}-${dateStr}.json`
-    );
-    toast.success(t("Export successful"), { id: "exporting" });
+    try {
+      const result = await saveFile(
+        new Blob([JSON.stringify(exportData, null, 2)], {
+          type: "application/json;charset=UTF-8",
+        }),
+        `ebuck-readeer-${modeLabel}-Assistant-${bookName}-${dateStr}.json`
+      );
+      if (result === "success")
+        toast.success(t("Export successful"), { id: "exporting" });
+    } catch (error) {
+      console.error("Failed to export the chat", error);
+      toast.error(t("Failed to export"), { id: "exporting" });
+    }
   };
   const handleDeleteChatHistory = () => {
     clearHistory(

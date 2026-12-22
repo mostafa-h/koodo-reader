@@ -3,7 +3,7 @@ import { useState } from "react";
 import "./moreAction.css";
 import { Trans } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
-import { saveAs } from "file-saver";
+import { saveFile } from "../../../utils/file/saveFile";
 import toast from "react-hot-toast";
 import BookUtil from "../../../utils/file/bookUtil";
 import CoverUtil from "../../../utils/file/coverUtil";
@@ -92,6 +92,16 @@ const MoreAction = (
     CONTEXT_MENU_WIDTH,
     moreMenuHeight
   );
+
+  const exportFile = async (save: () => Promise<"success" | "cancel">) => {
+    try {
+      if ((await save()) === "success")
+        toast.success(t("Export successful"), { id: "exporting" });
+    } catch (error) {
+      console.error("Failed to export", error);
+      toast.error(t("Failed to export"), { id: "exporting" });
+    }
+  };
 
   const renderFormatSubmenu = (type: "notes" | "highlights" | "words") => {
     const isVisible = state.exportSubmenu === type;
@@ -258,19 +268,21 @@ const MoreAction = (
           <div
             className="action-dialog-edit"
             style={{ paddingLeft: "0px" }}
-            onClick={() => {
-              BookUtil.fetchBook(
-                currentBook.key,
-                currentBook.format.toLowerCase(),
-                true,
-                currentBook.path
-              ).then((result: any) => {
-                toast.success(t("Export successful"), {
-                  id: "exporting",
-                });
-                saveAs(new Blob([result]), getBookName(currentBook));
-              });
-            }}
+            onClick={() =>
+              exportFile(async () => {
+                const content = await BookUtil.fetchBook(
+                  currentBook.key,
+                  currentBook.format.toLowerCase(),
+                  true,
+                  currentBook.path
+                );
+                if (!content) throw new Error("Book file not found");
+                return saveFile(
+                  new Blob([content]),
+                  getBookName(currentBook)
+                );
+              })
+            }
           >
             <p className="action-name">
               <Trans>Export books</Trans>
@@ -286,26 +298,11 @@ const MoreAction = (
                 return;
               }
               const cover = await CoverUtil.getCover(currentBook);
-              if (cover.startsWith("blob:") || cover.startsWith("asset:")) {
-                const response = await fetch(cover);
-                const blob = await response.blob();
+              // Works for blob:, asset: and data: addresses alike.
+              await exportFile(async () => {
+                const blob = await (await fetch(cover)).blob();
                 const ext = blob.type.split("/")[1] || "jpg";
-                saveAs(blob, `${currentBook.name}.${ext}`);
-              } else if (cover.startsWith("data:")) {
-                const mimeMatch = cover.match(/data:(image\/\w+);base64,/);
-                const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
-                const ext = mime.split("/")[1] || "jpg";
-                const base64Data = cover.split("base64,")[1];
-                const byteArray = Uint8Array.from(atob(base64Data), (c) =>
-                  c.charCodeAt(0)
-                );
-                saveAs(
-                  new Blob([byteArray], { type: mime }),
-                  `${currentBook.name}.${ext}`
-                );
-              }
-              toast.success(t("Export successful"), {
-                id: "exporting",
+                return saveFile(blob, `${currentBook.name}.${ext}`);
               });
             }}
           >

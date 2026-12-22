@@ -2,7 +2,7 @@ import BookUtil from "./bookUtil";
 import CoverUtil from "./coverUtil";
 import { ConfigService } from "../core";
 import DatabaseService from "../storage/databaseService";
-import { saveAs } from "file-saver";
+import { saveFile } from "./saveFile";
 import JSZip from "jszip";
 import ConfigUtil from "./configUtil";
 import BackgroundUtil from "./backgroundUtil";
@@ -19,12 +19,13 @@ export const backup = async (_service = "local"): Promise<BackupResult> => {
   const fileName = `ebuck-readeer-backup-${now.getFullYear()}-${
     now.getMonth() + 1
   }-${now.getDate()}-${Date.now()}.zip`;
-  const blob: Blob | boolean = await backupFromStorage();
-  if (!blob) {
+  try {
+    const blob = await backupFromStorage();
+    return blob ? await saveFile(blob, fileName) : "failed";
+  } catch (error) {
+    console.error("Backup failed", error);
     return "failed";
   }
-  saveAs(blob as Blob, fileName);
-  return "success";
 };
 export const backupFromStorage = async () => {
   let zip = new JSZip();

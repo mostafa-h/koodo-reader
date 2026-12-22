@@ -8,6 +8,9 @@ vi.mock("../storage/databaseService", () => ({ default: {} }));
 /** Stands in for LocalFolder.kt: the same calls, with files in a Map. */
 const files = new Map<string, string>();
 let failReads = false;
+let pickedName = "";
+let isCancelled = false;
+let failSave = false;
 
 const install = () => {
   const page: any = {};
@@ -52,6 +55,17 @@ const install = () => {
     writePart: (id, part) => void open.set(id, open.get(id) + part),
     finishWrite: (id, path) => void files.set(path, open.get(id)!),
     delete: (path) => void files.delete(path),
+    pickTarget: (name) => {
+      if (isCancelled) return null;
+      pickedName = name;
+      files.set("saved", "");
+      return 99;
+    },
+    finishTarget: (id) => {
+      if (failSave) fail("OperationError");
+      files.set("saved", open.get(id)!);
+    },
+    dropTarget: () => void files.delete("saved"),
   };
   page.EbuckFolder = {
     connect: () => setTimeout(() => page.__EBUCK_FOLDER_KEY__("secret")),
@@ -71,7 +85,7 @@ const install = () => {
 describe("library folder in the Android app", () => {
   beforeEach(() => {
     files.clear();
-    failReads = false;
+    failReads = isCancelled = failSave = false;
     vi.resetModules();
     install();
   });
@@ -107,5 +121,19 @@ describe("library folder in the Android app", () => {
     expect((await manager.readDatabase("books.db"))!.byteLength).toBe(1);
     failReads = true;
     await expect(manager.readDatabase("books.db")).rejects.toThrow();
+  });
+
+  it("saves a backup where the user chose, or says that nothing was saved", async () => {
+    const { saveFile } = await import("../file/saveFile");
+    const content = new Blob(["a".repeat(1_000_000)]);
+    expect(await saveFile(content, "War: and/or Peace.zip")).toBe("success");
+    expect(pickedName).toBe("War_ and_or Peace.zip");
+    expect(atob(files.get("saved")!)).toBe("a".repeat(1_000_000));
+    isCancelled = true;
+    expect(await saveFile(content, "b.zip")).toBe("cancel");
+    isCancelled = false;
+    failSave = true;
+    await expect(saveFile(content, "b.zip")).rejects.toThrow();
+    await vi.waitFor(() => expect(files.has("saved")).toBe(false));
   });
 });

@@ -973,9 +973,10 @@
 .open-reader-progress-thumb {
   position: absolute;
   top: 50%;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
+  /* A typing line, like the one in a text field. */
+  width: 3px;
+  height: 20px;
+  border-radius: 1.5px;
   background: var(--reader-fg);
   box-shadow: 0 0 0 2px var(--reader-bg);
   transform: translate(-50%, -50%);

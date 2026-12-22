@@ -25,6 +25,7 @@ class FolderStore(private val context: Context) {
   private val prefs = context.getSharedPreferences("library_folder", Context.MODE_PRIVATE)
   private val listings = HashMap<String, Listing>()
   private val readers = HashMap<Int, InputStream>()
+  private val targets = HashMap<Int, Uri>()
 
   // Never the number of a file still waiting from an earlier start.
   private var nextToken = (System.currentTimeMillis() / 1000).toInt()
@@ -172,6 +173,27 @@ class FolderStore(private val context: Context) {
     dataFile(token).delete()
   }
 
+  /** Remembers a file the user made in Android's save screen. */
+  fun addTarget(uri: Uri): Int {
+    targets[nextToken] = uri
+    return nextToken++
+  }
+
+  /** Puts the written parts in that file. */
+  fun finishTarget(token: Int, target: Int) {
+    val uri = targets[target] ?: throw IOException("No file was chosen")
+    val output = resolver.openOutputStream(uri, "wt") ?: throw IOException("Could not write")
+    output.use { out -> dataFile(token).inputStream().use { it.copyTo(out) } }
+    targets.remove(target)
+    dataFile(token).delete()
+  }
+
+  /** Removes a chosen file that could not be written. */
+  fun dropTarget(target: Int) {
+    val uri = targets.remove(target) ?: return
+    DocumentsContract.deleteDocument(resolver, uri)
+  }
+
   /** Completes copies that were cut off when the app was closed. */
   fun recover() {
     val files = pending.listFiles() ?: return
@@ -287,6 +309,6 @@ class FolderStore(private val context: Context) {
     private const val RECENT_MS = 1_500L
 
     // Android adds no extension of its own to files of this type.
-    private const val FILE_TYPE = "application/octet-stream"
+    const val FILE_TYPE = "application/octet-stream"
   }
 }
