@@ -103,7 +103,8 @@ the fallback until step 8.
    screens; clicks on the page never turn it or hide the buttons, except
    that in distraction-free mode a finger's tap on the left or right third
    turns the page without showing the buttons. Up/Down and PageUp/PageDown
-   turn pages too (Up/Down move a few lines when scrolling). Buttons
+   turn pages too (Up/Down move a few lines when scrolling), and
+   Ctrl+Right/Left go to the next/previous chapter. Buttons
    for the previous/next page and chapter sit beside the progress bar, and
    Go to (toolbar, or the page number) opens a page or a chapter. Reading
    options choose what shows: title, page numbers, time left, page buttons,

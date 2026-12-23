@@ -51,7 +51,7 @@ app instead of Electron. There is no account and no tracking.
 - **Fonts:** built-in fonts, fonts you add, and the fonts on your computer,
   with a search box.
 - **Turning pages:** arrow keys, Page Up/Page Down, mouse wheel, trackpad or
-  a swipe. In distraction-free mode, tap the right or left side on a phone.
+  a swipe. Ctrl+Right and Ctrl+Left go to the next and previous chapter. In distraction-free mode, tap the right or left side on a phone.
 - **Finding your way:** contents, search, bookmarks, go to page or chapter,
   and a progress bar that shows the chapter you are in.
 - **Highlights and notes**: highlight, bold, underline, wavy underline,

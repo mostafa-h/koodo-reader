@@ -706,6 +706,45 @@ const OpenReader: React.FC = () => {
     [turn]
   );
 
+  /** Goes to the next or previous contents entry (sections if none). */
+  const goChapter = useCallback(async (direction: 1 | -1) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const detail: any = lastDetailRef.current;
+    const list = chaptersRef.current;
+    if (!list.length) {
+      if (view.isFixedLayout) return;
+      await (direction > 0
+        ? view.renderer?.nextSection?.()
+        : view.renderer?.prevSection?.());
+      return;
+    }
+    const index = detail?.section?.current ?? 0;
+    let at = detail?.tocItem?.href
+      ? list.findIndex((c) => c.href === detail.tocItem.href)
+      : -1;
+    if (at < 0)
+      at = list.reduce((found, c, i) => (c.index <= index ? i : found), -1);
+    // Back goes to the start of this chapter first. Entries that open at
+    // the same place are skipped.
+    const candidates =
+      direction > 0
+        ? list.slice(at + 1)
+        : [
+            ...(at >= 0 ? [list[at]] : []),
+            ...list.slice(0, Math.max(0, at)).reverse(),
+          ];
+    const before = detail?.cfi;
+    for (const chapter of candidates.slice(0, 8)) {
+      try {
+        await view.goTo(chapter.href);
+      } catch {
+        continue;
+      }
+      if (lastDetailRef.current?.cfi !== before) return;
+    }
+  }, []);
+
   const onKey = useCallback(
     (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -713,11 +752,13 @@ const OpenReader: React.FC = () => {
       const isMoveKey = /^((Arrow|Page)(Up|Down)|Arrow(Left|Right))$/.test(
         event.key
       );
+      const isChapterKey =
+        event.ctrlKey && /^Arrow(Left|Right)$/.test(event.key);
       // Panels use these keys themselves, and Shift+arrows select text.
       if (
         isMoveKey &&
         (event.shiftKey ||
-          event.ctrlKey ||
+          (event.ctrlKey && !isChapterKey) ||
           event.altKey ||
           event.metaKey ||
           target?.closest?.(
@@ -728,10 +769,11 @@ const OpenReader: React.FC = () => {
       // Space presses the button in focus.
       if (event.key === " " && target?.closest?.("button, a, [role=slider]"))
         return;
-      if (event.key === "ArrowUp") stepVertically(-1);
+      if (isChapterKey) goChapter(event.key === "ArrowRight" ? 1 : -1);
+      else if (event.key === "ArrowUp") stepVertically(-1);
       else if (event.key === "ArrowDown") stepVertically(1);
-      else if (event.key === "ArrowLeft") turn("left");
-      else if (event.key === "ArrowRight") turn("right");
+      else if (event.key === "ArrowLeft") turn("prev");
+      else if (event.key === "ArrowRight") turn("next");
       else if (event.key === "PageUp") turn("prev");
       else if (event.key === "PageDown" || event.key === " ") turn("next");
       else if (event.key === "Escape") {
@@ -742,7 +784,7 @@ const OpenReader: React.FC = () => {
       } else return;
       event.preventDefault();
     },
-    [turn, stepVertically]
+    [turn, stepVertically, goChapter]
   );
 
   /**
@@ -814,45 +856,6 @@ const OpenReader: React.FC = () => {
   );
   const onWheelRef = useRef(onWheel);
   onWheelRef.current = onWheel;
-
-  /** Goes to the next or previous contents entry (sections if none). */
-  const goChapter = useCallback(async (direction: 1 | -1) => {
-    const view = viewRef.current;
-    if (!view) return;
-    const detail: any = lastDetailRef.current;
-    const list = chaptersRef.current;
-    if (!list.length) {
-      if (view.isFixedLayout) return;
-      await (direction > 0
-        ? view.renderer?.nextSection?.()
-        : view.renderer?.prevSection?.());
-      return;
-    }
-    const index = detail?.section?.current ?? 0;
-    let at = detail?.tocItem?.href
-      ? list.findIndex((c) => c.href === detail.tocItem.href)
-      : -1;
-    if (at < 0)
-      at = list.reduce((found, c, i) => (c.index <= index ? i : found), -1);
-    // Back goes to the start of this chapter first. Entries that open at
-    // the same place are skipped.
-    const candidates =
-      direction > 0
-        ? list.slice(at + 1)
-        : [
-            ...(at >= 0 ? [list[at]] : []),
-            ...list.slice(0, Math.max(0, at)).reverse(),
-          ];
-    const before = detail?.cfi;
-    for (const chapter of candidates.slice(0, 8)) {
-      try {
-        await view.goTo(chapter.href);
-      } catch {
-        continue;
-      }
-      if (lastDetailRef.current?.cfi !== before) return;
-    }
-  }, []);
 
   const goToPage = async (value: string) => {
     const view = viewRef.current;
