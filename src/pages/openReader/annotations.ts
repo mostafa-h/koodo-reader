@@ -23,6 +23,13 @@ import {
   viewportBoxes,
 } from "../../engine/reader/pdfNotes";
 
+import {
+  isTextStyle,
+  markFamily,
+  TextMarks,
+  type MarkStyle,
+} from "./textMarks";
+
 export const highlightUtil = new HighlightUtil(ConfigService);
 
 /** A text selection in one of the book's pages. */
@@ -38,8 +45,7 @@ export interface ChapterInfo {
   fraction: number;
 }
 
-const DRAW: Record<string, any> = {
-  background: Overlayer.highlight,
+const LINES: Record<string, any> = {
   underline: Overlayer.underline,
   strikethrough: Overlayer.strikethrough,
   wavy: Overlayer.squiggly,
@@ -64,8 +70,12 @@ const pdfBoxStyle = (styleType: string, color: string) => {
 
 export class Annotations {
   notes: Note[] = [];
-  /** Reflowable books: annotation value (a CFI) → note, and back. */
-  private byValue = new Map<string, Note>();
+  /**
+   * Reflowable books: annotation value (a CFI) → its notes, and back. The
+   * same words can be bold and underlined, each with a note of its own.
+   */
+  private byValue = new Map<string, Note[]>();
+  private textMarks = new TextMarks();
   private valueOf = new Map<string, string>();
   /** PDF pages drawn so far, to redraw their highlights. */
   private pdfDocs = new Map<number, Document>();
@@ -73,7 +83,7 @@ export class Annotations {
   constructor(
     private view: any,
     private bookKey: string,
-    private isPdf: boolean,
+    readonly isPdf: boolean,
     private onChange: () => void
   ) {}
 
@@ -148,28 +158,113 @@ export class Annotations {
       if (!range) return;
       cfi = this.view.getCFI(index, range) as string;
     }
-    const previous = this.valueOf.get(note.key);
-    if (previous && previous !== cfi) {
-      this.byValue.delete(previous);
-      await this.view.deleteAnnotation({ value: previous });
-    }
-    this.byValue.set(cfi, note);
+    if (this.valueOf.get(note.key) !== cfi) await this.undraw(note);
+    const others = (this.byValue.get(cfi) ?? []).filter(
+      (n) => n.key !== note.key
+    );
+    this.byValue.set(cfi, [...others, note]);
     this.valueOf.set(note.key, cfi);
     await this.view.addAnnotation({ value: cfi });
   }
 
-  /** foliate's draw-annotation event: draws one highlight in its style. */
+  /** Takes a note off the page and leaves the others on the same words. */
+  private async undraw(note: Note) {
+    const value = this.valueOf.get(note.key);
+    if (!value) return;
+    this.valueOf.delete(note.key);
+    const others = (this.byValue.get(value) ?? []).filter(
+      (n) => n.key !== note.key
+    );
+    if (others.length) {
+      this.byValue.set(value, others);
+      await this.view.addAnnotation({ value });
+    } else {
+      this.byValue.delete(value);
+      this.textMarks.remove(value);
+      await this.view.deleteAnnotation({ value });
+    }
+  }
+
+  /** foliate's draw-annotation event: draws the marks on the same words. */
   onDraw = (event: CustomEvent) => {
-    const { draw, annotation } = event.detail;
-    const note = this.byValue.get(annotation.value);
-    if (!note) return;
-    const { styleType, color } = highlightUtil.getHighlightValue(note.color);
-    draw(DRAW[styleType] ?? Overlayer.highlight, { color });
+    const { draw, annotation, doc, range } = event.detail;
+    const notes = this.byValue.get(annotation.value);
+    if (!notes) return;
+    // Older notes can hold two highlights on the same words: show the last.
+    const byFamily = new Map(
+      notes
+        .map((n) => highlightUtil.getHighlightValue(n.color))
+        .map((mark) => [markFamily(mark.styleType), mark])
+    );
+    const marks = [...byFamily.values()];
+    this.textMarks.set(annotation.value, doc, range, marks);
+    // Lines go over the highlight. Bold and colored text draw nothing here,
+    // but the empty group makes them clickable.
+    const drawn = marks
+      .filter((mark) => !isTextStyle(mark.styleType))
+      .sort(
+        (a, b) => Number(!!LINES[a.styleType]) - Number(!!LINES[b.styleType])
+      );
+    draw((rects: DOMRectList) => {
+      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      for (const { styleType, color } of drawn)
+        group.append(
+          (LINES[styleType] ?? Overlayer.highlight)(rects, { color })
+        );
+      return group;
+    });
   };
 
   /** The note behind a highlight foliate reported as clicked. */
   noteForValue(value: string) {
-    return this.byValue.get(value) ?? null;
+    const notes = this.byValue.get(value) ?? [];
+    return [...notes].reverse().find((n) => n.notes) ?? notes.at(-1) ?? null;
+  }
+
+  private pdfRange({ doc, index, range }: PageSelection) {
+    const viewport = pageViewport(doc);
+    const img = doc.querySelector("#canvas img");
+    if (!viewport || !img) return null;
+    const coords = selectionCoords(
+      Array.from(range.getClientRects()),
+      img.getBoundingClientRect(),
+      viewport
+    );
+    return coords.length
+      ? JSON.stringify({ page: index, coords, readerMode: "single" })
+      : null;
+  }
+
+  /** The marks on exactly the selected words. */
+  marksOn(selection: PageSelection): Note[] {
+    if (this.isPdf) {
+      const stored = this.pdfRange(selection);
+      return this.notes.filter((note) => note.range === stored);
+    }
+    const cfi = this.view.getCFI(selection.index, selection.range);
+    return this.byValue.get(cfi) ?? [];
+  }
+
+  /**
+   * Adds a mark to the selected words. The same mark again takes it off, and
+   * another color replaces the old one. A mark with a written note stays.
+   */
+  async toggle(
+    selection: PageSelection,
+    style: MarkStyle,
+    color: string,
+    chapter: ChapterInfo
+  ) {
+    const value = `${style}-${color}`;
+    const current = this.marksOn(selection).find(
+      (note) =>
+        markFamily(highlightUtil.getHighlightValue(note.color).styleType) ===
+        markFamily(style)
+    );
+    if (!current) await this.create(selection, value, "", chapter);
+    else if (current.color !== value)
+      await this.update(current, { color: value });
+    else if (!current.notes) await this.remove(current);
   }
 
   /** Draws the highlights of a PDF page after it was drawn. */
@@ -230,16 +325,9 @@ export class Annotations {
     let position: any;
     let stored: string;
     if (this.isPdf) {
-      const viewport = pageViewport(doc);
-      const img = doc.querySelector("#canvas img");
-      if (!viewport || !img) return null;
-      const coords = selectionCoords(
-        Array.from(range.getClientRects()),
-        img.getBoundingClientRect(),
-        viewport
-      );
-      if (!coords.length) return null;
-      stored = JSON.stringify({ page: index, coords, readerMode: "single" });
+      const pdfRange = this.pdfRange(selection);
+      if (!pdfRange) return null;
+      stored = pdfRange;
       position = notePosition(
         {
           chapterDocIndex: index,
@@ -308,12 +396,7 @@ export class Annotations {
   async remove(note: Note) {
     await DatabaseService.deleteRecord(note.key, "notes");
     this.notes = this.notes.filter((n) => n.key !== note.key);
-    const value = this.valueOf.get(note.key);
-    if (value) {
-      this.byValue.delete(value);
-      this.valueOf.delete(note.key);
-      await this.view.deleteAnnotation({ value });
-    }
+    await this.undraw(note);
     const index = this.sectionOf(note);
     if (this.isPdf && index !== null) {
       const doc = this.pdfDocs.get(index);

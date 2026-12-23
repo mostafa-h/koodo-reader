@@ -110,37 +110,7 @@
 }
 /* Cover-size slider in the library header. */
 .book-card-scale-slider {
-  -webkit-appearance: none;
-  appearance: none;
   width: 120px !important;
-  height: 4px;
-  margin: 0;
-  border-radius: 2px;
-  background: var(--surface-3) !important;
-  outline: none;
-  cursor: pointer;
-}
-.book-card-scale-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px !important;
-  height: 16px !important;
-  border: 2px solid var(--surface-1);
-  border-radius: 50%;
-  background: var(--accent) !important;
-  box-shadow: 0 1px 3px rgba(43, 32, 20, 0.3);
-  cursor: pointer;
-}
-.book-card-scale-slider::-moz-range-thumb {
-  width: 14px !important;
-  height: 14px !important;
-  border: 2px solid var(--surface-1);
-  border-radius: 50%;
-  background: var(--accent) !important;
-  cursor: pointer;
-}
-.book-card-scale-slider:focus-visible {
-  box-shadow: var(--focus-ring);
 }
 
 /* Shown inside the list when a reading-status filter matches nothing. */

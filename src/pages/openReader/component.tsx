@@ -26,7 +26,6 @@ import { isTauri } from "../../utils/opds/httpFetch";
 import { openInUserBrowser } from "../../utils/desktop/externalLinks";
 import DatabaseService from "../../utils/storage/databaseService";
 import {
-  AppConfig,
   CollectionUtil,
   ConfigService,
   ReadingTimeUtil,
@@ -37,7 +36,7 @@ import { useAppStore } from "../../store/useAppStore";
 import { createReadingPlatform } from "../../utils/reader/readingPlatform";
 import { readingThemes } from "../../constants/themeList";
 import { APP_NAME } from "../../constants/brand";
-import { IconButton } from "../../components/ui";
+import { IconButton, type IconName } from "../../components/ui";
 import SwitchRow from "../../components/readerSettings/switchRow";
 import {
   CUSTOM_THEMES_KEY,
@@ -76,6 +75,11 @@ import {
   setSystemBarColor,
 } from "../../utils/mobile/systemBars";
 import { Annotations, highlightUtil, type PageSelection } from "./annotations";
+import MarkPicker from "./markPicker";
+import { OptionRow, OptionSection, Segmented, SliderRow } from "./optionRow";
+import ScrubField from "./scrubField";
+import SelectionBar, { type BarAction } from "./selectionBar";
+import { marksFor, textMarkCSS, type MarkStyle } from "./textMarks";
 import {
   chosenVoice,
   ReadAloud,
@@ -224,10 +228,7 @@ const FONT_OPTIONS = [
   "sans-serif",
   "monospace",
 ];
-const LINE_HEIGHTS = [1, 1.25, 1.5, 1.75, 2];
 const collectionUtil = new CollectionUtil(ConfigService);
-const BACKGROUNDS: string[] = AppConfig.HighlightPresetColors.background;
-const UNDERLINES: string[] = AppConfig.HighlightPresetColors.underline;
 
 /** Highlights over a dark page are drawn lighter and without darkening. */
 const isDark = (color: string) => {
@@ -518,7 +519,7 @@ const OpenReader: React.FC = () => {
       "max-column-count",
       String(layout.maxColumnCount)
     );
-    view.renderer.setStyles?.(bookCSS(s));
+    view.renderer.setStyles?.(`${bookCSS(s)}\n${textMarkCSS}`);
   }, []);
 
   /** Colours highlights for the page's background. */
@@ -1400,12 +1401,12 @@ const OpenReader: React.FC = () => {
     setSelection(null);
   };
 
-  const highlightSelection = async (color: string) => {
-    const sel = selection;
-    if (!sel) return;
-    clearSelection(sel);
+  /** Adds, changes or removes a mark; the text stays selected for more. */
+  const markSelection = async (style: MarkStyle, color: string) => {
+    const annotations = annotationsRef.current;
+    if (!selection || !annotations) return;
     try {
-      await annotationsRef.current?.create(sel, color, "", chapterInfo());
+      await annotations.toggle(selection, style, color, chapterInfo());
     } catch (err) {
       console.error(err);
       toast.error(t("Could not save the highlight"));
@@ -1488,6 +1489,16 @@ const OpenReader: React.FC = () => {
       if (sel && !sel.isCollapsed) sel.removeAllRanges();
     }
   }, [isToolOpen]);
+
+  const searchSelection = () => {
+    const sel = selection;
+    if (!sel) return;
+    const query = sel.range.toString().replace(/\s+/g, " ").trim();
+    clearSelection(sel);
+    setPanel("search");
+    setSearchQuery(query);
+    runSearch(query);
+  };
 
   const showTextTool = (tool: TextTool) => {
     const sel = selection;
@@ -1603,38 +1614,35 @@ const OpenReader: React.FC = () => {
   const swatchColor = (value: string) =>
     highlightUtil.getHighlightValue(value).color;
 
-  const renderSwatches = (current: string, onPick: (value: string) => void) => (
-    <div className="open-reader-swatches">
-      {BACKGROUNDS.map((color) => {
-        const value = `background-${color}`;
-        return (
-          <button
-            key={value}
-            type="button"
-            className="open-reader-swatch"
-            style={{ background: color }}
-            aria-label={`${t("Highlight")} ${color}`}
-            aria-pressed={current === value}
-            onClick={() => onPick(value)}
-          />
-        );
-      })}
-      {UNDERLINES.map((color) => {
-        const value = `underline-${color}`;
-        return (
-          <button
-            key={value}
-            type="button"
-            className="open-reader-swatch open-reader-swatch--line"
-            style={{ borderBottomColor: color }}
-            aria-label={`${t("Underline")} ${color}`}
-            aria-pressed={current === value}
-            onClick={() => onPick(value)}
-          />
-        );
-      })}
-    </div>
-  );
+  const markStyles = annotations?.canHighlight
+    ? marksFor(annotations.isPdf)
+    : [];
+  const selectionTools: BarAction[] = [
+    ...(annotations?.canHighlight
+      ? [{ icon: "note" as const, label: t("Note"), onClick: noteSelection }]
+      : []),
+    { icon: "copy", label: t("Copy"), onClick: copySelection },
+    { icon: "search", label: t("Search in book"), onClick: searchSelection },
+    ...(canTranslate
+      ? [
+          {
+            icon: "translate" as const,
+            label: t("Translate"),
+            onClick: () => showTextTool("trans"),
+          },
+        ]
+      : []),
+    ...(canLookUp
+      ? [
+          {
+            icon: "open-book" as const,
+            label: t("Dictionary"),
+            onClick: () => showTextTool("dict"),
+          },
+        ]
+      : []),
+    { icon: "headphones", label: t("Read aloud"), onClick: readSelection },
+  ];
 
   const renderToc = (items: TocItem[], depth = 0): React.ReactNode => (
     <ul className="open-reader-toc-list">
@@ -1659,16 +1667,17 @@ const OpenReader: React.FC = () => {
   );
 
   const modeKey = isFixedLayout ? "pdfReaderMode" : "readerMode";
-  const modes = isFixedLayout
-    ? [
-        { value: "single", label: "Single page" },
-        { value: "double", label: "Two pages" },
-      ]
-    : [
-        { value: "single", label: "Single page" },
-        { value: "double", label: "Two pages" },
-        { value: "scroll", label: "Scroll" },
-      ];
+  const modes: { value: string; label: string; icon: IconName }[] =
+    isFixedLayout
+      ? [
+          { value: "single", label: "Single page", icon: "page-single" },
+          { value: "double", label: "Two pages", icon: "page-double" },
+        ]
+      : [
+          { value: "single", label: "Single page", icon: "page-single" },
+          { value: "double", label: "Two pages", icon: "page-double" },
+          { value: "scroll", label: "Scroll", icon: "page-scroll" },
+        ];
   const fontLabel = (font: string) =>
     font === ""
       ? t("Book's own font")
@@ -2281,68 +2290,29 @@ const OpenReader: React.FC = () => {
       )}
 
       {selection && (
-        <div
-          className="open-reader-selection-menu"
-          role="toolbar"
-          aria-label={t("Selected text")}
-          style={
-            selection.top > 150
-              ? {
-                  left: Math.min(
-                    Math.max(selection.x - 180, 8),
-                    window.innerWidth - 368
-                  ),
-                  top: selection.top - 8,
-                  transform: "translateY(-100%)",
-                }
-              : {
-                  left: Math.min(
-                    Math.max(selection.x - 180, 8),
-                    window.innerWidth - 368
-                  ),
-                  top: selection.bottom + 8,
-                }
+        <SelectionBar
+          key={`${selection.x}-${selection.top}`}
+          x={selection.x}
+          top={selection.top}
+          bottom={selection.bottom}
+          styles={markStyles}
+          marks={(annotations?.marksOn(selection) ?? []).map((note) =>
+            highlightUtil.getHighlightValue(note.color)
+          )}
+          onMark={markSelection}
+          before={
+            canAskAI
+              ? [
+                  {
+                    icon: "sparkle",
+                    label: t("Ask AI"),
+                    onClick: () => showTextTool("assistant"),
+                  },
+                ]
+              : []
           }
-        >
-          {annotations?.canHighlight && (
-            <>
-              {BACKGROUNDS.map((color) => (
-                <button
-                  key={color}
-                  type="button"
-                  className="open-reader-swatch"
-                  style={{ background: color }}
-                  aria-label={`${t("Highlight")} ${color}`}
-                  onClick={() => highlightSelection(`background-${color}`)}
-                />
-              ))}
-              <button type="button" onClick={noteSelection}>
-                {t("Note")}
-              </button>
-            </>
-          )}
-          <button type="button" onClick={copySelection}>
-            {t("Copy")}
-          </button>
-          {canTranslate && (
-            <button type="button" onClick={() => showTextTool("trans")}>
-              {t("Translate")}
-            </button>
-          )}
-          {canLookUp && (
-            <button type="button" onClick={() => showTextTool("dict")}>
-              {t("Dictionary")}
-            </button>
-          )}
-          {canAskAI && (
-            <button type="button" onClick={() => showTextTool("assistant")}>
-              {t("Ask AI")}
-            </button>
-          )}
-          <button type="button" onClick={readSelection}>
-            {t("Read aloud")}
-          </button>
-        </div>
+          after={selectionTools}
+        />
       )}
 
       {isSpeechBar && (
@@ -2447,9 +2417,11 @@ const OpenReader: React.FC = () => {
             autoFocus
             onChange={(e) => setEditor({ ...editor, notes: e.target.value })}
           />
-          {renderSwatches(editor.color, (color) =>
-            setEditor({ ...editor, color })
-          )}
+          <MarkPicker
+            styles={markStyles}
+            value={highlightUtil.getHighlightValue(editor.color)}
+            onChange={(color) => setEditor({ ...editor, color })}
+          />
           <div className="open-reader-note-actions">
             {editor.note && (
               <button
@@ -2478,9 +2450,8 @@ const OpenReader: React.FC = () => {
         >
           <h2 className="open-reader-panel-title">{t("Reading options")}</h2>
           <div className="open-reader-panel-body open-reader-settings">
-            <fieldset>
-              <legend>{t("Theme")}</legend>
-              <div className="open-reader-segmented">
+            <OptionSection title={t("Theme")}>
+              <div className="open-reader-theme-list">
                 {readingThemes.map((theme) => (
                   <button
                     key={theme.id}
@@ -2507,26 +2478,124 @@ const OpenReader: React.FC = () => {
                 onCreate={createCustomTheme}
                 onDelete={deleteCustomTheme}
               />
-            </fieldset>
+            </OptionSection>
 
-            <fieldset>
-              <legend>{t("Page layout")}</legend>
-              <div className="open-reader-segmented">
-                {modes.map((mode) => (
-                  <button
-                    key={mode.value}
-                    type="button"
-                    aria-pressed={settings[modeKey] === mode.value}
-                    onClick={() => changeSetting(modeKey, mode.value)}
-                  >
-                    {t(mode.label)}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            {!isFixedLayout && (
+              <OptionSection title={t("Text")}>
+                <FontPicker
+                  value={settings.fontFamily}
+                  label={fontLabel(settings.fontFamily)}
+                  fonts={fontOptions}
+                  onChange={(font) => changeSetting("fontFamily", font)}
+                />
+                <div className="open-reader-option-pair">
+                  <div>
+                    <span className="open-reader-option-label">
+                      {t("Font size")}
+                    </span>
+                    <ScrubField
+                      icon="font-size"
+                      label={t("Font size")}
+                      unit="px"
+                      value={settings.fontSize}
+                      min={13}
+                      max={80}
+                      step={1}
+                      lessLabel={t("Smaller text")}
+                      moreLabel={t("Larger text")}
+                      onChange={(value) => changeSetting("fontSize", value)}
+                    />
+                  </div>
+                  <div>
+                    <span className="open-reader-option-label">
+                      {t("Line height")}
+                    </span>
+                    <ScrubField
+                      icon="line-height"
+                      label={t("Line height")}
+                      value={settings.lineHeight}
+                      min={1}
+                      max={3}
+                      step={0.05}
+                      lessLabel={t("Less line height")}
+                      moreLabel={t("More line height")}
+                      onChange={(value) => changeSetting("lineHeight", value)}
+                    />
+                  </div>
+                </div>
+                <OptionRow label={t("Alignment")}>
+                  <Segmented
+                    isIconOnly
+                    label={t("Text align")}
+                    value={settings.textAlign}
+                    onChange={(value) => changeSetting("textAlign", value)}
+                    options={[
+                      {
+                        value: "",
+                        label: t("As in the book"),
+                        icon: "open-book",
+                      },
+                      { value: "left", label: t("Left"), icon: "align-left" },
+                      {
+                        value: "center",
+                        label: t("Center"),
+                        icon: "align-center",
+                      },
+                      {
+                        value: "right",
+                        label: t("Right"),
+                        icon: "align-right",
+                      },
+                      {
+                        value: "justify",
+                        label: t("Justify"),
+                        icon: "align-justify",
+                      },
+                    ]}
+                  />
+                </OptionRow>
+                <SliderRow
+                  label={t("Letter spacing")}
+                  value={settings.letterSpacing}
+                  min={0}
+                  max={20}
+                  step={0.5}
+                  onChange={(value) => changeSetting("letterSpacing", value)}
+                />
+                <SliderRow
+                  label={t("Paragraph spacing")}
+                  value={settings.paraSpacing}
+                  min={0}
+                  max={120}
+                  step={2}
+                  onChange={(value) => changeSetting("paraSpacing", value)}
+                />
+              </OptionSection>
+            )}
 
-            <fieldset>
-              <legend>{t("On the page")}</legend>
+            <OptionSection title={t("Layout")}>
+              <Segmented
+                label={t("Page layout")}
+                value={settings[modeKey]}
+                onChange={(value) => changeSetting(modeKey, value)}
+                options={modes.map((mode) => ({
+                  ...mode,
+                  label: t(mode.label),
+                }))}
+              />
+              {!isFixedLayout && (
+                <SliderRow
+                  label={t("Margin")}
+                  value={settings.margin}
+                  min={-40}
+                  max={80}
+                  step={4}
+                  onChange={(value) => changeSetting("margin", value)}
+                />
+              )}
+            </OptionSection>
+
+            <OptionSection title={t("On the page")}>
               <div className="open-reader-checks">
                 {(
                   [
@@ -2546,179 +2615,33 @@ const OpenReader: React.FC = () => {
                   />
                 ))}
               </div>
-            </fieldset>
+            </OptionSection>
 
-            <fieldset>
-              <legend>{t("Progress bar")}</legend>
-              <div className="open-reader-segmented">
-                {(
-                  [
-                    ["both", "Both"],
-                    ["book", "Book"],
-                    ["chapter", "Chapter"],
-                    ["none", "Off"],
-                  ] as const
-                ).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={display.progress === value}
-                    onClick={() => changeDisplay("progress", value)}
-                  >
-                    {t(label)}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            <OptionSection title={t("Progress bar")}>
+              <Segmented
+                label={t("Progress bar")}
+                value={display.progress}
+                onChange={(value) => changeDisplay("progress", value)}
+                options={[
+                  { value: "both", label: t("Both") },
+                  { value: "book", label: t("Book") },
+                  { value: "chapter", label: t("Chapter") },
+                  { value: "none", label: t("Off") },
+                ]}
+              />
+            </OptionSection>
 
-            <fieldset>
-              <legend>{t("Buttons")}</legend>
-              <div className="open-reader-segmented">
-                <button
-                  type="button"
-                  aria-pressed={display.buttons === "always"}
-                  onClick={() => changeDisplay("buttons", "always")}
-                >
-                  {t("Always show")}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={display.buttons === "auto"}
-                  onClick={() => changeDisplay("buttons", "auto")}
-                >
-                  {t("Show on mouse move or drag")}
-                </button>
-              </div>
-            </fieldset>
-
-            {!isFixedLayout && (
-              <>
-                <fieldset>
-                  <legend>{t("Font size")}</legend>
-                  <div className="open-reader-stepper">
-                    <button
-                      type="button"
-                      aria-label={t("Smaller text")}
-                      onClick={() =>
-                        changeSetting(
-                          "fontSize",
-                          Math.max(13, settings.fontSize - 1)
-                        )
-                      }
-                    >
-                      A−
-                    </button>
-                    <output aria-live="polite">{settings.fontSize}px</output>
-                    <button
-                      type="button"
-                      aria-label={t("Larger text")}
-                      onClick={() =>
-                        changeSetting(
-                          "fontSize",
-                          Math.min(80, settings.fontSize + 1)
-                        )
-                      }
-                    >
-                      A+
-                    </button>
-                  </div>
-                </fieldset>
-
-                <fieldset>
-                  <legend>{t("Font")}</legend>
-                  <FontPicker
-                    value={settings.fontFamily}
-                    label={fontLabel(settings.fontFamily)}
-                    fonts={fontOptions}
-                    onChange={(font) => changeSetting("fontFamily", font)}
-                  />
-                  <small className="open-reader-hint">
-                    {t("Add your own fonts in Settings → Font management.")}
-                  </small>
-                </fieldset>
-
-                <label className="open-reader-field">
-                  <span>{t("Line height")}</span>
-                  <select
-                    value={String(settings.lineHeight)}
-                    onChange={(e) =>
-                      changeSetting("lineHeight", Number(e.target.value))
-                    }
-                  >
-                    {LINE_HEIGHTS.map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="open-reader-field">
-                  <span>
-                    {t("Letter spacing")}
-                    <output>{settings.letterSpacing}px</output>
-                  </span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={20}
-                    step={0.5}
-                    value={settings.letterSpacing}
-                    onChange={(e) =>
-                      changeSetting("letterSpacing", Number(e.target.value))
-                    }
-                  />
-                </label>
-
-                <label className="open-reader-field">
-                  <span>
-                    {t("Paragraph spacing")}
-                    <output>{settings.paraSpacing}px</output>
-                  </span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={120}
-                    step={2}
-                    value={settings.paraSpacing}
-                    onChange={(e) =>
-                      changeSetting("paraSpacing", Number(e.target.value))
-                    }
-                  />
-                </label>
-
-                <label className="open-reader-field">
-                  <span>{t("Text align")}</span>
-                  <select
-                    value={settings.textAlign}
-                    onChange={(e) => changeSetting("textAlign", e.target.value)}
-                  >
-                    <option value="">{t("Default")}</option>
-                    <option value="left">{t("Left")}</option>
-                    <option value="justify">{t("Justify")}</option>
-                  </select>
-                </label>
-
-                <label className="open-reader-field">
-                  <span>{t("Margin")}</span>
-                  <input
-                    type="range"
-                    min={-40}
-                    max={80}
-                    step={4}
-                    value={settings.margin}
-                    onChange={(e) =>
-                      changeSetting("margin", Number(e.target.value))
-                    }
-                  />
-                </label>
-              </>
-            )}
-            <p className="open-reader-note">
-              {t(
-                "Some tools of the old reader are not in the new reader yet. Turn it off in Settings to use them."
-              )}
-            </p>
+            <OptionSection title={t("Buttons")}>
+              <Segmented
+                label={t("Buttons")}
+                value={display.buttons}
+                onChange={(value) => changeDisplay("buttons", value)}
+                options={[
+                  { value: "always", label: t("Always show") },
+                  { value: "auto", label: t("Show on mouse move or drag") },
+                ]}
+              />
+            </OptionSection>
           </div>
         </aside>
       )}

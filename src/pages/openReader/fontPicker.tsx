@@ -106,6 +106,9 @@ const FontPicker: React.FC<Props> = ({ value, label, fonts, onChange }) => {
       </button>
       {isOpen && (
         <div className="open-reader-fonts-body">
+          <p className="open-reader-hint">
+            {t("Add your own fonts in Settings → Font management.")}
+          </p>
           <input
             type="search"
             value={query}

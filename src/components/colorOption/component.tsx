@@ -36,7 +36,9 @@ const ColorOption = (props: ColorProps) => {
   };
 
   const { styleType, color } = highlight;
-  const presetColors = AppConfig.HighlightPresetColors[styleType];
+  // Bold and colored text come from the reader and have no presets here.
+  const presetColors: string[] =
+    AppConfig.HighlightPresetColors[styleType] ?? [];
 
   return (
     <div

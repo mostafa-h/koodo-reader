@@ -1535,7 +1535,6 @@
   "No highlights yet": "No highlights yet",
   "Selected text": "Selected text",
   "Add a note": "Add a note",
-  "Some tools of the old reader are not in the new reader yet. Turn it off in Settings to use them.": "Some tools of the old reader are not in the new reader yet. Turn it off in Settings to use them.",
   "Read aloud": "Read aloud",
   "Search in the book": "Search in the book",
   "Searching": "Searching",
@@ -1659,5 +1658,13 @@
   "{{done}} of {{total}} books": "{{done}} of {{total}} books",
   "{{count}} selected": "{{count}} selected",
   "Your library couldn't be copied to this folder. It is still safe inside the app.": "Your library couldn't be copied to this folder. It is still safe inside the app.",
-  "Open Documents, make a new folder there and choose it. Android doesn't allow the whole storage or the Download folder itself.": "Open Documents, make a new folder there and choose it. Android doesn't allow the whole storage or the Download folder itself."
+  "Open Documents, make a new folder there and choose it. Android doesn't allow the whole storage or the Download folder itself.": "Open Documents, make a new folder there and choose it. Android doesn't allow the whole storage or the Download folder itself.",
+  "Gray": "Gray",
+  "Style": "Style",
+  "{{name}} color": "{{name}} color",
+  "Alignment": "Alignment",
+  "As in the book": "As in the book",
+  "Center": "Center",
+  "Less line height": "Less line height",
+  "More line height": "More line height"
 }

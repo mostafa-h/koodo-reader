@@ -120,6 +120,40 @@ const paths = {
   stop: <path d="M7 7h10v10H7z" />,
   "skip-back": <path d="M6 6v12M18 6l-9 6 9 6z" />,
   "skip-forward": <path d="M18 6v12M6 6l9 6-9 6z" />,
+  bold: (
+    <path d="M7.5 5h5.25a3.25 3.25 0 0 1 0 6.5H7.5zM7.5 11.5h6a3.75 3.75 0 0 1 0 7.5h-6z" />
+  ),
+  underline: <path d="M7 4.5v6.5a5 5 0 0 0 10 0V4.5M5.5 20h13" />,
+  "underline-wavy": (
+    <path d="M7 4v6a5 5 0 0 0 10 0V4M4.5 20c1.25-2 2.5-2 3.75 0s2.5 2 3.75 0 2.5-2 3.75 0 2.5 2 3.75 0" />
+  ),
+  strikethrough: (
+    <path d="M16.5 7.5C16 5.5 14.3 4.5 12 4.5c-2.7 0-4.5 1.3-4.5 3.4 0 1.3.7 2.3 2.5 3.1M4.5 12h15M7.5 16c.4 2.2 2.2 3.5 4.7 3.5 2.7 0 4.6-1.4 4.6-3.7 0-.8-.2-1.5-.6-2" />
+  ),
+  "text-color": <path d="M6 16.5L12 4l6 12.5M8.2 12h7.6" />,
+  "font-size": (
+    <path d="M3.5 18.5l5-13 5 13M5.2 14h6.6M15 18.5l3-7.5 3 7.5M16 16h4" />
+  ),
+  "line-height": (
+    <path d="M12 6h8.5M12 12h8.5M12 18h8.5M6 4.5v15M3.5 7L6 4.5 8.5 7M3.5 17L6 19.5 8.5 17" />
+  ),
+  "align-left": <path d="M4 6h16M4 12h10M4 18h13" />,
+  "align-center": <path d="M4 6h16M7 12h10M5.5 18h13" />,
+  "align-right": <path d="M4 6h16M10 12h10M7 18h13" />,
+  "align-justify": <path d="M4 6h16M4 12h16M4 18h16" />,
+  "open-book": (
+    <path d="M12 7c-2-1.6-4.7-2-8-2v13c3.3 0 6 .4 8 2 2-1.6 4.7-2 8-2V5c-3.3 0-6 .4-8 2zM12 7v13" />
+  ),
+  "page-single": <path d="M7 4h10v16H7zM10 8.5h4M10 12h4" />,
+  "page-double": <path d="M3.5 5H12v14H3.5zM12 5h8.5v14H12z" />,
+  "page-scroll": <path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4" />,
+  translate: (
+    <path d="M4 6h9M8.5 4v2M11 6c-.8 4-3.2 6.8-6.5 8.5M6 9c1 2.3 2.8 4.2 5 5.3M12.5 20l4-9.5 4 9.5M13.9 17h5.2" />
+  ),
+  sparkle: (
+    <path d="M12 3.5l1.9 5.1a2.5 2.5 0 0 0 1.5 1.5l5.1 1.9-5.1 1.9a2.5 2.5 0 0 0-1.5 1.5L12 20.5l-1.9-5.1a2.5 2.5 0 0 0-1.5-1.5L3.5 12l5.1-1.9a2.5 2.5 0 0 0 1.5-1.5z" />
+  ),
+  minus: <path d="M6 12h12" />,
   more: (
     <>
       <circle cx="6" cy="12" r="0.8" />

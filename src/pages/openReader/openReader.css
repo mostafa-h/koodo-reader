@@ -1,6 +1,9 @@
 /* The open reader. Colours inside the page follow the reading theme
    (--reader-bg, --reader-fg); the bars use the app's design tokens. */
 .open-reader {
+  /* Thin lines and grey fields that show on every app theme. */
+  --reader-line: color-mix(in srgb, var(--text-strong) 13%, transparent);
+  --reader-field: color-mix(in srgb, var(--text-strong) 6%, transparent);
   position: fixed;
   inset: var(--titlebar-h, 0px) 0 var(--safe-bottom, 0px);
   /* Paints the page's colour behind the window's title bar, and behind a
@@ -133,77 +136,232 @@
   font-weight: var(--fw-semibold, 600);
 }
 
+/* Reading options: sections split by lines, with a label on the left and
+   its control on the right. */
 .open-reader-settings {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 4px 16px 16px;
-}
-.open-reader-settings fieldset {
-  border: 0;
-  margin: 0;
   padding: 0;
 }
-.open-reader-settings legend,
-.open-reader-field > span {
-  font-size: var(--fs-xs, 12px);
-  color: var(--text-muted);
-  margin-bottom: 6px;
-  display: block;
+.open-reader-settings .open-reader-theme-list button:not(.is-new) {
+  border: 1px solid var(--reader-line);
 }
-.open-reader-segmented {
-  display: flex;
-  gap: 6px;
-}
-.open-reader-segmented button,
-.open-reader-stepper button {
-  flex: 1;
-  padding: 7px 8px;
-  border-radius: var(--radius-md, 8px);
-  border: 1px solid var(--option-border, var(--card-border));
-  background: var(--input-bg, transparent);
-  color: var(--text-color);
-  font: inherit;
-  font-size: var(--fs-sm, 13px);
-  cursor: pointer;
-}
-.open-reader-segmented button:hover,
-.open-reader-stepper button:hover {
-  background: var(--hover-bg);
-}
-.open-reader-segmented button[aria-pressed="true"] {
+.open-reader-settings .open-reader-theme-list button[aria-pressed="true"] {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
 }
-.open-reader-stepper {
+.open-reader-settings .open-reader-themes {
+  margin-top: -4px;
+}
+.open-reader-settings .open-reader-fonts-current {
+  border-color: transparent;
+  background: var(--reader-field);
+}
+.open-reader-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 0;
+  border-top: 1px solid var(--reader-line);
+}
+.open-reader-section > legend {
+  /* Floated, a legend takes part in the layout like any other line. */
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: var(--fs-sm, 13px);
+  font-weight: var(--fw-semibold, 600);
+  color: var(--text-strong);
+}
+.open-reader-option {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-height: 34px;
 }
-.open-reader-stepper output {
-  min-width: 56px;
-  text-align: center;
+.open-reader-option-label {
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.25;
+  color: var(--text-muted);
+}
+.open-reader-option > .open-reader-option-label {
+  flex: 0 0 116px;
+}
+.open-reader-option > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.open-reader-option output {
+  flex: 0 0 38px;
+  font-size: var(--fs-xs, 12px);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  color: var(--text-color);
+}
+.open-reader-option-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.open-reader-option-pair .open-reader-option-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+/* One choice out of a few: a grey track with the choice raised. */
+.open-reader-segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--reader-field);
+}
+.open-reader-segmented button {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.25;
+  cursor: pointer;
+}
+.open-reader-segmented button:hover {
+  color: var(--text-strong);
+}
+.open-reader-segmented button[aria-pressed="true"] {
+  background: var(--surface-1, var(--panel-bg));
+  color: var(--text-strong);
+  box-shadow:
+    0 0 0 0.5px var(--reader-line),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.open-reader-segmented .ui-icon {
+  flex: none;
+}
+
+/* A number to drag, turn with the wheel or type. */
+.open-reader-scrub {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 0 4px 0 8px;
+  border-radius: 8px;
+  background: var(--reader-field);
+  color: var(--text-strong);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+.open-reader-scrub:hover {
+  box-shadow: 0 0 0 1px var(--reader-line);
+}
+.open-reader-scrub:focus-within {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.open-reader-scrub > .ui-icon {
+  flex: none;
+  margin-inline-end: 4px;
+  color: var(--text-muted);
+}
+.open-reader-scrub-value {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--fs-sm, 13px);
   font-variant-numeric: tabular-nums;
 }
-.open-reader-field {
-  display: block;
-}
-.open-reader-field select,
-.open-reader-field input[type="range"] {
-  width: 100%;
-}
-.open-reader-field select {
-  padding: 6px 8px;
-  border-radius: var(--radius-md, 8px);
-  border: 1px solid var(--option-border, var(--card-border));
-  background: var(--input-bg, transparent);
+.open-reader-scrub input {
+  min-width: 1ch;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-sizing: content-box;
+  background: transparent;
   color: inherit;
   font: inherit;
+  cursor: inherit;
 }
-.open-reader-note {
-  margin: 4px 0 0;
+.open-reader-scrub input:focus {
+  cursor: text;
+}
+.open-reader-scrub small {
   font-size: var(--fs-xs, 12px);
   color: var(--text-muted);
+}
+.open-reader-scrub button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.open-reader-scrub button:hover:not(:disabled) {
+  background: var(--surface-1, var(--panel-bg));
+  color: var(--text-strong);
+}
+.open-reader-scrub button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Tooltips for buttons that show only an icon or a color. */
+[data-tip] {
+  position: relative;
+}
+@media (hover: hover) {
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    z-index: 1;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--text-strong);
+    color: var(--panel-bg);
+    font-family: inherit;
+  font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  [data-tip]:hover::after,
+  [data-tip]:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.12s 0.25s;
+  }
+  .open-reader-option [data-tip]:last-child::after,
+  .open-reader-selection-group:last-child [data-tip]:last-child::after {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -288,34 +446,101 @@
   color: var(--text-muted);
 }
 
-/* Menu over a selection */
+/* Bar over a selection */
 .open-reader-selection-menu {
   position: fixed;
   z-index: 5;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  max-width: min(360px, calc(100vw - 16px));
-  padding: 6px 8px;
+  max-width: calc(100vw - 16px);
   background: var(--panel-bg);
-  color: var(--text-color);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg, 12px);
-  box-shadow: var(--shadow-pop);
+  color: var(--text-strong);
+  border: 1px solid var(--reader-line);
+  border-radius: var(--radius-md, 6px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  user-select: none;
 }
-.open-reader-selection-menu > button:not(.open-reader-swatch) {
+.open-reader-selection-row {
+  display: flex;
+}
+.open-reader-selection-group {
+  display: flex;
+  gap: 1px;
+  padding: 3px;
+}
+.open-reader-selection-group + .open-reader-selection-group {
+  border-inline-start: 1px solid var(--reader-line);
+}
+.open-reader-selection-group button {
+  position: relative;
+  display: grid;
+  flex: 1 0 auto;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
   border: 0;
+  border-radius: var(--radius-sm, 4px);
+  font: inherit;
   background: transparent;
   color: inherit;
-  padding: 4px 8px;
-  border-radius: var(--radius-pill, 999px);
-  font: inherit;
-  font-size: var(--fs-sm, 13px);
   cursor: pointer;
 }
-.open-reader-selection-menu > button:not(.open-reader-swatch):hover {
+.open-reader-selection-group button:hover,
+.open-reader-selection-group button[aria-expanded="true"] {
   background: var(--hover-bg);
+}
+.open-reader-selection-group button[aria-pressed="true"] {
+  background: var(--accent-soft, var(--hover-bg));
+  color: var(--accent);
+}
+/* The color the button will use. */
+.open-reader-selection-color {
+  position: absolute;
+  right: calc(50% - 12px);
+  bottom: calc(50% - 11px);
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1.5px var(--panel-bg);
+}
+.open-reader-selection-colors {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-top: 1px solid var(--reader-line);
+}
+@media (max-width: 560px) {
+  .open-reader-selection-row {
+    flex-wrap: wrap;
+  }
+  .open-reader-selection-group:last-child:not(:first-child) {
+    flex: 1 0 100%;
+    border-inline-start: 0;
+    border-top: 1px solid var(--reader-line);
+  }
+  .open-reader-selection-group {
+    flex: 1 1 auto;
+  }
+}
+@media (pointer: coarse) {
+  .open-reader-selection-group button {
+    width: 42px;
+    height: 42px;
+  }
+  .open-reader-selection-colors {
+    gap: 14px;
+    padding: 10px 8px;
+  }
+  .open-reader-selection-menu .open-reader-swatch {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.open-reader-mark-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .open-reader-swatches {
   display: flex;
@@ -323,22 +548,19 @@
   gap: 8px;
 }
 .open-reader-swatch {
-  width: 22px;
-  height: 22px;
+  position: relative;
+  width: 20px;
+  height: 20px;
   flex: none;
-  border-radius: 50%;
-  border: 1px solid var(--card-border);
+  border: 1px solid var(--reader-line);
+  border-radius: 5px;
+  background: var(--swatch);
   cursor: pointer;
   padding: 0;
 }
-.open-reader-swatch--line {
-  border-radius: 4px;
-  background: var(--input-bg, transparent);
-  border-bottom: 4px solid;
-}
 .open-reader-swatch[aria-pressed="true"] {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 /* Note editor */
@@ -1070,11 +1292,6 @@
   border-inline-start-color: var(--accent);
 }
 
-/* Font and spacing fields */
-.open-reader-field > span output {
-  float: right;
-  font-variant-numeric: tabular-nums;
-}
 .open-reader-hint {
   display: block;
   margin-top: 4px;

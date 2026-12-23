@@ -54,7 +54,8 @@ app instead of Electron. There is no account and no tracking.
   a swipe. In distraction-free mode, tap the right or left side on a phone.
 - **Finding your way:** contents, search, bookmarks, go to page or chapter,
   and a progress bar that shows the chapter you are in.
-- **Highlights and notes** in several colours and styles.
+- **Highlights and notes**: highlight, bold, underline, wavy underline,
+  strikethrough and coloured text, in several colours.
 - **Read aloud** with your device's voices, sentence by sentence.
 - **Translate, Dictionary and Ask AI** appear once you add a plugin or your
   own AI model for them in Settings.
