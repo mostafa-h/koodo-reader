@@ -319,12 +319,10 @@ until all of them are done.
    - Lists: `containers/lists/`. `tileList/` draws only the rows in sight;
      `bookList/listing.ts` says what is listed.
    - The language of a first start: `utils/language.ts`.
-4. **Settings and dialogs (nearly done).** Written again from
+4. **Settings and dialogs (done).** Written again from
    `docs/rewrite/phase-4-settings-and-dialogs.md`, without looking at the old
    files, and compared with results saved from the old ones (`compat/ui/`).
-   Only the sort menu and "Manage shelves" are to be written once more, because
-   their writer had seen a few lines of the old ones. Twelve settings that did
-   nothing are gone. What is where now:
+   Twelve settings that did nothing are gone. What is where now:
    - The settings window: `components/dialogs/settingDialog/`; its list of
      pages is `sections.ts`. The pages: `containers/settings/`, with what they
      share in `parts/`. Settings that are only a switch are listed in
@@ -334,6 +332,7 @@ until all of them are done.
      in the reader: `pages/openReader/shortcutKeys.ts`.
    - Menus with submenus: `components/ui/menu/`; where they open:
      `utils/ui/menuPosition.ts`. The "…" menu: `components/dialogs/actionDialog/`.
+     The sort menu, which only borrows the look: `components/dialogs/sortBookDialog/`.
    - Taking books off a shelf, into the trash or away for good:
      `utils/storage/removeBooks.ts`. The dialogs: `components/dialogs/`.
    - Every export and its messages: `utils/file/exportFrom.ts`.

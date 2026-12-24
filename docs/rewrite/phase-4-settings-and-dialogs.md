@@ -10,7 +10,7 @@ How to write it is up to whoever writes it.
 text and those results differ, the results win, except for the points under "Do
 differently from the old code"; the `fix:` steps for those fail until they are
 done. Pictures were in `docs/rewrite/phase-4/`; they were deleted when the parts
-were done, except for the two of the sort menu and "Manage shelves".
+were done.
 
 Two settings that did nothing get to work in the reader in this phase: the
 shortcuts, and "No popup when selecting texts". See "In the reader".
@@ -624,8 +624,8 @@ tokens, 200px or wider when a text needs it, a small arrow for submenus.
 # Sort menu
 
 `components/dialogs/sortBookDialog`, while `manager.isSortDisplay`, under the
-header's sort button (`sort.jpg`; `.sort-dialog-container`, styles in
-`header.css` may place it). On `note` and `highlight` it sorts notes.
+header's sort button (`.sort-dialog-container`, styles in `header.css` may
+place it). On `note` and `highlight` it sorts notes.
 
 | | `sort` |
 | --- | --- |
@@ -737,7 +737,7 @@ The selection ends, it closes, books are fetched.
 
 ## Manage shelves (`sortShelfDialog`)
 
-`shelves.jpg`. "Manage shelves", "Drag a shelf to move it.", the shelves in the
+"Manage shelves", "Drag a shelf to move it.", the shelves in the
 sidebar's order, `.shelf-list__row` with a grip `.shelf-list__grip`, the name,
 and `IconButton`s named "Rename: <name>" and "Delete: <name>". None: "No shelves
 yet".
@@ -952,9 +952,7 @@ Each has a `fix:` step, unless it says otherwise.
     `isOverwriteLink`, `isOverwriteText`, `isOverwriteBackground`, the page "TXT
     parser" (mode `chapter`, `txtParserList`, `txtParsers`), "TTS highlight
     style" `ttsHighlight`, "Search highlight style" `searchHighlight`, and a
-    picture as book background `readerBackgroundImage`. Some pictures in
-    `docs/rewrite/phase-4/` still show them; `settings-chapter.jpg` and
-    `form-chapter.jpg` are for nothing now. What is stored under these names
+    picture as book background `readerBackgroundImage`. What is stored under these names
     stays untouched for older versions on other devices, and so does the list of
     names in `utils/core/commonTool.ts`; pictures are still stored with their
     colours. Remove what only they used elsewhere: `ContentRegxConfig` in
