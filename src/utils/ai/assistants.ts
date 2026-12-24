@@ -27,6 +27,16 @@ const moveOldModels = async () => {
   }
 };
 
+/** Old entries hold their settings as text. */
+const readConfig = (config: unknown): Record<string, any> => {
+  if (typeof config !== "string") return config || {};
+  try {
+    return JSON.parse(config) || {};
+  } catch {
+    return {};
+  }
+};
+
 /** Empty when no model is picked. */
 export const loadAssistants = async (): Promise<Assistant[]> => {
   await moveOldModels();
@@ -37,7 +47,7 @@ export const loadAssistants = async (): Promise<Assistant[]> => {
     {
       key: ASSISTANT_KEY,
       displayName: "Custom AI Assistance",
-      config: model.config || {},
+      config: readConfig(model.config),
     },
   ];
 };

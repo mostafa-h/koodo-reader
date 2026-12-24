@@ -1,0 +1,64 @@
+.tts-highlight-style-tabs,
+.tts-highlight-color-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.tts-highlight-style-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  cursor: pointer;
+}
+.tts-highlight-style-tab:hover {
+  background: var(--hover-bg);
+}
+.tts-highlight-style-tab[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-strong);
+}
+.tts-highlight-sample {
+  padding: 2px 9px;
+  border-radius: var(--radius-sm);
+  /* The colours are made for light pages. */
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+[data-theme="dark"] .tts-highlight-sample[style*="background"] {
+  color: #2b2722;
+}
+.tts-highlight-color-container {
+  margin-top: var(--space-2);
+}
+.tts-highlight-color-item {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--divider);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.tts-highlight-color-item[aria-pressed="true"] {
+  border: 2px solid var(--text-strong);
+}
+.tts-highlight-style-tab:focus-visible,
+.tts-highlight-color-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+@media (pointer: coarse) {
+  .tts-highlight-color-item {
+    width: 36px;
+    height: 36px;
+  }
+}

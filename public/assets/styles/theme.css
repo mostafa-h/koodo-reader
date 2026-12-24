@@ -140,10 +140,8 @@ a {
 }
 
 .booklist-shelf-list,
-.lang-setting-dropdown,
 .add-source-card,
 .delete-tag-container,
-.setting-subtitle,
 .book-more-action,
 .reading-progress-icon,
 .more-option-text,
@@ -154,7 +152,6 @@ a {
 .tag-list-item,
 .token-dialog-cancel,
 .voice-add-cancel,
-.lang-setting-dropdown,
 .tag-list-item-new,
 .input-value,
 .import-from-cloud,
@@ -165,10 +162,8 @@ a {
 .token-dialog-username-box,
 .account-login-option,
 .token-dialog-password-box,
-.general-setting-dropdown,
 .next-chapter,
 .progress-slide-circle,
-.setting-dialog-location-title,
 .previous-chapter,
 .color-option,
 .line-option,
@@ -188,7 +183,6 @@ a {
 .book-item-config,
 .book-cover-item-config,
 .download-desk-button,
-.change-location-button,
 .token-dialog-confirm,
 .voice-add-confirm,
 .new-version-open,
@@ -237,10 +231,8 @@ a {
 .sidebar-list-icon:hover,
 .annotation-dialog-tabs,
 .nav-close-icon:hover,
-.setting-close-container:hover,
 .side-menu-hover-container,
 .side-menu-item.shelf-drop-target .side-menu-selector,
-.setting-dialog-location-title,
 .note-option:hover,
 .digest-option:hover,
 .translation-option:hover,
@@ -273,7 +265,6 @@ a {
 .select-more-actions,
 .download-desk-container,
 .loading-dialog,
-.setting-dialog-container,
 .feedback-dialog-container,
 .token-dialog-container,
 .new-version,
@@ -288,15 +279,6 @@ a {
 .setting-panel-parent {
   background: var(--panel-bg);
   box-shadow: 0px 0px 7px rgba(0, 0, 0, 0.2);
-}
-
-.setting-dialog-sidebar {
-  border-right: 1px solid var(--sidebar-divider);
-}
-
-.setting-dialog-sidebar-item.active {
-  background: var(--active-item-bg);
-  color: var(--on-control);
 }
 
 .setting-panel-tabs {
@@ -347,19 +329,16 @@ a {
 }
 
 .loading-dialog,
-.lang-setting-dropdown,
 .token-dialog-cancel,
 .voice-add-cancel,
 .new-version,
 .popup-menu-box,
 .popup-color-box,
 .popup-box-container,
-.general-setting-dropdown,
 .card-list-item-card,
 .import-from-cloud,
 .only-local-slider,
 .single-control-button,
-.setting-dialog-pro-button,
 .progress-slide-circle {
   background: var(--panel-bg);
 }
@@ -464,7 +443,6 @@ a {
 }
 
 [data-theme="dark"] .token-dialog-link-text,
-[data-theme="dark"] .general-setting-dropdown,
 [data-theme="dark"] .editor-box,
 [data-theme="dark"] #jumpPage,
 [data-theme="dark"] #jumpChapter,

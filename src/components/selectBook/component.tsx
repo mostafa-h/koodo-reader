@@ -9,7 +9,7 @@ import { filterNonCollectionKeys } from "../../utils/reader/bookDrag";
 import CoversDialog from "../dialogs/coversDialog";
 import Button from "../ui/button";
 import type { IconName } from "../ui/icon";
-import { exportFrom } from "./exports";
+import { exportFrom } from "../../utils/file/exportFrom";
 import MoreMenu from "./moreMenu";
 import "./selectBook.css";
 

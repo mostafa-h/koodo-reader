@@ -8,31 +8,29 @@ import {
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { ExportFormat } from "../../utils/file/export";
+import {
+  NOTE_FORMATS,
+  WORD_FORMATS,
+  type ExportKind,
+} from "../../utils/file/exportFrom";
 import { clampMenuPosition } from "../../utils/ui/menuPosition";
 import Button from "../ui/button";
 import Icon from "../ui/icon";
-import type { ExportKind } from "./exports";
 
-const FORMATS: [ExportFormat, string][] = [
-  ["csv", "CSV"],
-  ["md", "Markdown"],
-  ["txt", "TXT"],
-  ["html", "HTML"],
-  ["pdf", "PDF"],
-  ["json", "JSON"],
+const EXPORTS: {
+  kind: ExportKind;
+  label: string;
+  formats: typeof NOTE_FORMATS;
+}[] = [
+  { kind: "books", label: "Export books", formats: [] },
+  { kind: "notes", label: "Export notes", formats: NOTE_FORMATS },
+  { kind: "highlights", label: "Export highlights", formats: NOTE_FORMATS },
+  {
+    kind: "words",
+    label: "Export dictionary history",
+    formats: WORD_FORMATS,
+  },
 ];
-
-const EXPORTS: { kind: ExportKind; label: string; formats: typeof FORMATS }[] =
-  [
-    { kind: "books", label: "Export books", formats: [] },
-    { kind: "notes", label: "Export notes", formats: FORMATS },
-    { kind: "highlights", label: "Export highlights", formats: FORMATS },
-    {
-      kind: "words",
-      label: "Export dictionary history",
-      formats: FORMATS.filter(([format]) => ["csv", "json"].includes(format)),
-    },
-  ];
 
 interface Props {
   onExport: (kind: ExportKind, format?: ExportFormat) => void;

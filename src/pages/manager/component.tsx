@@ -102,6 +102,7 @@ const useEscape = () => {
 const closeAll = () => {
   const store = useAppStore.getState();
   store.handleSetting(false);
+  store.handleSettingMode("general");
   store.handleImportDialog(false);
   store.handleEditDialog(false);
   store.handleDeleteDialog(false);

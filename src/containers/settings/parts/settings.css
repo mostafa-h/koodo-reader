@@ -1,0 +1,196 @@
+/* What the pages of the settings share. */
+.setting-dialog-new-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-height: 56px;
+  margin: 0 var(--setting-gutter) var(--space-1);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--divider);
+  color: var(--text-strong);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  line-height: 1.4;
+}
+.setting-dialog-info > .setting-dialog-new-title:first-child {
+  border-top: 0;
+}
+.is-narrow .setting-dialog-new-title {
+  min-height: 52px;
+}
+.setting-row__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.setting-row__title small {
+  margin-left: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+}
+.setting-row__title label + .change-location-button {
+  margin-left: var(--space-2);
+}
+.setting-option-subtitle {
+  max-width: 500px;
+  margin: calc(-1 * var(--space-3)) var(--setting-gutter) var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+/* Something larger that belongs to the row above it. */
+.setting-below-row {
+  margin: 0 var(--setting-gutter) var(--space-3);
+}
+.setting-section-title {
+  margin: var(--space-4) var(--setting-gutter);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+}
+.setting-empty {
+  margin: var(--space-5) var(--setting-gutter);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* ---------- Controls ---------- */
+.setting-select,
+.ui-field .setting-select {
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  min-width: 150px;
+  max-width: min(260px, 60%);
+  height: 38px;
+  padding: 0 32px 0 var(--space-3);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  appearance: none;
+  background: var(--surface-1)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c7e6e' stroke-width='2'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")
+    no-repeat right 10px center / 14px;
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.setting-select option {
+  background: var(--surface-1);
+  color: var(--text-strong);
+}
+.change-location-button {
+  flex: none;
+  box-sizing: border-box;
+  min-height: 34px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.change-location-button:hover {
+  border-color: var(--taupe);
+  background: var(--hover-bg);
+}
+.change-location-button.is-main {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.change-location-button.is-main:hover {
+  background: var(--accent-hover);
+}
+.change-location-button.is-small {
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-xs);
+}
+.change-location-button:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+.setting-buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.setting-select:focus-visible,
+.ui-field .setting-select:focus-visible,
+.change-location-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------- Adding something, over the end of the page ---------- */
+.setting-dialog-new-plugin {
+  position: absolute;
+  right: var(--setting-gutter);
+  bottom: var(--space-4);
+  left: var(--setting-gutter);
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.setting-dialog-new-plugin .change-location-button {
+  min-height: 38px;
+  background: var(--surface-1);
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+  box-shadow: var(--shadow-pop);
+  pointer-events: auto;
+}
+.setting-dialog-new-plugin .change-location-button:hover {
+  background: var(--surface-2);
+}
+.setting-dialog-new-plugin .change-location-button:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.setting-dialog-info:has(.setting-dialog-new-plugin) {
+  padding-bottom: 80px;
+}
+
+/* ---------- Forms ---------- */
+.setting-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-2) var(--setting-gutter) var(--space-5);
+}
+.setting-form .setting-dialog-new-title,
+.setting-form .setting-option-subtitle {
+  margin-right: 0;
+  margin-left: 0;
+}
+.setting-form .setting-dialog-new-title {
+  border-top: 0;
+}
+.setting-form .ui-field {
+  line-height: 1.4;
+}
+.setting-form .ui-field .setting-select {
+  align-self: flex-start;
+  width: auto;
+  max-width: min(320px, 100%);
+}
+@media (pointer: coarse) {
+  .setting-select,
+  .change-location-button,
+  .change-location-button.is-small {
+    min-height: 44px;
+  }
+}

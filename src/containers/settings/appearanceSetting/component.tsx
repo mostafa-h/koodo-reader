@@ -1,618 +1,235 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useEffect, useReducer, useRef, useState } from "react";
-import { Trans } from "react-i18next";
-import toast from "react-hot-toast";
-import { ConfigService, HighlightUtil, AppConfig } from "../../../utils/core";
-import {
-  appearanceSettingList,
-  skinList,
-} from "../../../constants/settingList";
-import { themeList } from "../../../constants/themeList";
-import { HexColorPicker } from "react-colorful";
-import { reloadManager } from "../../../utils/storage/libraryData";
-import { parseColorInput } from "../../../utils/format";
 import SwitchRow from "../../../components/readerSettings/switchRow";
-import FontUtil from "../../../utils/file/fontUtil";
+import Icon, { type IconName } from "../../../components/ui/icon";
+import { ConfigService, HighlightUtil } from "../../../utils/core";
 import {
   changeGlass,
   glassSupport,
   isGlassOn,
 } from "../../../utils/desktop/glass";
+import FontUtil from "../../../utils/file/fontUtil";
 import {
   applyCustomSystemCSS,
   applyCustomSystemFont,
 } from "../../../utils/reader/launchUtil";
+import { reloadManager } from "../../../utils/storage/libraryData";
+import { Hint, Row, sayChanged, SelectRow, Switches, type Choice } from "../parts";
+import HighlightChooser from "../parts/highlightChooser";
+import { appearanceSwitches } from "../switches";
+import ThemeColor from "./themeColor";
+import "./appearanceSetting.css";
 
-export interface SettingInfoState {
-  currentThemeIndex: number;
-  isShowCustomColorPicker: boolean;
-  customColor: string;
-  pendingCustomColor: string;
-  fontListVersion: number;
-  fontOptions: { label: string; value: string }[];
-  isDisablePDFCover: boolean;
-  isDisableCrop: boolean;
-  isShowShelfBookCount: boolean;
-  isEnableBookSpine: boolean;
-  isCustomSystemCSS: boolean;
-  customSystemCSS: string;
-  ttsHighlightStyleType: string;
-  ttsHighlightColor: string;
-  searchHighlightStyleType: string;
-  searchHighlightColor: string;
-}
+const highlights = new HighlightUtil(ConfigService);
+const BUILT_IN_FONT = "Built-in font";
 
-const AppearanceSetting = () => {
+const SystemFont = () => {
   const { t } = useTranslation();
-  const highlightUtilRef = useRef<any>(null);
-  if (!highlightUtilRef.current) {
-    highlightUtilRef.current = new HighlightUtil(ConfigService);
-  }
-  const highlightUtil = highlightUtilRef.current;
-
-  const [state, setState] = useState<SettingInfoState>(() => {
-    const ttsHighlight = highlightUtil.getTtsHighlightValue();
-    const searchHighlight = highlightUtil.getSearchHighlightValue();
-    return {
-      currentThemeIndex: themeList.findIndex(
-        (item) =>
-          item.color ===
-          (ConfigService.getReaderConfig("themeColor") || "default")
-      ),
-      isShowCustomColorPicker: false,
-      customColor: ConfigService.getReaderConfig("themeColor") || "#0179CA",
-      pendingCustomColor:
-        ConfigService.getReaderConfig("themeColor") || "#0179CA",
-      fontListVersion: 0,
-      fontOptions: [] as { label: string; value: string }[],
-      isDisablePDFCover:
-        ConfigService.getReaderConfig("isDisablePDFCover") === "yes",
-      isDisableCrop: ConfigService.getReaderConfig("isDisableCrop") === "yes",
-      isShowShelfBookCount:
-        ConfigService.getReaderConfig("isShowShelfBookCount") === "yes",
-      isEnableBookSpine:
-        ConfigService.getReaderConfig("isEnableBookSpine") === "yes",
-      isCustomSystemCSS:
-        ConfigService.getReaderConfig("isCustomSystemCSS") === "yes",
-      customSystemCSS: ConfigService.getReaderConfig("customSystemCSS") || "",
-      ttsHighlightStyleType: ttsHighlight.styleType,
-      ttsHighlightColor: ttsHighlight.color,
-      searchHighlightStyleType: searchHighlight.styleType,
-      searchHighlightColor: searchHighlight.color,
-    };
-  });
-
-  const [, forceUpdate] = useReducer((x: number) => x + 1, 0);
-
-  const loadFont = async () => {
-    const options = await FontUtil.getMergedFontOptions();
-    setState((prevState) => ({
-      ...prevState,
-      fontOptions: options,
-      fontListVersion: prevState.fontListVersion + 1,
-    }));
-  };
+  const [fonts, setFonts] = useState<Choice[]>([]);
+  const [font, setFont] = useState("");
 
   useEffect(() => {
-    loadFont();
-    window.addEventListener("font-list-changed", loadFont);
-    return () => {
-      window.removeEventListener("font-list-changed", loadFont);
+    let isGone = false;
+    const read = async () => {
+      setFont(ConfigService.getReaderConfig("systemFont") || BUILT_IN_FONT);
+      const list = await FontUtil.getMergedFontOptions();
+      if (!isGone) setFonts(list);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    read();
+    window.addEventListener("font-list-changed", read);
+    return () => {
+      isGone = true;
+      window.removeEventListener("font-list-changed", read);
+    };
   }, []);
 
-  const handleRest = (_bool: boolean) => {
-    toast.success(t("Change successful"));
-  };
-
-  const handleSetting = (stateName: string) => {
-    const nextValue = !(state as any)[stateName];
-    setState((prevState) => ({ ...prevState, [stateName]: nextValue } as any));
-    ConfigService.setReaderConfig(stateName, nextValue ? "yes" : "no");
-    handleRest(nextValue);
-  };
-
-  const changeSkin = (skin: string) => {
-    ConfigService.setReaderConfig("appSkin", skin);
-
-    if (
-      skin === "night" ||
-      (ConfigService.getReaderConfig("appSkin") === "system" &&
-        ConfigService.getReaderConfig("isOSNight") === "yes")
-    ) {
-      ConfigService.setReaderConfig("backgroundColor", "rgba(44,47,49,1)");
-      ConfigService.setReaderConfig("textColor", "rgba(255,255,255,1)");
-    } else if (
-      skin === "light" ||
-      (ConfigService.getReaderConfig("appSkin") === "system" &&
-        ConfigService.getReaderConfig("isOSNight") !== "yes")
-    ) {
-      ConfigService.setReaderConfig("backgroundColor", "rgba(255,255,255,1)");
-      ConfigService.setReaderConfig("textColor", "rgba(0,0,0,1)");
-    }
-
-    reloadManager();
-  };
-
-  const changeFont = async (font: string) => {
-    ConfigService.setReaderConfig(
-      "systemFont",
-      font === "Built-in font" ? "" : font
-    );
-    await applyCustomSystemFont();
-    forceUpdate();
-  };
-
-  const handleTheme = (color: string, index: number) => {
-    setState((prevState) => ({
-      ...prevState,
-      currentThemeIndex: index,
-      isShowCustomColorPicker: false,
-    }));
-    ConfigService.setReaderConfig("themeColor", color);
-    reloadManager();
-  };
-
-  const handleCustomColor = (color: string) => {
-    setState((prevState) => ({
-      ...prevState,
-      pendingCustomColor: color,
-    }));
-  };
-
-  const handleConfirmCustomColor = () => {
-    const color = state.pendingCustomColor;
-    setState((prevState) => ({
-      ...prevState,
-      customColor: color,
-      currentThemeIndex: -1,
-      isShowCustomColorPicker: false,
-    }));
-    ConfigService.setReaderConfig("themeColor", color);
-    reloadManager();
-  };
-
-  const handleTtsStyleType = (styleType: string) => {
-    const color = AppConfig.HighlightPresetColors[styleType][0];
-    setState((prevState) => ({
-      ...prevState,
-      ttsHighlightStyleType: styleType,
-      ttsHighlightColor: color,
-    }));
-    highlightUtil.saveTtsHighlightValue({ styleType, color });
-  };
-
-  const handleTtsPresetColor = (index: number) => {
-    const styleType = state.ttsHighlightStyleType;
-    const color = AppConfig.HighlightPresetColors[styleType][index];
-    setState((prevState) => ({
-      ...prevState,
-      ttsHighlightColor: color,
-    }));
-    highlightUtil.saveTtsHighlightValue({ styleType, color });
-  };
-
-  const handleSearchStyleType = (styleType: string) => {
-    const color = AppConfig.HighlightPresetColors[styleType][0];
-    setState((prevState) => ({
-      ...prevState,
-      searchHighlightStyleType: styleType,
-      searchHighlightColor: color,
-    }));
-    highlightUtil.saveSearchHighlightValue({ styleType, color });
-  };
-
-  const handleSearchPresetColor = (index: number) => {
-    const styleType = state.searchHighlightStyleType;
-    const color = AppConfig.HighlightPresetColors[styleType][index];
-    setState((prevState) => ({
-      ...prevState,
-      searchHighlightColor: color,
-    }));
-    highlightUtil.saveSearchHighlightValue({ styleType, color });
-  };
-
-  const renderTtsHighlightSetting = () => {
-    const styleType = state.ttsHighlightStyleType;
-    const currentColor = state.ttsHighlightColor;
-    const presetColors = AppConfig.HighlightPresetColors[styleType];
-
-    return (
-      <>
-        <div className="setting-dialog-new-title">
-          <Trans>TTS highlight style</Trans>
-        </div>
-        <p className="setting-option-subtitle">
-          <Trans>
-            Customize the highlight style when listening to audiobooks
-          </Trans>
-        </p>
-        <ul className="tts-highlight-style-tabs">
-          {AppConfig.HighlightStyleTypes.map((item) => {
-            const previewColor =
-              item.value === styleType
-                ? currentColor
-                : AppConfig.HighlightPresetColors[item.value][0];
-            return (
-              <li
-                key={item.value}
-                className={
-                  styleType === item.value
-                    ? "tts-highlight-style-tab active-tts-highlight-tab"
-                    : "tts-highlight-style-tab"
-                }
-                onClick={() => handleTtsStyleType(item.value)}
-              >
-                <span
-                  className="tts-highlight-style-preview"
-                  style={highlightUtil.buildTtsHighlightPreviewStyle(
-                    item.value,
-                    previewColor
-                  )}
-                >
-                  Aa
-                </span>
-                <span className="tts-highlight-style-label">
-                  <Trans>{item.label}</Trans>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <ul className="tts-highlight-color-container">
-          {presetColors.map((color, index) => (
-            <li
-              key={color}
-              className={
-                presetColors.indexOf(currentColor) === index
-                  ? "tts-highlight-color-item active-tts-highlight-color"
-                  : "tts-highlight-color-item"
-              }
-              style={{ backgroundColor: color }}
-              onClick={() => handleTtsPresetColor(index)}
-            />
-          ))}
-        </ul>
-      </>
-    );
-  };
-
-  const renderSearchHighlightSetting = () => {
-    const styleType = state.searchHighlightStyleType;
-    const currentColor = state.searchHighlightColor;
-    const presetColors = AppConfig.HighlightPresetColors[styleType];
-
-    return (
-      <>
-        <div className="setting-dialog-new-title">
-          <Trans>Search highlight style</Trans>
-        </div>
-        <p className="setting-option-subtitle">
-          <Trans>Customize the highlight style when searching in books</Trans>
-        </p>
-        <ul className="tts-highlight-style-tabs">
-          {AppConfig.HighlightStyleTypes.map((item) => {
-            const previewColor =
-              item.value === styleType
-                ? currentColor
-                : AppConfig.HighlightPresetColors[item.value][0];
-            return (
-              <li
-                key={item.value}
-                className={
-                  styleType === item.value
-                    ? "tts-highlight-style-tab active-tts-highlight-tab"
-                    : "tts-highlight-style-tab"
-                }
-                onClick={() => handleSearchStyleType(item.value)}
-              >
-                <span
-                  className="tts-highlight-style-preview"
-                  style={highlightUtil.buildSearchHighlightPreviewStyle(
-                    item.value,
-                    previewColor
-                  )}
-                >
-                  Aa
-                </span>
-                <span className="tts-highlight-style-label">
-                  <Trans>{item.label}</Trans>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <ul className="tts-highlight-color-container">
-          {presetColors.map((color, index) => (
-            <li
-              key={color}
-              className={
-                presetColors.indexOf(currentColor) === index
-                  ? "tts-highlight-color-item active-tts-highlight-color"
-                  : "tts-highlight-color-item"
-              }
-              style={{ backgroundColor: color }}
-              onClick={() => handleSearchPresetColor(index)}
-            />
-          ))}
-        </ul>
-      </>
-    );
-  };
-
-  const renderSwitchOption = (optionList: any[]) => {
-    return optionList.map((item) => {
-      return (
-        <div key={item.propName}>
-          <SwitchRow
-            variant="setting"
-            title={<Trans>{item.title}</Trans>}
-            isEnabled={(state as any)[item.propName]}
-            onClick={() => {
-              handleSetting(item.propName);
-            }}
-          />
-          <p className="setting-option-subtitle">
-            <Trans>{item.desc}</Trans>
-          </p>
-        </div>
-      );
-    });
-  };
+  const choices = fonts.map(({ value, label }) => ({
+    value,
+    label: String(t(label, { nsSeparator: false })),
+  }));
+  // Fonts of the computer may not be listed.
+  if (font && !fonts.some(({ value }) => value === font))
+    choices.push({ value: font, label: font.replace(/"/g, "") });
 
   return (
+    <SelectRow
+      title={t("System font")}
+      value={font}
+      choices={choices}
+      onChange={(value) => {
+        setFont(value);
+        ConfigService.setReaderConfig(
+          "systemFont",
+          value === BUILT_IN_FONT ? "" : value
+        );
+        applyCustomSystemFont();
+      }}
+    />
+  );
+};
+
+/** How text is marked while it is read aloud, and when it was searched for. */
+const Highlights = () => {
+  const { t } = useTranslation();
+  const [tts, setTts] = useState(highlights.getTtsHighlightValue);
+  const [search, setSearch] = useState(highlights.getSearchHighlightValue);
+  return (
     <>
-      {renderSwitchOption(appearanceSettingList)}
-      <div className="setting-dialog-new-title">
-        <Trans>System font</Trans>
-        <select
-          name=""
-          className="lang-setting-dropdown"
-          value={ConfigService.getReaderConfig("systemFont") || "Built-in font"}
-          onChange={(event) => {
-            changeFont(event.target.value);
+      <Row
+        title={t("TTS highlight style")}
+        hint={t("Customize the highlight style when listening to audiobooks")}
+      />
+      <div className="setting-below-row">
+        <HighlightChooser
+          label={t("TTS highlight style")}
+          value={tts}
+          preview={highlights.buildTtsHighlightPreviewStyle}
+          onChange={(value) => {
+            setTts(value);
+            highlights.saveTtsHighlightValue(value);
           }}
-        >
-          {state.fontOptions.map((item) => (
-            <option
-              value={item.value}
-              key={item.value}
-              className="lang-setting-option"
-            >
-              {item.value === "Built-in font"
-                ? t(item.label)
-                : item.label}
-            </option>
-          ))}
-        </select>
+        />
       </div>
-      <div className="setting-dialog-new-title">
-        <Trans>Theme color</Trans>
-      </div>
-      <ul className="theme-setting-container">
-        {themeList.map((item, index) => (
-          <li
-            className={
-              index === state.currentThemeIndex
-                ? "theme-setting-item active-theme-item"
-                : "theme-setting-item"
-            }
-            key={item.color}
-            onClick={() => {
-              handleTheme(item.color, index);
-            }}
-            style={{
-              color:
-                item.color === "default" ? "rgba(75, 75, 75, 1)" : item.color,
-            }}
-          >
-            <span
-              className="theme-setting-dot"
-              style={{
-                backgroundColor:
-                  item.color === "default"
-                    ? "rgba(75, 75, 75, 1)"
-                    : item.color,
-              }}
-            ></span>
-            <span className="theme-setting-title">
-              <Trans>{item.title}</Trans>
-            </span>
-          </li>
-        ))}
-        <li
-          className={
-            state.currentThemeIndex === -1
-              ? "theme-setting-item active-theme-item"
-              : "theme-setting-item"
-          }
-          onClick={() => {
-            setState((prevState) => ({
-              ...prevState,
-              isShowCustomColorPicker: !state.isShowCustomColorPicker,
-              pendingCustomColor: state.customColor,
-            }));
+      <Row
+        title={t("Search highlight style")}
+        hint={t("Customize the highlight style when searching in books")}
+      />
+      <div className="setting-below-row">
+        <HighlightChooser
+          label={t("Search highlight style")}
+          value={search}
+          preview={highlights.buildSearchHighlightPreviewStyle}
+          onChange={(value) => {
+            setSearch(value);
+            highlights.saveSearchHighlightValue(value);
           }}
-          style={{ color: state.customColor }}
-        >
-          <span
-            className="theme-setting-dot"
-            style={{
-              backgroundColor:
-                state.currentThemeIndex === -1 ? state.customColor : undefined,
-            }}
-          >
-            <span
-              className={
-                state.isShowCustomColorPicker ? "icon-check" : "icon-more"
-              }
-              style={{
-                fontSize: "12px",
-                position: "relative",
-                top: "2px",
-                left: "2px",
-              }}
-            ></span>
-          </span>
-          <span className="theme-setting-title">
-            <Trans>Custom</Trans>
-          </span>
-        </li>
-      </ul>
-      {state.isShowCustomColorPicker && (
-        <div className="custom-color-picker-container">
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-            <HexColorPicker
-              color={state.pendingCustomColor}
-              onChange={handleCustomColor}
-              style={{
-                margin: "10px 0",
-                animation: "fade-in 0.2s ease-in-out 0s 1",
-              }}
-            />
-            <input
-              className="color-input-box"
-              style={{ marginBottom: 8 }}
-              value={state.pendingCustomColor}
-              placeholder="#rrggbb / rgba(r,g,b,a)"
-              onChange={(e) =>
-                setState((prevState) => ({
-                  ...prevState,
-                  pendingCustomColor: e.target.value,
-                }))
-              }
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  const hex = parseColorInput(state.pendingCustomColor);
-                  if (hex)
-                    setState((prevState) => ({
-                      ...prevState,
-                      pendingCustomColor: hex,
-                    }));
-                }
-              }}
-              onBlur={() => {
-                const hex = parseColorInput(state.pendingCustomColor);
-                if (hex)
-                  setState((prevState) => ({
-                    ...prevState,
-                    pendingCustomColor: hex,
-                  }));
-              }}
-            />
-            <span
-              className="change-location-button"
-              onClick={handleConfirmCustomColor}
-              style={{ marginBottom: "10px" }}
-            >
-              <Trans>Confirm</Trans>
-            </span>
-          </div>
-        </div>
-      )}
-      {renderTtsHighlightSetting()}
-      {renderSearchHighlightSetting()}
-      <div className="setting-dialog-new-title">
-        <Trans>Appearance</Trans>
+        />
       </div>
-      <ul className="skin-setting-container">
-        {skinList.map((item) => (
-          <li
-            key={item.value}
+    </>
+  );
+};
+
+const SKINS: { value: string; label: string; icon: IconName }[] = [
+  { value: "system", label: "Follow OS", icon: "half-circle" },
+  { value: "light", label: "Light mode", icon: "sun" },
+  { value: "night", label: "Night mode", icon: "moon" },
+];
+
+const chooseSkin = (skin: string) => {
+  const isNight =
+    skin === "night" ||
+    (skin === "system" && ConfigService.getReaderConfig("isOSNight") === "yes");
+  ConfigService.setReaderConfig("appSkin", skin);
+  ConfigService.setReaderConfig(
+    "backgroundColor",
+    isNight ? "rgba(44,47,49,1)" : "rgba(255,255,255,1)"
+  );
+  ConfigService.setReaderConfig(
+    "textColor",
+    isNight ? "rgba(255,255,255,1)" : "rgba(0,0,0,1)"
+  );
+  reloadManager();
+};
+
+const Skin = () => {
+  const { t } = useTranslation();
+  const skin = ConfigService.getReaderConfig("appSkin") || "system";
+  return (
+    <>
+      <Row title={t("Appearance")} />
+      <div
+        className="setting-below-row setting-pills"
+        role="group"
+        aria-label={t("Appearance")}
+      >
+        {SKINS.map(({ value, label, icon }) => (
+          <button
+            key={value}
+            type="button"
             className={
-              item.value ===
-              (ConfigService.getReaderConfig("appSkin") || "system")
-                ? "skin-setting-item active-skin-item"
-                : "skin-setting-item"
+              "skin-setting-item" + (value === skin ? " active-skin-item" : "")
             }
-            onClick={() => {
-              changeSkin(item.value);
-            }}
+            aria-pressed={value === skin}
+            onClick={() => chooseSkin(value)}
           >
-            <span
-              className="skin-setting-icon"
-              dangerouslySetInnerHTML={{ __html: item.icon }}
-            />
-            <Trans>{item.label}</Trans>
-          </li>
+            <Icon name={icon} size={16} />
+            {t(label)}
+          </button>
         ))}
-      </ul>
-      {glassSupport() !== "none" && (
-        <>
-          <SwitchRow
-            variant="setting"
-            title={<Trans>Frosted glass window</Trans>}
-            isEnabled={isGlassOn()}
-            onClick={() => changeGlass(!isGlassOn())}
-          />
-          <p className="setting-option-subtitle">
-            <Trans>
-              Your desktop shows softly through the sidebar and the library.
-              Book pages stay solid.
-            </Trans>
-            {glassSupport() === "slow" && (
-              <>
-                {" "}
-                <Trans>
-                  On this version of Windows, moving the window can feel slower.
-                </Trans>
-              </>
-            )}
-          </p>
-        </>
-      )}
+      </div>
+    </>
+  );
+};
+
+const Glass = () => {
+  const { t } = useTranslation();
+  const support = glassSupport();
+  if (support === "none") return null;
+  const isOn = isGlassOn();
+  return (
+    <>
       <SwitchRow
         variant="setting"
-        title={<Trans>Custom app style</Trans>}
-        isEnabled={state.isCustomSystemCSS}
+        title={t("Frosted glass window")}
+        isEnabled={isOn}
+        onClick={() => changeGlass(!isOn)}
+      />
+      <Hint>
+        {t(
+          "Your desktop shows softly through the sidebar and the library. Book pages stay solid."
+        )}
+        {support === "slow" &&
+          " " +
+            t("On this version of Windows, moving the window can feel slower.")}
+      </Hint>
+    </>
+  );
+};
+
+const storedCss = (): string =>
+  ConfigService.getReaderConfig("customSystemCSS") || "";
+
+const OwnStyle = () => {
+  const { t } = useTranslation();
+  const [isOn, setIsOn] = useState(
+    ConfigService.getReaderConfig("isCustomSystemCSS") === "yes"
+  );
+  const [css, setCss] = useState(storedCss);
+  const apply = () => {
+    applyCustomSystemCSS();
+    sayChanged();
+  };
+  return (
+    <>
+      <SwitchRow
+        variant="setting"
+        title={t("Custom app style")}
+        isEnabled={isOn}
         onClick={() => {
-          const next = !state.isCustomSystemCSS;
-          setState((prevState) => ({
-            ...prevState,
-            isCustomSystemCSS: next,
-          }));
           ConfigService.setReaderConfig(
             "isCustomSystemCSS",
-            next ? "yes" : "no"
+            isOn ? "no" : "yes"
           );
-          if (!state.customSystemCSS) {
-            return;
-          }
-          applyCustomSystemCSS();
-          handleRest(next);
+          setIsOn(!isOn);
+          if (storedCss()) apply();
         }}
       />
-      <p className="setting-option-subtitle">
-        <Trans>
-          Customize the appearance of the entire application with CSS
-        </Trans>
-      </p>
-      {state.isCustomSystemCSS && (
-        <div style={{ margin: "10px 25px" }}>
+      <Hint>
+        {t("Customize the appearance of the entire application with CSS")}
+      </Hint>
+      {isOn && (
+        <div className="setting-below-row ui-field">
           <textarea
-            className="token-dialog-token-box"
-            placeholder={"/* " + t("Enter custom CSS here") + " */"}
-            value={state.customSystemCSS}
-            onChange={(e) => {
-              setState((prevState) => ({
-                ...prevState,
-                customSystemCSS: e.target.value,
-              }));
-            }}
+            aria-label={t("Custom app style")}
+            placeholder={`/* ${t("Enter custom CSS here")} */`}
+            spellCheck={false}
+            rows={8}
+            value={css}
+            onChange={(event) => setCss(event.target.value)}
             onBlur={() => {
-              ConfigService.setReaderConfig(
-                "customSystemCSS",
-                state.customSystemCSS
-              );
-              applyCustomSystemCSS();
-              handleRest(true);
+              if (css === storedCss()) return;
+              ConfigService.setReaderConfig("customSystemCSS", css);
+              apply();
             }}
           />
         </div>
@@ -620,5 +237,17 @@ const AppearanceSetting = () => {
     </>
   );
 };
+
+const AppearanceSetting = () => (
+  <>
+    <Switches list={appearanceSwitches} />
+    <SystemFont />
+    <ThemeColor />
+    <Highlights />
+    <Skin />
+    <Glass />
+    <OwnStyle />
+  </>
+);
 
 export default AppearanceSetting;

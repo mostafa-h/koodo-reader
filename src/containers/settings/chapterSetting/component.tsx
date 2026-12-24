@@ -1,342 +1,179 @@
-import { useTranslation } from "react-i18next";
-import { useState } from "react";
-import "./chapterSetting.css";
-import { Trans } from "react-i18next";
+import { useId, useState } from "react";
 import toast from "react-hot-toast";
-import { ConfigService, AppConfig } from "../../../utils/core";
+import { useTranslation } from "react-i18next";
+import { AppConfig, ConfigService } from "../../../utils/core";
+import { AddBar, Empty, Row, SectionTitle, SmallButton } from "../parts";
+import { usePageForm } from "../parts/usePageForm";
+import "./chapterSetting.css";
 
-export interface TxtParser {
+const LIST = "txtParserList";
+const PARSERS = "txtParsers";
+
+interface Parser {
   label: string;
+  /** The name as well. */
   value: string;
-  subtitle: string;
   regex: string;
 }
 
-export interface SettingInfoState {
-  parserList: string[];
-  isAddNew: boolean;
-  isEditing: boolean;
-  editingLabel: string;
-  formLabel: string;
-  formRegex: string;
+const readParsers = (): Parser[] =>
+  ConfigService.getAllListConfig(LIST).flatMap(
+    (name) => ConfigService.getObjectConfig(name, PARSERS, null) ?? []
+  );
+
+const removeParser = (name: string) => {
+  ConfigService.deleteListConfig(name, LIST);
+  ConfigService.deleteObjectConfig(name, PARSERS);
+};
+
+/** A new name takes the place of the old one. */
+const saveParser = (parser: Parser, old?: Parser) => {
+  const names: string[] = ConfigService.getAllListConfig(LIST);
+  if (old && old.value !== parser.value) {
+    ConfigService.setAllListConfig(
+      names.map((name) => (name === old.value ? parser.value : name)),
+      LIST
+    );
+    ConfigService.deleteObjectConfig(old.value, PARSERS);
+  } else if (!old) ConfigService.setListConfig(parser.value, LIST);
+  ConfigService.setObjectConfig(parser.value, parser, PARSERS);
+};
+
+interface FormProps {
+  parser?: Parser;
+  onDone: () => void;
+  onCancel: () => void;
 }
+
+const ParserForm = ({ parser, onDone, onCancel }: FormProps) => {
+  const { t } = useTranslation();
+  const id = useId();
+  const [name, setName] = useState(parser?.label ?? "");
+  const [regex, setRegex] = useState(parser?.regex ?? "");
+
+  const save = () => {
+    const value = name.trim();
+    const expression = regex.trim();
+    const isTaken =
+      value !== parser?.value &&
+      ConfigService.getAllListConfig(LIST).includes(value);
+    const problem = !value
+      ? "Please enter parser name"
+      : !expression
+        ? "Please enter parser regex"
+        : isTaken && "Parser name already exists";
+    if (problem) {
+      toast.error(t(problem));
+      return;
+    }
+    saveParser({ label: value, value, regex: expression }, parser);
+    toast.success(
+      t(parser ? "Modification successful" : "Addition successful")
+    );
+    onDone();
+  };
+
+  return (
+    <div className="setting-form">
+      <div className="ui-field">
+        <label htmlFor={`${id}-name`}>{t("Parser name")}</label>
+        <input
+          id={`${id}-name`}
+          type="text"
+          placeholder={t("Please enter parser name")}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </div>
+      <div className="ui-field">
+        <label htmlFor={`${id}-regex`}>{t("Parser regex")}</label>
+        <input
+          id={`${id}-regex`}
+          type="text"
+          spellCheck={false}
+          placeholder={String(
+            t(
+              "Regex example: ^(Chapter|Part|Book|CHAPTER|PART|BOOK)\\b.*$",
+              { nsSeparator: false }
+            )
+          )}
+          value={regex}
+          onChange={(event) => setRegex(event.target.value)}
+        />
+      </div>
+      <div className="setting-buttons">
+        <SmallButton onClick={onCancel}>{t("Cancel")}</SmallButton>
+        <SmallButton isMain onClick={save}>
+          {parser ? t("Save") : t("Add")}
+        </SmallButton>
+      </div>
+    </div>
+  );
+};
+
+const Regex = ({ children }: { children: string }) => (
+  <span className="parser-regex" title={children}>
+    {children}
+  </span>
+);
 
 const ChapterSetting = () => {
   const { t } = useTranslation();
-  const [state, setState] = useState<SettingInfoState>({
-    parserList: ConfigService.getAllListConfig("txtParserList") || [],
-    isAddNew: false,
-    isEditing: false,
-    editingLabel: "",
-    formLabel: "",
-    formRegex: "",
-  });
-
-  const mergeState = (patch: Partial<SettingInfoState>) => {
-    setState((prev) => ({ ...prev, ...patch }));
-  };
-
-  const scrollInfoToTop = () => {
-    const infoEl = document.querySelector(".setting-dialog-info");
-    if (infoEl) infoEl.scrollTop = 0;
-  };
-
-  const fetchParserList = () => {
-    mergeState({
-      parserList: ConfigService.getAllListConfig("txtParserList") || [],
-    });
-  };
-
-  const openAddForm = () => {
-    mergeState({
-      isAddNew: true,
-      isEditing: false,
-      editingLabel: "",
-      formLabel: "",
-      formRegex: "",
-    });
-    scrollInfoToTop();
-  };
-
-  const openEditForm = (parserLabel: string) => {
-    const parserObj = ConfigService.getObjectConfig(
-      parserLabel,
-      "txtParsers",
-      null
-    ) as TxtParser | null;
-    mergeState({
-      isAddNew: false,
-      isEditing: true,
-      editingLabel: parserLabel,
-      formLabel: parserObj?.label || parserLabel,
-      formRegex: parserObj?.regex || "",
-    });
-    scrollInfoToTop();
-  };
-
-  const handleCancel = () => {
-    mergeState({
-      isAddNew: false,
-      isEditing: false,
-      editingLabel: "",
-      formLabel: "",
-      formRegex: "",
-    });
-  };
-
-  const handleSave = () => {
-    const { formLabel, formRegex, isEditing, editingLabel } = state;
-    const label = formLabel.trim();
-    const regex = formRegex.trim();
-
-    if (!label) {
-      toast.error(t("Please enter parser name"));
-      return;
-    }
-    if (!regex) {
-      toast.error(t("Please enter parser regex"));
-      return;
-    }
-
-    // Check duplicate label
-    if (!isEditing || label !== editingLabel) {
-      const existingList =
-        ConfigService.getAllListConfig("txtParserList") || [];
-      if (existingList.includes(label)) {
-        toast.error(t("Parser name already exists"));
-        return;
-      }
-    }
-
-    if (isEditing && editingLabel) {
-      if (label !== editingLabel) {
-        ConfigService.deleteListConfig(editingLabel, "txtParserList");
-        ConfigService.deleteObjectConfig(editingLabel, "txtParsers");
-      }
-      ConfigService.setObjectConfig(
-        label,
-        { label, value: label, regex },
-        "txtParsers"
-      );
-      if (label !== editingLabel) {
-        ConfigService.setListConfig(label, "txtParserList");
-      }
-      toast.success(t("Modification successful"));
-    } else {
-      ConfigService.setObjectConfig(
-        label,
-        { label, value: label, regex },
-        "txtParsers"
-      );
-      ConfigService.setListConfig(label, "txtParserList");
-      toast.success(t("Addition successful"));
-    }
-
-    fetchParserList();
-    handleCancel();
-  };
-
-  const handleDelete = (parserLabel: string) => {
-    ConfigService.deleteListConfig(parserLabel, "txtParserList");
-    ConfigService.deleteObjectConfig(parserLabel, "txtParsers");
-    fetchParserList();
-    toast.success(t("Deletion successful"));
-  };
-
-  const renderForm = () => {
-    const { isEditing, formLabel, formRegex } = state;
-    return (
-      <div
-        className="voice-add-new-container"
-        style={{
-          marginLeft: "var(--setting-gutter)",
-          width: "calc(100% - 2 * var(--setting-gutter))",
-          fontWeight: 500,
-        }}
-      >
-        <div className="ai-setting-form-row">
-          <label className="ai-setting-label">
-            <Trans>Parser name</Trans>
-          </label>
-          <input
-            type="text"
-            className="token-dialog-username-box"
-            placeholder={t("Please enter parser name")}
-            value={formLabel}
-            onChange={(e) => mergeState({ formLabel: e.target.value })}
-          />
-        </div>
-
-        <div className="ai-setting-form-row">
-          <label className="ai-setting-label">
-            <Trans>Parser regex</Trans>
-          </label>
-          <input
-            type="text"
-            className="token-dialog-username-box"
-            placeholder={t(
-              "Regex example: ^(Chapter|Part|Book|CHAPTER|PART|BOOK)\\b.*$"
-            )}
-            value={formRegex}
-            onChange={(e) => mergeState({ formRegex: e.target.value })}
-          />
-        </div>
-
-        <div className="token-dialog-button-container">
-          <div className="voice-add-confirm" onClick={handleSave}>
-            <Trans>{isEditing ? "Save" : "Add"}</Trans>
-          </div>
-          <div className="voice-add-button-container">
-            <div className="voice-add-cancel" onClick={handleCancel}>
-              <Trans>Cancel</Trans>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  const { parserList, isAddNew, isEditing } = state;
+  const [parsers, setParsers] = useState(readParsers);
+  const { form, topRef, open, close } = usePageForm<Parser | undefined>();
 
   return (
     <>
-      {(isAddNew || isEditing) && renderForm()}
-
-      <div
-        style={{
-          fontWeight: "bold",
-          textAlign: "left",
-          marginBottom: "20px",
-          marginLeft: "var(--setting-gutter)",
-          marginTop: "20px",
-        }}
-      >
-        <Trans>Built-in parsers</Trans>
+      <div ref={topRef}>
+        {form && (
+          <ParserForm
+            key={form.count}
+            parser={form.value}
+            onCancel={close}
+            onDone={() => {
+              setParsers(readParsers());
+              close();
+            }}
+          />
+        )}
       </div>
-
-      {AppConfig.ContentRegxConfig.map((parser) => (
-        <div
-          className="setting-dialog-new-title"
-          key={parser.label}
-          style={{
-            marginLeft: "var(--setting-gutter)",
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          <p>
-            <span className="setting-plugin-name">
-              <Trans>{parser.label}</Trans>
-            </span>
-            {parser.subtitle && (
-              <span
-                style={{
-                  opacity: 0.6,
-                  marginLeft: "8px",
-                  fontSize: "12px",
-                }}
-              >
-                (<Trans>{parser.subtitle}</Trans>)
-              </span>
-            )}
-          </p>
-          {parser.regex && (
-            <p
-              style={{
-                fontSize: "11px",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                marginTop: "-10px",
-                opacity: 0.7,
-              }}
-            >
-              {parser.regex}
-            </p>
-          )}
-        </div>
+      <SectionTitle>{t("Built-in parsers")}</SectionTitle>
+      {AppConfig.ContentRegxConfig.map(({ value, label, subtitle, regex }) => (
+        <Row
+          key={value}
+          title={t(label)}
+          note={`(${t(subtitle)})`}
+          hint={regex && <Regex>{regex}</Regex>}
+        />
       ))}
-
-      <div
-        style={{
-          fontWeight: "bold",
-          textAlign: "left",
-          marginBottom: "20px",
-          marginLeft: "var(--setting-gutter)",
-          marginTop: "20px",
-        }}
-      >
-        <Trans>Custom parsers</Trans>
-      </div>
-
-      {parserList.length === 0 && (
-        <div
-          style={{
-            textAlign: "center",
-            opacity: 0.5,
-            padding: "20px 0",
-            fontSize: "14px",
-          }}
+      <SectionTitle>{t("Custom parsers")}</SectionTitle>
+      {!parsers.length && <Empty>{t("No custom parsers added")}</Empty>}
+      {parsers.map((parser) => (
+        <Row
+          key={parser.value}
+          title={parser.label}
+          hint={<Regex>{parser.regex}</Regex>}
         >
-          <Trans>No custom parsers added</Trans>
-        </div>
-      )}
-
-      {parserList.map((parserLabel) => {
-        const parserObj = ConfigService.getObjectConfig(
-          parserLabel,
-          "txtParsers",
-          null
-        ) as TxtParser | null;
-        return (
-          <div
-            className="setting-dialog-new-title"
-            key={parserLabel}
-            style={{ marginLeft: "var(--setting-gutter)" }}
-          >
-            <span>
-              <span className="setting-plugin-name">{parserLabel}</span>
-              {parserObj?.subtitle && (
-                <span
-                  style={{
-                    opacity: 0.6,
-                    marginLeft: "8px",
-                    fontSize: "12px",
-                  }}
-                >
-                  ({parserObj.subtitle})
-                </span>
-              )}
-            </span>
-            <span
-              style={{
-                display: "flex",
-                gap: "10px",
-                alignItems: "center",
+          <span className="setting-buttons">
+            <SmallButton onClick={() => open(parser)}>{t("Edit")}</SmallButton>
+            <SmallButton
+              onClick={() => {
+                removeParser(parser.value);
+                if (form?.value?.value === parser.value) close();
+                setParsers(readParsers());
+                toast.success(t("Deletion successful"));
               }}
             >
-              <span
-                className="change-location-button"
-                onClick={() => openEditForm(parserLabel)}
-              >
-                <Trans>Edit</Trans>
-              </span>
-              <span
-                className="change-location-button"
-                onClick={() => handleDelete(parserLabel)}
-              >
-                <Trans>Delete</Trans>
-              </span>
-            </span>
-          </div>
-        );
-      })}
-
-      <div className="setting-dialog-new-plugin">
-        <span style={{ fontWeight: "bold" }} onClick={openAddForm}>
-          <Trans>Add TXT parser</Trans>
-        </span>
-      </div>
+              {t("Delete")}
+            </SmallButton>
+          </span>
+        </Row>
+      ))}
+      <AddBar>
+        <SmallButton onClick={() => open(undefined)}>
+          {t("Add TXT parser")}
+        </SmallButton>
+      </AddBar>
     </>
   );
 };
