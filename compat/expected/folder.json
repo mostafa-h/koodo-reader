@@ -4389,6 +4389,7 @@
     "1700000000020": null
    },
    "folder": {
+    "background/bg1.png": "70:6b7fa434f92a8b80",
     "book/1700000000001.epub": "2023:47c63ee1bc7b8742",
     "book/1700000000002.txt": "30:2253da70a4ca1be8",
     "book/1700000000003.epub": "2035:c12ee680199963b7",
@@ -4400,7 +4401,8 @@
     "config/words.db": "db",
     "cover/1700000000001.png": "70:6b7fa434f92a8b80",
     "cover/1700000000003.jpeg": "22:d20f6ffd523b78a8",
-    "cover/1700000000010.gif": "42:ef1955ae757c8b96"
+    "cover/1700000000010.gif": "42:ef1955ae757c8b96",
+    "font/My_Font.ttf": "17:3c872e99a6658c7b"
    }
   }
  },
@@ -4818,6 +4820,7 @@
     "1700000000020": null
    },
    "folder": {
+    "background/bg1.png": "70:6b7fa434f92a8b80",
     "book/1700000000001.epub": "2023:47c63ee1bc7b8742",
     "book/1700000000002.txt": "30:2253da70a4ca1be8",
     "book/1700000000003.epub": "2035:c12ee680199963b7",
@@ -4829,7 +4832,8 @@
     "config/words.db": "db",
     "cover/1700000000001.png": "70:6b7fa434f92a8b80",
     "cover/1700000000003.jpeg": "22:d20f6ffd523b78a8",
-    "cover/1700000000010.gif": "42:ef1955ae757c8b96"
+    "cover/1700000000010.gif": "42:ef1955ae757c8b96",
+    "font/My_Font.ttf": "17:3c872e99a6658c7b"
    }
   }
  },

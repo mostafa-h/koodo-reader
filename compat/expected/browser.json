@@ -4449,8 +4449,10 @@
     "1700000000002",
     "1700000000003",
     "1700000000010",
+    "background_bg1",
     "bookmarks",
     "books",
+    "font_My_Font",
     "notes",
     "plugins",
     "words"
@@ -4875,8 +4877,10 @@
     "1700000000002",
     "1700000000003",
     "1700000000010",
+    "background_bg1",
     "bookmarks",
     "books",
+    "font_My_Font",
     "notes",
     "plugins",
     "words"
