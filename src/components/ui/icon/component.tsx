@@ -212,6 +212,15 @@ const paths = {
       <circle cx="18" cy="12" r="0.8" />
     </>
   ),
+  grip: (
+    <>
+      {[9, 15].flatMap((x) =>
+        [6, 12, 18].map((y) => (
+          <circle key={`${x} ${y}`} cx={x} cy={y} r="0.8" />
+        ))
+      )}
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof paths;

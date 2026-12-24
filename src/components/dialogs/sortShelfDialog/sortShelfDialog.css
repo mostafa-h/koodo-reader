@@ -1,5 +1,4 @@
 .shelf-list {
-  margin-top: var(--space-3);
   border-top: 1px solid var(--divider);
 }
 .shelf-list__row {
@@ -9,30 +8,14 @@
   min-height: 52px;
   border-bottom: 1px solid var(--divider);
   background: var(--surface-1);
+  color: var(--text-strong);
 }
-.shelf-list__row.sortable-ghost {
-  opacity: 0.4;
-}
-.shelf-list__grip {
-  flex: none;
-  width: 32px;
-  height: 40px;
+.ui-icon-button.shelf-list__grip {
+  /* Its dots start where the texts above do. */
   margin-left: calc(-1 * var(--space-2));
-  padding: 11px 10px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: radial-gradient(currentColor 1.2px, transparent 1.5px) 0 0 / 6px
-    6px content-box;
   color: var(--text-muted);
   cursor: grab;
   touch-action: none;
-}
-.shelf-list__grip:active {
-  cursor: grabbing;
-}
-.shelf-list__grip:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--accent);
 }
 .shelf-list__name {
   flex: 1;
@@ -40,13 +23,13 @@
   font-size: var(--fs-md);
   overflow-wrap: anywhere;
 }
-.ui-field.shelf-list__rename {
+.shelf-list__field {
   flex: 1;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-2);
 }
-.shelf-list__rename input {
-  flex: 1;
-  min-width: 0;
+.shelf-list__row .ui-button {
+  flex: none;
+}
+/* The place it goes to, while the row itself is under the pointer. */
+.shelf-list__row.is-moving {
+  opacity: 0.4;
 }
