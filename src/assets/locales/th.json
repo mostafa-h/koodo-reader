@@ -474,6 +474,7 @@
   "Please enter replacement": "กรุณากรอกข้อความแทนที่",
   "Match type": "ประเภทการจับคู่",
   "Regular expression": "นิพจน์ทั่วไป",
+  "MD": "MD",
   "Plain text": "ข้อความธรรมดา",
   "Scope": "ขอบเขต",
   "All books": "หนังสือทั้งหมด",

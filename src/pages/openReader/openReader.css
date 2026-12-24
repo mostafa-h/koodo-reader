@@ -208,47 +208,6 @@
   margin-bottom: 6px;
 }
 
-/* One choice out of a few: a grey track with the choice raised. */
-.open-reader-segmented {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--reader-field);
-}
-.open-reader-segmented button {
-  position: relative;
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: 30px;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--fs-sm, 13px);
-  line-height: 1.25;
-  cursor: pointer;
-}
-.open-reader-segmented button:hover {
-  color: var(--text-strong);
-}
-.open-reader-segmented button[aria-pressed="true"] {
-  background: var(--surface-1, var(--panel-bg));
-  color: var(--text-strong);
-  box-shadow:
-    0 0 0 0.5px var(--reader-line),
-    0 1px 2px rgba(0, 0, 0, 0.12);
-}
-.open-reader-segmented .ui-icon {
-  flex: none;
-}
-
 /* A number to drag, turn with the wheel or type. */
 .open-reader-scrub {
   display: flex;
@@ -323,45 +282,6 @@
 .open-reader-scrub button:disabled {
   opacity: 0.35;
   cursor: default;
-}
-
-/* Tooltips for buttons that show only an icon or a color. */
-[data-tip] {
-  position: relative;
-}
-@media (hover: hover) {
-  [data-tip]::after {
-    content: attr(data-tip);
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 50%;
-    z-index: 1;
-    padding: 3px 7px;
-    border-radius: 5px;
-    background: var(--text-strong);
-    color: var(--panel-bg);
-    font-family: inherit;
-  font-size: 11px;
-    font-weight: 400;
-    line-height: 1.4;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-  [data-tip]:hover::after,
-  [data-tip]:focus-visible::after {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.12s 0.25s;
-  }
-  .open-reader-option [data-tip]:last-child::after,
-  .open-reader-selection-group:last-child [data-tip]:last-child::after {
-    right: 0;
-    left: auto;
-    transform: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -535,32 +455,6 @@
     width: 28px;
     height: 28px;
   }
-}
-
-.open-reader-mark-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.open-reader-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.open-reader-swatch {
-  position: relative;
-  width: 20px;
-  height: 20px;
-  flex: none;
-  border: 1px solid var(--reader-line);
-  border-radius: 5px;
-  background: var(--swatch);
-  cursor: pointer;
-  padding: 0;
-}
-.open-reader-swatch[aria-pressed="true"] {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 /* Note editor */

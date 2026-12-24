@@ -7,6 +7,7 @@ import DetailDialog from "../../components/dialogs/detailDialog";
 import EditDialog from "../../components/dialogs/editDialog";
 import LoadingDialog from "../../components/dialogs/loadingDialog";
 import LocalFileDialog from "../../components/dialogs/localFileDialog";
+import NoteDialog from "../../components/dialogs/noteDialog";
 import SettingDialog from "../../components/dialogs/settingDialog";
 import SortBookDialog from "../../components/dialogs/sortBookDialog";
 import SortShelfDialog from "../../components/dialogs/sortShelfDialog";
@@ -43,6 +44,7 @@ const DIALOGS: [(state: AppState) => boolean, React.ComponentType][] = [
   [(s) => s.manager.isShowLoading, LoadingDialog],
   [(s) => s.manager.isSortDisplay, SortBookDialog],
   [(s) => s.manager.isDetailDialog, DetailDialog],
+  [(s) => s.manager.isShowPopupNote, NoteDialog],
   [(s) => s.manager.isSettingOpen, SettingDialog],
   [(s) => s.backupPage.isOpenLocalFileDialog, LocalFileDialog],
   [(s) => s.backupPage.isOpenSortShelfDialog, SortShelfDialog],

@@ -84,7 +84,7 @@ import {
   setSystemBarColor,
 } from "../../utils/mobile/systemBars";
 import { Annotations, highlightUtil, type PageSelection } from "./annotations";
-import MarkPicker from "./markPicker";
+import MarkPicker from "../../components/markPicker";
 import { OptionRow, OptionSection, Segmented, SliderRow } from "./optionRow";
 import ScrubField from "./scrubField";
 import SelectionBar, { type BarAction } from "./selectionBar";

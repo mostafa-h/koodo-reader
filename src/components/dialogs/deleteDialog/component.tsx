@@ -164,7 +164,7 @@ interface Props {
   confirmText?: string;
   successText?: string;
   handleClose?: () => void;
-  handleConfirm?: () => void;
+  handleConfirm?: () => void | Promise<void>;
 }
 
 /** With a title it asks for others; without, it deletes books. */
@@ -186,10 +186,15 @@ const DeleteDialog = ({
       description={description}
       confirmText={confirmText}
       onClose={handleClose}
-      onConfirm={() => {
+      onConfirm={async () => {
         handleClose();
-        handleConfirm?.();
-        toast.success(t(successText));
+        try {
+          await handleConfirm?.();
+          toast.success(t(successText));
+        } catch (error) {
+          console.error("Deleting failed", error);
+          toast.error(t("Deletion failed"));
+        }
       }}
     />
   );

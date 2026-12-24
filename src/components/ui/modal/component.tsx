@@ -67,6 +67,12 @@ const Modal: React.FC<ModalProps> = ({
       if (!isOnTop() || !panel) return;
       // A menu inside closes first, and has the arrow and Tab keys.
       if (panel.querySelector("[role=menu]")) return;
+      // So does a field that says so.
+      if (
+        e.key === "Escape" &&
+        (e.target as HTMLElement).matches?.("[data-takes-escape]")
+      )
+        return;
       if (e.key === "Escape" && !e.isComposing) {
         e.preventDefault();
         e.stopImmediatePropagation();

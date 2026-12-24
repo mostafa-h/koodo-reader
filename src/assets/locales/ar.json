@@ -474,6 +474,7 @@
   "Please enter replacement": "يرجى إدخال نص الاستبدال",
   "Match type": "نوع التطابق",
   "Regular expression": "تعبير نمطي",
+  "MD": "MD",
   "Plain text": "نص عادي",
   "Scope": "النطاق",
   "All books": "جميع الكتب",

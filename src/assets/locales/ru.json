@@ -474,6 +474,7 @@
   "Please enter replacement": "Введите текст замены",
   "Match type": "Тип сопоставления",
   "Regular expression": "Регулярное выражение",
+  "MD": "MD",
   "Plain text": "Обычный текст",
   "Scope": "Область применения",
   "All books": "Все книги",

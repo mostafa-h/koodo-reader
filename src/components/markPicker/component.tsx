@@ -1,7 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Icon } from "../../components/ui";
-import { MARKS, type MarkStyle } from "./textMarks";
+import { MARKS, type MarkStyle } from "../../pages/openReader/textMarks";
+import Icon from "../ui/icon";
+import "./markPicker.css";
 
 interface SwatchesProps {
   style: MarkStyle;

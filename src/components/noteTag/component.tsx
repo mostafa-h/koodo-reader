@@ -70,6 +70,7 @@ const NoteTag = ({ tag, handleTag, isRemovable }: Props) => {
           id="newTag"
           className="tag-list-field"
           autoFocus
+          data-takes-escape
           aria-label={t("New tag")}
           placeholder={t("New tag")}
           onBlur={(event) => closeField(event.target.value)}

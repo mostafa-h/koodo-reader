@@ -479,6 +479,7 @@
   "Please enter replacement": "請輸入替換內容",
   "Match type": "匹配方式",
   "Regular expression": "正則表達式",
+  "MD": "MD",
   "Plain text": "純文本",
   "Scope": "適用範圍",
   "All books": "全部書籍",

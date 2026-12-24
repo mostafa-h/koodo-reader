@@ -474,6 +474,7 @@
   "Please enter replacement": "대체 문자열을 입력하세요",
   "Match type": "일치 방식",
   "Regular expression": "정규 표현식",
+  "MD": "MD",
   "Plain text": "일반 텍스트",
   "Scope": "적용 범위",
   "All books": "모든 책",

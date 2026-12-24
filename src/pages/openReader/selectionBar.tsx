@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "../../components/ui";
 import { ConfigService } from "../../utils/core";
-import { MarkSwatches } from "./markPicker";
+import { MarkSwatches } from "../../components/markPicker";
 import { MARKS, markFamily, type MarkStyle } from "./textMarks";
 
 const EDGE = 8;

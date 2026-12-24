@@ -1,0 +1,105 @@
+.note-editor-dialog.is-wide {
+  max-width: 860px;
+}
+.note-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.note-editor__quote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.note-editor__quote blockquote {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid;
+  color: var(--text-muted);
+  font-family: var(--font-reading);
+  overflow-wrap: anywhere;
+}
+.note-editor__quote blockquote span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.note-editor__quote .ui-icon-button {
+  margin-block: -5px;
+}
+.note-editor__types {
+  justify-self: start;
+}
+.note-editor__types.open-reader-segmented button {
+  padding-inline: var(--space-3);
+}
+.note-editor__text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.note-editor .editor-box,
+.note-editor__preview {
+  box-sizing: border-box;
+  width: 100%;
+  height: 150px;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.note-editor .editor-box {
+  background: var(--surface-1);
+  font-family: var(--font-ui);
+  resize: vertical;
+}
+.note-editor .editor-box:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.note-editor__preview {
+  overflow: auto;
+  background: var(--surface-2);
+}
+.note-editor .tag-list {
+  flex-wrap: wrap;
+}
+/* At the left, away from the other two. */
+.note-editor__delete {
+  margin-inline: calc(-1 * var(--space-2)) auto;
+}
+@media (min-width: 768px) {
+  .note-editor-dialog.is-wide .note-editor__text {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .note-editor-dialog.is-wide .editor-box,
+  .note-editor-dialog.is-wide .note-editor__preview {
+    height: 260px;
+  }
+}
+@media (max-width: 767px) {
+  .note-editor-dialog.is-wide .editor-box {
+    height: 110px;
+  }
+  .note-editor__preview {
+    height: auto;
+    max-height: 160px;
+  }
+}
+@media (pointer: coarse) {
+  .note-editor .open-reader-segmented button {
+    min-height: 40px;
+  }
+  .note-editor .open-reader-swatch {
+    width: 32px;
+    height: 32px;
+  }
+}

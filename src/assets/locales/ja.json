@@ -474,6 +474,7 @@
   "Please enter replacement": "置換後の文字列を入力してください",
   "Match type": "一致タイプ",
   "Regular expression": "正規表現",
+  "MD": "MD",
   "Plain text": "プレーンテキスト",
   "Scope": "適用範囲",
   "All books": "すべての本",
