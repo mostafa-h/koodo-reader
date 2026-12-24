@@ -307,7 +307,9 @@ until all of them are done.
    - Backup, restore, exports, notes and book import: `utils/file/`.
    - The helpers of the old `utils/common.ts` are split by subject; the list
      is in `compat/where.mjs`.
-3. **Library.**
+3. **Library (in progress).** Described in
+   `docs/rewrite/phase-3-library.md`; compared with results saved from the old
+   pages (`compat/ui/`).
 4. **Settings and dialogs.**
 5. **Popups and stats.**
 6. **Core, translations, images and the final check.**

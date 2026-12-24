@@ -36,3 +36,27 @@ If Playwright has no browser of its own, set `CHROMIUM_PATH`.
   prove that old backups still open.
 - `expected/`: what the old code did. `--write` replaces these and the
   samples. That was only right as long as the old code was there.
+
+## The library's pages
+
+`compat/ui/` does the same for the library's pages (see
+`docs/rewrite/phase-3-library.md`), with a larger made-up library:
+
+```bash
+node compat/ui/run.mjs
+```
+
+It takes about a minute and a half and has the options `--only`, `--times` and
+`--url` from above, and:
+
+| Option | Meaning |
+| --- | --- |
+| `--part=1/3` | only a third of the steps |
+| `--workers=4` | how many browsers at the same time |
+| `--show` | print what each step found |
+
+- `steps.mjs`: what the pages do.
+- `looks.mjs`: sizes, places and colours of the parts that keep their look. A
+  difference of 2px is fine.
+- `fixes.mjs`: what the old pages did wrong; the old ones failed all of these.
+- `expected.json`: what the old pages did. Don't write it again.
