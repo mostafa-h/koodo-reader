@@ -235,10 +235,9 @@ called `jpg`; `png` when unclear), `saveImage(id, url)`,
 `deleteImage(id)`, `saveImageMeta(id, meta)`, `getImageMeta(id)` or `null`,
 `deleteImageMeta(id)`, `getImageIds()`, `addImageId(id)`, `removeImageId(id)`,
 `analyzeImageColors(url)` → `{ backgroundColor, textColor }`: the main colour
-of the picture (package `color-thief-browser`, called with quality 10) and
-black or white text, whichever reads better: with 0.2126 R + 0.7152 G +
-0.0722 B over half, black. A picture that can't be read gives white with
-black text.
+of the picture (the largest group of similar pixels, without transparent
+ones; a flat colour exactly) and black or white text, whichever has the higher
+WCAG contrast. A picture that can't be read gives white with black text.
 
 `FontUtil` (default export, and the type `FontItem`: `{ label, value, type }`).
 The list of keys is `fontList`, details are in `customFonts`.

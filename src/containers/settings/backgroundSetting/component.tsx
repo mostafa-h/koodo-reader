@@ -144,7 +144,24 @@ const BackgroundSetting = () => {
     toast.success(t("Change successful"));
   };
 
-  const handleSetReaderBackground = (image: BackgroundImage) => {
+  /** Earlier versions stored white and black for every picture. */
+  const withColors = async (image: BackgroundImage) => {
+    const url = state.loadedUrls[image.id];
+    if (!url || !BackgroundUtil.lacksColors(image)) return image;
+    const colors = await BackgroundUtil.analyzeImageColors(url);
+    const next = { ...image, ...colors };
+    // It may have been deleted in the meantime.
+    if (BackgroundUtil.getImageMeta(image.id))
+      BackgroundUtil.saveImageMeta(image.id, next);
+    setState((prev) => ({
+      ...prev,
+      images: prev.images.map((img) => (img.id === image.id ? next : img)),
+    }));
+    return next;
+  };
+
+  const handleSetReaderBackground = async (picked: BackgroundImage) => {
+    const image = await withColors(picked);
     ConfigService.setReaderConfig("readerBackgroundImage", image.id);
     if (image.textColor) {
       ConfigService.setReaderConfig("textColor", image.textColor);

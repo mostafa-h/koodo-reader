@@ -307,9 +307,6 @@ until all of them are done.
    - Backup, restore, exports, notes and book import: `utils/file/`.
    - The helpers of the old `utils/common.ts` are split by subject; the list
      is in `compat/where.mjs`.
-   - Known: `color-thief-browser` always fails in this app, so every new
-     background gets white with black text, like before. It needs another
-     way to find a picture's main colour.
 3. **Library.**
 4. **Settings and dialogs.**
 5. **Popups and stats.**

@@ -29,7 +29,6 @@
     "axios": "0.31.1",
     "buffer": "^6.0.3",
     "chardet": "^2.0.0",
-    "color-thief-browser": "^2.0.2",
     "copy-text-to-clipboard": "^3.2.2",
     "crypto-js": "^4.2.0",
     "dompurify": "3.4.0",

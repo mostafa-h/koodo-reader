@@ -1,5 +1,4 @@
 /** Background pictures the user added. */
-import ColorThief from "color-thief-browser";
 import localforage from "localforage";
 import { ConfigService } from "../core";
 import { isFolderMode } from "../storage/databaseService";
@@ -10,6 +9,7 @@ import {
   LocalFileManager,
   saveNamedFile,
 } from "./localFile";
+import { findMainColor, readableTextColor, readSmall } from "./mainColor";
 
 export interface BackgroundMeta {
   id: string;
@@ -26,6 +26,9 @@ const storageKey = (id: string) => `background_${id}`;
 
 const toHex = (rgb: number[]) =>
   "#" + rgb.map((value) => value.toString(16).padStart(2, "0")).join("");
+
+/** For pictures that can't be read. Earlier versions stored it for every one. */
+const NO_COLORS = { backgroundColor: "#ffffff", textColor: "#000000" };
 
 class BackgroundUtil {
   static convertDataUrl(url: string): {
@@ -91,27 +94,31 @@ class BackgroundUtil {
     ConfigService.deleteListConfig(id, LIST);
   }
 
+  /** Whether the colours may never have been worked out. */
+  static lacksColors(meta: Partial<BackgroundMeta>): boolean {
+    return (
+      !meta.backgroundColor ||
+      !meta.textColor ||
+      (meta.backgroundColor === NO_COLORS.backgroundColor &&
+        meta.textColor === NO_COLORS.textColor)
+    );
+  }
+
   /** The picture's main colour, and black or white for text on it. */
   static async analyzeImageColors(
     url: string
   ): Promise<{ backgroundColor: string; textColor: string }> {
     try {
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      const color: number[] = new ColorThief().getColor(image, 10);
-      const [r, g, b] = color;
-      const light = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-      return {
-        backgroundColor: toHex(color),
-        textColor: light > 0.5 ? "#000000" : "#ffffff",
-      };
-    } catch {
-      return { backgroundColor: "#ffffff", textColor: "#000000" };
-    } finally {
-      // The package leaves its canvas in the page when it fails.
-      document.querySelectorAll("body > canvas").forEach((c) => c.remove());
+      const color = findMainColor(await readSmall(url));
+      if (color)
+        return {
+          backgroundColor: toHex(color),
+          textColor: readableTextColor(color),
+        };
+    } catch (error) {
+      console.error("The picture's colours could not be read", error);
     }
+    return { ...NO_COLORS };
   }
 }
 
