@@ -3319,16 +3319,6 @@
     ]
    }
   ],
-  "header buttons": [
-   {
-    "box": [
-     286,
-     12,
-     40,
-     40
-    ]
-   }
-  ],
   "heading": [
    {
     "background-color": "rgba(0, 0, 0, 0)",
@@ -3440,25 +3430,6 @@
     "font-size": "11px",
     "font-weight": "600",
     "line-height": "15.4px"
-   }
-  ],
-  "search": [
-   {
-    "background-color": "rgba(43, 39, 34, 0.06)",
-    "border-radius": "6px",
-    "border-top-color": "rgba(0, 0, 0, 0)",
-    "border-top-width": "1px",
-    "box": [
-     16,
-     12,
-     266,
-     40
-    ],
-    "color": "rgb(43, 39, 34)",
-    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
-    "font-size": "14px",
-    "font-weight": "500",
-    "line-height": "17.5px"
    }
   ],
   "sidebar": [],
