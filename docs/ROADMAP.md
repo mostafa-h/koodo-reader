@@ -293,11 +293,23 @@ until all of them are done.
      but the app only takes AI models from it.
    - The app lock's password or PIN is cleared on start
      (`utils/storage/removedFeatures.ts`).
-2. **Files and data (in progress).** Existing libraries and backups must
-   still open. CAJ import and Koodo's kdz packages are dropped. What the rest
-   does is described in `docs/rewrite/phase-2-files-and-data.md`, and
-   `compat/` compares the new code with results saved from the old code. The
-   new code is written from those two, without looking at the old files.
+2. **Files and data (done).** Written again from
+   `docs/rewrite/phase-2-files-and-data.md`, without looking at the old
+   files, and compared with results saved from the old code (`compat/`).
+   Existing libraries and backups still open; no data is converted. CAJ
+   import and Koodo's kdz packages were dropped. What is where now:
+   - Tables: `utils/storage/databaseService.ts`; as SQLite files:
+     `tableFile.ts` next to it. Changes to a table are made one after
+     another, also between tabs, and fail without touching anything when the
+     table can't be read.
+   - Library folder: `utils/file/localFile.ts`. Sync doesn't run while the
+     folder can't be opened: the library would look deleted.
+   - Backup, restore, exports, notes and book import: `utils/file/`.
+   - The helpers of the old `utils/common.ts` are split by subject; the list
+     is in `compat/where.mjs`.
+   - Known: `color-thief-browser` always fails in this app, so every new
+     background gets white with black text, like before. It needs another
+     way to find a picture's main colour.
 3. **Library.**
 4. **Settings and dialogs.**
 5. **Popups and stats.**

@@ -26,11 +26,12 @@ src/
   store/              useAppStore.ts
   utils/              files, storage, sync (WebDAV), OPDS, plugins, catalogues
 docs/ROADMAP.md       what was done, why, and what is next
+compat/               checks files and data against saved results (compat/README.md)
 ```
 
 ## Formats
 
-EPUB, PDF, MOBI, AZW, AZW3, FB2, FBZ, CBZ, TXT, MD, DOCX, HTML, HTM and XHTML. The list is `supportedFormats` in `src/utils/common.ts`.
+EPUB, PDF, MOBI, AZW, AZW3, FB2, FBZ, CBZ, TXT, MD, DOCX, HTML, HTM and XHTML. The list is `supportedFormats` in `src/utils/file/formats.ts`.
 
 ## Commands
 
@@ -54,9 +55,12 @@ yarn test
 - `index.tsx` only re-exports `component.tsx`. A component imports its own CSS.
 - Colours, fonts, sizes and radii come from the tokens in `public/assets/styles/theme.css`.
   Tailwind v4 classes take the `tw:` prefix (`tw:flex`, `tw:bg-surface-2`).
-- Throttle `mousemove`, `scroll` and `resize` with `throttle` from `src/utils/common.ts`.
+- Throttle `mousemove`, `scroll` and `resize` with `throttle` from `src/utils/throttle.ts`.
 - Book pages are sandboxed frames without scripts. Attach listeners from the parent, and never let
   a book load anything from the web.
+- Library tables change only through `DatabaseService`. A table that can't be read is never written over.
+- After changing files, storage, backup or import code, run `node compat/run.mjs` (compat/README.md).
+  Never run it with `--write`.
 - Don't change how positions, notes and bookmarks are stored without reading
   `src/engine/reader/legacy.ts`: existing libraries must keep working.
 - The snapshots of `core.test.ts` and `thirdparty.test.ts` were recorded from Koodo's closed library.

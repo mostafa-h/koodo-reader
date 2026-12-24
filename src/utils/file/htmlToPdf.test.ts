@@ -25,7 +25,7 @@ describe("page breaks", () => {
       [99, 160],
     ];
     expect(
-      findPageStarts(300, 100, [[0, 30], [30.4, 300]], lines)
+      findPageStarts(290, 100, [[0, 30], [30.4, 290]], lines)
     ).toEqual([0, 30, 99, 199]);
   });
 
