@@ -307,9 +307,18 @@ until all of them are done.
    - Backup, restore, exports, notes and book import: `utils/file/`.
    - The helpers of the old `utils/common.ts` are split by subject; the list
      is in `compat/where.mjs`.
-3. **Library (in progress).** Described in
-   `docs/rewrite/phase-3-library.md`; compared with results saved from the old
-   pages (`compat/ui/`).
+3. **Library (done).** Written again from
+   `docs/rewrite/phase-3-library.md`, without looking at the old files, and
+   compared with results saved from the old pages (`compat/ui/`). Books, page
+   headings, sidebar and header look as before; collections, the selection
+   bar, notes and tags got the app's own look. What is where now:
+   - Frame, dialogs, dropped files: `pages/manager/`. The page, mode and shelf
+     follow the address (`usePage.ts`).
+   - Books and collections in the three views: `components/libraryTile/` and
+     `components/collectionItem/`.
+   - Lists: `containers/lists/`. `tileList/` draws only the rows in sight;
+     `bookList/listing.ts` says what is listed.
+   - The language of a first start: `utils/language.ts`.
 4. **Settings and dialogs.**
 5. **Popups and stats.**
 6. **Core, translations, images and the final check.**

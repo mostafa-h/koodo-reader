@@ -8,7 +8,8 @@ up to whoever writes it.
 `compat/ui/` holds the matching tests: they compare the new pages with results
 saved from the old ones. Where this text and those results differ, the results
 win, except for the points under "Do differently from the old code".
-`docs/rewrite/phase-3/` has pictures of the parts that keep their look.
+Pictures of the parts that keep their look were in `docs/rewrite/phase-3/`; they
+were deleted when this phase was done.
 
 ## Rules for writing the new code
 

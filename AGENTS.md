@@ -19,10 +19,10 @@ view's storage. `isTauri()` (`src/utils/opds/httpFetch.ts`) tells the two apart.
 ```
 src/
   assets/locales/     texts, one file per language (en.json is the source)
-  components/         shared interface parts and dialogs
+  components/         shared interface parts and dialogs; libraryTile: books in the lists
   containers/         home, discover, journal, readingList, lists, settings, sidebar
   engine/             book engine; engine/reader has the logic behind the reader
-  pages/              manager, openReader, stats, redirect
+  pages/              manager (the library's frame), openReader, stats
   store/              useAppStore.ts
   utils/              files, storage, sync (WebDAV), OPDS, plugins, catalogues
 docs/ROADMAP.md       what was done, why, and what is next
@@ -47,6 +47,9 @@ yarn test
 ## Rules
 
 - Commit or push only when asked.
+- `node compat/run.mjs` and `node compat/ui/run.mjs` compare the app with saved results
+  (`compat/README.md`). Never save those again to make a step pass.
+- Page, mode and shelf of the library follow the address (`src/pages/manager/usePage.ts`).
 - Look for existing code before writing new code; keep changes small.
 - All visible text uses `t("key")`, with the key in `src/assets/locales/en.json`.
 - Function components with hooks. Select single fields from the store

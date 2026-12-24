@@ -1,8 +1,6 @@
 // CSS selectors grouped by style rule
 const BG_SOLID_SELECTORS = [
   ".delete-digest-button",
-  ".book-item-config",
-  ".book-cover-item-config",
   ".download-desk-button",
   ".change-location-button",
   ".token-dialog-confirm",
@@ -17,7 +15,6 @@ const BG_SOLID_SELECTORS = [
   ".next-chapter-single-container",
   ".book-bookmark-link",
   ".message-box-container",
-  ".only-local-icon",
 ];
 
 const TEXT_080_SELECTORS = [
@@ -25,7 +22,6 @@ const TEXT_080_SELECTORS = [
   ".header-search-box::placeholder",
   ".feedback-dialog-content-box::placeholder",
   ".header-search-text",
-  ".card-list-item-show-more",
 ];
 
 const TEXT_SOLID_SELECTORS = [".single-control-container", ".book-list-view"];
@@ -38,7 +34,6 @@ const BG_010_SELECTORS = [
 ];
 
 const BG_HOVER_SELECTORS = [
-  ".sidebar-list-icon:hover",
   ".nav-close-icon:hover",
   ".setting-close-container:hover",
   ".side-menu-hover-container",

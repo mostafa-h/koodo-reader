@@ -133,10 +133,9 @@
   display: none;
 }
 
-/* Small menus: book actions, sorting, export formats. */
+/* Small menus: book actions and sorting. */
 .action-dialog-container.action-dialog-container,
-.sort-dialog-container.sort-dialog-container,
-.select-more-actions.select-more-actions {
+.sort-dialog-container.sort-dialog-container {
   padding: var(--space-1);
   box-sizing: border-box;
   border: 1px solid var(--divider);
@@ -153,8 +152,7 @@
 .action-dialog-container .action-dialog-delete,
 .action-dialog-container .action-dialog-edit,
 .sort-dialog-container .sort-by-category-list,
-.sort-dialog-container .sort-by-order-list,
-.select-more-actions .select-book-action {
+.sort-dialog-container .sort-by-order-list {
   width: 100%;
   min-height: 36px;
   box-sizing: border-box;
