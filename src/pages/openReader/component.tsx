@@ -130,12 +130,13 @@ import {
   BUNDLED_READING_FONT,
   BUNDLED_READING_FONT_LABEL,
 } from "../../utils/reader/readingDefaults";
-import TextTools, {
+import AskAI, {
   closeAskAI,
   openAskAI,
   useCanAskAI,
   useIsAskAIDocked,
-} from "./textTools";
+  useIsAskAIOpen,
+} from "./askAI";
 
 declare var window: any;
 
@@ -459,7 +460,7 @@ const OpenReader: React.FC = () => {
   const [sectionIndex, setSectionIndex] = useState(0);
   // Without an AI model the Ask AI button stays away.
   const canAskAI = useCanAskAI();
-  const isToolOpen = useAppStore((s) => s.viewArea.isOpenMenu);
+  const isToolOpen = useIsAskAIOpen();
   // Ask AI pinned to the right takes that side of the window.
   const isToolDocked = useIsAskAIDocked();
   const [progress, setProgress] = useState<Progress>({
@@ -789,6 +790,19 @@ const OpenReader: React.FC = () => {
     savePosition();
     exitReader();
   };
+
+  /** AI models are added in the library's settings. */
+  const addModel = () => {
+    savePosition();
+    BookUtil.openedInWindow = false;
+    window.location.hash = "#/manager/home";
+    const { handleSettingMode, handleSetting } = useAppStore.getState();
+    handleSettingMode("ai");
+    handleSetting(true);
+  };
+
+  /** After something over the page is closed; not every book has this. */
+  const focusBook = () => viewRef.current?.renderer?.focusView?.();
 
   /** The panel at the left: opens a tab, changes to it, or closes it. */
   const toggleTab = (tab: TocTab) => {
@@ -1592,7 +1606,7 @@ const OpenReader: React.FC = () => {
     await annotationsRef.current?.remove(note);
   };
 
-  /** The text on screen, for Ask AI without a selection. */
+  /** The text of the open chapter, for Ask AI. */
   const screenText = useCallback(
     async () =>
       (viewRef.current?.renderer?.getContents?.() ?? [])
@@ -2482,11 +2496,11 @@ const OpenReader: React.FC = () => {
         }}
       />
 
-      <TextTools
+      <AskAI
         book={status === "ready" ? bookRef.current : null}
         chapterText={screenText}
-        chapter={progress.chapter}
-        sectionIndex={sectionIndex}
+        focusBook={focusBook}
+        onAddModel={addModel}
       />
 
       {editor && (

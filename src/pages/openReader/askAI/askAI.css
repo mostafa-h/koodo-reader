@@ -1,0 +1,346 @@
+/* Ask AI: a window over the page, pinned at its right, or a sheet on phones. */
+.open-reader-tools {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.open-reader-tools > * {
+  pointer-events: auto;
+}
+.ask-ai-backdrop {
+  position: fixed;
+  inset: var(--titlebar-h, 0px) 0 0;
+  background: var(--drag-bg);
+}
+.ask-ai-pin-hint {
+  position: fixed;
+  top: var(--titlebar-h, 0px);
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: 320px;
+  border: 2px dashed var(--accent);
+  background: var(--accent-soft);
+  pointer-events: none;
+}
+.ask-ai {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  container-type: inline-size;
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  text-align: start;
+  box-shadow: var(--shadow-pop);
+}
+.ask-ai.is-pinned {
+  top: var(--titlebar-h, 0px);
+  right: 0;
+  bottom: 0;
+  width: 320px;
+  padding-bottom: var(--safe-bottom, 0px);
+  border-inline-start: 1px solid var(--divider);
+  border-radius: 0;
+  box-shadow: none;
+}
+.ask-ai.is-sheet {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 85%;
+  max-height: calc(100% - var(--titlebar-h, 0px));
+  padding-bottom: var(--safe-bottom, 0px);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.ask-ai p {
+  margin: 0;
+}
+
+/* ---------- Header ---------- */
+.ask-ai__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-3) var(--space-3) var(--space-1) var(--space-4);
+  user-select: none;
+}
+.ask-ai:not(.is-sheet) .ask-ai__head {
+  cursor: grab;
+  touch-action: none;
+}
+.ask-ai:not(.is-sheet) .ask-ai__head:active {
+  cursor: grabbing;
+}
+.ask-ai__head .ask-ai__grip {
+  cursor: inherit;
+}
+.ask-ai__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.ask-ai__bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) 2px;
+  padding: 0 var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--divider);
+}
+.ask-ai__tabs.open-reader-tabs {
+  flex: none;
+  padding: 0;
+  border: 0;
+}
+.ask-ai__tabs button {
+  white-space: nowrap;
+}
+.ask-ai__model {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 32px;
+  margin: 0 var(--space-1) 0 var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+/* Narrow, the model gets a line of its own. */
+@container (max-width: 440px) {
+  .ask-ai__tabs {
+    margin-inline-end: auto;
+  }
+  .ask-ai__model {
+    order: 1;
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
+
+/* ---------- Messages ---------- */
+.ask-ai__messages {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--space-4);
+  font-size: 15px;
+  overscroll-behavior: contain;
+}
+.ask-ai__messages:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.ask-ai__message {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.ask-ai__message .note-content {
+  line-height: 1.5;
+}
+/* A wide table scrolls instead of breaking its words. */
+.ask-ai__message .note-content table {
+  overflow-wrap: normal;
+}
+.ask-ai__message.is-user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+.ask-ai__message.is-answer {
+  width: 100%;
+}
+.ask-ai__message .ui-icon-button {
+  margin: var(--space-1) 0 0 calc(-1 * var(--space-2));
+  color: var(--text-muted);
+}
+.ask-ai__hello,
+.ask-ai__thinking {
+  color: var(--text-muted);
+}
+.ask-ai__warning {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.ask-ai__thinking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ask-ai__dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.ask-ai__dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  animation: ask-ai-dot 1.2s infinite var(--ease);
+}
+.ask-ai__dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.ask-ai__dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes ask-ai-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-ai__dots i {
+    animation-timing-function: steps(1);
+  }
+}
+/* Only for screen readers. */
+.ask-ai__news {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Asking ---------- */
+.ask-ai__foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+.ask-ai__samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) 6px;
+}
+.ask-ai__samples button {
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--divider);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
+}
+.ask-ai__samples button:hover {
+  background: var(--hover-bg);
+}
+.ask-ai__write {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.ask-ai__write textarea {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  /* From one line to five. */
+  min-height: 40px;
+  max-height: 124px;
+  margin: 0;
+  padding: 8px var(--space-3);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 15px;
+  line-height: 21px;
+  resize: none;
+}
+.ask-ai__write textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+/* ---------- Its upper right corner ---------- */
+.ask-ai__corner {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: nesw-resize;
+  touch-action: none;
+}
+.ask-ai__corner::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--taupe);
+  border-width: 2px 2px 0 0;
+  border-start-end-radius: 5px;
+}
+.ask-ai__corner:hover::after,
+.ask-ai__corner:focus-visible::after {
+  border-color: var(--accent);
+}
+@media (pointer: coarse) {
+  .ask-ai__corner {
+    top: -16px;
+    right: -16px;
+    width: 32px;
+    height: 32px;
+  }
+  .ask-ai__corner::after {
+    top: 19px;
+    right: 19px;
+  }
+  .ask-ai__samples button,
+  .ask-ai__tabs button {
+    min-height: 40px;
+  }
+  .ask-ai__model {
+    height: 40px;
+  }
+  /* Smaller than 16px, phones zoom in on the field. */
+  .ask-ai__write textarea {
+    min-height: 44px;
+    padding-block: 10px;
+    font-size: 16px;
+  }
+}

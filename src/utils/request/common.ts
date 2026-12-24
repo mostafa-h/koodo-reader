@@ -1,4 +1,3 @@
-import toast from "react-hot-toast";
 import { SSE } from "sse.js";
 import { CommonTool } from "../core";
 export const aiRequest = async (
@@ -73,6 +72,21 @@ export const getAIRequestParams = (
   return parseCustomAIRequestParams(customParams);
 };
 
+/** What the service says about a failure, short enough to be read. */
+const readFailure = (status: number, body: unknown): string => {
+  let reason: unknown = body;
+  try {
+    const parsed = typeof body === "string" ? JSON.parse(body) : body;
+    reason = parsed?.error?.message ?? parsed?.message ?? parsed?.error ?? "";
+  } catch {
+    // Not JSON. A whole web page says nothing useful either.
+    if (/^\s*</.test(String(body))) reason = "";
+  }
+  const text = typeof reason === "string" ? reason.trim() : "";
+  return [status || "", text.slice(0, 200)].filter(Boolean).join(" ");
+};
+
+/** Fails with an `Error`; its message is "" when nothing answered. */
 export const chatStream = async (
   url: string,
   providerId: string,
@@ -182,6 +196,13 @@ export const chatStream = async (
       }
       try {
         const json = JSON.parse(e.data);
+        // Some services report a failure inside the answer.
+        if (json?.error && !settled) {
+          settled = true;
+          source.close();
+          reject(new Error(readFailure(0, e.data)));
+          return;
+        }
         const text = json?.choices?.[0]?.delta?.content;
         if (text) {
           processDelta(text);
@@ -200,13 +221,8 @@ export const chatStream = async (
         return;
       }
       settled = true;
-      console.error("ChatStream error:", e);
-      toast.error(e.data ? JSON.stringify(e.data) : "Unknown error", {
-        id: "chat-stream-error",
-        duration: 5000,
-      });
       source.close();
-      reject(e);
+      reject(new Error(readFailure(e.responseCode, e.data)));
     });
 
     // SSE 连接结束时（无论服务端是否发送 [DONE]）都要结束流，

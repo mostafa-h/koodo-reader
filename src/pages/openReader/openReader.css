@@ -618,24 +618,10 @@
   max-width: 72px;
 }
 
-/* Ask AI (the old reader's popup) */
-.open-reader-tools {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-}
-.open-reader-tools > div > * {
-  pointer-events: auto;
-}
-.open-reader-tools .drag-background {
-  position: fixed;
-  inset: 0;
-  z-index: 9;
-}
+/* The page and its bars keep clear of Ask AI pinned to the right. */
 .open-reader.is-tool-docked .open-reader-stage,
 .open-reader.is-tool-docked .open-reader-toolbar {
-  margin-right: 299px;
+  margin-right: 320px;
 }
 @media (max-width: 520px) {
   .open-reader-speech {
