@@ -192,6 +192,7 @@ const paths = {
   replace: (
     <path d="M4 7h11M12 4l3 3-3 3M20 17H9M12 14l-3 3 3 3" />
   ),
+  undo: <path d="M8.5 5L4.5 9l4 4M4.5 9h9.5a5 5 0 0 1 0 10H9" />,
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />

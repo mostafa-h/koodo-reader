@@ -51,11 +51,7 @@ const TileMenu = ({ left, top }: Props) => {
       className="tile-menu"
       onContextMenu={(event) => event.preventDefault()}
     >
-      {/* Its submenus go by where it was first drawn. */}
-      <ActionDialog
-        key={place ? "placed" : "measured"}
-        {...(place || { left, top })}
-      />
+      <ActionDialog {...(place || { left, top })} />
     </div>
   );
 };

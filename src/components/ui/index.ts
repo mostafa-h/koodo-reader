@@ -16,3 +16,5 @@ export { default as MiniCalendar } from "./miniCalendar";
 export { toDayKey } from "./miniCalendar/component";
 export { default as Sheet } from "./sheet";
 export { default as Modal } from "./modal";
+export { default as Menu } from "./menu";
+export type { MenuEntry } from "./menu";

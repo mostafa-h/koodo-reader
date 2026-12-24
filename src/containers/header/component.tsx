@@ -10,7 +10,7 @@ import { getSyncSettings, isSyncConfigured } from "../../utils/sync/syncConfig";
 import { useLibraryStart } from "./useLibraryStart";
 import "./header.css";
 
-const SORT_MENU_WIDTH = 180;
+const SORT_MENU_WIDTH = 200;
 
 const SortButton = () => {
   const { t } = useTranslation();

@@ -1,164 +1,108 @@
-import { useState } from "react";
-import "./sortDialog.css";
-import { Trans } from "react-i18next";
+import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
 import { ConfigService } from "../../../utils/core";
+import Icon from "../../ui/icon";
+import { moveFocus } from "../../ui/menu/moveFocus";
+import "../../ui/menu/menu.css";
 
-const SortDialog = () => {
-  const bookSortCode = useAppStore((s) => s.manager.bookSortCode);
-  const noteSortCode = useAppStore((s) => s.manager.noteSortCode);
-  const mode = useAppStore((s) => s.sidebar.mode);
-  const handleBookSortCode = useAppStore((s) => s.handleBookSortCode);
-  const handleNoteSortCode = useAppStore((s) => s.handleNoteSortCode);
+interface SortCode {
+  sort: number;
+  order: number;
+}
+
+/** Their numbers, from 1, are what is stored. */
+const BOOK_SORTS = [
+  "Recently read",
+  "Book name",
+  "Sort by Date",
+  "Reading duration",
+  "Author name",
+  "Reading progress",
+  "File size",
+];
+const NOTE_SORTS = ["Sort by Date", "Reading progress"];
+const ORDERS = ["Ascend", "Descend"];
+
+/** How the list is sorted. It stays open while one tries what suits. */
+const SortBookDialog = () => {
+  const { t } = useTranslation();
+  const isNotes = useAppStore((s) =>
+    ["note", "highlight"].includes(s.sidebar.mode)
+  );
+  const code: SortCode = useAppStore((s) =>
+    isNotes ? s.manager.noteSortCode : s.manager.bookSortCode
+  );
   const handleSortDisplay = useAppStore((s) => s.handleSortDisplay);
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const handleFetchNotes = useAppStore((s) => s.handleFetchNotes);
-  const [isNote] = useState(mode === "note" || mode === "highlight");
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  const handleSort = (code: number) => {
-    if (isNote) {
-      let nextNoteSortCode = noteSortCode;
-      nextNoteSortCode.sort = code;
-      handleNoteSortCode(nextNoteSortCode);
-      ConfigService.setReaderConfig(
-        "noteSortCode",
-        JSON.stringify({ sort: code, order: noteSortCode.order })
-      );
-      handleFetchNotes();
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    menuRef.current
+      ?.querySelector<HTMLElement>("[aria-checked=true]")
+      ?.focus({ preventScroll: true });
+    return () => {
+      if (opener?.isConnected && opener !== document.body) opener.focus();
+    };
+  }, []);
+
+  const change = (part: Partial<SortCode>) => {
+    const next = { ...code, ...part };
+    const store = useAppStore.getState();
+    ConfigService.setReaderConfig(
+      isNotes ? "noteSortCode" : "bookSortCode",
+      JSON.stringify(next)
+    );
+    if (isNotes) {
+      store.handleNoteSortCode(next);
+      store.handleFetchNotes();
     } else {
-      let nextBookSortCode = bookSortCode;
-      nextBookSortCode.sort = code;
-      handleBookSortCode(nextBookSortCode);
-      ConfigService.setReaderConfig(
-        "bookSortCode",
-        JSON.stringify({ sort: code, order: bookSortCode.order })
-      );
-      handleFetchBooks();
-    }
-  };
-  const handleOrder = (code: number) => {
-    if (isNote) {
-      let nextNoteSortCode = noteSortCode;
-      nextNoteSortCode.order = code;
-      ConfigService.setReaderConfig(
-        "noteSortCode",
-        JSON.stringify({ sort: noteSortCode.sort, order: code })
-      );
-      handleNoteSortCode(nextNoteSortCode);
-      handleFetchNotes();
-    } else {
-      let nextBookSortCode = bookSortCode;
-      nextBookSortCode.order = code;
-      ConfigService.setReaderConfig(
-        "bookSortCode",
-        JSON.stringify({ sort: bookSortCode.sort, order: code })
-      );
-      handleBookSortCode(nextBookSortCode);
-      handleFetchBooks();
+      store.handleBookSortCode(next);
+      store.handleFetchBooks();
     }
   };
 
-  let sortCode = isNote ? noteSortCode : bookSortCode;
+  const choices = (labels: string[], name: keyof SortCode) =>
+    labels.map((label, index) => {
+      const isOn = code[name] === index + 1;
+      return (
+        <button
+          key={label}
+          type="button"
+          role="menuitemradio"
+          aria-checked={isOn}
+          tabIndex={-1}
+          className={"ui-menu__item" + (isOn ? " is-on" : "")}
+          onClick={() => change({ [name]: index + 1 })}
+        >
+          <span className="ui-menu__text">{t(label)}</span>
+          {isOn && <Icon name="check" size={16} />}
+        </button>
+      );
+    });
+
   return (
     <div
-      className="sort-dialog-container"
-      onMouseLeave={() => {
-        handleSortDisplay(false);
+      ref={menuRef}
+      className="sort-dialog-container ui-menu"
+      role="menu"
+      aria-label={t("Sort by")}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") handleSortDisplay(false);
       }}
-      onMouseEnter={() => {
-        handleSortDisplay(true);
+      onKeyDown={(event) => {
+        if (event.key === "Tab") handleSortDisplay(false);
+        else if (!moveFocus(menuRef.current!, event.key)) return;
+        event.preventDefault();
       }}
     >
-      {isNote ? (
-        <ul className="sort-by-category">
-          {["Sort by Date", "Reading progress"].map((item, index) => {
-            return (
-              <li
-                className={
-                  "sort-by-category-list" +
-                  (sortCode.sort === index + 1 ? " is-on" : "")
-                }
-                onClick={() => {
-                  handleSort(index + 1);
-                }}
-                key={index + 1}
-              >
-                <Trans>{item}</Trans>
-                {sortCode.sort === index + 1 && (
-                  <span
-                    className="icon-check"
-                    style={{ fontWeight: "bold" }}
-                  ></span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <ul className="sort-by-category">
-          {[
-            "Recently read",
-            "Book name",
-            "Sort by Date",
-            "Reading duration",
-            "Author name",
-            "Reading progress",
-            "File size",
-          ].map((item, index) => {
-            return (
-              <li
-                className={
-                  "sort-by-category-list" +
-                  (sortCode.sort === index + 1 ? " is-on" : "")
-                }
-                onClick={() => {
-                  handleSort(index + 1);
-                }}
-                key={index + 1}
-              >
-                <Trans>{item}</Trans>
-                {sortCode.sort === index + 1 && (
-                  <span
-                    className="icon-check"
-                    style={{ fontWeight: "bold" }}
-                  ></span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <div className="sort-dialog-seperator"></div>
-      <ul className="sort-by-order">
-        <li
-          className={
-            "sort-by-order-list" + (sortCode.order === 1 ? " is-on" : "")
-          }
-          onClick={() => {
-            handleOrder(1);
-          }}
-        >
-          <Trans>Ascend</Trans>
-          {sortCode.order === 1 && (
-            <span className="icon-check" style={{ fontWeight: "bold" }}></span>
-          )}
-        </li>
-        <li
-          className={
-            "sort-by-order-list" + (sortCode.order === 2 ? " is-on" : "")
-          }
-          onClick={() => {
-            handleOrder(2);
-          }}
-        >
-          <Trans>Descend</Trans>
-          {sortCode.order === 2 && (
-            <span className="icon-check" style={{ fontWeight: "bold" }}></span>
-          )}
-        </li>
-      </ul>
+      <div role="group">
+        {choices(isNotes ? NOTE_SORTS : BOOK_SORTS, "sort")}
+      </div>
+      <div className="ui-menu__line" role="separator" />
+      <div role="group">{choices(ORDERS, "order")}</div>
     </div>
   );
 };
 
-export default SortDialog;
+export default SortBookDialog;
