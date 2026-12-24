@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 import { saveFile } from "../../../utils/file/saveFile";
 import { chatStream } from "../../../utils/request/common";
 import { marked } from "marked";
-import { sampleQuestion } from "../../../constants/settingList";
+import { sampleQuestions } from "../../../constants/sampleQuestions";
 import { ASSISTANT_KEY } from "../../../utils/ai/assistants";
 import { useAppStore } from "../../../store/useAppStore";
 
@@ -825,7 +825,7 @@ const PopupAssist = (props: PopupAssistProps) => {
                 }}
               >
                 <div className="popup-assist-shortcut-container">
-                  {sampleQuestion
+                  {sampleQuestions
                     .filter((item) => item.mode === state.mode)
                     .map((item) => {
                       return (

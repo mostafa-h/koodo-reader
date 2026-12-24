@@ -35,7 +35,7 @@ import { getTextRules } from "../../utils/reader/textRules";
 import TTSUtil from "../../utils/reader/ttsUtil";
 import { useAppStore } from "../../store/useAppStore";
 import { createReadingPlatform } from "../../utils/reader/readingPlatform";
-import { readingThemes } from "../../constants/themeList";
+import { readingThemes } from "../../constants/readingThemes";
 import { APP_NAME } from "../../constants/brand";
 import { IconButton, type IconName } from "../../components/ui";
 import SwitchRow from "../../components/readerSettings/switchRow";
