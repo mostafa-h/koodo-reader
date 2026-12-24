@@ -54,25 +54,26 @@ export const fixSteps = [
     return [said, (await c.D.getAllRecords("notes")).length, c.stamps()];
   }, same(["refused", 8, {}]), { modes: ["folder"] }),
   flow("a folder that can't be opened for a moment never costs records in a restore", async (app) => {
-    await app.page.evaluate(() => {
-      // Only the newest note is not in the backup.
-      const c = window.compat, real = FileSystemDirectoryHandle.prototype.entries;
-      window.blinked = 0;
-      return c.D.saveRecord({ ...c.copy(c.lib.notes[0]), key: "n-only-here" }, "notes").then(() => {
-        // Each table's first look into the folder fails, the next one works.
-        const get = c.D.getAllRecords;
-        c.D.getAllRecords = async (table) => {
-          FileSystemDirectoryHandle.prototype.entries = () => { window.blinked++; throw new DOMException("busy", "NotReadableError"); };
-          try { return await get.call(c.D, table); } finally { FileSystemDirectoryHandle.prototype.entries = real; }
-        };
-        window.unblink = () => { c.D.getAllRecords = get; };
-      });
-    });
-    const picker = app.page.waitForEvent("filechooser"), done = app.page.evaluate(() => window.compat.restore.restore());
-    await (await picker).setFiles(join(app.samples, "backup-folder.zip"));
-    await done;
-    return app.page.evaluate(async () => { window.unblink(); return (await window.compat.D.getAllRecords("notes")).some((n) => n.key === "n-only-here"); });
-  }, same(true), { modes: ["folder"] }),
+    // Only the newest note is not in the backup.
+    await app.page.evaluate(() => { const c = window.compat; return c.D.saveRecord({ ...c.copy(c.lib.notes[0]), key: "n-only-here" }, "notes"); });
+    const lost = [];
+    // One look into the folder fails, a different one in each restore.
+    for (const at of [1, 2, 4, 6, 7, 8, 9, 10, 12]) {
+      await app.page.evaluate((at) => {
+        const real = FileSystemDirectoryHandle.prototype.entries;
+        let looks = 0;
+        window.blinked = false;
+        FileSystemDirectoryHandle.prototype.entries = function () { if (++looks === at) { window.blinked = true; throw new DOMException("busy", "NotReadableError"); } return real.call(this); };
+        window.unblink = () => { FileSystemDirectoryHandle.prototype.entries = real; };
+      }, at);
+      const picker = app.page.waitForEvent("filechooser"), done = app.page.evaluate(() => window.compat.restore.restore());
+      await (await picker).setFiles(join(app.samples, "backup-folder.zip"));
+      await done;
+      const kept = await app.page.evaluate(async () => { window.unblink(); return window.blinked && (await window.compat.D.getAllRecords("notes")).some((n) => n.key === "n-only-here"); });
+      if (!kept) lost.push(at);
+    }
+    return lost;
+  }, same([]), { modes: ["folder"] }),
   flow("tags can't put markup into an exported page", async (app) => {
     await app.page.evaluate(() => { const c = window.compat; return c.exp.exportNotes([{ ...c.copy(c.lib.notes[0]), tag: ["<img src=x>"] }], c.copy(c.lib.books), "html"); });
     return (await app.saved()).data.toString().includes("<img");

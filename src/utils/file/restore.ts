@@ -53,15 +53,22 @@ const saveSettings = (settings: Settings) => {
 /** The backup's version wins; what only the library has stays. */
 const mergeTable = async (table: TableName, incoming: any[]) => {
   if (!incoming.length) return;
-  const merged = new Map(
-    (await DatabaseService.getAllRecords(table)).map((row) => [row.key, row])
+  await DatabaseService.rewriteRecords(
+    table,
+    (records) => {
+      const merged = new Map(records.map((row) => [row.key, row]));
+      for (const row of incoming) {
+        // A backup has its covers as files. They follow, if they can be read.
+        const cover = table === "books" && merged.get(row.key)?.cover;
+        merged.set(
+          row.key,
+          cover ? { ...row, cover: row.cover || cover } : row
+        );
+      }
+      return [...merged.values()];
+    },
+    false
   );
-  for (const row of incoming) {
-    // A backup has its covers as files. They follow, if they can be read.
-    const cover = table === "books" && merged.get(row.key)?.cover;
-    merged.set(row.key, cover ? { ...row, cover: row.cover || cover } : row);
-  }
-  await DatabaseService.saveAllRecords([...merged.values()], table, false);
 };
 
 /** Puts one file where the library keeps it. */
@@ -119,8 +126,10 @@ export const restore = async (): Promise<"success" | "failed" | "cancel"> => {
     // Everything is read before anything is changed.
     const settings = await readSettings(zip);
     const tables = await readTables(zip);
-    saveSettings(settings);
+    for (const table of tables.keys())
+      await DatabaseService.readAllRecords(table);
     for (const [table, rows] of tables) await mergeTable(table, rows);
+    saveSettings(settings);
     const isComplete = await restoreFiles(zip);
     await generateSyncRecord();
     return isComplete ? "success" : "failed";

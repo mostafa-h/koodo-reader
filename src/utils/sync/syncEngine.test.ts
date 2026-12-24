@@ -7,6 +7,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // ---- fake storage per device -------------------------------------------
 type Device = { local: Record<string, string>; db: Record<string, any[]>; forage: Record<string, any> };
 let current: Device;
+/** A table that can't be read right now. */
+let unreadable = "";
+const readRows = (t: string) => {
+  if (t === unreadable) throw new Error("The library folder can't be opened");
+  return structuredClone(current.db[t] || []);
+};
 const newDevice = (): Device => ({ local: {}, db: { books: [], notes: [], bookmarks: [], words: [] }, forage: {} });
 const use = (device: Device) => {
   current = device;
@@ -30,8 +36,13 @@ vi.mock("localforage", () => ({
 }));
 vi.mock("../storage/databaseService", () => ({
   default: {
-    getAllRecords: async (t: string) => structuredClone(current.db[t] || []),
-    saveAllRecords: async (rows: any[], t: string) => void (current.db[t] = structuredClone(rows)),
+    // Lists show nothing without the folder; sync must not take that as empty.
+    getAllRecords: async (t: string) => (t === unreadable ? [] : structuredClone(current.db[t] || [])),
+    readAllRecords: async (t: string) => readRows(t),
+    rewriteRecords: async (t: string, change: (rows: any[]) => any[]) => {
+      const rows = change(readRows(t));
+      current.db[t] = structuredClone(rows);
+    },
     saveRecord: async () => {},
     deleteRecord: async () => {},
   },
@@ -148,6 +159,30 @@ describe("sync engine", () => {
     await sync(pc);
     expect(read(pc, () => ConfigService.getObjectConfig("pc-1", "recordLocation", {}))).toEqual({ percentage: 0.9 });
   });
+
+  it.each(["books", "notes", "bookmarks", "words"])(
+    "stops, instead of deleting, when the %s can't be read",
+    async (table) => {
+      pc.db.notes = [{ key: "n1", bookKey: "pc-1", text: "one" }];
+      pc.db.bookmarks = [{ key: "m1", bookKey: "pc-1", label: "one" }];
+      pc.db.words = [{ key: "w1", bookKey: "pc-1", word: "one" }];
+      await sync(pc);
+      await sync(phone);
+      const onServer = structuredClone([...files]);
+      const onPc = structuredClone(pc.db);
+
+      unreadable = table;
+      await expect(sync(pc)).rejects.toThrow().finally(() => (unreadable = ""));
+      expect([...files]).toEqual(onServer);
+      expect(pc.db).toEqual(onPc);
+
+      await sync(pc);
+      await sync(phone);
+      expect(phone.db.notes.map((n) => n.key)).toEqual(["n1"]);
+      expect(phone.db.bookmarks.map((m) => m.key)).toEqual(["m1"]);
+      expect(phone.db.words.map((w) => w.key)).toEqual(["w1"]);
+    }
+  );
 
   it("adds up reading time without counting it twice", async () => {
     use(pc);

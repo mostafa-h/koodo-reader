@@ -24,7 +24,8 @@ export const bookIdOf = (book: { key: string; md5?: string }) =>
   book.md5 ? "md5:" + book.md5 : "key:" + book.key;
 
 export const buildBookIndex = async (): Promise<BookIndex> => {
-  const books: any[] = (await DatabaseService.getAllRecords("books")) || [];
+  // Strict: a library that can't be read must stop the sync, not look deleted.
+  const books: any[] = await DatabaseService.readAllRecords("books");
   const keyToId = new Map<string, string>();
   const idToKey = new Map<string, string>();
   for (const book of books) {
@@ -74,7 +75,7 @@ export const collectLocalRecords = async (
   }
 
   for (const [prefix, table] of Object.entries(BOOK_TABLES)) {
-    const rows: any[] = (await DatabaseService.getAllRecords(table)) || [];
+    const rows: any[] = await DatabaseService.readAllRecords(table);
     for (const row of rows) {
       if (!row?.key) continue;
       if (!row.bookKey) {
@@ -147,13 +148,18 @@ export const applyRecordChanges = async (index: BookIndex, changes: LocalChange[
       deleted: c.deleted,
       row: c.deleted ? null : { ...c.value, key: restOf(c.id), bookKey: c.value.bookKey ? toKey(c.value.bookKey) : "" },
     }));
-    const all: any[] = (await DatabaseService.getAllRecords(table)) || [];
-    const byKey = new Map(all.map((row) => [row.key, row]));
-    for (const r of rows) {
-      if (r.deleted) byKey.delete(r.key);
-      else byKey.set(r.key, r.row);
-    }
-    await DatabaseService.saveAllRecords(Array.from(byKey.values()), table, false);
+    await DatabaseService.rewriteRecords(
+      table,
+      (all) => {
+        const byKey = new Map(all.map((row) => [row.key, row]));
+        for (const r of rows) {
+          if (r.deleted) byKey.delete(r.key);
+          else byKey.set(r.key, r.row);
+        }
+        return Array.from(byKey.values());
+      },
+      false
+    );
   }
 
   const progressChanges = byPrefix.get("progress");

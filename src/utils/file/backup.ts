@@ -20,7 +20,7 @@ const orNothing = async (work: () => Promise<void>) => {
 };
 
 const addMedia = async (zip: JSZip) => {
-  for (const book of await DatabaseService.getAllRecords("books")) {
+  for (const book of await DatabaseService.readAllRecords("books")) {
     await orNothing(async () => {
       const data = await BookUtil.fetchBook(book.key, book.format);
       if (data)

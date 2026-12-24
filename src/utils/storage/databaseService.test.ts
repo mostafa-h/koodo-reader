@@ -34,7 +34,7 @@ class FakeFolder {
         kind: "file",
         data: new Uint8Array(),
         getFile: async function () {
-          if (disk.cannotRead) throw new DOMException("", "NotReadableError");
+          if (disk.cannotRead && disk.cannotRead--) throw new DOMException("", "NotReadableError");
           return new Blob([this.data]);
         },
         createWritable: async function () {
@@ -67,7 +67,8 @@ class FakeFolder {
 const disk = {
   permission: "granted",
   isFull: false,
-  cannotRead: false,
+  /** How many times reading a file fails. */
+  cannotRead: 0,
   refuses: "",
   written: [] as string[],
 };
@@ -131,7 +132,7 @@ beforeEach(async () => {
   Object.assign(disk, {
     permission: "granted",
     isFull: false,
-    cannotRead: false,
+    cannotRead: 0,
     refuses: "",
     written: [],
   });
@@ -190,6 +191,21 @@ describe.each(["app", "folder"])("tables in the %s", (mode) => {
     expect(marks()).toEqual(["update b"]);
     await Database.saveAllRecords([mark("a")], "bookmarks");
     expect(marks().sort()).toEqual(["delete b", "delete c", "save a"]);
+  });
+
+  it("rewrites a table without losing what is saved meanwhile", async () => {
+    await Database.saveRecord(mark("a"), "bookmarks");
+    await Promise.all([
+      Database.saveRecord(mark("b"), "bookmarks"),
+      Database.rewriteRecords("bookmarks", (all) => [...all, mark("c")]),
+      Database.saveRecord(mark("d"), "bookmarks"),
+    ]);
+    expect(await Database.getAllRecordKeys("bookmarks")).toEqual([
+      "a",
+      "b",
+      "c",
+      "d",
+    ]);
   });
 
   it("gives a copy of a record", async () => {
@@ -301,14 +317,20 @@ describe("table files", () => {
 
   it("refuses to change what can't be read right now", async () => {
     await Database.saveRecord(mark("a"), "bookmarks", false);
-    disk.cannotRead = true;
+    disk.cannotRead = Infinity;
     await expect(
       Database.saveRecord(mark("b"), "bookmarks")
     ).rejects.toThrow();
     await expect(Database.deleteAllRecords("bookmarks")).rejects.toThrow();
-    disk.cannotRead = false;
+    disk.cannotRead = 0;
     expect(await Database.getAllRecordKeys("bookmarks")).toEqual(["a"]);
     expect(marks()).toEqual([]);
+  });
+
+  it("reads again when a file was replaced while it was being read", async () => {
+    await Database.saveRecord(mark("a"), "bookmarks");
+    disk.cannotRead = 2;
+    expect(await Database.getAllRecordKeys("bookmarks")).toEqual(["a"]);
   });
 
   it("reports a write that failed, and leaves no empty file", async () => {
@@ -333,6 +355,12 @@ describe("table files", () => {
     disk.permission = "prompt";
     expect(await Database.getAllRecords("bookmarks")).toEqual([]);
     await expect(Database.getDbBuffer("bookmarks")).rejects.toThrow();
+    await expect(Database.readAllRecords("bookmarks")).rejects.toThrow();
+    const change = vi.fn((all: any[]) => all);
+    await expect(
+      Database.rewriteRecords("bookmarks", change)
+    ).rejects.toThrow();
+    expect(change).not.toHaveBeenCalled();
     await expect(
       Database.saveRecord(mark("b"), "bookmarks")
     ).rejects.toThrow();

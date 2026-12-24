@@ -38,7 +38,7 @@ export const generateSyncRecord = async (): Promise<void> => {
   };
 
   for (const table of TABLES)
-    for (const key of await DatabaseService.getAllRecordKeys(table))
+    for (const { key } of await DatabaseService.readAllRecords(table))
       mark("database", "sqlite", table, key, "save");
   for (const name of LISTS)
     if (ConfigService.getAllListConfig(name).length)

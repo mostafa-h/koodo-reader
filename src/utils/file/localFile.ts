@@ -149,17 +149,24 @@ const openFolder = async (path?: string, create = false): Promise<Folder> => {
   return folder;
 };
 
+const READ_ATTEMPTS = 4;
+
 /** null when the file isn't there; every other problem is thrown. */
 const read = async (
   name: string,
   path?: string
 ): Promise<ArrayBuffer | null> => {
-  try {
-    const file = await (await openFolder(path)).getFileHandle(name);
-    return await (await file.getFile()).arrayBuffer();
-  } catch (error) {
-    if (isMissing(error)) return null;
-    throw error;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const file = await (await openFolder(path)).getFileHandle(name);
+      return await (await file.getFile()).arrayBuffer();
+    } catch (error: any) {
+      if (isMissing(error)) return null;
+      // Also what browsers say when the file was replaced since getFile().
+      if (error?.name !== "NotReadableError" || attempt === READ_ATTEMPTS)
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, 30 * attempt));
+    }
   }
 };
 

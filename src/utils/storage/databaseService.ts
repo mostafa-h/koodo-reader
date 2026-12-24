@@ -161,6 +161,14 @@ class DatabaseService {
     return readForDisplay(table as TableName);
   }
 
+  /**
+   * Every record, for work that takes a missing one as deleted. Fails without
+   * the library folder, where getAllRecords has an empty list to show.
+   */
+  static readAllRecords(table: string): Promise<any[]> {
+    return readTable(table as TableName);
+  }
+
   static async getRecord(key: string, table: string): Promise<any> {
     const records = await readShared(table as TableName);
     const record = records.find((item) => item.key === key);
@@ -338,8 +346,22 @@ class DatabaseService {
     table: string,
     mark = true
   ): Promise<void> {
+    return this.rewriteRecords(table, () => records, mark);
+  }
+
+  /**
+   * Makes a new list out of the one that is there, with no other change in
+   * between. Never build it from getAllRecords: that can be empty just
+   * because the folder couldn't be opened.
+   */
+  static rewriteRecords(
+    table: string,
+    change: (records: any[]) => any[],
+    mark = true
+  ): Promise<void> {
     return inTurn(table, async () => {
       const before = await readTable(table as TableName);
+      const records = change([...before]);
       await writeTable(
         table as TableName,
         table === "books" && isFolderMode()
