@@ -17,6 +17,8 @@ export const openReader = async (app, { keys, reader = {}, ...more } = {}) => {
   await app.page.evaluate(async ([k, t]) => { const c = window.compat; await c.Book.addBook(k, "txt", new TextEncoder().encode(t).buffer); c.C.deleteObjectConfig(k, "recordLocation"); location.hash = `#/read/${k}`; }, [BOOK, TEXT]);
   await app.page.locator("foliate-view").waitFor(); await app.idle(900);
   await app.page.evaluate(() => document.querySelector("foliate-view").goTo(1)); await app.idle(500);
+  // "Loading…" while the book opens is none of the messages the steps are about.
+  await app.toasts();
 };
 const at = (app) => app.page.evaluate(() => { const r = document.querySelector("foliate-view")?.renderer; return r ? [r.getContents()[0].index, r.page] : "left"; });
 /** Where a key takes the reader: chapters and pages from here. */
