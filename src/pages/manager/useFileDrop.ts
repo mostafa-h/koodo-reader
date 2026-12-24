@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../store/useAppStore";
 import { fileEnding, isSupportedFile } from "../../utils/file/formats";
+import { useLatest } from "../../utils/hooks/useLatest";
 import { isExternalFileDragEvent } from "../../utils/reader/bookDrag";
 
 const readFolder = async (
@@ -53,6 +54,7 @@ const readDrop = (data: DataTransfer): Promise<File[]> => {
 export const useFileDrop = () => {
   const { t } = useTranslation();
   const [isDragging, setIsDragging] = useState(false);
+  const latestIsDragging = useLatest(isDragging);
 
   useEffect(() => {
     const importFiles = async (files: File[]) => {
@@ -87,11 +89,13 @@ export const useFileDrop = () => {
     const handleDrop = (event: DragEvent) => {
       setIsDragging(false);
       if (!event.dataTransfer?.types.includes("Files")) return;
-      // Something in the page has taken the files.
-      const isTaken = event.defaultPrevented;
       event.preventDefault();
-      if (!isTaken && isExternalFileDragEvent(event))
-        readDrop(event.dataTransfer).then(importFiles);
+      // Dialogs keep the message away, and the import button takes its own.
+      // (defaultPrevented says nothing: the button prevents every drop.)
+      const isForPage =
+        latestIsDragging.current &&
+        !(event.target as Element).closest?.(".import-from-local");
+      if (isForPage) readDrop(event.dataTransfer).then(importFiles);
     };
     window.addEventListener("dragenter", handleEnter);
     window.addEventListener("dragover", handleOver);
