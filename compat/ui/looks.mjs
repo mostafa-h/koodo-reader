@@ -16,7 +16,8 @@ const measure = (page, parts) => page.evaluate(([parts, COMMON, BOX]) => {
       const r = e.getBoundingClientRect(), s = getComputedStyle(e);
       return { box: [r.x, r.y, r.width, r.height].map(Math.round), ...Object.fromEntries((how?.only === "box" ? [] : how?.only === "area" ? BOX : [...COMMON, ...BOX]).filter((p) => !(p === "border-top-color" && s.borderTopWidth === "0px") && !(how?.not ?? []).includes(p)).map((p) => [p, s.getPropertyValue(p)])) };
     };
-    return [name, all.map(read)];
+    // How many are drawn below the window is up to the page.
+    return [name, all.map(read).filter((m) => m.box[1] < window.innerHeight)];
   }));
 }, [parts, COMMON, BOX]);
 
