@@ -14,7 +14,7 @@ ebuck readeer is a **Tauri 2 + React 19 + Zustand** ebook app, a fork of Koodo R
 
 ## Performance
 
-- Throttle resize, scroll and mouse-move handlers (`throttle` in `src/utils/common.ts`)
+- Throttle resize, scroll and mouse-move handlers (`throttle` in `src/utils/throttle.ts`)
 - Load large libraries (pdf.js, document converters) only when needed
 - Release object URLs, listeners and book documents when the reader closes
 
