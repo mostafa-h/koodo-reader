@@ -1,0 +1,5710 @@
+{
+ "library after saving": {
+  "config": {
+   "allowScriptBooks": "[\"1700000000001\"]",
+   "backgroundList": "[\"bg1\"]",
+   "customBackgrounds": "{\"bg1\":{\"id\":\"bg1\",\"name\":\"Sky\",\"extension\":\"png\",\"textColor\":\"#111111\",\"backgroundColor\":\"#eeeeee\"}}",
+   "customFonts": "{\"My_Font\":{\"label\":\"My Font\",\"value\":\"My_Font\",\"type\":\"ttf\"}}",
+   "deletedBooks": "[\"1700000000010\"]",
+   "favoriteBooks": "[\"1700000000001\"]",
+   "fingerPrint": "ffffffffffffffffffffffffffffffff",
+   "fontList": "[\"My_Font\"]",
+   "isNewUser": "no",
+   "isUpgradedConfig": "yes",
+   "isUseLocal": "no",
+   "noteTags": "[\"plants\",\"to do\"]",
+   "readerConfig": "{\"fontSize\":\"18\",\"lang\":\"en\",\"readerMode\":\"double\"}",
+   "readingTime": "{\"1700000000001\":120}",
+   "recentBooks": "[\"1700000000003\",\"1700000000001\",\"1700000000002\"]",
+   "recordLocation": "{\"1700000000001\":{\"percentage\":\"0.4\",\"text\":\"First\"}}",
+   "shelfList": "{\"New\":null,\"To read\":[\"1700000000001\",\"1700000000003\"],\"Empty\":[]}",
+   "sortedShelfList": "[\"To read\",\"Empty\"]"
+  },
+  "books": [
+   {
+    "key": "1700000000001",
+    "name": "Garden, Paths",
+    "author": "Ana Ruiz",
+    "description": "First line\nsecond 'line'",
+    "md5": "0110b5eb438236bdab308d06ebc57404",
+    "cover": "118:53f01d18fd6a95d0",
+    "format": "EPUB",
+    "publisher": "Test Press",
+    "size": 2023,
+    "page": 12,
+    "path": "Garden, Paths.epub",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "9780000000002",
+    "layout": "reflowable"
+   },
+   {
+    "key": "1700000000002",
+    "name": "chapter 10: notes?",
+    "author": "",
+    "description": "",
+    "md5": "ba721a2241599556a21734f0ddd7b94d",
+    "cover": "",
+    "format": "TXT",
+    "publisher": "",
+    "size": 30,
+    "page": 0,
+    "path": "C:\\Books\\old name.txt",
+    "charset": "UTF-8",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": ""
+   },
+   {
+    "key": "1700000000003",
+    "name": "Ünï“côdé” 书",
+    "author": "Åsa Öberg",
+    "description": "",
+    "md5": "f1baa57fd8245d8e57bfc06a3a7322f0",
+    "cover": "55:11cce9deb9854643",
+    "format": "EPUB",
+    "publisher": "",
+    "size": 2035,
+    "page": 0,
+    "path": "Ünï“côdé” 书.epub",
+    "charset": "",
+    "published": "2020-01-02",
+    "modified": "2021-03-04",
+    "identifier": "urn:x",
+    "language": "",
+    "subject": "Tests",
+    "rights": "None",
+    "isbn": "",
+    "layout": ""
+   },
+   {
+    "key": "1700000000010",
+    "name": "Chapter 9",
+    "author": "bob",
+    "description": "",
+    "md5": "a8439109cd3d9275c57e88e9cf789888",
+    "cover": "78:560a481d94b94be2",
+    "format": "TXT",
+    "publisher": "",
+    "size": 19,
+    "page": 0,
+    "path": "Chapter 9.txt",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": ""
+   },
+   {
+    "key": "1700000000020",
+    "name": "Lost comic",
+    "author": "Zed",
+    "description": "",
+    "md5": "00000000000000000000000000000000",
+    "cover": "",
+    "format": "CBR",
+    "publisher": "",
+    "size": 77,
+    "page": 0,
+    "path": "Lost comic.cbr",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": ""
+   }
+  ],
+  "notes": [
+   {
+    "key": "1710000000001",
+    "bookKey": "1700000000001",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Some text",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "A note, with a comma",
+    "percentage": "0.25",
+    "color": "underline-#ff0000",
+    "tag": [
+     "plants",
+     "to do"
+    ],
+    "type": "markdown"
+   },
+   {
+    "key": "1710000000002",
+    "bookKey": "1700000000001",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "Two & <three>",
+    "chapterIndex": 2,
+    "text": "Line one\nline two",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "",
+    "percentage": "0.9",
+    "color": "background-#FEF3CD",
+    "tag": [],
+    "type": "text"
+   },
+   {
+    "key": "1710000000003",
+    "bookKey": "1700000000003",
+    "date": {
+     "year": 2025,
+     "month": 11,
+     "day": 23
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Some text",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "Says \"yes\", twice",
+    "percentage": "0.25",
+    "color": "background-#FEF3CD",
+    "tag": [
+     "plants"
+    ],
+    "type": "text"
+   },
+   {
+    "key": "1710000000004",
+    "bookKey": "1700000000003",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "",
+    "chapterIndex": 0,
+    "text": "Ünï 书",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "",
+    "percentage": "0.25",
+    "color": "wavy-#00ff00",
+    "tag": [],
+    "type": "text"
+   },
+   {
+    "key": "1710000000005",
+    "bookKey": "1700000000002",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Old colour",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "kept",
+    "percentage": "0.5",
+    "color": 2,
+    "tag": [],
+    "type": "text"
+   },
+   {
+    "key": "1710000000006",
+    "bookKey": "1700000000002",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Old highlight",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "",
+    "percentage": "0.25",
+    "color": 5,
+    "tag": [],
+    "type": "text"
+   },
+   {
+    "key": "1710000000007",
+    "bookKey": "1700000000002",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "annotation",
+    "percentage": "0.25",
+    "color": "background-#FEF3CD",
+    "tag": [],
+    "type": "text"
+   },
+   {
+    "key": "1710000000008",
+    "bookKey": "no-such-book",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Some text",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "Orphan",
+    "percentage": "0.25",
+    "color": "background-#FEF3CD",
+    "tag": [],
+    "type": "text"
+   }
+  ],
+  "bookmarks": [
+   {
+    "key": "1720000000001",
+    "bookKey": "1700000000001",
+    "cfi": "{\"page\":\"3\"}",
+    "label": "Third page",
+    "percentage": "0.3",
+    "chapter": "One"
+   },
+   {
+    "key": "1720000000002",
+    "bookKey": "1700000000003",
+    "cfi": "{}",
+    "label": "书",
+    "percentage": "0",
+    "chapter": ""
+   }
+  ],
+  "words": [
+   {
+    "key": "1730000000001",
+    "bookKey": "1700000000001",
+    "date": {
+     "year": 2025,
+     "month": 1,
+     "day": 2
+    },
+    "word": "burrow",
+    "chapter": "One",
+    "sentence": "Down the burrow, fast."
+   },
+   {
+    "key": "1730000000002",
+    "bookKey": "gone",
+    "date": {
+     "year": 2025,
+     "month": 12,
+     "day": 31
+    },
+    "word": "über",
+    "chapter": "",
+    "sentence": ""
+   }
+  ],
+  "plugins": [
+   {
+    "key": "old-dict",
+    "type": "dictionary",
+    "displayName": "Old",
+    "icon": "dict",
+    "version": "1.0",
+    "config": {
+     "a": 1
+    },
+    "autoValue": "auto",
+    "langList": {
+     "en": "English"
+    },
+    "voiceList": [
+     {
+      "name": "v"
+     }
+    ],
+    "scriptSHA256": "ab",
+    "script": "1+1"
+   },
+   {
+    "key": "old-bare",
+    "type": "voice",
+    "displayName": "Bare",
+    "icon": "",
+    "version": "2",
+    "config": {},
+    "scriptSHA256": "",
+    "script": ""
+   }
+  ],
+  "files": {
+   "1700000000001": "2023:47c63ee1bc7b8742",
+   "1700000000002": "30:2253da70a4ca1be8",
+   "1700000000003": "2035:c12ee680199963b7",
+   "1700000000010": "19:1dafc272b773d24f",
+   "1700000000020": null
+  },
+  "covers": {
+   "1700000000001": "2044:46e6cb2de036074e",
+   "1700000000002": null,
+   "1700000000003": "2044:46e6cb2de036074e",
+   "1700000000010": "2044:46e6cb2de036074e",
+   "1700000000020": null
+  },
+  "keys": [
+   "1700000000001",
+   "1700000000002",
+   "1700000000003",
+   "1700000000010",
+   "background_bg1",
+   "bookmarks",
+   "books",
+   "font_My_Font",
+   "notes",
+   "plugins",
+   "words"
+  ]
+ },
+ "raw tables": {
+  "books": [
+   {
+    "key": "1700000000001",
+    "name": "Garden, Paths",
+    "author": "Ana Ruiz",
+    "description": "First line\nsecond 'line'",
+    "md5": "0110b5eb438236bdab308d06ebc57404",
+    "cover": "data:image/png;base64,iVBORw0KGgoAAAANSU",
+    "format": "EPUB",
+    "publisher": "Test Press",
+    "size": 2023,
+    "page": 12,
+    "path": "Garden, Paths.epub",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "9780000000002",
+    "layout": "reflowable"
+   },
+   {
+    "key": "1700000000002",
+    "name": "chapter 10: notes?",
+    "author": "",
+    "description": "",
+    "md5": "ba721a2241599556a21734f0ddd7b94d",
+    "cover": "",
+    "format": "TXT",
+    "publisher": "",
+    "size": 30,
+    "page": 0,
+    "path": "C:\\Books\\old name.txt",
+    "charset": "UTF-8",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": ""
+   },
+   {
+    "key": "1700000000003",
+    "name": "Ünï“côdé” 书",
+    "author": "Åsa Öberg",
+    "description": "",
+    "md5": "f1baa57fd8245d8e57bfc06a3a7322f0",
+    "cover": "data:image/jpeg;base64,/9j/4AAQSkZJRgABA",
+    "format": "EPUB",
+    "publisher": "",
+    "size": 2035,
+    "page": 0,
+    "path": "Ünï“côdé” 书.epub",
+    "charset": "",
+    "published": "2020-01-02",
+    "modified": "2021-03-04",
+    "identifier": "urn:x",
+    "language": "",
+    "subject": "Tests",
+    "rights": "None",
+    "isbn": "",
+    "layout": ""
+   },
+   {
+    "key": "1700000000010",
+    "name": "Chapter 9",
+    "author": "bob",
+    "description": "",
+    "md5": "a8439109cd3d9275c57e88e9cf789888",
+    "cover": "data:image/gif;base64,R0lGODlhAQABAIAAAA",
+    "format": "TXT",
+    "publisher": "",
+    "size": 19,
+    "page": 0,
+    "path": "Chapter 9.txt",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": ""
+   },
+   {
+    "key": "1700000000020",
+    "name": "Lost comic",
+    "author": "Zed",
+    "description": "",
+    "md5": "00000000000000000000000000000000",
+    "cover": "",
+    "format": "CBR",
+    "publisher": "",
+    "size": 77,
+    "page": 0,
+    "path": "Lost comic.cbr",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": ""
+   }
+  ],
+  "notes": [
+   {
+    "key": "1710000000001",
+    "bookKey": "1700000000001",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Some text",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "A note, with a comma",
+    "percentage": "0.25",
+    "color": "underline-#ff0000",
+    "tag": [
+     "plants",
+     "to do"
+    ],
+    "type": "markdown"
+   },
+   {
+    "key": "1710000000002",
+    "bookKey": "1700000000001",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "Two & <three>",
+    "chapterIndex": 2,
+    "text": "Line one\nline two",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "",
+    "percentage": "0.9",
+    "color": "background-#FEF3CD",
+    "tag": [],
+    "type": "text"
+   },
+   {
+    "key": "1710000000003",
+    "bookKey": "1700000000003",
+    "date": {
+     "year": 2025,
+     "month": 11,
+     "day": 23
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Some text",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "Says \"yes\", twice",
+    "percentage": "0.25",
+    "color": "background-#FEF3CD",
+    "tag": [
+     "plants"
+    ],
+    "type": "text"
+   },
+   {
+    "key": "1710000000004",
+    "bookKey": "1700000000003",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "",
+    "chapterIndex": 0,
+    "text": "Ünï 书",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "",
+    "percentage": "0.25",
+    "color": "wavy-#00ff00",
+    "tag": [],
+    "type": "text"
+   },
+   {
+    "key": "1710000000005",
+    "bookKey": "1700000000002",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Old colour",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "kept",
+    "percentage": "0.5",
+    "color": 2,
+    "tag": [],
+    "type": "text"
+   },
+   {
+    "key": "1710000000006",
+    "bookKey": "1700000000002",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Old highlight",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "",
+    "percentage": "0.25",
+    "color": 5,
+    "tag": [],
+    "type": "text"
+   },
+   {
+    "key": "1710000000007",
+    "bookKey": "1700000000002",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "annotation",
+    "percentage": "0.25",
+    "color": "background-#FEF3CD",
+    "tag": [],
+    "type": "text"
+   },
+   {
+    "key": "1710000000008",
+    "bookKey": "no-such-book",
+    "date": {
+     "year": 2025,
+     "month": 3,
+     "day": 7
+    },
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Some text",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "Orphan",
+    "percentage": "0.25",
+    "color": "background-#FEF3CD",
+    "tag": [],
+    "type": "text"
+   }
+  ],
+  "bookmarks": [
+   {
+    "key": "1720000000001",
+    "bookKey": "1700000000001",
+    "cfi": "{\"page\":\"3\"}",
+    "label": "Third page",
+    "percentage": "0.3",
+    "chapter": "One"
+   },
+   {
+    "key": "1720000000002",
+    "bookKey": "1700000000003",
+    "cfi": "{}",
+    "label": "书",
+    "percentage": "0",
+    "chapter": ""
+   }
+  ],
+  "words": [
+   {
+    "key": "1730000000001",
+    "bookKey": "1700000000001",
+    "date": {
+     "year": 2025,
+     "month": 1,
+     "day": 2
+    },
+    "word": "burrow",
+    "chapter": "One",
+    "sentence": "Down the burrow, fast."
+   },
+   {
+    "key": "1730000000002",
+    "bookKey": "gone",
+    "date": {
+     "year": 2025,
+     "month": 12,
+     "day": 31
+    },
+    "word": "über",
+    "chapter": "",
+    "sentence": ""
+   }
+  ],
+  "plugins": [
+   {
+    "key": "old-dict",
+    "type": "dictionary",
+    "displayName": "Old",
+    "icon": "dict",
+    "version": "1.0",
+    "config": {
+     "a": 1
+    },
+    "autoValue": "auto",
+    "langList": {
+     "en": "English"
+    },
+    "voiceList": [
+     {
+      "name": "v"
+     }
+    ],
+    "scriptSHA256": "ab",
+    "script": "1+1"
+   },
+   {
+    "key": "old-bare",
+    "type": "voice",
+    "displayName": "Bare",
+    "icon": "",
+    "version": "2",
+    "config": {},
+    "scriptSHA256": "",
+    "script": ""
+   }
+  ]
+ },
+ "database file of each table": {
+  "books": {
+   "books": {
+    "cols": [
+     "key TEXT",
+     "name TEXT",
+     "author TEXT",
+     "description TEXT",
+     "md5 TEXT",
+     "cover TEXT",
+     "format TEXT",
+     "publisher TEXT",
+     "size INTEGER",
+     "page INTEGER",
+     "path TEXT",
+     "charset TEXT",
+     "published TEXT",
+     "modified TEXT",
+     "identifier TEXT",
+     "language TEXT",
+     "subject TEXT",
+     "rights TEXT",
+     "isbn TEXT",
+     "layout TEXT"
+    ],
+    "rows": [
+     {
+      "key": "1700000000001",
+      "name": "Garden, Paths",
+      "author": "Ana Ruiz",
+      "description": "First line\nsecond 'line'",
+      "md5": "0110b5eb438236bdab308d06ebc57404",
+      "cover": "",
+      "format": "EPUB",
+      "publisher": "Test Press",
+      "size": 2023,
+      "page": 12,
+      "path": "Garden, Paths.epub",
+      "charset": "",
+      "published": "",
+      "modified": "",
+      "identifier": "",
+      "language": "en",
+      "subject": "",
+      "rights": "",
+      "isbn": "9780000000002",
+      "layout": "reflowable"
+     },
+     {
+      "key": "1700000000002",
+      "name": "chapter 10: notes?",
+      "author": "",
+      "description": "",
+      "md5": "ba721a2241599556a21734f0ddd7b94d",
+      "cover": "",
+      "format": "TXT",
+      "publisher": "",
+      "size": 30,
+      "page": 0,
+      "path": "C:\\Books\\old name.txt",
+      "charset": "UTF-8",
+      "published": "",
+      "modified": "",
+      "identifier": "",
+      "language": "",
+      "subject": "",
+      "rights": "",
+      "isbn": "",
+      "layout": ""
+     },
+     {
+      "key": "1700000000003",
+      "name": "Ünï“côdé” 书",
+      "author": "Åsa Öberg",
+      "description": "",
+      "md5": "f1baa57fd8245d8e57bfc06a3a7322f0",
+      "cover": "",
+      "format": "EPUB",
+      "publisher": "",
+      "size": 2035,
+      "page": 0,
+      "path": "Ünï“côdé” 书.epub",
+      "charset": "",
+      "published": "2020-01-02",
+      "modified": "2021-03-04",
+      "identifier": "urn:x",
+      "language": "",
+      "subject": "Tests",
+      "rights": "None",
+      "isbn": "",
+      "layout": ""
+     },
+     {
+      "key": "1700000000010",
+      "name": "Chapter 9",
+      "author": "bob",
+      "description": "",
+      "md5": "a8439109cd3d9275c57e88e9cf789888",
+      "cover": "",
+      "format": "TXT",
+      "publisher": "",
+      "size": 19,
+      "page": 0,
+      "path": "Chapter 9.txt",
+      "charset": "",
+      "published": "",
+      "modified": "",
+      "identifier": "",
+      "language": "",
+      "subject": "",
+      "rights": "",
+      "isbn": "",
+      "layout": ""
+     },
+     {
+      "key": "1700000000020",
+      "name": "Lost comic",
+      "author": "Zed",
+      "description": "",
+      "md5": "00000000000000000000000000000000",
+      "cover": "",
+      "format": "CBR",
+      "publisher": "",
+      "size": 77,
+      "page": 0,
+      "path": "Lost comic.cbr",
+      "charset": "",
+      "published": "",
+      "modified": "",
+      "identifier": "",
+      "language": "",
+      "subject": "",
+      "rights": "",
+      "isbn": "",
+      "layout": ""
+     }
+    ]
+   }
+  },
+  "notes": {
+   "notes": {
+    "cols": [
+     "key TEXT",
+     "bookKey TEXT",
+     "date object",
+     "chapter TEXT",
+     "chapterIndex INTEGER",
+     "text TEXT",
+     "cfi TEXT",
+     "range TEXT",
+     "notes TEXT",
+     "percentage TEXT",
+     "color INTEGER",
+     "tag array",
+     "type TEXT"
+    ],
+    "rows": [
+     {
+      "key": "1710000000001",
+      "bookKey": "1700000000001",
+      "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+      "chapter": "One",
+      "chapterIndex": 0,
+      "text": "Some text",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "A note, with a comma",
+      "percentage": "0.25",
+      "color": "underline-#ff0000",
+      "tag": "[\"plants\",\"to do\"]",
+      "type": "markdown"
+     },
+     {
+      "key": "1710000000002",
+      "bookKey": "1700000000001",
+      "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+      "chapter": "Two & <three>",
+      "chapterIndex": 2,
+      "text": "Line one\nline two",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "",
+      "percentage": "0.9",
+      "color": "background-#FEF3CD",
+      "tag": "[]",
+      "type": "text"
+     },
+     {
+      "key": "1710000000003",
+      "bookKey": "1700000000003",
+      "date": "{\"year\":2025,\"month\":11,\"day\":23}",
+      "chapter": "One",
+      "chapterIndex": 0,
+      "text": "Some text",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "Says \"yes\", twice",
+      "percentage": "0.25",
+      "color": "background-#FEF3CD",
+      "tag": "[\"plants\"]",
+      "type": "text"
+     },
+     {
+      "key": "1710000000004",
+      "bookKey": "1700000000003",
+      "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+      "chapter": "",
+      "chapterIndex": 0,
+      "text": "Ünï 书",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "",
+      "percentage": "0.25",
+      "color": "wavy-#00ff00",
+      "tag": "[]",
+      "type": "text"
+     },
+     {
+      "key": "1710000000005",
+      "bookKey": "1700000000002",
+      "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+      "chapter": "One",
+      "chapterIndex": 0,
+      "text": "Old colour",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "kept",
+      "percentage": "0.5",
+      "color": 2,
+      "tag": "[]",
+      "type": "text"
+     },
+     {
+      "key": "1710000000006",
+      "bookKey": "1700000000002",
+      "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+      "chapter": "One",
+      "chapterIndex": 0,
+      "text": "Old highlight",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "",
+      "percentage": "0.25",
+      "color": 5,
+      "tag": "[]",
+      "type": "text"
+     },
+     {
+      "key": "1710000000007",
+      "bookKey": "1700000000002",
+      "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+      "chapter": "One",
+      "chapterIndex": 0,
+      "text": "",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "annotation",
+      "percentage": "0.25",
+      "color": "background-#FEF3CD",
+      "tag": "[]",
+      "type": "text"
+     },
+     {
+      "key": "1710000000008",
+      "bookKey": "no-such-book",
+      "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+      "chapter": "One",
+      "chapterIndex": 0,
+      "text": "Some text",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "Orphan",
+      "percentage": "0.25",
+      "color": "background-#FEF3CD",
+      "tag": "[]",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  "bookmarks": {
+   "bookmarks": {
+    "cols": [
+     "key TEXT",
+     "bookKey TEXT",
+     "cfi TEXT",
+     "label TEXT",
+     "percentage TEXT",
+     "chapter TEXT"
+    ],
+    "rows": [
+     {
+      "key": "1720000000001",
+      "bookKey": "1700000000001",
+      "cfi": "{\"page\":\"3\"}",
+      "label": "Third page",
+      "percentage": "0.3",
+      "chapter": "One"
+     },
+     {
+      "key": "1720000000002",
+      "bookKey": "1700000000003",
+      "cfi": "{}",
+      "label": "书",
+      "percentage": "0",
+      "chapter": ""
+     }
+    ]
+   }
+  },
+  "words": {
+   "words": {
+    "cols": [
+     "key TEXT",
+     "bookKey TEXT",
+     "date object",
+     "word TEXT",
+     "sentence TEXT",
+     "chapter TEXT"
+    ],
+    "rows": [
+     {
+      "key": "1730000000001",
+      "bookKey": "1700000000001",
+      "date": "{\"year\":2025,\"month\":1,\"day\":2}",
+      "word": "burrow",
+      "sentence": "Down the burrow, fast.",
+      "chapter": "One"
+     },
+     {
+      "key": "1730000000002",
+      "bookKey": "gone",
+      "date": "{\"year\":2025,\"month\":12,\"day\":31}",
+      "word": "über",
+      "sentence": "",
+      "chapter": ""
+     }
+    ]
+   }
+  },
+  "plugins": {
+   "plugins": {
+    "cols": [
+     "key TEXT",
+     "type TEXT",
+     "displayName TEXT",
+     "icon TEXT",
+     "version TEXT",
+     "config object",
+     "autoValue string",
+     "langList TEXT",
+     "voiceList TEXT",
+     "scriptSHA256 TEXT",
+     "script TEXT"
+    ],
+    "rows": [
+     {
+      "key": "old-dict",
+      "type": "dictionary",
+      "displayName": "Old",
+      "icon": "dict",
+      "version": "1.0",
+      "config": "{\"a\":1}",
+      "autoValue": "auto",
+      "langList": "{\"en\":\"English\"}",
+      "voiceList": "[{\"name\":\"v\"}]",
+      "scriptSHA256": "ab",
+      "script": "1+1"
+     },
+     {
+      "key": "old-bare",
+      "type": "voice",
+      "displayName": "Bare",
+      "icon": "",
+      "version": "2",
+      "config": "{}",
+      "autoValue": null,
+      "langList": null,
+      "voiceList": null,
+      "scriptSHA256": "",
+      "script": ""
+     }
+    ]
+   }
+  }
+ },
+ "covers are still there after making a database file": [
+  true,
+  false,
+  true,
+  true,
+  false
+ ],
+ "empty tables": [
+  [],
+  null,
+  [],
+  null,
+  {}
+ ],
+ "save a new record": [
+  [
+   "1710000000001",
+   "1710000000002",
+   "1710000000003",
+   "1710000000004",
+   "1710000000005",
+   "1710000000006",
+   "1710000000007",
+   "1710000000008",
+   "n-new"
+  ],
+  {
+   "database.sqlite.notes.n-new": "save"
+  }
+ ],
+ "save over an existing record keeps its place": [
+  [
+   "1710000000001Some text",
+   "1710000000002Changed",
+   "1710000000003Some text",
+   "1710000000004Ünï 书",
+   "1710000000005Old colour",
+   "1710000000006Old highlight",
+   "1710000000007",
+   "1710000000008Some text"
+  ],
+  {
+   "database.sqlite.notes.1710000000002": "save"
+  }
+ ],
+ "save without marking for sync": [
+  9,
+  {}
+ ],
+ "save the first record of a table": [
+  [
+   {
+    "key": "1720000000001",
+    "bookKey": "1700000000001",
+    "cfi": "{\"page\":\"3\"}",
+    "label": "Third page",
+    "percentage": "0.3",
+    "chapter": "One"
+   }
+  ],
+  {
+   "database.sqlite.bookmarks.1720000000001": "save"
+  }
+ ],
+ "update a record": [
+  [
+   {
+    "key": "1720000000001",
+    "bookKey": "1700000000001",
+    "cfi": "{\"page\":\"3\"}",
+    "label": "Third page",
+    "percentage": "0.3",
+    "chapter": "One"
+   },
+   {
+    "key": "1720000000002",
+    "bookKey": "1700000000003",
+    "cfi": "{}",
+    "label": "New label",
+    "percentage": "0",
+    "chapter": ""
+   }
+  ],
+  {
+   "database.sqlite.bookmarks.1720000000002": "update"
+  }
+ ],
+ "update a record that isn't there": [
+  [
+   "1720000000001",
+   "1720000000002"
+  ],
+  {
+   "database.sqlite.bookmarks.none": "update"
+  }
+ ],
+ "delete one record": [
+  [
+   "1710000000001",
+   "1710000000003",
+   "1710000000004",
+   "1710000000005",
+   "1710000000006",
+   "1710000000007",
+   "1710000000008"
+  ],
+  {
+   "database.sqlite.notes.1710000000002": "delete"
+  }
+ ],
+ "delete without marking for sync": [
+  7,
+  {}
+ ],
+ "delete the last records": [
+  {
+   "database.sqlite.words.1730000000001": "delete"
+  },
+  {
+   "database.sqlite.words.1730000000002": "delete"
+  },
+  null,
+  []
+ ],
+ "delete all notes of a book": [
+  [
+   "1710000000003",
+   "1710000000004",
+   "1710000000005",
+   "1710000000006",
+   "1710000000007",
+   "1710000000008"
+  ],
+  {
+   "database.sqlite.notes.1710000000001": "delete",
+   "database.sqlite.notes.1710000000002": "delete"
+  }
+ ],
+ "delete all bookmarks, book by book": [
+  null,
+  {
+   "database.sqlite.bookmarks.1720000000001": "delete",
+   "database.sqlite.bookmarks.1720000000002": "delete"
+  }
+ ],
+ "save a whole table": [
+  {
+   "database.sqlite.words.1730000000001": "save",
+   "database.sqlite.words.1730000000002": "save"
+  },
+  {},
+  [
+   "1730000000001"
+  ]
+ ],
+ "find records": {
+  "one": "chapter 10: notes?",
+  "none": null,
+  "ofBook": [
+   "1710000000001",
+   "1710000000002"
+  ],
+  "ofBooks": [
+   "1710000000001",
+   "1710000000002",
+   "1710000000003",
+   "1710000000004"
+  ],
+  "byKeys": [
+   "1700000000003",
+   "1700000000001",
+   "1700000000002"
+  ]
+ },
+ "stored secrets": [
+  null,
+  "secret 书",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.IntcImFcIjpcInNlY3JldCDkuaZcIixcImJcIjpcInR3b1wifSI.AA61xLT15qo2JyZXC8kdHQqhFWpiID87gHBgsl3Bkts",
+  null,
+  "two"
+ ],
+ "secrets written by an earlier version": "value",
+ "move the library into a folder": {
+  "files": {
+   "book/1700000000001.epub": "2023:47c63ee1bc7b8742",
+   "book/1700000000002.txt": "30:2253da70a4ca1be8",
+   "book/1700000000003.epub": "2035:c12ee680199963b7",
+   "book/1700000000010.txt": "19:1dafc272b773d24f",
+   "config/bookmarks.db": "db",
+   "config/books.db": "db",
+   "config/notes.db": "db",
+   "config/plugins.db": "db",
+   "config/words.db": "db",
+   "cover/1700000000001.png": "70:6b7fa434f92a8b80",
+   "cover/1700000000003.jpeg": "22:d20f6ffd523b78a8",
+   "cover/1700000000010.gif": "42:ef1955ae757c8b96"
+  },
+  "read": [
+   [
+    "1700000000001",
+    "Garden, Paths",
+    ""
+   ],
+   [
+    "1700000000002",
+    "chapter 10: notes?",
+    ""
+   ],
+   [
+    "1700000000003",
+    "Ünï“côdé” 书",
+    ""
+   ],
+   [
+    "1700000000010",
+    "Chapter 9",
+    ""
+   ],
+   [
+    "1700000000020",
+    "Lost comic",
+    ""
+   ]
+  ],
+  "cover": true
+ },
+ "books: files": {
+  "there": [
+   true,
+   false,
+   true,
+   false,
+   true
+  ],
+  "all": [
+   "2023:47c63ee1bc7b8742",
+   "30:2253da70a4ca1be8"
+  ],
+  "missing": null,
+  "after": false
+ },
+ "books: sort, find, names": {
+  "name ASC": [
+   "1700000000010",
+   "1700000000002",
+   "1700000000001",
+   "1700000000020",
+   "1700000000003"
+  ],
+  "name DESC": [
+   "1700000000003",
+   "1700000000020",
+   "1700000000001",
+   "1700000000002",
+   "1700000000010"
+  ],
+  "author ASC": [
+   "1700000000002",
+   "1700000000001",
+   "1700000000003",
+   "1700000000010",
+   "1700000000020"
+  ],
+  "author DESC": [
+   "1700000000020",
+   "1700000000010",
+   "1700000000003",
+   "1700000000001",
+   "1700000000002"
+  ],
+  "key ASC": [
+   "1700000000001",
+   "1700000000002",
+   "1700000000003",
+   "1700000000010",
+   "1700000000020"
+  ],
+  "key DESC": [
+   "1700000000020",
+   "1700000000010",
+   "1700000000003",
+   "1700000000002",
+   "1700000000001"
+  ],
+  "size ASC": [
+   "1700000000010",
+   "1700000000002",
+   "1700000000020",
+   "1700000000001",
+   "1700000000003"
+  ],
+  "size DESC": [
+   "1700000000003",
+   "1700000000001",
+   "1700000000020",
+   "1700000000002",
+   "1700000000010"
+  ],
+  "page ASC": [
+   "1700000000002",
+   "1700000000003",
+   "1700000000010",
+   "1700000000020",
+   "1700000000001"
+  ],
+  "page DESC": [
+   "1700000000001",
+   "1700000000002",
+   "1700000000003",
+   "1700000000010",
+   "1700000000020"
+  ],
+  "find CHAPTER": [
+   "1700000000002",
+   "1700000000010"
+  ],
+  "find ruiz": [
+   "1700000000001"
+  ],
+  "find 书": [
+   "1700000000003"
+  ],
+  "find 0010": [
+   "1700000000010"
+  ],
+  "find nothing": [],
+  "names": [
+   {},
+   {
+    "1700000000002": "chapter 10: notes?"
+   }
+  ],
+  "md5": [
+   "1700000000003",
+   null
+  ]
+ },
+ "covers": {
+  "exist": [
+   true,
+   false,
+   true,
+   true,
+   false
+  ],
+  "noBook": false,
+  "types": [
+   "png",
+   "gif",
+   "jpg",
+   "png",
+   "jpeg"
+  ],
+  "jpg": [
+   "jpeg",
+   "3:709e80c88487a241"
+  ],
+  "blob": [
+   "gif",
+   "42:ef1955ae757c8b96",
+   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+  ],
+  "saved": true,
+  "deleted": [
+   ""
+  ]
+ },
+ "open a book": {
+  "opened": [
+   "/#/read/1700000000001?title=Garden, Paths&file=1700000000001"
+  ],
+  "toasts": [
+   "This format can't be opened any more: CBR",
+   "Book not exists"
+  ]
+ },
+ "backgrounds": {
+  "first": [
+   [
+    "bg1"
+   ],
+   {
+    "id": "bg1",
+    "name": "Sky",
+    "extension": "png",
+    "textColor": "#111111",
+    "backgroundColor": "#eeeeee"
+   },
+   null,
+   true,
+   ""
+  ],
+  "jpeg": [
+   "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2Q==",
+   "jpg"
+  ],
+  "colors": {
+   "backgroundColor": "#ffffff",
+   "textColor": "#000000"
+  },
+  "badImage": {
+   "backgroundColor": "#ffffff",
+   "textColor": "#000000"
+  },
+  "gone": [
+   [],
+   null,
+   ""
+  ]
+ },
+ "fonts": {
+  "names": [
+   [
+    "My_Font_Bold_v2",
+    "ttf"
+   ],
+   [
+    "plain",
+    "plain"
+   ],
+   [
+    "a_b",
+    "otf"
+   ]
+  ],
+  "valid": [
+   true,
+   true,
+   true,
+   false,
+   false
+  ],
+  "broken": false,
+  "first": [
+   [
+    "My_Font"
+   ],
+   {
+    "label": "My Font",
+    "value": "My_Font",
+    "type": "ttf"
+   },
+   [
+    {
+     "label": "My Font",
+     "value": "My_Font",
+     "type": "ttf"
+    }
+   ],
+   "17:3c872e99a6658c7b",
+   null
+  ],
+  "custom": [
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "url": [
+   "blob:",
+   ""
+  ],
+  "refs": [
+   "",
+   "",
+   "Other"
+  ],
+  "told": 1,
+  "system": [
+   {
+    "label": "Sys One",
+    "value": "\"Sys One\", \"SysOne\", \"Sys\""
+   }
+  ],
+  "gone": [
+   [],
+   [],
+   null
+  ]
+ },
+ "find and sort notes": {
+  "note key ASC": [
+   "1710000000001",
+   "1710000000003",
+   "1710000000005",
+   "1710000000008"
+  ],
+  "note key DESC": [
+   "1710000000008",
+   "1710000000005",
+   "1710000000003",
+   "1710000000001"
+  ],
+  "note percentage ASC": [
+   "1710000000001",
+   "1710000000003",
+   "1710000000008",
+   "1710000000005"
+  ],
+  "note percentage DESC": [
+   "1710000000005",
+   "1710000000001",
+   "1710000000003",
+   "1710000000008"
+  ],
+  "highlight key ASC": [
+   "1710000000002",
+   "1710000000004",
+   "1710000000006"
+  ],
+  "highlight key DESC": [
+   "1710000000006",
+   "1710000000004",
+   "1710000000002"
+  ],
+  "highlight percentage ASC": [
+   "1710000000004",
+   "1710000000006",
+   "1710000000002"
+  ],
+  "highlight percentage DESC": [
+   "1710000000002",
+   "1710000000004",
+   "1710000000006"
+  ],
+  "annotation key ASC": [
+   "1710000000007"
+  ],
+  "annotation key DESC": [
+   "1710000000007"
+  ],
+  "annotation percentage ASC": [
+   "1710000000007"
+  ],
+  "annotation percentage DESC": [
+   "1710000000007"
+  ],
+  "all key ASC": [
+   "1710000000001",
+   "1710000000002",
+   "1710000000003",
+   "1710000000004",
+   "1710000000005",
+   "1710000000006",
+   "1710000000007",
+   "1710000000008"
+  ],
+  "all key DESC": [
+   "1710000000008",
+   "1710000000007",
+   "1710000000006",
+   "1710000000005",
+   "1710000000004",
+   "1710000000003",
+   "1710000000002",
+   "1710000000001"
+  ],
+  "all percentage ASC": [
+   "1710000000001",
+   "1710000000003",
+   "1710000000004",
+   "1710000000006",
+   "1710000000007",
+   "1710000000008",
+   "1710000000005",
+   "1710000000002"
+  ],
+  "all percentage DESC": [
+   "1710000000002",
+   "1710000000005",
+   "1710000000001",
+   "1710000000003",
+   "1710000000004",
+   "1710000000006",
+   "1710000000007",
+   "1710000000008"
+  ],
+  "book": [
+   "1710000000001"
+  ],
+  "find YES note": [
+   "1710000000003"
+  ],
+  "find line highlight": [
+   "1710000000002"
+  ],
+  "find 书 ": [
+   "1710000000004"
+  ],
+  "find annotation note": [],
+  "tags": [
+   [
+    "1710000000003",
+    "1710000000001"
+   ],
+   [
+    "1710000000001"
+   ],
+   [
+    "1710000000008",
+    "1710000000007",
+    "1710000000006",
+    "1710000000005",
+    "1710000000004",
+    "1710000000003",
+    "1710000000002",
+    "1710000000001"
+   ]
+  ],
+  "untagged": [
+   [
+    [
+     "to do"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   {
+    "database.sqlite.notes.1710000000001": "update",
+    "database.sqlite.notes.1710000000003": "update"
+   }
+  ]
+ },
+ "settings that go into a backup": [
+  {
+   "readingTime": "{\"1700000000001\":120}",
+   "recentBooks": "[\"1700000000003\",\"1700000000001\",\"1700000000002\"]",
+   "deletedBooks": "[\"1700000000010\"]",
+   "favoriteBooks": "[\"1700000000001\"]",
+   "shelfList": "{\"New\":null,\"To read\":[\"1700000000001\",\"1700000000003\"],\"Empty\":[]}",
+   "noteTags": "[\"plants\",\"to do\"]",
+   "recordLocation": "{\"1700000000001\":{\"percentage\":\"0.4\",\"text\":\"First\"}}",
+   "sortedShelfList": "[\"To read\",\"Empty\"]",
+   "backgroundList": "[\"bg1\"]",
+   "fontList": "[\"My_Font\"]",
+   "readerConfig": "{\"fontSize\":\"18\",\"lang\":\"en\",\"readerMode\":\"double\"}",
+   "customBackgrounds": "{\"bg1\":{\"id\":\"bg1\",\"name\":\"Sky\",\"extension\":\"png\",\"textColor\":\"#111111\",\"backgroundColor\":\"#eeeeee\"}}",
+   "customFonts": "{\"My_Font\":{\"label\":\"My Font\",\"value\":\"My_Font\",\"type\":\"ttf\"}}"
+  },
+  {
+   "database.sqlite.notes.n": {
+    "operation": "save",
+    "time": 5
+   }
+  }
+ ],
+ "small helpers": {
+  "fileName": [
+   "c",
+   "y z.tar",
+   ".gitignore",
+   "none",
+   "none",
+   "name",
+   "dir",
+   "..",
+   "."
+  ],
+  "day": [
+   "2024-01-02",
+   "2024-01-02",
+   "2024-12-03",
+   "May 2024",
+   "",
+   ""
+  ],
+  "time": [
+   "11/14/2023",
+   "",
+   ""
+  ],
+  "color": [
+   "#aabbcc",
+   "#abcdef",
+   "#0102ff",
+   "#ff0010",
+   null,
+   null,
+   null
+  ],
+  "trim": [
+   "Hi» there",
+   "书",
+   "",
+   "a"
+  ],
+  "pdf": [
+   "a",
+   "pw",
+   "",
+   ""
+  ],
+  "raw": [
+   true,
+   false,
+   false
+  ],
+  "paged": [
+   true,
+   false,
+   true,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false
+  ],
+  "formats": [
+   ".azw",
+   ".azw3",
+   ".cbz",
+   ".docx",
+   ".epub",
+   ".fb2",
+   ".fbz",
+   ".htm",
+   ".html",
+   ".md",
+   ".mobi",
+   ".pdf",
+   ".txt",
+   ".xhtml"
+  ],
+  "textColors": [
+   "#E53131",
+   "#F08C00",
+   "#F5C400",
+   "#1FA861",
+   "#1B8CF0",
+   "#6C5CE7",
+   "#E54394",
+   "#2C2C2C"
+  ]
+ },
+ "menu positions": {
+  "sizes": [
+   200,
+   33,
+   5,
+   195
+  ],
+  "height": [
+   10,
+   241
+  ],
+  "clamp": [
+   {
+    "left": 10,
+    "top": 10
+   },
+   {
+    "left": 792,
+    "top": 10
+   },
+   {
+    "left": 10,
+    "top": 351
+   },
+   {
+    "left": 8,
+    "top": 8
+   }
+  ],
+  "tall": {
+   "left": 10,
+   "top": 8
+  },
+  "sub": [
+   {
+    "left": 100,
+    "top": 100
+   },
+   {
+    "left": 100,
+    "top": 358
+   },
+   {
+    "left": 792,
+    "top": 380
+   }
+  ],
+  "left": [
+   false,
+   false,
+   false,
+   true,
+   true
+  ]
+ },
+ "text rules": [
+  [
+   "1"
+  ],
+  [
+   "1",
+   "2"
+  ],
+  [
+   "1"
+  ]
+ ],
+ "unsafe book text": [
+  "<p>Hi <b>there</b></p>",
+  "<a>a</a><a href=\"https://e.org\">b</a>",
+  "<img src=\"x\">plain &amp; simple",
+  ""
+ ],
+ "throttle": [
+  [
+   1
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   1,
+   2,
+   4
+  ]
+ ],
+ "checksum of a file": "0110b5eb438236bdab308d06ebc57404",
+ "mark everything for sync": {
+  "config.listConfig.general.deletedBooks": "update",
+  "config.listConfig.general.favoriteBooks": "update",
+  "config.listConfig.general.noteTags": "update",
+  "config.listConfig.general.recentBooks": "update",
+  "config.mapConfig.shelfList.Empty": "update",
+  "config.mapConfig.shelfList.To read": "update",
+  "config.objectConfig.bookCollection.col1": "update",
+  "config.objectConfig.readingTime.1700000000001": "update",
+  "config.objectConfig.recordLocation.1700000000001": "update",
+  "database.sqlite.bookmarks.1720000000001": "save",
+  "database.sqlite.bookmarks.1720000000002": "save",
+  "database.sqlite.books.1700000000001": "save",
+  "database.sqlite.books.1700000000002": "save",
+  "database.sqlite.books.1700000000003": "save",
+  "database.sqlite.books.1700000000010": "save",
+  "database.sqlite.books.1700000000020": "save",
+  "database.sqlite.notes.1710000000001": "save",
+  "database.sqlite.notes.1710000000002": "save",
+  "database.sqlite.notes.1710000000003": "save",
+  "database.sqlite.notes.1710000000004": "save",
+  "database.sqlite.notes.1710000000005": "save",
+  "database.sqlite.notes.1710000000006": "save",
+  "database.sqlite.notes.1710000000007": "save",
+  "database.sqlite.notes.1710000000008": "save",
+  "database.sqlite.plugins.old-bare": "save",
+  "database.sqlite.plugins.old-dict": "save",
+  "database.sqlite.words.1730000000001": "save",
+  "database.sqlite.words.1730000000002": "save"
+ },
+ "move a collection to the trash": [
+  [
+   "b2",
+   "b1",
+   "1700000000010"
+  ],
+  [
+   "b3",
+   "1700000000001"
+  ],
+  {},
+  true
+ ],
+ "clear all data": [
+  [
+   "fingerPrint"
+  ],
+  0,
+  []
+ ],
+ "old settings are brought over": [
+  [
+   "#0179CA",
+   "",
+   "no"
+  ],
+  true,
+  "yes",
+  [
+   "To read",
+   "Empty"
+  ],
+  {
+   "To read": [
+    "1700000000001",
+    "1700000000003"
+   ],
+   "Empty": []
+  },
+  "{\"sort\":1,\"order\":2}",
+  "{\"sort\":3,\"order\":1}",
+  {
+   "fingerprint": "bcd",
+   "page": 7,
+   "zoom": "auto",
+   "chapterDocIndex": "6",
+   "chapterHref": "title6"
+  }
+ ],
+ "window messages": {
+  "ask yes": {
+   "seen": {
+    "text": "Delete this theme?",
+    "inputs": [],
+    "labels": [],
+    "buttons": [
+     "Delete",
+     "Cancel"
+    ],
+    "wide": true
+   },
+   "answer": true
+  },
+  "ask no": {
+   "seen": {
+    "text": "Delete this theme?",
+    "inputs": [],
+    "labels": [],
+    "buttons": [
+     "Confirm",
+     "Cancel"
+    ],
+    "wide": true
+   },
+   "answer": false
+  },
+  "type": {
+   "seen": {
+    "text": "Name &amp;lt;1&amp;gt;",
+    "inputs": [
+     [
+      "INPUT",
+      "text",
+      "vex",
+      "hint",
+      "start"
+     ]
+    ],
+    "labels": [],
+    "buttons": [
+     "Confirm",
+     "Cancel"
+    ],
+    "wide": false
+   },
+   "answer": "new"
+  },
+  "type, cancelled": {
+   "seen": {
+    "text": "Name",
+    "inputs": [
+     [
+      "INPUT",
+      "text",
+      "vex",
+      "",
+      ""
+     ]
+    ],
+    "labels": [],
+    "buttons": [
+     "Confirm",
+     "Cancel"
+    ],
+    "wide": false
+   },
+   "answer": false
+  },
+  "long text": {
+   "seen": {
+    "text": "Line<br>break",
+    "inputs": [
+     [
+      "TEXTAREA",
+      "textarea",
+      "vex-textarea",
+      "",
+      "a & b"
+     ]
+    ],
+    "labels": [],
+    "buttons": [
+     "Confirm",
+     "Cancel"
+    ],
+    "wide": false
+   },
+   "answer": "x\ny"
+  },
+  "long text, cancelled": {
+   "seen": {
+    "text": "Line",
+    "inputs": [
+     [
+      "TEXTAREA",
+      "textarea",
+      "vex-textarea",
+      "",
+      ""
+     ]
+    ],
+    "labels": [],
+    "buttons": [
+     "Confirm",
+     "Cancel"
+    ],
+    "wide": false
+   },
+   "answer": false
+  },
+  "form": {
+   "seen": {
+    "text": "Fill in",
+    "inputs": [
+     [
+      "INPUT",
+      "text",
+      "url",
+      "[Address]",
+      ""
+     ],
+     [
+      "INPUT",
+      "text",
+      "name",
+      "",
+      "a\"b"
+     ],
+     [
+      "INPUT",
+      "password",
+      "secret",
+      "p",
+      "v"
+     ]
+    ],
+    "labels": [
+     "URL",
+     "name",
+     "secret"
+    ],
+    "buttons": [
+     "Confirm",
+     "Cancel"
+    ],
+    "wide": false
+   },
+   "answer": {
+    "url": "https://x.org",
+    "name": "a\"b",
+    "secret": "v"
+   }
+  },
+  "form, cancelled": {
+   "seen": {
+    "text": "",
+    "inputs": [
+     [
+      "INPUT",
+      "text",
+      "url",
+      "",
+      "x"
+     ]
+    ],
+    "labels": [
+     "url"
+    ],
+    "buttons": [
+     "Confirm",
+     "Cancel"
+    ],
+    "wide": false
+   },
+   "answer": false
+  }
+ },
+ "warning about browser storage": [
+  [
+   [
+    "Download desktop app",
+    "I understand"
+   ],
+   true,
+   [
+    "https://github.com/mostafa-h/koodo-reader/releases"
+   ],
+   "yes"
+  ],
+  [
+   [
+    "Download desktop app",
+    "I understand"
+   ],
+   true,
+   [],
+   "yes"
+  ],
+  [
+   [
+    "Think about it",
+    "Still insist"
+   ],
+   false,
+   [],
+   "no"
+  ],
+  [
+   [
+    "Think about it",
+    "Still insist"
+   ],
+   true,
+   [],
+   "yes"
+  ],
+  [
+   [],
+   true,
+   [],
+   "yes"
+  ]
+ ],
+ "links to other sites ask first": [
+  {
+   "w": "Do you want to open this link in a browserhttps://example.org/a?b=%3C1%3E",
+   "j": null,
+   "h": null,
+   "m": "Do you want to open this link in a browsermailto:a@example.org"
+  },
+  [
+   "https://example.org/a?b=%3C1%3E"
+  ],
+  false
+ ],
+ "export notes of several books as csv": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000-CSV.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.csv": {
+    "bom": true,
+    "rows": [
+     [
+      "key",
+      "bookKey",
+      "date",
+      "chapter",
+      "chapterIndex",
+      "text",
+      "cfi",
+      "range",
+      "notes",
+      "percentage",
+      "color",
+      "tag",
+      "type",
+      "styleType",
+      "bookName",
+      "bookAuthor",
+      "bookMd5",
+      "exportType"
+     ],
+     [
+      "1710000000001",
+      "1700000000001",
+      "2025-03-07",
+      "One",
+      "0",
+      "Some text",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "A note, with a comma",
+      "0.25",
+      "#ff0000",
+      "plants,to do",
+      "markdown",
+      "underline",
+      "Garden, Paths",
+      "Ana Ruiz",
+      "0110b5eb438236bdab308d06ebc57404",
+      "note"
+     ]
+    ]
+   },
+   "Unknown book.csv": {
+    "bom": true,
+    "rows": [
+     [
+      "key",
+      "bookKey",
+      "date",
+      "chapter",
+      "chapterIndex",
+      "text",
+      "cfi",
+      "range",
+      "notes",
+      "percentage",
+      "color",
+      "tag",
+      "type",
+      "styleType",
+      "bookName",
+      "bookAuthor",
+      "bookMd5",
+      "exportType"
+     ],
+     [
+      "1710000000008",
+      "no-such-book",
+      "2025-03-07",
+      "One",
+      "0",
+      "Some text",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "Orphan",
+      "0.25",
+      "#FEF3CD",
+      "",
+      "text",
+      "background",
+      "Unknown book",
+      "Unknown author",
+      "",
+      "note"
+     ]
+    ]
+   },
+   "all.csv": {
+    "bom": true,
+    "rows": [
+     [
+      "key",
+      "bookKey",
+      "date",
+      "chapter",
+      "chapterIndex",
+      "text",
+      "cfi",
+      "range",
+      "notes",
+      "percentage",
+      "color",
+      "tag",
+      "type",
+      "styleType",
+      "bookName",
+      "bookAuthor",
+      "bookMd5",
+      "exportType"
+     ],
+     [
+      "1710000000001",
+      "1700000000001",
+      "2025-03-07",
+      "One",
+      "0",
+      "Some text",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "A note, with a comma",
+      "0.25",
+      "#ff0000",
+      "plants,to do",
+      "markdown",
+      "underline",
+      "Garden, Paths",
+      "Ana Ruiz",
+      "0110b5eb438236bdab308d06ebc57404",
+      "note"
+     ],
+     [
+      "1710000000003",
+      "1700000000003",
+      "2025-11-23",
+      "One",
+      "0",
+      "Some text",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "Says \"yes\", twice",
+      "0.25",
+      "#FEF3CD",
+      "plants",
+      "text",
+      "background",
+      "Ünï“côdé” 书",
+      "Åsa Öberg",
+      "f1baa57fd8245d8e57bfc06a3a7322f0",
+      "note"
+     ],
+     [
+      "1710000000005",
+      "1700000000002",
+      "2025-03-07",
+      "One",
+      "0",
+      "Old colour",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "kept",
+      "0.5",
+      "#CEFACD",
+      "",
+      "text",
+      "background",
+      "chapter 10: notes?",
+      "",
+      "ba721a2241599556a21734f0ddd7b94d",
+      "note"
+     ],
+     [
+      "1710000000008",
+      "no-such-book",
+      "2025-03-07",
+      "One",
+      "0",
+      "Some text",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "Orphan",
+      "0.25",
+      "#FEF3CD",
+      "",
+      "text",
+      "background",
+      "Unknown book",
+      "Unknown author",
+      "",
+      "note"
+     ]
+    ]
+   },
+   "chapter 10_ notes_.csv": {
+    "bom": true,
+    "rows": [
+     [
+      "key",
+      "bookKey",
+      "date",
+      "chapter",
+      "chapterIndex",
+      "text",
+      "cfi",
+      "range",
+      "notes",
+      "percentage",
+      "color",
+      "tag",
+      "type",
+      "styleType",
+      "bookName",
+      "bookAuthor",
+      "bookMd5",
+      "exportType"
+     ],
+     [
+      "1710000000005",
+      "1700000000002",
+      "2025-03-07",
+      "One",
+      "0",
+      "Old colour",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "kept",
+      "0.5",
+      "#CEFACD",
+      "",
+      "text",
+      "background",
+      "chapter 10: notes?",
+      "",
+      "ba721a2241599556a21734f0ddd7b94d",
+      "note"
+     ]
+    ]
+   },
+   "Ünï“côdé” 书.csv": {
+    "bom": true,
+    "rows": [
+     [
+      "key",
+      "bookKey",
+      "date",
+      "chapter",
+      "chapterIndex",
+      "text",
+      "cfi",
+      "range",
+      "notes",
+      "percentage",
+      "color",
+      "tag",
+      "type",
+      "styleType",
+      "bookName",
+      "bookAuthor",
+      "bookMd5",
+      "exportType"
+     ],
+     [
+      "1710000000003",
+      "1700000000003",
+      "2025-11-23",
+      "One",
+      "0",
+      "Some text",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "Says \"yes\", twice",
+      "0.25",
+      "#FEF3CD",
+      "plants",
+      "text",
+      "background",
+      "Ünï“côdé” 书",
+      "Åsa Öberg",
+      "f1baa57fd8245d8e57bfc06a3a7322f0",
+      "note"
+     ]
+    ]
+   }
+  }
+ },
+ "export notes of several books as json": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000-JSON.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.json": [
+    {
+     "key": "1710000000001",
+     "bookKey": "1700000000001",
+     "date": "2025-03-07",
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "A note, with a comma",
+     "percentage": "0.25",
+     "color": "#ff0000",
+     "tag": "plants,to do",
+     "type": "markdown",
+     "styleType": "underline",
+     "bookName": "Garden, Paths",
+     "bookAuthor": "Ana Ruiz",
+     "bookMd5": "0110b5eb438236bdab308d06ebc57404",
+     "exportType": "note"
+    }
+   ],
+   "Unknown book.json": [
+    {
+     "key": "1710000000008",
+     "bookKey": "no-such-book",
+     "date": "2025-03-07",
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "Orphan",
+     "percentage": "0.25",
+     "color": "#FEF3CD",
+     "tag": "",
+     "type": "text",
+     "styleType": "background",
+     "bookName": "Unknown book",
+     "bookAuthor": "Unknown author",
+     "bookMd5": "",
+     "exportType": "note"
+    }
+   ],
+   "all.json": [
+    {
+     "key": "1710000000001",
+     "bookKey": "1700000000001",
+     "date": "2025-03-07",
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "A note, with a comma",
+     "percentage": "0.25",
+     "color": "#ff0000",
+     "tag": "plants,to do",
+     "type": "markdown",
+     "styleType": "underline",
+     "bookName": "Garden, Paths",
+     "bookAuthor": "Ana Ruiz",
+     "bookMd5": "0110b5eb438236bdab308d06ebc57404",
+     "exportType": "note"
+    },
+    {
+     "key": "1710000000003",
+     "bookKey": "1700000000003",
+     "date": "2025-11-23",
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "Says \"yes\", twice",
+     "percentage": "0.25",
+     "color": "#FEF3CD",
+     "tag": "plants",
+     "type": "text",
+     "styleType": "background",
+     "bookName": "Ünï“côdé” 书",
+     "bookAuthor": "Åsa Öberg",
+     "bookMd5": "f1baa57fd8245d8e57bfc06a3a7322f0",
+     "exportType": "note"
+    },
+    {
+     "key": "1710000000005",
+     "bookKey": "1700000000002",
+     "date": "2025-03-07",
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Old colour",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "kept",
+     "percentage": "0.5",
+     "color": "#CEFACD",
+     "tag": "",
+     "type": "text",
+     "styleType": "background",
+     "bookName": "chapter 10: notes?",
+     "bookAuthor": "",
+     "bookMd5": "ba721a2241599556a21734f0ddd7b94d",
+     "exportType": "note"
+    },
+    {
+     "key": "1710000000008",
+     "bookKey": "no-such-book",
+     "date": "2025-03-07",
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "Orphan",
+     "percentage": "0.25",
+     "color": "#FEF3CD",
+     "tag": "",
+     "type": "text",
+     "styleType": "background",
+     "bookName": "Unknown book",
+     "bookAuthor": "Unknown author",
+     "bookMd5": "",
+     "exportType": "note"
+    }
+   ],
+   "chapter 10_ notes_.json": [
+    {
+     "key": "1710000000005",
+     "bookKey": "1700000000002",
+     "date": "2025-03-07",
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Old colour",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "kept",
+     "percentage": "0.5",
+     "color": "#CEFACD",
+     "tag": "",
+     "type": "text",
+     "styleType": "background",
+     "bookName": "chapter 10: notes?",
+     "bookAuthor": "",
+     "bookMd5": "ba721a2241599556a21734f0ddd7b94d",
+     "exportType": "note"
+    }
+   ],
+   "Ünï“côdé” 书.json": [
+    {
+     "key": "1710000000003",
+     "bookKey": "1700000000003",
+     "date": "2025-11-23",
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "Says \"yes\", twice",
+     "percentage": "0.25",
+     "color": "#FEF3CD",
+     "tag": "plants",
+     "type": "text",
+     "styleType": "background",
+     "bookName": "Ünï“côdé” 书",
+     "bookAuthor": "Åsa Öberg",
+     "bookMd5": "f1baa57fd8245d8e57bfc06a3a7322f0",
+     "exportType": "note"
+    }
+   ]
+  }
+ },
+ "export notes of several books as md": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000-MD.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.md": "# ebuck readeer - Notes\n\n## Garden, Paths\n\n*Ana Ruiz*\n\n### One\n\n> Some text\n\n**Note:** A note, with a comma\n\n*Date: 2025-03-07 | Color: #ff0000 | Tags: plants,to do*\n\n---\n\n",
+   "Unknown book.md": "# ebuck readeer - Notes\n\n## Unknown book\n\n*Unknown author*\n\n### One\n\n> Some text\n\n**Note:** Orphan\n\n*Date: 2025-03-07 | Color: #FEF3CD*\n\n---\n\n",
+   "all.md": "# ebuck readeer - Notes\n\n## Garden, Paths\n\n*Ana Ruiz*\n\n### One\n\n> Some text\n\n**Note:** A note, with a comma\n\n*Date: 2025-03-07 | Color: #ff0000 | Tags: plants,to do*\n\n---\n\n## Ünï“côdé” 书\n\n*Åsa Öberg*\n\n### One\n\n> Some text\n\n**Note:** Says \"yes\", twice\n\n*Date: 2025-11-23 | Color: #FEF3CD | Tags: plants*\n\n---\n\n## chapter 10: notes?\n\n*Unknown author*\n\n### One\n\n> Old colour\n\n**Note:** kept\n\n*Date: 2025-03-07 | Color: #CEFACD*\n\n---\n\n## Unknown book\n\n*Unknown author*\n\n### One\n\n> Some text\n\n**Note:** Orphan\n\n*Date: 2025-03-07 | Color: #FEF3CD*\n\n---\n\n",
+   "chapter 10_ notes_.md": "# ebuck readeer - Notes\n\n## chapter 10: notes?\n\n*Unknown author*\n\n### One\n\n> Old colour\n\n**Note:** kept\n\n*Date: 2025-03-07 | Color: #CEFACD*\n\n---\n\n",
+   "Ünï“côdé” 书.md": "# ebuck readeer - Notes\n\n## Ünï“côdé” 书\n\n*Åsa Öberg*\n\n### One\n\n> Some text\n\n**Note:** Says \"yes\", twice\n\n*Date: 2025-11-23 | Color: #FEF3CD | Tags: plants*\n\n---\n\n"
+  }
+ },
+ "export notes of several books as txt": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000-TXT.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.txt": "ebuck readeer - Notes\n========================================\n\nBook: Garden, Paths\nAuthor: Ana Ruiz\n----------------------------------------\n\nChapter: One\nText: Some text\nNote: A note, with a comma\nDate: 2025-03-07\nColor: #ff0000\nTags: plants,to do\n\n\n",
+   "Unknown book.txt": "224:0fec4eea24393414",
+   "all.txt": "ebuck readeer - Notes\n========================================\n\nBook: Garden, Paths\nAuthor: Ana Ruiz\n----------------------------------------\n\nChapter: One\nText: Some text\nNote: A note, with a comma\nDate: 2025-03-07\nColor: #ff0000\nTags: plants,to do\n\n\nBook: Ünï“côdé” 书\nAuthor: Åsa Öberg\n----------------------------------------\n\nChapter: One\nText: Some text\nNote: Says \"yes\", twice\nDate: 2025-11-23\nColor: #FEF3CD\nTags: plants\n\n\nBook: chapter 10: notes?\nAuthor: Unknown author\n----------------------------------------\n\nChapter: One\nText: Old colour\nNote: kept\nDate: 2025-03-07\nColor: #CEFACD\n\n\nBook: Unknown book\nAuthor: Unknown author\n----------------------------------------\n\nChapter: One\nText: Some text\nNote: Orphan\nDate: 2025-03-07\nColor: #FEF3CD\n\n\n",
+   "chapter 10_ notes_.txt": "ebuck readeer - Notes\n========================================\n\nBook: chapter 10: notes?\nAuthor: Unknown author\n----------------------------------------\n\nChapter: One\nText: Old colour\nNote: kept\nDate: 2025-03-07\nColor: #CEFACD\n\n\n",
+   "Ünï“côdé” 书.txt": "254:98049df21a3d5ba0"
+  }
+ },
+ "export notes of several books as html": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000-HTML.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.html": {
+    "title": "ebuck readeer - Notes",
+    "charset": true,
+    "text": "ebuckreadeer-NotesGarden,PathsAnaRuizOneSometextNote:Anote,withacommaDate:2025-03-07|Color:#ff0000|Tags:plants,todo"
+   },
+   "Unknown book.html": {
+    "title": "ebuck readeer - Notes",
+    "charset": true,
+    "text": "ebuckreadeer-NotesUnknownbookUnknownauthorOneSometextNote:OrphanDate:2025-03-07|Color:#FEF3CD"
+   },
+   "all.html": {
+    "title": "ebuck readeer - Notes",
+    "charset": true,
+    "text": "ebuckreadeer-NotesGarden,PathsAnaRuizOneSometextNote:Anote,withacommaDate:2025-03-07|Color:#ff0000|Tags:plants,todoÜnï“côdé”书ÅsaÖbergOneSometextNote:Says\"yes\",twiceDate:2025-11-23|Color:#FEF3CD|Tags:plantschapter10:notes?UnknownauthorOneOldcolourNote:keptDate:2025-03-07|Color:#CEFACDUnknownbookUnknownauthorOneSometextNote:OrphanDate:2025-03-07|Color:#FEF3CD"
+   },
+   "chapter 10_ notes_.html": {
+    "title": "ebuck readeer - Notes",
+    "charset": true,
+    "text": "ebuckreadeer-Noteschapter10:notes?UnknownauthorOneOldcolourNote:keptDate:2025-03-07|Color:#CEFACD"
+   },
+   "Ünï“côdé” 书.html": {
+    "title": "ebuck readeer - Notes",
+    "charset": true,
+    "text": "ebuckreadeer-NotesÜnï“côdé”书ÅsaÖbergOneSometextNote:Says\"yes\",twiceDate:2025-11-23|Color:#FEF3CD|Tags:plants"
+   }
+  }
+ },
+ "export notes of several books as pdf": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000-PDF.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.pdf": {
+    "pages": 1,
+    "size": [
+     [
+      595.28,
+      841.89
+     ]
+    ]
+   },
+   "Unknown book.pdf": {
+    "pages": 1,
+    "size": [
+     [
+      595.28,
+      841.89
+     ]
+    ]
+   },
+   "all.pdf": {
+    "pages": 2,
+    "size": [
+     [
+      595.28,
+      841.89
+     ],
+     [
+      595.28,
+      841.89
+     ]
+    ]
+   },
+   "chapter 10_ notes_.pdf": {
+    "pages": 1,
+    "size": [
+     [
+      595.28,
+      841.89
+     ]
+    ]
+   },
+   "Ünï“côdé” 书.pdf": {
+    "pages": 1,
+    "size": [
+     [
+      595.28,
+      841.89
+     ]
+    ]
+   }
+  }
+ },
+ "export notes of one book as csv": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000.csv",
+  "type": "text/csv,charset=utf-8",
+  "content": {
+   "bom": true,
+   "rows": [
+    [
+     "key",
+     "bookKey",
+     "date",
+     "chapter",
+     "chapterIndex",
+     "text",
+     "cfi",
+     "range",
+     "notes",
+     "percentage",
+     "color",
+     "tag",
+     "type",
+     "styleType",
+     "bookName",
+     "bookAuthor",
+     "bookMd5",
+     "exportType"
+    ],
+    [
+     "1710000000001",
+     "1700000000001",
+     "2025-03-07",
+     "One",
+     "0",
+     "Some text",
+     "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "{\"start\":1,\"end\":5}",
+     "A note, with a comma",
+     "0.25",
+     "#ff0000",
+     "plants,to do",
+     "markdown",
+     "underline",
+     "Garden, Paths",
+     "Ana Ruiz",
+     "0110b5eb438236bdab308d06ebc57404",
+     "note"
+    ]
+   ]
+  }
+ },
+ "export notes of one book as json": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000.json",
+  "type": "application/json,charset=utf-8",
+  "content": [
+   {
+    "key": "1710000000001",
+    "bookKey": "1700000000001",
+    "date": "2025-03-07",
+    "chapter": "One",
+    "chapterIndex": 0,
+    "text": "Some text",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "notes": "A note, with a comma",
+    "percentage": "0.25",
+    "color": "#ff0000",
+    "tag": "plants,to do",
+    "type": "markdown",
+    "styleType": "underline",
+    "bookName": "Garden, Paths",
+    "bookAuthor": "Ana Ruiz",
+    "bookMd5": "0110b5eb438236bdab308d06ebc57404",
+    "exportType": "note"
+   }
+  ]
+ },
+ "export notes of one book as md": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000.md",
+  "type": "text/markdown,charset=utf-8",
+  "content": "# ebuck readeer - Notes\n\n## Garden, Paths\n\n*Ana Ruiz*\n\n### One\n\n> Some text\n\n**Note:** A note, with a comma\n\n*Date: 2025-03-07 | Color: #ff0000 | Tags: plants,to do*\n\n---\n\n"
+ },
+ "export notes of one book as txt": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000.txt",
+  "type": "text/plain,charset=utf-8",
+  "content": "ebuck readeer - Notes\n========================================\n\nBook: Garden, Paths\nAuthor: Ana Ruiz\n----------------------------------------\n\nChapter: One\nText: Some text\nNote: A note, with a comma\nDate: 2025-03-07\nColor: #ff0000\nTags: plants,to do\n\n\n"
+ },
+ "export notes of one book as html": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000.html",
+  "type": "text/html,charset=utf-8",
+  "content": {
+   "title": "ebuck readeer - Notes",
+   "charset": true,
+   "text": "ebuckreadeer-NotesGarden,PathsAnaRuizOneSometextNote:Anote,withacommaDate:2025-03-07|Color:#ff0000|Tags:plants,todo"
+  }
+ },
+ "export notes of one book as pdf": {
+  "answer": "success",
+  "name": "ebuck-readeer-Note-2026-1-15-1768478400000.pdf",
+  "type": "application/pdf",
+  "content": {
+   "pages": 1,
+   "size": [
+    [
+     595.28,
+     841.89
+    ]
+   ]
+  }
+ },
+ "export highlights of several books as csv": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000-CSV.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.csv": {
+    "bom": true,
+    "rows": [
+     [
+      "key",
+      "bookKey",
+      "date",
+      "chapter",
+      "chapterIndex",
+      "text",
+      "cfi",
+      "range",
+      "percentage",
+      "color",
+      "tag",
+      "type",
+      "styleType",
+      "bookName",
+      "bookAuthor",
+      "bookMd5",
+      "exportType"
+     ],
+     [
+      "1710000000002",
+      "1700000000001",
+      "2025-03-07",
+      "Two & <three>",
+      "2",
+      "Line one\nline two",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "0.9",
+      "#FEF3CD",
+      "",
+      "text",
+      "background",
+      "Garden, Paths",
+      "Ana Ruiz",
+      "0110b5eb438236bdab308d06ebc57404",
+      "highlight"
+     ]
+    ]
+   },
+   "all.csv": {
+    "bom": true,
+    "rows": [
+     [
+      "key",
+      "bookKey",
+      "date",
+      "chapter",
+      "chapterIndex",
+      "text",
+      "cfi",
+      "range",
+      "percentage",
+      "color",
+      "tag",
+      "type",
+      "styleType",
+      "bookName",
+      "bookAuthor",
+      "bookMd5",
+      "exportType"
+     ],
+     [
+      "1710000000002",
+      "1700000000001",
+      "2025-03-07",
+      "Two & <three>",
+      "2",
+      "Line one\nline two",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "0.9",
+      "#FEF3CD",
+      "",
+      "text",
+      "background",
+      "Garden, Paths",
+      "Ana Ruiz",
+      "0110b5eb438236bdab308d06ebc57404",
+      "highlight"
+     ],
+     [
+      "1710000000004",
+      "1700000000003",
+      "2025-03-07",
+      "",
+      "0",
+      "Ünï 书",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "0.25",
+      "#00ff00",
+      "",
+      "text",
+      "wavy",
+      "Ünï“côdé” 书",
+      "Åsa Öberg",
+      "f1baa57fd8245d8e57bfc06a3a7322f0",
+      "highlight"
+     ],
+     [
+      "1710000000006",
+      "1700000000002",
+      "2025-03-07",
+      "One",
+      "0",
+      "Old highlight",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "0.25",
+      "#000080",
+      "",
+      "text",
+      "underline",
+      "chapter 10: notes?",
+      "",
+      "ba721a2241599556a21734f0ddd7b94d",
+      "highlight"
+     ]
+    ]
+   },
+   "chapter 10_ notes_.csv": {
+    "bom": true,
+    "rows": [
+     [
+      "key",
+      "bookKey",
+      "date",
+      "chapter",
+      "chapterIndex",
+      "text",
+      "cfi",
+      "range",
+      "percentage",
+      "color",
+      "tag",
+      "type",
+      "styleType",
+      "bookName",
+      "bookAuthor",
+      "bookMd5",
+      "exportType"
+     ],
+     [
+      "1710000000006",
+      "1700000000002",
+      "2025-03-07",
+      "One",
+      "0",
+      "Old highlight",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "0.25",
+      "#000080",
+      "",
+      "text",
+      "underline",
+      "chapter 10: notes?",
+      "",
+      "ba721a2241599556a21734f0ddd7b94d",
+      "highlight"
+     ]
+    ]
+   },
+   "Ünï“côdé” 书.csv": {
+    "bom": true,
+    "rows": [
+     [
+      "key",
+      "bookKey",
+      "date",
+      "chapter",
+      "chapterIndex",
+      "text",
+      "cfi",
+      "range",
+      "percentage",
+      "color",
+      "tag",
+      "type",
+      "styleType",
+      "bookName",
+      "bookAuthor",
+      "bookMd5",
+      "exportType"
+     ],
+     [
+      "1710000000004",
+      "1700000000003",
+      "2025-03-07",
+      "",
+      "0",
+      "Ünï 书",
+      "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "{\"start\":1,\"end\":5}",
+      "0.25",
+      "#00ff00",
+      "",
+      "text",
+      "wavy",
+      "Ünï“côdé” 书",
+      "Åsa Öberg",
+      "f1baa57fd8245d8e57bfc06a3a7322f0",
+      "highlight"
+     ]
+    ]
+   }
+  }
+ },
+ "export highlights of several books as json": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000-JSON.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.json": [
+    {
+     "key": "1710000000002",
+     "bookKey": "1700000000001",
+     "date": "2025-03-07",
+     "chapter": "Two & <three>",
+     "chapterIndex": 2,
+     "text": "Line one\nline two",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "percentage": "0.9",
+     "color": "#FEF3CD",
+     "tag": "",
+     "type": "text",
+     "styleType": "background",
+     "bookName": "Garden, Paths",
+     "bookAuthor": "Ana Ruiz",
+     "bookMd5": "0110b5eb438236bdab308d06ebc57404",
+     "exportType": "highlight"
+    }
+   ],
+   "all.json": [
+    {
+     "key": "1710000000002",
+     "bookKey": "1700000000001",
+     "date": "2025-03-07",
+     "chapter": "Two & <three>",
+     "chapterIndex": 2,
+     "text": "Line one\nline two",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "percentage": "0.9",
+     "color": "#FEF3CD",
+     "tag": "",
+     "type": "text",
+     "styleType": "background",
+     "bookName": "Garden, Paths",
+     "bookAuthor": "Ana Ruiz",
+     "bookMd5": "0110b5eb438236bdab308d06ebc57404",
+     "exportType": "highlight"
+    },
+    {
+     "key": "1710000000004",
+     "bookKey": "1700000000003",
+     "date": "2025-03-07",
+     "chapter": "",
+     "chapterIndex": 0,
+     "text": "Ünï 书",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "percentage": "0.25",
+     "color": "#00ff00",
+     "tag": "",
+     "type": "text",
+     "styleType": "wavy",
+     "bookName": "Ünï“côdé” 书",
+     "bookAuthor": "Åsa Öberg",
+     "bookMd5": "f1baa57fd8245d8e57bfc06a3a7322f0",
+     "exportType": "highlight"
+    },
+    {
+     "key": "1710000000006",
+     "bookKey": "1700000000002",
+     "date": "2025-03-07",
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Old highlight",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "percentage": "0.25",
+     "color": "#000080",
+     "tag": "",
+     "type": "text",
+     "styleType": "underline",
+     "bookName": "chapter 10: notes?",
+     "bookAuthor": "",
+     "bookMd5": "ba721a2241599556a21734f0ddd7b94d",
+     "exportType": "highlight"
+    }
+   ],
+   "chapter 10_ notes_.json": [
+    {
+     "key": "1710000000006",
+     "bookKey": "1700000000002",
+     "date": "2025-03-07",
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Old highlight",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "percentage": "0.25",
+     "color": "#000080",
+     "tag": "",
+     "type": "text",
+     "styleType": "underline",
+     "bookName": "chapter 10: notes?",
+     "bookAuthor": "",
+     "bookMd5": "ba721a2241599556a21734f0ddd7b94d",
+     "exportType": "highlight"
+    }
+   ],
+   "Ünï“côdé” 书.json": [
+    {
+     "key": "1710000000004",
+     "bookKey": "1700000000003",
+     "date": "2025-03-07",
+     "chapter": "",
+     "chapterIndex": 0,
+     "text": "Ünï 书",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "percentage": "0.25",
+     "color": "#00ff00",
+     "tag": "",
+     "type": "text",
+     "styleType": "wavy",
+     "bookName": "Ünï“côdé” 书",
+     "bookAuthor": "Åsa Öberg",
+     "bookMd5": "f1baa57fd8245d8e57bfc06a3a7322f0",
+     "exportType": "highlight"
+    }
+   ]
+  }
+ },
+ "export highlights of several books as md": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000-MD.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.md": "# ebuck readeer - Highlights\n\n## Garden, Paths\n\n*Ana Ruiz*\n\n### Two & <three>\n\n> Line one\n> line two\n\n*Date: 2025-03-07 | Color: #FEF3CD*\n\n---\n\n",
+   "all.md": "# ebuck readeer - Highlights\n\n## Garden, Paths\n\n*Ana Ruiz*\n\n### Two & <three>\n\n> Line one\n> line two\n\n*Date: 2025-03-07 | Color: #FEF3CD*\n\n---\n\n## Ünï“côdé” 书\n\n*Åsa Öberg*\n\n> Ünï 书\n\n*Date: 2025-03-07 | Color: #00ff00*\n\n---\n\n## chapter 10: notes?\n\n*Unknown author*\n\n### One\n\n> Old highlight\n\n*Date: 2025-03-07 | Color: #000080*\n\n---\n\n",
+   "chapter 10_ notes_.md": "# ebuck readeer - Highlights\n\n## chapter 10: notes?\n\n*Unknown author*\n\n### One\n\n> Old highlight\n\n*Date: 2025-03-07 | Color: #000080*\n\n---\n\n",
+   "Ünï“côdé” 书.md": "# ebuck readeer - Highlights\n\n## Ünï“côdé” 书\n\n*Åsa Öberg*\n\n> Ünï 书\n\n*Date: 2025-03-07 | Color: #00ff00*\n\n---\n\n"
+  }
+ },
+ "export highlights of several books as txt": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000-TXT.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.txt": "ebuck readeer - Highlights\n========================================\n\nBook: Garden, Paths\nAuthor: Ana Ruiz\n----------------------------------------\n\nChapter: Two & <three>\nText: Line one\nline two\nDate: 2025-03-07\nColor: #FEF3CD\n\n\n",
+   "all.txt": "ebuck readeer - Highlights\n========================================\n\nBook: Garden, Paths\nAuthor: Ana Ruiz\n----------------------------------------\n\nChapter: Two & <three>\nText: Line one\nline two\nDate: 2025-03-07\nColor: #FEF3CD\n\n\nBook: Ünï“côdé” 书\nAuthor: Åsa Öberg\n----------------------------------------\n\nText: Ünï 书\nDate: 2025-03-07\nColor: #00ff00\n\n\nBook: chapter 10: notes?\nAuthor: Unknown author\n----------------------------------------\n\nChapter: One\nText: Old highlight\nDate: 2025-03-07\nColor: #000080\n\n\n",
+   "chapter 10_ notes_.txt": "ebuck readeer - Highlights\n========================================\n\nBook: chapter 10: notes?\nAuthor: Unknown author\n----------------------------------------\n\nChapter: One\nText: Old highlight\nDate: 2025-03-07\nColor: #000080\n\n\n",
+   "Ünï“côdé” 书.txt": "209:92b705e13a3d57c4"
+  }
+ },
+ "export highlights of several books as html": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000-HTML.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.html": {
+    "title": "ebuck readeer - Highlights",
+    "charset": true,
+    "text": "ebuckreadeer-HighlightsGarden,PathsAnaRuizTwo&<three>LineonelinetwoDate:2025-03-07|Color:#FEF3CD"
+   },
+   "all.html": {
+    "title": "ebuck readeer - Highlights",
+    "charset": true,
+    "text": "ebuckreadeer-HighlightsGarden,PathsAnaRuizTwo&<three>LineonelinetwoDate:2025-03-07|Color:#FEF3CDÜnï“côdé”书ÅsaÖbergÜnï书Date:2025-03-07|Color:#00ff00chapter10:notes?UnknownauthorOneOldhighlightDate:2025-03-07|Color:#000080"
+   },
+   "chapter 10_ notes_.html": {
+    "title": "ebuck readeer - Highlights",
+    "charset": true,
+    "text": "ebuckreadeer-Highlightschapter10:notes?UnknownauthorOneOldhighlightDate:2025-03-07|Color:#000080"
+   },
+   "Ünï“côdé” 书.html": {
+    "title": "ebuck readeer - Highlights",
+    "charset": true,
+    "text": "ebuckreadeer-HighlightsÜnï“côdé”书ÅsaÖbergÜnï书Date:2025-03-07|Color:#00ff00"
+   }
+  }
+ },
+ "export highlights of several books as pdf": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000-PDF.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.pdf": {
+    "pages": 1,
+    "size": [
+     [
+      595.28,
+      841.89
+     ]
+    ]
+   },
+   "all.pdf": {
+    "pages": 1,
+    "size": [
+     [
+      595.28,
+      841.89
+     ]
+    ]
+   },
+   "chapter 10_ notes_.pdf": {
+    "pages": 1,
+    "size": [
+     [
+      595.28,
+      841.89
+     ]
+    ]
+   },
+   "Ünï“côdé” 书.pdf": {
+    "pages": 1,
+    "size": [
+     [
+      595.28,
+      841.89
+     ]
+    ]
+   }
+  }
+ },
+ "export highlights of one book as csv": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000.csv",
+  "type": "text/csv,charset=utf-8",
+  "content": {
+   "bom": true,
+   "rows": [
+    [
+     "key",
+     "bookKey",
+     "date",
+     "chapter",
+     "chapterIndex",
+     "text",
+     "cfi",
+     "range",
+     "percentage",
+     "color",
+     "tag",
+     "type",
+     "styleType",
+     "bookName",
+     "bookAuthor",
+     "bookMd5",
+     "exportType"
+    ],
+    [
+     "1710000000002",
+     "1700000000001",
+     "2025-03-07",
+     "Two & <three>",
+     "2",
+     "Line one\nline two",
+     "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "{\"start\":1,\"end\":5}",
+     "0.9",
+     "#FEF3CD",
+     "",
+     "text",
+     "background",
+     "Garden, Paths",
+     "Ana Ruiz",
+     "0110b5eb438236bdab308d06ebc57404",
+     "highlight"
+    ]
+   ]
+  }
+ },
+ "export highlights of one book as json": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000.json",
+  "type": "application/json,charset=utf-8",
+  "content": [
+   {
+    "key": "1710000000002",
+    "bookKey": "1700000000001",
+    "date": "2025-03-07",
+    "chapter": "Two & <three>",
+    "chapterIndex": 2,
+    "text": "Line one\nline two",
+    "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+    "range": "{\"start\":1,\"end\":5}",
+    "percentage": "0.9",
+    "color": "#FEF3CD",
+    "tag": "",
+    "type": "text",
+    "styleType": "background",
+    "bookName": "Garden, Paths",
+    "bookAuthor": "Ana Ruiz",
+    "bookMd5": "0110b5eb438236bdab308d06ebc57404",
+    "exportType": "highlight"
+   }
+  ]
+ },
+ "export highlights of one book as md": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000.md",
+  "type": "text/markdown,charset=utf-8",
+  "content": "# ebuck readeer - Highlights\n\n## Garden, Paths\n\n*Ana Ruiz*\n\n### Two & <three>\n\n> Line one\n> line two\n\n*Date: 2025-03-07 | Color: #FEF3CD*\n\n---\n\n"
+ },
+ "export highlights of one book as txt": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000.txt",
+  "type": "text/plain,charset=utf-8",
+  "content": "ebuck readeer - Highlights\n========================================\n\nBook: Garden, Paths\nAuthor: Ana Ruiz\n----------------------------------------\n\nChapter: Two & <three>\nText: Line one\nline two\nDate: 2025-03-07\nColor: #FEF3CD\n\n\n"
+ },
+ "export highlights of one book as html": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000.html",
+  "type": "text/html,charset=utf-8",
+  "content": {
+   "title": "ebuck readeer - Highlights",
+   "charset": true,
+   "text": "ebuckreadeer-HighlightsGarden,PathsAnaRuizTwo&<three>LineonelinetwoDate:2025-03-07|Color:#FEF3CD"
+  }
+ },
+ "export highlights of one book as pdf": {
+  "answer": "success",
+  "name": "ebuck-readeer-Highlight-2026-1-15-1768478400000.pdf",
+  "type": "application/pdf",
+  "content": {
+   "pages": 1,
+   "size": [
+    [
+     595.28,
+     841.89
+    ]
+   ]
+  }
+ },
+ "export looked-up words as csv": {
+  "answer": "success",
+  "name": "ebuck-readeer-Dictionary-History-2026-1-15-1768478400000.csv",
+  "type": "text/csv,charset=utf-8",
+  "content": {
+   "bom": true,
+   "rows": [
+    [
+     "key",
+     "bookKey",
+     "date",
+     "word",
+     "chapter",
+     "sentence",
+     "bookName",
+     "bookAuthor",
+     "bookMd5",
+     "exportType"
+    ],
+    [
+     "1730000000001",
+     "1700000000001",
+     "2025-01-02",
+     "burrow",
+     "One",
+     "Down the burrow, fast.",
+     "Garden, Paths",
+     "Ana Ruiz",
+     "0110b5eb438236bdab308d06ebc57404",
+     "dictionaryHistory"
+    ],
+    [
+     "1730000000002",
+     "gone",
+     "2025-12-31",
+     "über",
+     "",
+     "",
+     "Unknown book",
+     "Unknown author",
+     "",
+     "dictionaryHistory"
+    ]
+   ]
+  }
+ },
+ "export looked-up words as json": {
+  "answer": "success",
+  "name": "ebuck-readeer-Dictionary-History-2026-1-15-1768478400000.json",
+  "type": "application/json,charset=utf-8",
+  "content": [
+   {
+    "key": "1730000000001",
+    "bookKey": "1700000000001",
+    "date": "2025-01-02",
+    "word": "burrow",
+    "chapter": "One",
+    "sentence": "Down the burrow, fast.",
+    "bookName": "Garden, Paths",
+    "bookAuthor": "Ana Ruiz",
+    "bookMd5": "0110b5eb438236bdab308d06ebc57404",
+    "exportType": "dictionaryHistory"
+   },
+   {
+    "key": "1730000000002",
+    "bookKey": "gone",
+    "date": "2025-12-31",
+    "word": "über",
+    "chapter": "",
+    "sentence": "",
+    "bookName": "Unknown book",
+    "bookAuthor": "Unknown author",
+    "bookMd5": "",
+    "exportType": "dictionaryHistory"
+   }
+  ]
+ },
+ "export books": {
+  "answer": "success",
+  "name": "ebuck-readeer-Book-2026-1-15-1768478400000.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.epub": "2023:47c63ee1bc7b8742",
+   "chapter 10: notes?.txt": "30:2253da70a4ca1be8",
+   "Ünï“côdé” 书.epub": "2035:c12ee680199963b7"
+  }
+ },
+ "export books with their old file names": {
+  "answer": "success",
+  "name": "ebuck-readeer-Book-2026-1-15-1768478400000.zip",
+  "type": "application/zip",
+  "content": {
+   "Garden, Paths.epub": "2023:47c63ee1bc7b8742",
+   "old name.txt": "30:2253da70a4ca1be8",
+   "Ünï“côdé” 书.epub": "2035:c12ee680199963b7"
+  }
+ },
+ "save a backup": {
+  "answer": "success",
+  "name": "ebuck-readeer-backup-2026-1-15-1768478400000.zip",
+  "type": "application/zip",
+  "content": {
+   "background/bg1.png": "70:6b7fa434f92a8b80",
+   "book/1700000000001.epub": "2023:47c63ee1bc7b8742",
+   "book/1700000000002.txt": "30:2253da70a4ca1be8",
+   "book/1700000000003.epub": "2035:c12ee680199963b7",
+   "book/1700000000010.txt": "19:1dafc272b773d24f",
+   "config/bookmarks.db": {
+    "bookmarks": {
+     "cols": [
+      "key TEXT",
+      "bookKey TEXT",
+      "cfi TEXT",
+      "label TEXT",
+      "percentage TEXT",
+      "chapter TEXT"
+     ],
+     "rows": [
+      {
+       "key": "1720000000001",
+       "bookKey": "1700000000001",
+       "cfi": "{\"page\":\"3\"}",
+       "label": "Third page",
+       "percentage": "0.3",
+       "chapter": "One"
+      },
+      {
+       "key": "1720000000002",
+       "bookKey": "1700000000003",
+       "cfi": "{}",
+       "label": "书",
+       "percentage": "0",
+       "chapter": ""
+      }
+     ]
+    }
+   },
+   "config/books.db": {
+    "books": {
+     "cols": [
+      "key TEXT",
+      "name TEXT",
+      "author TEXT",
+      "description TEXT",
+      "md5 TEXT",
+      "cover TEXT",
+      "format TEXT",
+      "publisher TEXT",
+      "size INTEGER",
+      "page INTEGER",
+      "path TEXT",
+      "charset TEXT",
+      "published TEXT",
+      "modified TEXT",
+      "identifier TEXT",
+      "language TEXT",
+      "subject TEXT",
+      "rights TEXT",
+      "isbn TEXT",
+      "layout TEXT"
+     ],
+     "rows": [
+      {
+       "key": "1700000000001",
+       "name": "Garden, Paths",
+       "author": "Ana Ruiz",
+       "description": "First line\nsecond 'line'",
+       "md5": "0110b5eb438236bdab308d06ebc57404",
+       "cover": "",
+       "format": "EPUB",
+       "publisher": "Test Press",
+       "size": 2023,
+       "page": 12,
+       "path": "Garden, Paths.epub",
+       "charset": "",
+       "published": "",
+       "modified": "",
+       "identifier": "",
+       "language": "en",
+       "subject": "",
+       "rights": "",
+       "isbn": "9780000000002",
+       "layout": "reflowable"
+      },
+      {
+       "key": "1700000000002",
+       "name": "chapter 10: notes?",
+       "author": "",
+       "description": "",
+       "md5": "ba721a2241599556a21734f0ddd7b94d",
+       "cover": "",
+       "format": "TXT",
+       "publisher": "",
+       "size": 30,
+       "page": 0,
+       "path": "C:\\Books\\old name.txt",
+       "charset": "UTF-8",
+       "published": "",
+       "modified": "",
+       "identifier": "",
+       "language": "",
+       "subject": "",
+       "rights": "",
+       "isbn": "",
+       "layout": ""
+      },
+      {
+       "key": "1700000000003",
+       "name": "Ünï“côdé” 书",
+       "author": "Åsa Öberg",
+       "description": "",
+       "md5": "f1baa57fd8245d8e57bfc06a3a7322f0",
+       "cover": "",
+       "format": "EPUB",
+       "publisher": "",
+       "size": 2035,
+       "page": 0,
+       "path": "Ünï“côdé” 书.epub",
+       "charset": "",
+       "published": "2020-01-02",
+       "modified": "2021-03-04",
+       "identifier": "urn:x",
+       "language": "",
+       "subject": "Tests",
+       "rights": "None",
+       "isbn": "",
+       "layout": ""
+      },
+      {
+       "key": "1700000000010",
+       "name": "Chapter 9",
+       "author": "bob",
+       "description": "",
+       "md5": "a8439109cd3d9275c57e88e9cf789888",
+       "cover": "",
+       "format": "TXT",
+       "publisher": "",
+       "size": 19,
+       "page": 0,
+       "path": "Chapter 9.txt",
+       "charset": "",
+       "published": "",
+       "modified": "",
+       "identifier": "",
+       "language": "",
+       "subject": "",
+       "rights": "",
+       "isbn": "",
+       "layout": ""
+      },
+      {
+       "key": "1700000000020",
+       "name": "Lost comic",
+       "author": "Zed",
+       "description": "",
+       "md5": "00000000000000000000000000000000",
+       "cover": "",
+       "format": "CBR",
+       "publisher": "",
+       "size": 77,
+       "page": 0,
+       "path": "Lost comic.cbr",
+       "charset": "",
+       "published": "",
+       "modified": "",
+       "identifier": "",
+       "language": "",
+       "subject": "",
+       "rights": "",
+       "isbn": "",
+       "layout": ""
+      }
+     ]
+    }
+   },
+   "config/config.json": {
+    "readingTime": "{\"1700000000001\":120}",
+    "recentBooks": "[\"1700000000003\",\"1700000000001\",\"1700000000002\"]",
+    "deletedBooks": "[\"1700000000010\"]",
+    "favoriteBooks": "[\"1700000000001\"]",
+    "shelfList": "{\"New\":null,\"To read\":[\"1700000000001\",\"1700000000003\"],\"Empty\":[]}",
+    "noteTags": "[\"plants\",\"to do\"]",
+    "recordLocation": "{\"1700000000001\":{\"percentage\":\"0.4\",\"text\":\"First\"}}",
+    "sortedShelfList": "[\"To read\",\"Empty\"]",
+    "backgroundList": "[\"bg1\"]",
+    "fontList": "[\"My_Font\"]",
+    "readerConfig": "{\"fontSize\":\"18\",\"lang\":\"en\",\"readerMode\":\"double\"}",
+    "customBackgrounds": "{\"bg1\":{\"id\":\"bg1\",\"name\":\"Sky\",\"extension\":\"png\",\"textColor\":\"#111111\",\"backgroundColor\":\"#eeeeee\"}}",
+    "customFonts": "{\"My_Font\":{\"label\":\"My Font\",\"value\":\"My_Font\",\"type\":\"ttf\"}}"
+   },
+   "config/notes.db": {
+    "notes": {
+     "cols": [
+      "key TEXT",
+      "bookKey TEXT",
+      "date object",
+      "chapter TEXT",
+      "chapterIndex INTEGER",
+      "text TEXT",
+      "cfi TEXT",
+      "range TEXT",
+      "notes TEXT",
+      "percentage TEXT",
+      "color INTEGER",
+      "tag array",
+      "type TEXT"
+     ],
+     "rows": [
+      {
+       "key": "1710000000001",
+       "bookKey": "1700000000001",
+       "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+       "chapter": "One",
+       "chapterIndex": 0,
+       "text": "Some text",
+       "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+       "range": "{\"start\":1,\"end\":5}",
+       "notes": "A note, with a comma",
+       "percentage": "0.25",
+       "color": "underline-#ff0000",
+       "tag": "[\"plants\",\"to do\"]",
+       "type": "markdown"
+      },
+      {
+       "key": "1710000000002",
+       "bookKey": "1700000000001",
+       "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+       "chapter": "Two & <three>",
+       "chapterIndex": 2,
+       "text": "Line one\nline two",
+       "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+       "range": "{\"start\":1,\"end\":5}",
+       "notes": "",
+       "percentage": "0.9",
+       "color": "background-#FEF3CD",
+       "tag": "[]",
+       "type": "text"
+      },
+      {
+       "key": "1710000000003",
+       "bookKey": "1700000000003",
+       "date": "{\"year\":2025,\"month\":11,\"day\":23}",
+       "chapter": "One",
+       "chapterIndex": 0,
+       "text": "Some text",
+       "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+       "range": "{\"start\":1,\"end\":5}",
+       "notes": "Says \"yes\", twice",
+       "percentage": "0.25",
+       "color": "background-#FEF3CD",
+       "tag": "[\"plants\"]",
+       "type": "text"
+      },
+      {
+       "key": "1710000000004",
+       "bookKey": "1700000000003",
+       "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+       "chapter": "",
+       "chapterIndex": 0,
+       "text": "Ünï 书",
+       "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+       "range": "{\"start\":1,\"end\":5}",
+       "notes": "",
+       "percentage": "0.25",
+       "color": "wavy-#00ff00",
+       "tag": "[]",
+       "type": "text"
+      },
+      {
+       "key": "1710000000005",
+       "bookKey": "1700000000002",
+       "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+       "chapter": "One",
+       "chapterIndex": 0,
+       "text": "Old colour",
+       "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+       "range": "{\"start\":1,\"end\":5}",
+       "notes": "kept",
+       "percentage": "0.5",
+       "color": 2,
+       "tag": "[]",
+       "type": "text"
+      },
+      {
+       "key": "1710000000006",
+       "bookKey": "1700000000002",
+       "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+       "chapter": "One",
+       "chapterIndex": 0,
+       "text": "Old highlight",
+       "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+       "range": "{\"start\":1,\"end\":5}",
+       "notes": "",
+       "percentage": "0.25",
+       "color": 5,
+       "tag": "[]",
+       "type": "text"
+      },
+      {
+       "key": "1710000000007",
+       "bookKey": "1700000000002",
+       "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+       "chapter": "One",
+       "chapterIndex": 0,
+       "text": "",
+       "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+       "range": "{\"start\":1,\"end\":5}",
+       "notes": "annotation",
+       "percentage": "0.25",
+       "color": "background-#FEF3CD",
+       "tag": "[]",
+       "type": "text"
+      },
+      {
+       "key": "1710000000008",
+       "bookKey": "no-such-book",
+       "date": "{\"year\":2025,\"month\":3,\"day\":7}",
+       "chapter": "One",
+       "chapterIndex": 0,
+       "text": "Some text",
+       "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+       "range": "{\"start\":1,\"end\":5}",
+       "notes": "Orphan",
+       "percentage": "0.25",
+       "color": "background-#FEF3CD",
+       "tag": "[]",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "config/plugins.db": {
+    "plugins": {
+     "cols": [
+      "key TEXT",
+      "type TEXT",
+      "displayName TEXT",
+      "icon TEXT",
+      "version TEXT",
+      "config object",
+      "autoValue string",
+      "langList TEXT",
+      "voiceList TEXT",
+      "scriptSHA256 TEXT",
+      "script TEXT"
+     ],
+     "rows": [
+      {
+       "key": "old-dict",
+       "type": "dictionary",
+       "displayName": "Old",
+       "icon": "dict",
+       "version": "1.0",
+       "config": "{\"a\":1}",
+       "autoValue": "auto",
+       "langList": "{\"en\":\"English\"}",
+       "voiceList": "[{\"name\":\"v\"}]",
+       "scriptSHA256": "ab",
+       "script": "1+1"
+      },
+      {
+       "key": "old-bare",
+       "type": "voice",
+       "displayName": "Bare",
+       "icon": "",
+       "version": "2",
+       "config": "{}",
+       "autoValue": null,
+       "langList": null,
+       "voiceList": null,
+       "scriptSHA256": "",
+       "script": ""
+      }
+     ]
+    }
+   },
+   "config/sync.json": {},
+   "config/words.db": {
+    "words": {
+     "cols": [
+      "key TEXT",
+      "bookKey TEXT",
+      "date object",
+      "word TEXT",
+      "sentence TEXT",
+      "chapter TEXT"
+     ],
+     "rows": [
+      {
+       "key": "1730000000001",
+       "bookKey": "1700000000001",
+       "date": "{\"year\":2025,\"month\":1,\"day\":2}",
+       "word": "burrow",
+       "sentence": "Down the burrow, fast.",
+       "chapter": "One"
+      },
+      {
+       "key": "1730000000002",
+       "bookKey": "gone",
+       "date": "{\"year\":2025,\"month\":12,\"day\":31}",
+       "word": "über",
+       "sentence": "",
+       "chapter": ""
+      }
+     ]
+    }
+   },
+   "cover/1700000000001.png": "70:6b7fa434f92a8b80",
+   "cover/1700000000003.jpeg": "22:d20f6ffd523b78a8",
+   "cover/1700000000010.gif": "42:ef1955ae757c8b96",
+   "font/My_Font.ttf": "17:3c872e99a6658c7b"
+  }
+ },
+ "restore a backup made without a folder": {
+  "answer": "success",
+  "stamps": {
+   "config.listConfig.general.deletedBooks": "update",
+   "config.listConfig.general.favoriteBooks": "update",
+   "config.listConfig.general.noteTags": "update",
+   "config.listConfig.general.recentBooks": "update",
+   "config.mapConfig.shelfList.Empty": "update",
+   "config.mapConfig.shelfList.To read": "update",
+   "config.objectConfig.readingTime.1700000000001": "update",
+   "config.objectConfig.recordLocation.1700000000001": "update",
+   "database.sqlite.bookmarks.1720000000001": "save",
+   "database.sqlite.bookmarks.1720000000002": "save",
+   "database.sqlite.books.1700000000001": "save",
+   "database.sqlite.books.1700000000002": "save",
+   "database.sqlite.books.1700000000003": "save",
+   "database.sqlite.books.1700000000010": "save",
+   "database.sqlite.books.1700000000020": "save",
+   "database.sqlite.notes.1710000000001": "save",
+   "database.sqlite.notes.1710000000002": "save",
+   "database.sqlite.notes.1710000000003": "save",
+   "database.sqlite.notes.1710000000004": "save",
+   "database.sqlite.notes.1710000000005": "save",
+   "database.sqlite.notes.1710000000006": "save",
+   "database.sqlite.notes.1710000000007": "save",
+   "database.sqlite.notes.1710000000008": "save",
+   "database.sqlite.plugins.old-bare": "save",
+   "database.sqlite.plugins.old-dict": "save",
+   "database.sqlite.words.1730000000001": "save",
+   "database.sqlite.words.1730000000002": "save"
+  },
+  "after": {
+   "config": {
+    "backgroundList": "[\"bg1\"]",
+    "customBackgrounds": "{\"bg1\":{\"id\":\"bg1\",\"name\":\"Sky\",\"extension\":\"png\",\"textColor\":\"#111111\",\"backgroundColor\":\"#eeeeee\"}}",
+    "customFonts": "{\"My_Font\":{\"label\":\"My Font\",\"value\":\"My_Font\",\"type\":\"ttf\"}}",
+    "deletedBooks": "[\"1700000000010\"]",
+    "favoriteBooks": "[\"1700000000001\"]",
+    "fingerPrint": "ffffffffffffffffffffffffffffffff",
+    "fontList": "[\"My_Font\"]",
+    "isNewUser": "no",
+    "isUpgradedConfig": "yes",
+    "isUseLocal": "no",
+    "noteTags": "[\"plants\",\"to do\"]",
+    "readerConfig": "{\"fontSize\":\"18\",\"lang\":\"en\",\"readerMode\":\"double\"}",
+    "readingTime": "{\"1700000000001\":120}",
+    "recentBooks": "[\"1700000000003\",\"1700000000001\",\"1700000000002\"]",
+    "recordLocation": "{\"1700000000001\":{\"percentage\":\"0.4\",\"text\":\"First\"}}",
+    "shelfList": "{\"New\":null,\"To read\":[\"1700000000001\",\"1700000000003\"],\"Empty\":[]}",
+    "sortedShelfList": "[\"To read\",\"Empty\"]"
+   },
+   "books": [
+    {
+     "key": "1700000000001",
+     "name": "Garden, Paths",
+     "author": "Ana Ruiz",
+     "description": "First line\nsecond 'line'",
+     "md5": "0110b5eb438236bdab308d06ebc57404",
+     "cover": "118:53f01d18fd6a95d0",
+     "format": "EPUB",
+     "publisher": "Test Press",
+     "size": 2023,
+     "page": 12,
+     "path": "Garden, Paths.epub",
+     "charset": "",
+     "published": "",
+     "modified": "",
+     "identifier": "",
+     "language": "en",
+     "subject": "",
+     "rights": "",
+     "isbn": "9780000000002",
+     "layout": "reflowable"
+    },
+    {
+     "key": "1700000000002",
+     "name": "chapter 10: notes?",
+     "author": "",
+     "description": "",
+     "md5": "ba721a2241599556a21734f0ddd7b94d",
+     "cover": "",
+     "format": "TXT",
+     "publisher": "",
+     "size": 30,
+     "page": 0,
+     "path": "C:\\Books\\old name.txt",
+     "charset": "UTF-8",
+     "published": "",
+     "modified": "",
+     "identifier": "",
+     "language": "",
+     "subject": "",
+     "rights": "",
+     "isbn": "",
+     "layout": ""
+    },
+    {
+     "key": "1700000000003",
+     "name": "Ünï“côdé” 书",
+     "author": "Åsa Öberg",
+     "description": "",
+     "md5": "f1baa57fd8245d8e57bfc06a3a7322f0",
+     "cover": "55:11cce9deb9854643",
+     "format": "EPUB",
+     "publisher": "",
+     "size": 2035,
+     "page": 0,
+     "path": "Ünï“côdé” 书.epub",
+     "charset": "",
+     "published": "2020-01-02",
+     "modified": "2021-03-04",
+     "identifier": "urn:x",
+     "language": "",
+     "subject": "Tests",
+     "rights": "None",
+     "isbn": "",
+     "layout": ""
+    },
+    {
+     "key": "1700000000010",
+     "name": "Chapter 9",
+     "author": "bob",
+     "description": "",
+     "md5": "a8439109cd3d9275c57e88e9cf789888",
+     "cover": "78:560a481d94b94be2",
+     "format": "TXT",
+     "publisher": "",
+     "size": 19,
+     "page": 0,
+     "path": "Chapter 9.txt",
+     "charset": "",
+     "published": "",
+     "modified": "",
+     "identifier": "",
+     "language": "",
+     "subject": "",
+     "rights": "",
+     "isbn": "",
+     "layout": ""
+    },
+    {
+     "key": "1700000000020",
+     "name": "Lost comic",
+     "author": "Zed",
+     "description": "",
+     "md5": "00000000000000000000000000000000",
+     "cover": "",
+     "format": "CBR",
+     "publisher": "",
+     "size": 77,
+     "page": 0,
+     "path": "Lost comic.cbr",
+     "charset": "",
+     "published": "",
+     "modified": "",
+     "identifier": "",
+     "language": "",
+     "subject": "",
+     "rights": "",
+     "isbn": "",
+     "layout": ""
+    }
+   ],
+   "notes": [
+    {
+     "key": "1710000000001",
+     "bookKey": "1700000000001",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "A note, with a comma",
+     "percentage": "0.25",
+     "color": "underline-#ff0000",
+     "tag": [
+      "plants",
+      "to do"
+     ],
+     "type": "markdown"
+    },
+    {
+     "key": "1710000000002",
+     "bookKey": "1700000000001",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "Two & <three>",
+     "chapterIndex": 2,
+     "text": "Line one\nline two",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "",
+     "percentage": "0.9",
+     "color": "background-#FEF3CD",
+     "tag": [],
+     "type": "text"
+    },
+    {
+     "key": "1710000000003",
+     "bookKey": "1700000000003",
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 23
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "Says \"yes\", twice",
+     "percentage": "0.25",
+     "color": "background-#FEF3CD",
+     "tag": [
+      "plants"
+     ],
+     "type": "text"
+    },
+    {
+     "key": "1710000000004",
+     "bookKey": "1700000000003",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "",
+     "chapterIndex": 0,
+     "text": "Ünï 书",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "",
+     "percentage": "0.25",
+     "color": "wavy-#00ff00",
+     "tag": [],
+     "type": "text"
+    },
+    {
+     "key": "1710000000005",
+     "bookKey": "1700000000002",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Old colour",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "kept",
+     "percentage": "0.5",
+     "color": 2,
+     "tag": [],
+     "type": "text"
+    },
+    {
+     "key": "1710000000006",
+     "bookKey": "1700000000002",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Old highlight",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "",
+     "percentage": "0.25",
+     "color": 5,
+     "tag": [],
+     "type": "text"
+    },
+    {
+     "key": "1710000000007",
+     "bookKey": "1700000000002",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "annotation",
+     "percentage": "0.25",
+     "color": "background-#FEF3CD",
+     "tag": [],
+     "type": "text"
+    },
+    {
+     "key": "1710000000008",
+     "bookKey": "no-such-book",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "Orphan",
+     "percentage": "0.25",
+     "color": "background-#FEF3CD",
+     "tag": [],
+     "type": "text"
+    }
+   ],
+   "bookmarks": [
+    {
+     "key": "1720000000001",
+     "bookKey": "1700000000001",
+     "cfi": "{\"page\":\"3\"}",
+     "label": "Third page",
+     "percentage": "0.3",
+     "chapter": "One"
+    },
+    {
+     "key": "1720000000002",
+     "bookKey": "1700000000003",
+     "cfi": "{}",
+     "label": "书",
+     "percentage": "0",
+     "chapter": ""
+    }
+   ],
+   "words": [
+    {
+     "key": "1730000000001",
+     "bookKey": "1700000000001",
+     "date": {
+      "year": 2025,
+      "month": 1,
+      "day": 2
+     },
+     "word": "burrow",
+     "sentence": "Down the burrow, fast.",
+     "chapter": "One"
+    },
+    {
+     "key": "1730000000002",
+     "bookKey": "gone",
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 31
+     },
+     "word": "über",
+     "sentence": "",
+     "chapter": ""
+    }
+   ],
+   "plugins": [
+    {
+     "key": "old-dict",
+     "type": "dictionary",
+     "displayName": "Old",
+     "icon": "dict",
+     "version": "1.0",
+     "config": {
+      "a": 1
+     },
+     "autoValue": "auto",
+     "langList": {
+      "en": "English"
+     },
+     "voiceList": [
+      {
+       "name": "v"
+      }
+     ],
+     "scriptSHA256": "ab",
+     "script": "1+1"
+    },
+    {
+     "key": "old-bare",
+     "type": "voice",
+     "displayName": "Bare",
+     "icon": "",
+     "version": "2",
+     "config": {},
+     "scriptSHA256": "",
+     "script": ""
+    }
+   ],
+   "files": {
+    "1700000000001": "2023:47c63ee1bc7b8742",
+    "1700000000002": "30:2253da70a4ca1be8",
+    "1700000000003": "2035:c12ee680199963b7",
+    "1700000000010": "19:1dafc272b773d24f",
+    "1700000000020": null
+   },
+   "covers": {
+    "1700000000001": "2044:46e6cb2de036074e",
+    "1700000000002": null,
+    "1700000000003": "2044:46e6cb2de036074e",
+    "1700000000010": "2044:46e6cb2de036074e",
+    "1700000000020": null
+   },
+   "keys": [
+    "1700000000001",
+    "1700000000002",
+    "1700000000003",
+    "1700000000010",
+    "bookmarks",
+    "books",
+    "notes",
+    "plugins",
+    "words"
+   ]
+  }
+ },
+ "restore a backup made from a folder": {
+  "answer": "success",
+  "stamps": {
+   "config.listConfig.general.deletedBooks": "update",
+   "config.listConfig.general.favoriteBooks": "update",
+   "config.listConfig.general.noteTags": "update",
+   "config.listConfig.general.recentBooks": "update",
+   "config.mapConfig.shelfList.Empty": "update",
+   "config.mapConfig.shelfList.To read": "update",
+   "config.objectConfig.readingTime.1700000000001": "update",
+   "config.objectConfig.recordLocation.1700000000001": "update",
+   "database.sqlite.bookmarks.1720000000001": "save",
+   "database.sqlite.bookmarks.1720000000002": "save",
+   "database.sqlite.books.1700000000001": "save",
+   "database.sqlite.books.1700000000002": "save",
+   "database.sqlite.books.1700000000003": "save",
+   "database.sqlite.books.1700000000010": "save",
+   "database.sqlite.books.1700000000020": "save",
+   "database.sqlite.notes.1710000000001": "save",
+   "database.sqlite.notes.1710000000002": "save",
+   "database.sqlite.notes.1710000000003": "save",
+   "database.sqlite.notes.1710000000004": "save",
+   "database.sqlite.notes.1710000000005": "save",
+   "database.sqlite.notes.1710000000006": "save",
+   "database.sqlite.notes.1710000000007": "save",
+   "database.sqlite.notes.1710000000008": "save",
+   "database.sqlite.plugins.old-bare": "save",
+   "database.sqlite.plugins.old-dict": "save",
+   "database.sqlite.words.1730000000001": "save",
+   "database.sqlite.words.1730000000002": "save"
+  },
+  "after": {
+   "config": {
+    "backgroundList": "[\"bg1\"]",
+    "customBackgrounds": "{\"bg1\":{\"id\":\"bg1\",\"name\":\"Sky\",\"extension\":\"png\",\"textColor\":\"#111111\",\"backgroundColor\":\"#eeeeee\"}}",
+    "customFonts": "{\"My_Font\":{\"label\":\"My Font\",\"value\":\"My_Font\",\"type\":\"ttf\"}}",
+    "deletedBooks": "[\"1700000000010\"]",
+    "favoriteBooks": "[\"1700000000001\"]",
+    "fingerPrint": "ffffffffffffffffffffffffffffffff",
+    "fontList": "[\"My_Font\"]",
+    "isNewUser": "no",
+    "isUpgradedConfig": "yes",
+    "isUseLocal": "no",
+    "noteTags": "[\"plants\",\"to do\"]",
+    "readerConfig": "{\"fontSize\":\"18\",\"lang\":\"en\",\"readerMode\":\"double\"}",
+    "readingTime": "{\"1700000000001\":120}",
+    "recentBooks": "[\"1700000000003\",\"1700000000001\",\"1700000000002\"]",
+    "recordLocation": "{\"1700000000001\":{\"percentage\":\"0.4\",\"text\":\"First\"}}",
+    "shelfList": "{\"New\":null,\"To read\":[\"1700000000001\",\"1700000000003\"],\"Empty\":[]}",
+    "sortedShelfList": "[\"To read\",\"Empty\"]"
+   },
+   "books": [
+    {
+     "key": "1700000000001",
+     "name": "Garden, Paths",
+     "author": "Ana Ruiz",
+     "description": "First line\nsecond 'line'",
+     "md5": "0110b5eb438236bdab308d06ebc57404",
+     "cover": "118:53f01d18fd6a95d0",
+     "format": "EPUB",
+     "publisher": "Test Press",
+     "size": 2023,
+     "page": 12,
+     "path": "Garden, Paths.epub",
+     "charset": "",
+     "published": "",
+     "modified": "",
+     "identifier": "",
+     "language": "en",
+     "subject": "",
+     "rights": "",
+     "isbn": "9780000000002",
+     "layout": "reflowable"
+    },
+    {
+     "key": "1700000000002",
+     "name": "chapter 10: notes?",
+     "author": "",
+     "description": "",
+     "md5": "ba721a2241599556a21734f0ddd7b94d",
+     "cover": "",
+     "format": "TXT",
+     "publisher": "",
+     "size": 30,
+     "page": 0,
+     "path": "C:\\Books\\old name.txt",
+     "charset": "UTF-8",
+     "published": "",
+     "modified": "",
+     "identifier": "",
+     "language": "",
+     "subject": "",
+     "rights": "",
+     "isbn": "",
+     "layout": ""
+    },
+    {
+     "key": "1700000000003",
+     "name": "Ünï“côdé” 书",
+     "author": "Åsa Öberg",
+     "description": "",
+     "md5": "f1baa57fd8245d8e57bfc06a3a7322f0",
+     "cover": "55:11cce9deb9854643",
+     "format": "EPUB",
+     "publisher": "",
+     "size": 2035,
+     "page": 0,
+     "path": "Ünï“côdé” 书.epub",
+     "charset": "",
+     "published": "2020-01-02",
+     "modified": "2021-03-04",
+     "identifier": "urn:x",
+     "language": "",
+     "subject": "Tests",
+     "rights": "None",
+     "isbn": "",
+     "layout": ""
+    },
+    {
+     "key": "1700000000010",
+     "name": "Chapter 9",
+     "author": "bob",
+     "description": "",
+     "md5": "a8439109cd3d9275c57e88e9cf789888",
+     "cover": "78:560a481d94b94be2",
+     "format": "TXT",
+     "publisher": "",
+     "size": 19,
+     "page": 0,
+     "path": "Chapter 9.txt",
+     "charset": "",
+     "published": "",
+     "modified": "",
+     "identifier": "",
+     "language": "",
+     "subject": "",
+     "rights": "",
+     "isbn": "",
+     "layout": ""
+    },
+    {
+     "key": "1700000000020",
+     "name": "Lost comic",
+     "author": "Zed",
+     "description": "",
+     "md5": "00000000000000000000000000000000",
+     "cover": "",
+     "format": "CBR",
+     "publisher": "",
+     "size": 77,
+     "page": 0,
+     "path": "Lost comic.cbr",
+     "charset": "",
+     "published": "",
+     "modified": "",
+     "identifier": "",
+     "language": "",
+     "subject": "",
+     "rights": "",
+     "isbn": "",
+     "layout": ""
+    }
+   ],
+   "notes": [
+    {
+     "key": "1710000000001",
+     "bookKey": "1700000000001",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "A note, with a comma",
+     "percentage": "0.25",
+     "color": "underline-#ff0000",
+     "tag": [
+      "plants",
+      "to do"
+     ],
+     "type": "markdown"
+    },
+    {
+     "key": "1710000000002",
+     "bookKey": "1700000000001",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "Two & <three>",
+     "chapterIndex": 2,
+     "text": "Line one\nline two",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "",
+     "percentage": "0.9",
+     "color": "background-#FEF3CD",
+     "tag": [],
+     "type": "text"
+    },
+    {
+     "key": "1710000000003",
+     "bookKey": "1700000000003",
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 23
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "Says \"yes\", twice",
+     "percentage": "0.25",
+     "color": "background-#FEF3CD",
+     "tag": [
+      "plants"
+     ],
+     "type": "text"
+    },
+    {
+     "key": "1710000000004",
+     "bookKey": "1700000000003",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "",
+     "chapterIndex": 0,
+     "text": "Ünï 书",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "",
+     "percentage": "0.25",
+     "color": "wavy-#00ff00",
+     "tag": [],
+     "type": "text"
+    },
+    {
+     "key": "1710000000005",
+     "bookKey": "1700000000002",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Old colour",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "kept",
+     "percentage": "0.5",
+     "color": 2,
+     "tag": [],
+     "type": "text"
+    },
+    {
+     "key": "1710000000006",
+     "bookKey": "1700000000002",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Old highlight",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "",
+     "percentage": "0.25",
+     "color": 5,
+     "tag": [],
+     "type": "text"
+    },
+    {
+     "key": "1710000000007",
+     "bookKey": "1700000000002",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "annotation",
+     "percentage": "0.25",
+     "color": "background-#FEF3CD",
+     "tag": [],
+     "type": "text"
+    },
+    {
+     "key": "1710000000008",
+     "bookKey": "no-such-book",
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 7
+     },
+     "chapter": "One",
+     "chapterIndex": 0,
+     "text": "Some text",
+     "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+     "range": "{\"start\":1,\"end\":5}",
+     "notes": "Orphan",
+     "percentage": "0.25",
+     "color": "background-#FEF3CD",
+     "tag": [],
+     "type": "text"
+    }
+   ],
+   "bookmarks": [
+    {
+     "key": "1720000000001",
+     "bookKey": "1700000000001",
+     "cfi": "{\"page\":\"3\"}",
+     "label": "Third page",
+     "percentage": "0.3",
+     "chapter": "One"
+    },
+    {
+     "key": "1720000000002",
+     "bookKey": "1700000000003",
+     "cfi": "{}",
+     "label": "书",
+     "percentage": "0",
+     "chapter": ""
+    }
+   ],
+   "words": [
+    {
+     "key": "1730000000001",
+     "bookKey": "1700000000001",
+     "date": {
+      "year": 2025,
+      "month": 1,
+      "day": 2
+     },
+     "word": "burrow",
+     "sentence": "Down the burrow, fast.",
+     "chapter": "One"
+    },
+    {
+     "key": "1730000000002",
+     "bookKey": "gone",
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 31
+     },
+     "word": "über",
+     "sentence": "",
+     "chapter": ""
+    }
+   ],
+   "plugins": [
+    {
+     "key": "old-dict",
+     "type": "dictionary",
+     "displayName": "Old",
+     "icon": "dict",
+     "version": "1.0",
+     "config": {
+      "a": 1
+     },
+     "autoValue": "auto",
+     "langList": {
+      "en": "English"
+     },
+     "voiceList": [
+      {
+       "name": "v"
+      }
+     ],
+     "scriptSHA256": "ab",
+     "script": "1+1"
+    },
+    {
+     "key": "old-bare",
+     "type": "voice",
+     "displayName": "Bare",
+     "icon": "",
+     "version": "2",
+     "config": {},
+     "scriptSHA256": "",
+     "script": ""
+    }
+   ],
+   "files": {
+    "1700000000001": "2023:47c63ee1bc7b8742",
+    "1700000000002": "30:2253da70a4ca1be8",
+    "1700000000003": "2035:c12ee680199963b7",
+    "1700000000010": "19:1dafc272b773d24f",
+    "1700000000020": null
+   },
+   "covers": {
+    "1700000000001": "2044:46e6cb2de036074e",
+    "1700000000002": null,
+    "1700000000003": "2044:46e6cb2de036074e",
+    "1700000000010": "2044:46e6cb2de036074e",
+    "1700000000020": null
+   },
+   "keys": [
+    "1700000000001",
+    "1700000000002",
+    "1700000000003",
+    "1700000000010",
+    "bookmarks",
+    "books",
+    "notes",
+    "plugins",
+    "words"
+   ]
+  }
+ },
+ "restore into a library that has other things": {
+  "answer": "success",
+  "notes": [
+   [
+    "1710000000001",
+    "A note, with a comma"
+   ],
+   [
+    "1710000000003",
+    "Says \"yes\", twice"
+   ],
+   [
+    "1710000000004",
+    ""
+   ],
+   [
+    "1710000000005",
+    "kept"
+   ],
+   [
+    "1710000000006",
+    ""
+   ],
+   [
+    "1710000000007",
+    "annotation"
+   ],
+   [
+    "1710000000008",
+    "Orphan"
+   ],
+   [
+    "1799999999999",
+    "Only here"
+   ],
+   [
+    "1710000000002",
+    ""
+   ]
+  ],
+  "kept": [
+   "[\"mine\"]",
+   "stays"
+  ]
+ },
+ "restore something that isn't a backup": {
+  "answers": [
+   "failed",
+   "failed"
+  ],
+  "same": true
+ },
+ "import notes: exported files come back the same": {
+  "csv": [
+   {
+    "result": {
+     "result": "success",
+     "imported": 3,
+     "skipped": 0
+    },
+    "toasts": []
+   },
+   {
+    "notes": [
+     {
+      "key": "1710000000001",
+      "bookKey": "1700000000001",
+      "date": {
+       "year": 2025,
+       "month": 3,
+       "day": 7
+      },
+      "chapter": "One",
+      "chapterIndex": 0,
+      "text": "Some text",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "A note, with a comma",
+      "percentage": "0.25",
+      "color": "underline-#ff0000",
+      "tag": [
+       "plants",
+       "to do"
+      ],
+      "type": "markdown"
+     },
+     {
+      "key": "1710000000002",
+      "bookKey": "1700000000001",
+      "date": {
+       "year": 2025,
+       "month": 3,
+       "day": 7
+      },
+      "chapter": "Two & <three>",
+      "chapterIndex": 2,
+      "text": "Line one\nline two",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "",
+      "percentage": "0.9",
+      "color": "background-#FEF3CD",
+      "tag": [],
+      "type": "text"
+     }
+    ],
+    "words": [
+     {
+      "key": "1730000000001",
+      "bookKey": "1700000000001",
+      "date": {
+       "year": 2025,
+       "month": 1,
+       "day": 2
+      },
+      "word": "burrow",
+      "chapter": "One",
+      "sentence": "Down the burrow, fast."
+     }
+    ],
+    "stamps": {
+     "database.sqlite.notes.1710000000001": "save",
+     "database.sqlite.notes.1710000000002": "save",
+     "database.sqlite.words.1730000000001": "save"
+    }
+   },
+   {
+    "result": {
+     "result": "success",
+     "imported": 0,
+     "skipped": 3
+    },
+    "toasts": []
+   }
+  ],
+  "json": [
+   {
+    "result": {
+     "result": "success",
+     "imported": 3,
+     "skipped": 0
+    },
+    "toasts": []
+   },
+   {
+    "notes": [
+     {
+      "key": "1710000000001",
+      "bookKey": "1700000000001",
+      "date": {
+       "year": 2025,
+       "month": 3,
+       "day": 7
+      },
+      "chapter": "One",
+      "chapterIndex": 0,
+      "text": "Some text",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "A note, with a comma",
+      "percentage": "0.25",
+      "color": "underline-#ff0000",
+      "tag": [
+       "plants",
+       "to do"
+      ],
+      "type": "markdown"
+     },
+     {
+      "key": "1710000000002",
+      "bookKey": "1700000000001",
+      "date": {
+       "year": 2025,
+       "month": 3,
+       "day": 7
+      },
+      "chapter": "Two & <three>",
+      "chapterIndex": 2,
+      "text": "Line one\nline two",
+      "cfi": "{\"text\":\"Some text\",\"percentage\":\"0.25\",\"page\":\"1\"}",
+      "range": "{\"start\":1,\"end\":5}",
+      "notes": "",
+      "percentage": "0.9",
+      "color": "background-#FEF3CD",
+      "tag": [],
+      "type": "text"
+     }
+    ],
+    "words": [
+     {
+      "key": "1730000000001",
+      "bookKey": "1700000000001",
+      "date": {
+       "year": 2025,
+       "month": 1,
+       "day": 2
+      },
+      "word": "burrow",
+      "chapter": "One",
+      "sentence": "Down the burrow, fast."
+     }
+    ],
+    "stamps": {
+     "database.sqlite.notes.1710000000001": "save",
+     "database.sqlite.notes.1710000000002": "save",
+     "database.sqlite.words.1730000000001": "save"
+    }
+   },
+   {
+    "result": {
+     "result": "success",
+     "imported": 0,
+     "skipped": 3
+    },
+    "toasts": []
+   }
+  ]
+ },
+ "import notes: other shapes": [
+  {
+   "result": {
+    "result": "success",
+    "imported": 4,
+    "skipped": 0
+   },
+   "toasts": []
+  },
+  {
+   "notes": [
+    {
+     "key": "5",
+     "bookKey": "1700000000003",
+     "date": {
+      "year": 2024,
+      "month": 2,
+      "day": 3
+     },
+     "chapter": "",
+     "chapterIndex": 0,
+     "text": "By checksum",
+     "cfi": "",
+     "range": "",
+     "notes": "",
+     "percentage": "0",
+     "color": "background-#FEF3CD",
+     "tag": [
+      "a",
+      "b",
+      "c"
+     ],
+     "type": "text"
+    },
+    {
+     "key": "6",
+     "bookKey": "1700000000001",
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 6
+     },
+     "chapter": "",
+     "chapterIndex": 4,
+     "text": "",
+     "cfi": "",
+     "range": "",
+     "notes": "Typed note",
+     "percentage": "0.5",
+     "color": "wavy-#123456",
+     "tag": [
+      "x",
+      "7"
+     ],
+     "type": "html"
+    },
+    {
+     "key": "8",
+     "bookKey": "1700000000001",
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 15
+     },
+     "chapter": "",
+     "chapterIndex": 0,
+     "text": "x",
+     "cfi": "",
+     "range": "",
+     "notes": "",
+     "percentage": "0",
+     "color": "underline-#abcdef",
+     "tag": [],
+     "type": "text"
+    }
+   ],
+   "words": [
+    {
+     "key": "7",
+     "bookKey": "1700000000001",
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 15
+     },
+     "word": "found",
+     "chapter": "",
+     "sentence": ""
+    }
+   ],
+   "stamps": {
+    "database.sqlite.notes.5": "save",
+    "database.sqlite.notes.6": "save",
+    "database.sqlite.notes.8": "save",
+    "database.sqlite.words.7": "save"
+   }
+  }
+ ],
+ "import notes: files that can't be used": {
+  "a.json": {
+   "result": "failed",
+   "toasts": [
+    "Invalid data"
+   ]
+  },
+  "b.json": {
+   "result": "failed",
+   "toasts": [
+    "Invalid data"
+   ]
+  },
+  "c.json": {
+   "result": "failed",
+   "toasts": [
+    "Invalid data"
+   ]
+  },
+  "d.json": {
+   "result": "failed",
+   "toasts": [
+    "Invalid data"
+   ]
+  },
+  "e.csv": {
+   "result": "failed",
+   "toasts": [
+    "Invalid data"
+   ]
+  },
+  "f.csv": {
+   "result": "failed",
+   "toasts": [
+    "Invalid data"
+   ]
+  },
+  "g.txt": {
+   "result": "failed",
+   "toasts": [
+    "Invalid data"
+   ]
+  },
+  "h.json": {
+   "result": "failed",
+   "toasts": [
+    "Invalid data"
+   ]
+  },
+  "i.json": {
+   "result": "failed",
+   "toasts": [
+    "Invalid data"
+   ]
+  },
+  "oneBadFile": {
+   "result": "failed",
+   "toasts": [
+    "Invalid data"
+   ]
+  },
+  "tables": {
+   "notes": [],
+   "words": [],
+   "stamps": {}
+  }
+ },
+ "import notes: the book is not in the library": {
+  "text": "The book Lost One, Unknown book is not found in the library, please import the original book before importing",
+  "answer": "failed",
+  "tables": {
+   "notes": [],
+   "words": [],
+   "stamps": {}
+  }
+ },
+ "import books: several files": {
+  "books": [
+   {
+    "key": "digits",
+    "name": "Fresh Title",
+    "author": "New Writer",
+    "description": "Made for tests",
+    "md5": "c338c300c5b6f1cb0d6f1364982d4570",
+    "cover": true,
+    "format": "EPUB",
+    "publisher": "Test Press",
+    "size": 2017,
+    "page": 0,
+    "path": "./My Book.v2.epub",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "urn:test:c3853381f0c2e851a1267c04cb6ef961",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": "reflowable",
+    "file": "2017:ddd26700de976f22",
+    "recent": 3
+   },
+   {
+    "key": "digits",
+    "name": "notes on things",
+    "author": "",
+    "description": "",
+    "md5": "37973558deab81c9123d497777652c6e",
+    "cover": false,
+    "format": "TXT",
+    "publisher": "",
+    "size": 26,
+    "page": 0,
+    "path": "./notes on things.TXT",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": "reflowable",
+    "file": "26:f9051d3ef96866d5",
+    "recent": 2
+   },
+   {
+    "key": "digits",
+    "name": "A Page",
+    "author": "",
+    "description": "",
+    "md5": "45bf1a718a634d5531ec3c74d33a05d5",
+    "cover": false,
+    "format": "HTML",
+    "publisher": "",
+    "size": 69,
+    "page": 0,
+    "path": "./page.html",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": "reflowable",
+    "file": "69:5d529878892cee99",
+    "recent": 1
+   },
+   {
+    "key": "digits",
+    "name": "readme",
+    "author": "",
+    "description": "",
+    "md5": "50fbab59a0ab97cbe8840baa9a650efd",
+    "cover": false,
+    "format": "MD",
+    "publisher": "",
+    "size": 16,
+    "page": 0,
+    "path": "./readme.md",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": "reflowable",
+    "file": "16:0acf7aa764dc094c",
+    "recent": 0
+   }
+  ],
+  "stamps": [
+   "update",
+   "update",
+   "save",
+   "save",
+   "save",
+   "save"
+  ],
+  "toasts": [
+   "Addition successful: Fresh Title",
+   "Addition successful: notes on things",
+   "Addition successful: A Page",
+   "Addition successful: readme"
+  ],
+  "hash": "#/manager/home",
+  "shelves": {
+   "New": null,
+   "To read": 2,
+   "Empty": 0
+  }
+ },
+ "import books: the same file again": {
+  "books": [],
+  "stamps": [],
+  "toasts": [
+   "Duplicate book"
+  ],
+  "hash": "#/manager/home",
+  "shelves": {
+   "New": null,
+   "To read": 2,
+   "Empty": 0
+  }
+ },
+ "import books: one that is in the trash": {
+  "books": [],
+  "stamps": [],
+  "toasts": [
+   "Duplicate book in trash bin"
+  ],
+  "hash": "#/manager/home",
+  "shelves": {
+   "New": null,
+   "To read": 2,
+   "Empty": 0
+  }
+ },
+ "import books: a broken file": {
+  "books": [],
+  "stamps": [],
+  "toasts": [
+   "Import failed: broken"
+  ],
+  "hash": "#/manager/home",
+  "shelves": {
+   "New": null,
+   "To read": 2,
+   "Empty": 0
+  }
+ },
+ "import books: a type the app can't read": {
+  "books": [],
+  "stamps": [],
+  "toasts": [],
+  "hash": "#/manager/home",
+  "shelves": {
+   "New": null,
+   "To read": 2,
+   "Empty": 0
+  }
+ },
+ "import books: while looking at a shelf": {
+  "books": [
+   {
+    "key": "digits",
+    "name": "shelved",
+    "author": "",
+    "description": "",
+    "md5": "258378099305ae0b40e3f01a109334ef",
+    "cover": false,
+    "format": "TXT",
+    "publisher": "",
+    "size": 14,
+    "page": 0,
+    "path": "./shelved.txt",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": "reflowable",
+    "file": "14:76b64bffee5f4965",
+    "recent": 0
+   }
+  ],
+  "stamps": [
+   "update",
+   "update",
+   "update",
+   "save"
+  ],
+  "toasts": [
+   "Addition successful: shelved"
+  ],
+  "hash": "#/manager/home",
+  "shelves": {
+   "New": null,
+   "To read": 3,
+   "Empty": 0
+  }
+ },
+ "import books: from a folder": {
+  "books": [
+   {
+    "key": "digits",
+    "name": "inside",
+    "author": "",
+    "description": "",
+    "md5": "871d3c33c079d7ac1cee73a96b794100",
+    "cover": false,
+    "format": "TXT",
+    "publisher": "",
+    "size": 13,
+    "page": 0,
+    "path": "inside.txt",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": "reflowable",
+    "file": "13:63353a22e979aa43",
+    "recent": 0
+   }
+  ],
+  "stamps": [
+   "update",
+   "update",
+   "save"
+  ],
+  "toasts": [
+   "Addition successful: inside"
+  ],
+  "hash": "#/manager/home",
+  "shelves": {
+   "New": null,
+   "To read": 2,
+   "Empty": 0
+  },
+  "menu": 0
+ },
+ "import books: dropped on the button": {
+  "books": [
+   {
+    "key": "digits",
+    "name": "dropped",
+    "author": "",
+    "description": "",
+    "md5": "cdff7367763498fcba752780adaada04",
+    "cover": false,
+    "format": "TXT",
+    "publisher": "",
+    "size": 14,
+    "page": 0,
+    "path": "./dropped.txt",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": "reflowable",
+    "file": "14:8acc5a88746ca0d4",
+    "recent": 0
+   }
+  ],
+  "stamps": [
+   "update",
+   "update",
+   "save"
+  ],
+  "toasts": [
+   "Addition successful: dropped"
+  ],
+  "hash": "#/manager/home",
+  "shelves": {
+   "New": null,
+   "To read": 2,
+   "Empty": 0
+  }
+ },
+ "import books: the menu": {
+  "items": [
+   "Import folder",
+   "From OPDS",
+   "From URL"
+  ],
+  "hash": "#/manager/discover"
+ },
+ "import books: a book file from an address": {
+  "books": [
+   {
+    "key": "digits",
+    "name": "From The Web",
+    "author": "Web Writer",
+    "description": "Made for tests",
+    "md5": "e35e53faedbf98e6336fd4569a3ff6d3",
+    "cover": true,
+    "format": "EPUB",
+    "publisher": "Test Press",
+    "size": 2022,
+    "page": 0,
+    "path": "Web Book.epub",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "urn:test:c44e2362dc723c4f014a301e37f3f5c3",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": "reflowable",
+    "file": "2022:e689a64394273f66",
+    "recent": 0
+   }
+  ],
+  "stamps": [
+   "update",
+   "update",
+   "save"
+  ],
+  "toasts": [
+   "Addition successful: From The Web"
+  ],
+  "hash": "#/manager/home",
+  "shelves": {
+   "New": null,
+   "To read": 2,
+   "Empty": 0
+  }
+ },
+ "import books: an article from an address": {
+  "books": [
+   {
+    "key": "digits",
+    "name": "Big & Small: News",
+    "author": "",
+    "description": "",
+    "md5": "ea5c0d6bb9bea27a6f9cbcfed72c46d6",
+    "cover": false,
+    "format": "HTML",
+    "publisher": "",
+    "size": 1065,
+    "page": 0,
+    "path": "https://books.test/news/story",
+    "charset": "",
+    "published": "",
+    "modified": "",
+    "identifier": "",
+    "language": "en",
+    "subject": "",
+    "rights": "",
+    "isbn": "",
+    "layout": "reflowable",
+    "file": "1065:5fd6d98fc0364779",
+    "recent": 0
+   }
+  ],
+  "stamps": [
+   "update",
+   "update",
+   "save"
+  ],
+  "toasts": [
+   "Addition successful: Big & Small: News"
+  ],
+  "hash": "#/manager/home",
+  "shelves": {
+   "New": null,
+   "To read": 2,
+   "Empty": 0
+  }
+ },
+ "import books: addresses that don't work": {
+  "notWeb": {
+   "books": [],
+   "stamps": [],
+   "toasts": [
+    "Please enter a valid http or https URL"
+   ],
+   "hash": "#/manager/home",
+   "shelves": {
+    "New": null,
+    "To read": 2,
+    "Empty": 0
+   }
+  },
+  "missing": {
+   "books": [],
+   "stamps": [],
+   "toasts": [
+    "Import failed: HTTP 404"
+   ],
+   "hash": "#/manager/home",
+   "shelves": {
+    "New": null,
+    "To read": 2,
+    "Empty": 0
+   }
+  },
+  "picture": {
+   "books": [],
+   "stamps": [],
+   "toasts": [
+    "Import failed: Unsupported file format: image/png"
+   ],
+   "hash": "#/manager/home",
+   "shelves": {
+    "New": null,
+    "To read": 2,
+    "Empty": 0
+   }
+  }
+ },
+ "the clock is back": 1768478400000
+}

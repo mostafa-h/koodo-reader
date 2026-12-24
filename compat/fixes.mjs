@@ -1,0 +1,70 @@
+/**
+ * Things the old code got wrong and the new code must get right. These have
+ * no saved result: each has its own check, and the old code fails them.
+ */
+import { importFiles } from "./flows.mjs";
+import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const same = (want) => (got) => (JSON.stringify(got) === JSON.stringify(want) ? "" : `expected ${JSON.stringify(want)}, got ${JSON.stringify(got)}`);
+const fix = (name, run, check, options = {}) => ({ name: `fix: ${name}`, run, check, reset: true, ...options });
+const flow = (name, run, check, options = {}) => ({ name: `fix: ${name}`, flow: run, check, reset: true, ...options });
+
+export const fixSteps = [
+  flow("a restore brings back backgrounds and fonts", async (app) => {
+    await app.page.evaluate(() => window.compat.backup.backup());
+    const path = join(tmpdir(), `compat-media-${app.mode}.zip`);
+    writeFileSync(path, (await app.saved()).data);
+    await app.page.evaluate(() => window.compat.wipe());
+    const picker = app.page.waitForEvent("filechooser"), done = app.page.evaluate(() => window.compat.restore.restore());
+    await (await picker).setFiles(path);
+    await done;
+    return app.page.evaluate(async () => { const c = window.compat; return [(await c.Bg.loadImage("bg1", "png")) === c.lib.images.png, !!(await c.Font.loadFontArrayBuffer("My_Font", "ttf"))]; });
+  }, same([true, true])),
+  flow("a CSV cell that starts with a quote comes back the same", async (app) => {
+    await app.page.evaluate(() => { const c = window.compat; return c.exp.exportNotes([{ ...c.copy(c.lib.notes[0]), notes: '"Hi" and bye', chapter: '"A" B' }], c.copy(c.lib.books), "csv"); });
+    const data = (await app.saved()).data;
+    await app.page.evaluate(() => window.compat.D.deleteAllRecords("notes"));
+    const picker = app.page.waitForEvent("filechooser"), done = app.page.evaluate(() => window.compat.imp.importNotesData());
+    await (await picker).setFiles({ name: "n.csv", mimeType: "text/csv", buffer: data });
+    await done;
+    return app.page.evaluate(async () => (await window.compat.D.getAllRecords("notes")).map((n) => [n.notes, n.chapter]));
+  }, same([['"Hi" and bye', '"A" B']])),
+  fix("a cover belongs to one book, not to every book whose key starts the same", async (c) => {
+    const L = c.local.LocalFileManager;
+    await L.saveFile("123456.png", c.bytes(c.lib.images.png.split(",")[1]).buffer, "cover");
+    const book = { ...c.copy(c.lib.books[0]), key: "123", cover: "" };
+    const seen = await c.Cover.getCover(book);
+    await c.Cover.deleteCover("123");
+    return [seen, await L.fileExists("123456.png", "cover")];
+  }, same(["", true]), { modes: ["folder"] }),
+  fix("a save that didn't reach the folder is reported, and not marked for sync", async (c) => {
+    const real = FileSystemFileHandle.prototype.createWritable;
+    FileSystemFileHandle.prototype.createWritable = async () => { throw new DOMException("disk full", "QuotaExceededError"); };
+    const said = await c.D.saveRecord({ ...c.copy(c.lib.notes[0]), key: "n-lost" }, "notes").then(() => "went through", () => "refused");
+    FileSystemFileHandle.prototype.createWritable = real;
+    return [said, c.stamps()];
+  }, same(["refused", {}]), { modes: ["folder"] }),
+  fix("deleting a book's notes never deletes a table that couldn't be read", async (c) => {
+    const real = FileSystemFileHandle.prototype.getFile;
+    FileSystemFileHandle.prototype.getFile = async () => { throw new DOMException("busy", "NotReadableError"); };
+    const said = await c.D.deleteRecordsByBookKey(c.lib.books[0].key, "notes").then(() => "went through", () => "refused");
+    FileSystemFileHandle.prototype.getFile = real;
+    return [said, (await c.D.getAllRecords("notes")).length, c.stamps()];
+  }, same(["refused", 8, {}]), { modes: ["folder"] }),
+  flow("tags can't put markup into an exported page", async (app) => {
+    await app.page.evaluate(() => { const c = window.compat; return c.exp.exportNotes([{ ...c.copy(c.lib.notes[0]), tag: ["<img src=x>"] }], c.copy(c.lib.books), "html"); });
+    return (await app.saved()).data.toString().includes("<img");
+  }, same(false)),
+  fix("moving into a folder takes backgrounds and fonts along", async (c) => {
+    await c.local.LocalFileManager.requestDirectoryAccess();
+    await c.local.exportToLocalFile();
+    return Object.keys(await c.folder()).filter((k) => /^(font|background)\//.test(k));
+  }, same(["background/bg1.png", "font/My_Font.ttf"]), { modes: ["browser"] }),
+  flow("old desktop settings can't make an import lose the book's file", async (app) => {
+    await app.page.evaluate(() => { for (const k of ["isImportPath", "isPreventAdd"]) window.compat.C.setReaderConfig(k, "yes"); });
+    const { books } = await importFiles(app, { name: "kept.txt", mimeType: "text/plain", buffer: Buffer.from("Kept text.\n") });
+    return books.map((b) => !!b.file);
+  }, same([true])),
+];

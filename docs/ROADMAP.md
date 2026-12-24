@@ -293,7 +293,11 @@ until all of them are done.
      but the app only takes AI models from it.
    - The app lock's password or PIN is cleared on start
      (`utils/storage/removedFeatures.ts`).
-2. **Files and data.** Existing libraries and backups must still open.
+2. **Files and data (in progress).** Existing libraries and backups must
+   still open. CAJ import and Koodo's kdz packages are dropped. What the rest
+   does is described in `docs/rewrite/phase-2-files-and-data.md`, and
+   `compat/` compares the new code with results saved from the old code. The
+   new code is written from those two, without looking at the old files.
 3. **Library.**
 4. **Settings and dialogs.**
 5. **Popups and stats.**
