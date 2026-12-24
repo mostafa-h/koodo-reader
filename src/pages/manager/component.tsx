@@ -6,7 +6,6 @@ import { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Tooltip } from "react-tooltip";
-import PopupNote from "../../components/popups/popupNote";
 import { SideColumn } from "../../components/sideColumn";
 import BottomNav from "../../containers/bottomNav";
 import Discover from "../../containers/discover";
@@ -122,7 +121,6 @@ const Manager = () => {
   const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
   const isSettingOpen = useAppStore((s) => s.manager.isSettingOpen);
   const isImportOpen = useAppStore((s) => s.backupPage.isOpenImportDialog);
-  const isShowPopupNote = useAppStore((s) => s.manager.isShowPopupNote);
   const isTablet = useMediaQuery(TABLET_QUERY);
   const hasSideColumn = useMediaQuery(SIDE_COLUMN_QUERY);
   useLibraryData();
@@ -136,14 +134,6 @@ const Manager = () => {
       }
     >
       <Tooltip id="my-tooltip" style={{ zIndex: 25 }} />
-      {isShowPopupNote && (
-        <div
-          className="popup-box-container"
-          style={{ marginLeft: 0, height: "360px" }}
-        >
-          <PopupNote isDockedRight={false} chapterDocIndex={0} chapter="" />
-        </div>
-      )}
       <Sidebar />
       <Toaster
         containerStyle={{ top: "calc(16px + var(--titlebar-h, 0px))" }}

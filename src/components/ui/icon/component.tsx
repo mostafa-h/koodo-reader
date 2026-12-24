@@ -221,6 +221,26 @@ const paths = {
       )}
     </>
   ),
+  calendar: (
+    <>
+      <rect x="4" y="5.5" width="16" height="14.5" rx="2" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    </>
+  ),
+  bars: <path d="M6 19v-6M12 19V5M18 19V9" />,
+  trend: <path d="M3 16.5l6-6.5 4.5 4.5L21 7.5" />,
+  "line-chart": <path d="M4 4v15.5h16M4 14.5l5-5 4 4 6.5-6" />,
+  "book-stack": (
+    <path d="M20.5 3.8h-13a3.4 3.4 0 0 0 0 6.8h13c-1.2-2.1-1.2-4.7 0-6.8zM4 13.4h13.5a3.4 3.4 0 0 1 0 6.8H4c1.2-2.1 1.2-4.7 0-6.8z" />
+  ),
+  squares: (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof paths;

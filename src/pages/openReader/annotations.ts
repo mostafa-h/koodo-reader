@@ -6,7 +6,7 @@
 import Note from "../../models/Note";
 import DatabaseService from "../../utils/storage/databaseService";
 import { ConfigService, HighlightUtil } from "../../utils/core";
-import { syncNoteToServices } from "../../utils/reader/noteUtil";
+import { syncNote } from "../../utils/sync/noteSync";
 import { Overlayer } from "../../engine/foliate/overlayer.js";
 import { pageViewport } from "../../engine/pdfBook";
 import {
@@ -378,7 +378,10 @@ export class Annotations {
       []
     );
     await DatabaseService.saveRecord(note, "notes");
-    syncNoteToServices(note, this.bookKey);
+    // Goes on by itself: a service that is slow or away doesn't hold up reading.
+    void syncNote(note, this.bookKey, {
+      getBook: (key) => DatabaseService.getRecord(key, "books"),
+    });
     this.notes = [...this.notes, note];
     await this.redraw(note);
     this.onChange();

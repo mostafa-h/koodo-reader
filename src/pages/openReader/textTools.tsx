@@ -3,7 +3,6 @@
  * text, the book and the chapter through the store.
  */
 import React, { useEffect, useRef } from "react";
-import PopupBox from "../../components/popups/popupBox";
 import { useAppStore } from "../../store/useAppStore";
 import type Book from "../../models/Book";
 
@@ -76,17 +75,7 @@ const TextTools: React.FC<Props> = ({
   }, [book]);
 
   if (!book || !isLoaded || !isAskAI || !(isOpen || isDocked)) return null;
-  const popup: any = {
-    rendition: null,
-    rect: null,
-    chapterDocIndex: sectionIndex,
-    chapter,
-  };
-  return (
-    <div className={"open-reader-tools" + (isDocked ? " is-docked" : "")}>
-      <PopupBox {...popup} />
-    </div>
-  );
+  return null;
 };
 
 export default TextTools;
