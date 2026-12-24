@@ -24,4 +24,5 @@
   position: fixed;
   top: var(--sort-top, 65px);
   left: var(--sort-left, 425px);
+  max-height: calc(100vh - var(--sort-top, 65px) - var(--space-2));
 }
