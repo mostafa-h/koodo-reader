@@ -189,7 +189,7 @@
 .app-shell .header-search-text:hover {
   border-radius: var(--radius-md);
 }
-/* Icon buttons: sort, settings, account, sync. */
+/* Icon buttons: sort and sync. */
 .app-shell .setting-icon-parrent {
   position: static;
   display: flex;
@@ -210,20 +210,10 @@
 .app-shell .setting-icon-container:hover {
   border-radius: var(--radius-md);
 }
-.app-shell .setting-icon-container .setting-icon,
-.app-shell .setting-icon-container .header-sort-icon {
+.app-shell .setting-icon-container > span {
   margin: 0;
   font-size: 20px !important;
   line-height: 1;
-}
-/* Pro / trial / test notices sit before the Import button. */
-.app-shell .header-report-container {
-  position: static;
-  height: auto;
-  padding: 0 var(--space-2);
-  font-size: var(--fs-sm);
-  line-height: 1.4;
-  color: var(--text-muted);
 }
 /* Import button, top right. */
 .app-shell .import-from-local {
@@ -256,13 +246,6 @@
   border-radius: var(--radius-md);
 }
 
-/* ---------- Tablet ---------- */
-@media (max-width: 1023px) {
-  .app-shell .header-report-container {
-    display: none;
-  }
-}
-
 /* ---------- Phone ---------- */
 @media (max-width: 767px) {
   .app-shell .header {
@@ -275,11 +258,6 @@
   }
   .app-shell .setting-icon-parrent {
     margin: 0 !important;
-  }
-  /* Settings and account live in the bottom bar's Settings tab. */
-  .app-shell .setting-icon-parrent > .setting-icon-container:nth-child(2),
-  .app-shell .setting-icon-parrent > .setting-icon-container:nth-child(3) {
-    display: none;
   }
   /* Import becomes a square "+" button. */
   .app-shell .import-from-local {
@@ -307,9 +285,6 @@
   .app-shell .more-import-option {
     display: none;
   }
-  .app-shell .header-chat-widget {
-    bottom: calc(var(--bottom-nav-h) + 16px);
-  }
   .app-shell__main .book-list-header {
     padding: var(--space-4) var(--space-4) var(--space-3);
   }
@@ -318,9 +293,6 @@
   .app-shell__main .book-card-scale-slider {
     display: none;
   }
-}
-.app-shell__main .book-list-total-page {
-  white-space: nowrap;
 }
 
 /* Import sits on the side column, so the header needs no room for it. */

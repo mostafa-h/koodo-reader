@@ -1,227 +1,171 @@
-import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
-import "./header.css";
-import SearchBox from "../../components/searchBox";
-import ImportLocal from "../../components/importLocal";
-import { ConfigService, CollectionUtil } from "../../utils/core";
-import { upgradeConfig } from "../../utils/storage/upgradeConfig";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import DatabaseService from "../../utils/storage/databaseService";
-import BookUtil from "../../utils/file/bookUtil";
-import { confirmBrowserStorageWarningAsync } from "../../utils/ui/dialogs";
-import { LocalFileManager } from "../../utils/file/localFile";
+import { useTranslation } from "react-i18next";
+import ImportLocal from "../../components/importLocal";
+import SearchBox from "../../components/searchBox";
 import { useAppStore } from "../../store/useAppStore";
+import { ConfigService } from "../../utils/core";
 import { autoSync, syncNow } from "../../utils/sync/appSync";
-import { isSyncConfigured, getSyncSettings } from "../../utils/sync/syncConfig";
+import { getSyncSettings, isSyncConfigured } from "../../utils/sync/syncConfig";
+import { useLibraryStart } from "./useLibraryStart";
+import "./header.css";
 
-export interface HeaderProps {
-  handleDrag: (isDrag: boolean) => void;
-}
+const SORT_MENU_WIDTH = 180;
 
-const collectionUtil = new CollectionUtil(ConfigService);
-declare var window: any;
-
-let triedLastReadBook = false;
-
-const Header = (props: HeaderProps) => {
-  const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
-  const currentBook = useAppStore((s) => s.book.currentBook);
+const SortButton = () => {
+  const { t } = useTranslation();
   const isSortDisplay = useAppStore((s) => s.manager.isSortDisplay);
   const handleSortDisplay = useAppStore((s) => s.handleSortDisplay);
-  const handleLocalFileDialog = useAppStore((s) => s.handleLocalFileDialog);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // The menu is drawn by the page; it takes its place from here.
+  const show = () => {
+    const button = buttonRef.current!;
+    const { left, bottom } = button.getBoundingClientRect();
+    const shell = button.closest<HTMLElement>(".app-shell");
+    const last = window.innerWidth - SORT_MENU_WIDTH - 8;
+    shell?.style.setProperty("--sort-left", `${Math.min(left, last)}px`);
+    shell?.style.setProperty("--sort-top", `${bottom}px`);
+    handleSortDisplay(true);
+  };
+
+  useEffect(() => {
+    if (!isSortDisplay) return;
+    const closeOutside = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if (
+        !buttonRef.current?.contains(target) &&
+        !target.closest?.(".sort-dialog-container")
+      )
+        handleSortDisplay(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      handleSortDisplay(false);
+    };
+    document.addEventListener("pointerdown", closeOutside, true);
+    window.addEventListener("keydown", closeOnEscape, true);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside, true);
+      window.removeEventListener("keydown", closeOnEscape, true);
+    };
+  }, [isSortDisplay, handleSortDisplay]);
+
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      className="setting-icon-container"
+      aria-label={t("Sort by")}
+      aria-expanded={isSortDisplay}
+      data-tooltip-id="my-tooltip"
+      data-tooltip-content={isSortDisplay ? undefined : t("Sort by")}
+      onClick={() => (isSortDisplay ? handleSortDisplay(false) : show())}
+    >
+      <span className="header-sort-icon icon-sort-desc"></span>
+    </button>
+  );
+};
+
+/** Sync by the button, and quietly at start and after reading. */
+const useSync = () => {
+  const { t } = useTranslation();
+  const [isSyncing, setIsSyncing] = useState(false);
   const handleSetting = useAppStore((s) => s.handleSetting);
   const handleSettingMode = useAppStore((s) => s.handleSettingMode);
+  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleCloudSyncFunc = useAppStore((s) => s.handleCloudSyncFunc);
-  const handleReadingBook = useAppStore((s) => s.handleReadingBook);
-  const handleCollectionDetailDialog = useAppStore(
-    (s) => s.handleCollectionDetailDialog
-  );
-  const handleCurrentCollectionKey = useAppStore(
-    (s) => s.handleCurrentCollectionKey
-  );
-  const { t } = useTranslation();
-  const [isSync, setIsSync] = useState(false);
 
-  /** Background sync with the spinning icon; errors stay quiet. */
-  const runAutoSync = async () => {
+  const syncQuietly = async () => {
     const settings = getSyncSettings();
     if (!isSyncConfigured(settings) || !settings.autoSync) return;
-    setIsSync(true);
+    setIsSyncing(true);
     try {
       await autoSync();
     } finally {
-      setIsSync(false);
+      setIsSyncing(false);
     }
   };
 
-  const handleSyncClick = async () => {
+  const sync = async () => {
     if (!isSyncConfigured()) {
       toast(t("Set up sync first"));
-      handleSetting(true);
       handleSettingMode("sync");
+      handleSetting(true);
       return;
     }
-    setIsSync(true);
+    setIsSyncing(true);
     try {
-      const result = await syncNow();
+      const { downloaded, uploaded } = await syncNow();
       toast.success(
-        t("Sync finished") +
-          (result.downloaded ? ` · ${t("Received")} ${result.downloaded}` : "") +
-          (result.uploaded ? ` · ${t("Sent")} ${result.uploaded}` : ""),
-        // Not at the top, where it would cover this button.
+        `${t("Sync finished")} · ${t("Received")} ${downloaded} · ${t("Sent")} ${uploaded}`,
         { position: "bottom-center" }
       );
+      if (downloaded) await handleFetchBooks();
     } catch (error) {
-      toast.error(error instanceof Error ? t(error.message) : String(error), {
+      console.error("Sync failed", error);
+      toast.error(t(error instanceof Error ? error.message : String(error)), {
         position: "bottom-center",
       });
     } finally {
-      setIsSync(false);
-    }
-  };
-
-  const handleOpenLastReadBook = async () => {
-    // Once per start: the library mounts again after the reader when both
-    // share one window.
-    if (triedLastReadBook) return;
-    triedLastReadBook = true;
-    let hasExternalFile = false;
-    if (
-      ConfigService.getReaderConfig("isOpenBook") === "yes" &&
-      !currentBook.key &&
-      !hasExternalFile
-    ) {
-      let lastReadBookKey = ConfigService.getAllListConfig("recentBooks")[0];
-      if (lastReadBookKey) {
-        let collectionKey = collectionUtil.isCollection(lastReadBookKey)
-          ? lastReadBookKey
-          : collectionUtil.getActiveCollectionByBook(lastReadBookKey)?.key;
-        if (collectionKey) {
-          let collection = collectionUtil.getCollection(collectionKey);
-          if (collection) {
-            handleReadingBook(collectionUtil.getCollectionAsBook(collection));
-            handleCurrentCollectionKey(collectionKey);
-            handleCollectionDetailDialog(true);
-            return;
-          }
-        }
-        let fullBook = await DatabaseService.getRecord(
-          lastReadBookKey,
-          "books"
-        );
-        if (fullBook) {
-          handleReadingBook(fullBook);
-          BookUtil.redirectBook(fullBook);
-        }
-      }
+      setIsSyncing(false);
     }
   };
 
   useEffect(() => {
-    let visibilityHandler: (() => Promise<void>) | null = null;
-
-    const init = async () => {
-      await upgradeConfig();
-      const status = await LocalFileManager.getPermissionStatus();
+    handleCloudSyncFunc(syncQuietly);
+    const checkOtherTab = () => {
       if (
-        !ConfigService.getItem("isUseLocal") &&
-        LocalFileManager.isSupported()
-      ) {
-        handleLocalFileDialog(true);
-      } else if (
-        ConfigService.getItem("isUseLocal") === "yes" &&
-        !status.directoryName
-      ) {
-        handleLocalFileDialog(true);
-      } else if (
-        ConfigService.getItem("isUseLocal") === "yes" &&
-        (status.needsReauthorization || !status.hasAccess)
-      ) {
-        handleLocalFileDialog(true);
-      } else if (!LocalFileManager.isSupported()) {
-        await confirmBrowserStorageWarningAsync();
-      }
-      // Other parts of the app (e.g. importing books) ask for a sync here.
-      handleCloudSyncFunc(async () => {
-        await runAutoSync();
-      });
-      // The web reader opens in its own tab; sync when the user comes back.
-      visibilityHandler = async () => {
-        if (
-          document.visibilityState === "visible" &&
-          ConfigService.getReaderConfig("isFinishWebReading") === "yes"
-        ) {
-          ConfigService.setReaderConfig("isFinishWebReading", "no");
-          await runAutoSync();
-        }
-      };
-      document.addEventListener("visibilitychange", visibilityHandler);
-      await runAutoSync();
-      await handleOpenLastReadBook();
+        document.visibilityState !== "visible" ||
+        ConfigService.getReaderConfig("isFinishWebReading") !== "yes"
+      )
+        return;
+      ConfigService.setReaderConfig("isFinishWebReading", "no");
+      handleFetchBooks();
+      syncQuietly();
     };
-    init();
-
-    return () => {
-      if (visibilityHandler) {
-        document.removeEventListener("visibilitychange", visibilityHandler);
-      }
-    };
+    document.addEventListener("visibilitychange", checkOtherTab);
+    return () =>
+      document.removeEventListener("visibilitychange", checkOtherTab);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  return { isSyncing, sync, syncQuietly };
+};
+
+interface Props {
+  /** Whether files are dragged over the window. */
+  handleDrag: (isDrag: boolean) => void;
+}
+
+const Header = ({ handleDrag }: Props) => {
+  const { t } = useTranslation();
+  const { isSyncing, sync, syncQuietly } = useSync();
+  useLibraryStart(syncQuietly);
   return (
-    <div className="header" style={isCollapsed ? { marginLeft: "40px" } : {}}>
-      <div
-        className="header-search-container"
-        style={isCollapsed ? { width: "369px" } : {}}
-      >
+    <div className="header">
+      <div className="header-search-container">
         <SearchBox />
       </div>
-      <div
-        className="setting-icon-parrent"
-        style={isCollapsed ? { marginLeft: "430px" } : {}}
-      >
-        <div
-          className="setting-icon-container"
-          onClick={() => {
-            handleSortDisplay(!isSortDisplay);
-          }}
-          onMouseLeave={() => {
-            handleSortDisplay(false);
-          }}
-          style={{ top: "18px" }}
-        >
-          <span
-            data-tooltip-id="my-tooltip"
-            data-tooltip-content={t("Sort by")}
-            data-tooltip-place="left"
-          >
-            <span className="icon-sort-desc header-sort-icon"></span>
-          </span>
-        </div>
-        {/* Settings opens from the sidebar and the phone bottom bar. */}
+      <div className="setting-icon-parrent">
+        <SortButton />
         <button
           type="button"
           className="setting-icon-container header-sync-button"
-          onClick={handleSyncClick}
-          disabled={isSync}
           aria-label={t("Sync")}
-          style={{ marginTop: "2px" }}
+          data-tooltip-id="my-tooltip"
+          data-tooltip-content={t("Sync")}
+          disabled={isSyncing}
+          onClick={sync}
         >
           <span
-            data-tooltip-id="my-tooltip"
-            data-tooltip-content={t("Sync")}
-            data-tooltip-place="left"
-          >
-            <span
-              className={"icon-sync setting-icon" + (isSync ? " icon-rotate" : "")}
-              style={{ fontSize: "25px" }}
-            ></span>
-          </span>
+            className={"icon-sync" + (isSyncing ? " icon-rotate" : "")}
+          ></span>
         </button>
       </div>
-
-      <ImportLocal handleDrag={props.handleDrag} />
+      <ImportLocal handleDrag={handleDrag} />
     </div>
   );
 };

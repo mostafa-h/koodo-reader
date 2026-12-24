@@ -59,14 +59,12 @@ const SelectBook = ({ listed }: { listed: string[] }) => {
     handleAddCollectionDialog(true);
   };
 
-  const getCovers = async () => {
+  const getCovers = () => {
     if (!books.length) {
       toast(t("Select some books first"));
       return;
     }
-    const jobs = await libraryCoverJobs(books);
-    if (jobs.every((job) => job.hasCover)) toast(t("Nothing to add"));
-    else setCoversFor(books);
+    setCoversFor(books);
   };
 
   const deleteCache = async () => {

@@ -1,237 +1,100 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import "./searchBox.css";
-import { ConfigService, CollectionUtil } from "../../utils/core";
-import ConfigUtil from "../../utils/file/configUtil";
-import BookUtil from "../../utils/file/bookUtil";
 import { useAppStore } from "../../store/useAppStore";
-
-export interface SearchBoxProps {
-  isNavSearch?: boolean;
-  mode?: string;
-  width?: string;
-  height?: string;
-
-  handleNavSearchState?: (state: string) => void;
-  handleSearchList?: (searchList: any) => void;
-}
+import { CollectionUtil, ConfigService } from "../../utils/core";
+import BookUtil from "../../utils/file/bookUtil";
+import ConfigUtil from "../../utils/file/configUtil";
+import "./searchBox.css";
 
 const collectionUtil = new CollectionUtil(ConfigService);
 
-// Pages that show library search results themselves.
-const RESULT_PAGES = /^\/manager\/(home|shelf|favorite|note|highlight)$/;
+const NOTE_PAGES = ["note", "highlight"];
+/** Pages with a list that shows the results. */
+const LIST_PAGES = ["home", "shelf", "favorite", ...NOTE_PAGES];
+const HINTS: Record<string, string> = {
+  note: "Search my notes",
+  highlight: "Search my highlights",
+};
 
-const SearchBox = (props: SearchBoxProps) => {
-  const htmlBook = useAppStore((s) => s.reader.htmlBook);
-  const isNavLocked = useAppStore((s) => s.reader.isNavLocked);
+const findNotes = async (text: string, page: string) =>
+  (await ConfigUtil.searchNotesByKeyword(text, "", page)).filter(
+    ({ bookKey }) => !collectionUtil.isDeletedKey(bookKey)
+  );
+
+const findBooks = async (text: string) => {
+  const wanted = text.toLowerCase();
+  return [
+    ...(await BookUtil.searchBooksByKeyword(text)),
+    ...collectionUtil
+      .getCollectionList()
+      .filter(({ name }) => name.toLowerCase().includes(wanted)),
+  ].filter(({ key }) => !collectionUtil.isDeletedKey(key));
+};
+
+const SearchBox = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const page = useLocation().pathname.split("/")[2] || "";
   const isSearch = useAppStore((s) => s.manager.isSearch);
-  const isReading = useAppStore((s) => s.book.isReading);
-  const tabMode = useAppStore((s) => s.sidebar.mode);
-  const handleSearchResults = useAppStore((s) => s.handleSearchResults);
   const handleSearch = useAppStore((s) => s.handleSearch);
   const handleSearchKeyword = useAppStore((s) => s.handleSearchKeyword);
+  const handleSearchResults = useAppStore((s) => s.handleSearchResults);
   const handleMode = useAppStore((s) => s.handleMode);
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const { t } = useTranslation();
-  const searchBoxRef = useRef<HTMLInputElement>(null);
-  const [isFocused, setIsFocused] = useState(false);
+  const handleShelf = useAppStore((s) => s.handleShelf);
+  const [text, setText] = useState("");
 
+  // Whoever ends the search, the field goes with it.
   useEffect(() => {
-    if (props.isNavSearch) {
-      let searchBox: any = document.querySelector(".header-search-box");
-      searchBox && searchBox.focus();
-    }
-  }, []);
+    if (!isSearch) setText("");
+  }, [isSearch]);
 
-  const handleGetSearchResults = async (keyword: string) => {
-    let results =
-      tabMode === "note"
-        ? await ConfigUtil.searchNotesByKeyword(keyword, "", "note")
-        : tabMode === "highlight"
-          ? await ConfigUtil.searchNotesByKeyword(keyword, "", "highlight")
-          : await BookUtil.searchBooksByKeyword(keyword);
-    if (tabMode !== "note" && tabMode !== "highlight") {
-      let lowerKeyword = keyword.toLowerCase();
-      collectionUtil.getCollectionList().forEach((collection) => {
-        if (collectionUtil.isCollectionDeleted(collection.key)) return;
-        if (collection.name.toLowerCase().includes(lowerKeyword)) {
-          results.push({ key: collection.key, name: collection.name });
-        }
-      });
-    }
-    let deletedBookKeys = ConfigService.getAllListConfig("deletedBooks");
-    results = results.filter((result: any) => {
-      return !deletedBookKeys.includes(
-        result[
-          tabMode === "note" || tabMode === "highlight"
-            ? "bookKey"
-            : "key"
-        ]
-      );
-    });
-    return results;
-  };
-
-  const showResults = (keyword: string, results: any[]) => {
-    handleSearchKeyword(keyword);
-    handleSearchResults(results);
-    handleSearch(true);
-    if (!RESULT_PAGES.test(pathname)) {
-      handleMode("home");
-      navigate("/manager/home");
-    }
-  };
-
-  const search = async (q: string) => {
-    props.handleNavSearchState?.("searching");
-    let searchList = await htmlBook.rendition.doSearch(q);
-    props.handleNavSearchState?.("pending");
-    props.handleSearchList?.(
-      searchList.map((item: any) => {
-        const regex = new RegExp(
-          q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-          "gi"
-        );
-        item.excerpt = item.excerpt.replace(
-          regex,
-          `<span class="content-search-text">$&</span>`
-        );
-        return item;
-      })
-    );
-    props.handleNavSearchState?.("done");
-  };
-
-  const handleMouse = async () => {
-    let value = searchBoxRef.current?.value || "";
-    if (props.isNavSearch) {
-      value && search(value);
-    }
-    setIsFocused(false);
-    if (props.mode === "nav") {
-      props.handleNavSearchState?.("searching");
-    }
-    let keyword = (
-      document.querySelector(".header-search-box") as HTMLInputElement
-    ).value.trim().toLowerCase();
-    let results = await handleGetSearchResults(keyword);
-    if (results) {
-      showResults(keyword, results);
-      if (props.mode === "nav") {
-        props.handleNavSearchState?.("done");
-      }
-    }
-  };
-
-  const handleKey = async (event: any) => {
-    if (event.keyCode !== 13) {
+  const search = async () => {
+    const wanted = text.trim();
+    if (!wanted) {
+      handleSearch(false);
       return;
     }
-    let value = searchBoxRef.current?.value || "";
-    if (props.isNavSearch || isReading) {
-      value && search(value);
-    }
-    setIsFocused(false);
-    if (event && event.keyCode === 13) {
-      let keyword = event.target.value.trim().toLowerCase();
-      let results = await handleGetSearchResults(keyword);
-      if (results) {
-        showResults(keyword, results);
-        if (props.mode === "nav") {
-          props.handleNavSearchState?.("done");
-        }
-      }
-    }
+    const results = NOTE_PAGES.includes(page)
+      ? await findNotes(wanted, page)
+      : await findBooks(wanted);
+    handleSearchKeyword(wanted);
+    handleSearchResults(results);
+    handleSearch(true);
+    if (LIST_PAGES.includes(page)) return;
+    handleShelf("");
+    handleMode("home");
+    navigate("/manager/home");
   };
 
-  const handleCancel = () => {
-    if (props.isNavSearch) {
-      props.handleSearchList?.(null);
-      props.handleNavSearchState?.("done");
-    }
+  const clear = () => {
+    setText("");
     handleSearch(false);
-    (document.querySelector(".header-search-box") as HTMLInputElement).value =
-      "";
   };
 
+  const hint = t(HINTS[page] || "Search my library");
   return (
-    <div style={{ position: "relative" }}>
+    <>
       <input
         type="text"
-        ref={searchBoxRef}
         className="header-search-box"
+        placeholder={hint}
+        aria-label={hint}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
-          handleKey(event);
-        }}
-        onFocus={() => {
-          setIsFocused(true);
-
-          if (props.mode === "nav") {
-            props.handleNavSearchState?.("focused");
-          }
-        }}
-        placeholder={
-          props.isNavSearch || props.mode === "nav"
-            ? t("Search in the Book")
-            : tabMode === "note"
-              ? t("Search my notes")
-              : tabMode === "highlight"
-                ? t("Search my highlights")
-                : t("Search my library")
-        }
-        style={
-          props.mode === "nav"
-            ? {
-                width: props.width,
-                height: props.height,
-                paddingRight: "30px",
-              }
-            : {}
-        }
-        onCompositionStart={() => {
-          if (props.mode === "nav") {
-            props.handleNavSearchState?.("focused");
-          }
-          if (isNavLocked) {
-            return;
-          } else {
-            ConfigService.setReaderConfig("isTempLocked", "yes");
-            ConfigService.setReaderConfig("isNavLocked", "yes");
-          }
-        }}
-        onCompositionEnd={() => {
-          if (ConfigService.getReaderConfig("isTempLocked") === "yes") {
-            ConfigService.setReaderConfig("isNavLocked", "");
-            ConfigService.setReaderConfig("isTempLocked", "");
-          }
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) search();
         }}
       />
-      {isSearch && !isFocused ? (
-        <span
-          className="header-search-text"
-          onClick={() => {
-            handleCancel();
-          }}
-          style={props.mode === "nav" ? { right: "-9px", top: "14px" } : {}}
-        >
-          <span className="icon-close theme-color-delete"></span>
-        </span>
-      ) : (
-        <span
-          className="header-search-text"
-          onClick={() => {
-            handleMouse();
-          }}
-        >
-          <span
-            className="icon-search header-search-icon"
-            style={props.mode === "nav" ? { right: "5px" } : {}}
-          ></span>
-        </span>
-      )}
-    </div>
+      <button
+        type="button"
+        className="header-search-text"
+        aria-label={isSearch ? t("Close") : hint}
+        onClick={isSearch ? clear : search}
+      >
+        <span className={isSearch ? "icon-close" : "icon-search"}></span>
+      </button>
+    </>
   );
 };
 
