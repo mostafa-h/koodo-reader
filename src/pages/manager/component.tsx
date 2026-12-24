@@ -1,3 +1,6 @@
+// First, so that the parts can change what the frame says about them.
+import "./appShell.css";
+import "./manager.css";
 import { useEffect } from "react";
 import { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
@@ -28,8 +31,6 @@ import Stats from "../stats";
 import Dialogs from "./dialogs";
 import { useFileDrop } from "./useFileDrop";
 import { usePage, useStartupShelf } from "./usePage";
-import "./appShell.css";
-import "./manager.css";
 
 const PAGES: [string, React.ComponentType<any>][] = [
   ["dashboard", Home],

@@ -110,8 +110,8 @@ const BookList = ({ page, shelf }: { page: string; shelf: string }) => {
   const isEmptyPage = !!tiles && !tiles.length && !isSearch;
   useEffect(() => {
     if (isEmptyPage)
-      navigate("/manager/empty", { replace: true, state: { mode: page } });
-  }, [isEmptyPage, navigate, page]);
+      navigate("/manager/empty", { replace: true, state: { mode: page, shelf } });
+  }, [isEmptyPage, navigate, page, shelf]);
   if (!tiles || isEmptyPage) return null;
 
   const shown = status

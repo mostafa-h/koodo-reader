@@ -22,6 +22,8 @@ export const usePage = (): string => {
     const from = location.state || {};
     const wanted = page === "empty" ? from.mode : page;
     if (wanted && wanted !== mode) handleMode(wanted);
+    if (page === "empty" && from.shelf && from.shelf !== shelfTitle)
+      handleShelf(from.shelf);
     if (page !== "shelf") return;
     if (from.shelf) {
       if (from.shelf !== shelfTitle) handleShelf(from.shelf);

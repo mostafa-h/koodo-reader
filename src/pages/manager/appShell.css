@@ -96,14 +96,12 @@
 /* Older list screens: fill the content area instead of fixed offsets. */
 .app-shell__main .book-list-container-parent,
 .app-shell__main .note-list-container-parent,
-.app-shell__main .card-list-container-parent,
 .app-shell__main .empty-page-container {
   top: 0 !important;
   left: 0 !important;
   width: 100% !important;
 }
 .app-shell__main .note-list-container-parent,
-.app-shell__main .card-list-container-parent,
 .app-shell__main .empty-page-container {
   height: 100% !important;
 }
@@ -117,7 +115,6 @@
   position: relative !important;
   order: -1;
   flex: none;
-  display: block;
   left: auto !important;
   bottom: auto !important;
   width: auto !important;
