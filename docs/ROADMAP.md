@@ -322,5 +322,6 @@ until all of them are done.
 4. **Settings and dialogs (in progress).** Being written again from
    `docs/rewrite/phase-4-settings-and-dialogs.md`. The shortcuts and "No popup
    when selecting texts" get to work in the reader.
+   Twelve settings that did nothing go.
 5. **Popups and stats.**
 6. **Core, translations, images and the final check.**
