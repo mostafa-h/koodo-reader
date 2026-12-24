@@ -1600,8 +1600,8 @@
    "jpg"
   ],
   "colors": {
-   "backgroundColor": "#ffffff",
-   "textColor": "#000000"
+   "backgroundColor": "#203040",
+   "textColor": "#ffffff"
   },
   "badImage": {
    "backgroundColor": "#ffffff",

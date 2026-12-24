@@ -556,7 +556,10 @@ check them.
    missing.
 10. `vexPromptAsync` showed characters such as `<` and `&` as codes.
 
-Points 9 and 10 are checked by the normal steps: the saved results were
+11. Every background picture got white with black text, because
+    `color-thief-browser` always fails in this app.
+
+Points 9 to 11 are checked by the normal steps: the saved results were
 corrected for them, and for point 1.
 
 ## Order of work
