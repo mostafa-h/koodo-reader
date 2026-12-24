@@ -1,214 +1,121 @@
 import { useEffect, useRef, useState } from "react";
-import "./settingDialog.css";
+import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
-import { Trans, useTranslation } from "react-i18next";
-import GeneralSetting from "../../../containers/settings/generalSetting";
-import SyncSetting from "../../../containers/settings/syncSetting";
-import ReadingSetting from "../../../containers/settings/readingSetting";
-import AppearanceSetting from "../../../containers/settings/appearanceSetting";
-import AboutSetting from "../../../containers/settings/aboutSetting";
-import DataSetting from "../../../containers/settings/dataSetting";
-import AISetting from "../../../containers/settings/aiSetting";
-import BackgroundSetting from "../../../containers/settings/backgroundSetting";
-import FontSetting from "../../../containers/settings/fontSetting";
-import ChapterSetting from "../../../containers/settings/chapterSetting";
-import TextSetting from "../../../containers/settings/textSetting";
-import ShortcutSetting from "../../../containers/settings/shortcutSetting";
+import { PHONE_QUERY, useMediaQuery } from "../../../utils/hooks/useMediaQuery";
 import { Icon, IconButton } from "../../ui";
+import { findSection, GROUPS } from "./sections";
+import { useWindowKeys } from "./useWindowKeys";
+import "./settingDialog.css";
 
-interface SettingSection {
-  mode: string;
-  /** Legacy icon-font class; it has an icon for every section. */
-  icon: string;
-  label: string;
-  render: () => React.ReactNode;
-}
+const HEADING = "setting-dialog-heading";
 
-const PREFERENCES: SettingSection[] = [
-  { mode: "general", icon: "icon-setting", label: "General", render: () => <GeneralSetting /> },
-  { mode: "reading", icon: "icon-bookshelf-line", label: "Reading", render: () => <ReadingSetting /> },
-  { mode: "appearance", icon: "icon-highlight-line", label: "Appearance", render: () => <AppearanceSetting /> },
-  { mode: "shortcut", icon: "icon-keyboard", label: "Shortcuts", render: () => <ShortcutSetting /> },
-  { mode: "data", icon: "icon-archive", label: "Data", render: () => <DataSetting /> },
-  { mode: "sync", icon: "icon-sync", label: "Sync and backup", render: () => <SyncSetting /> },
-  { mode: "about", icon: "icon-detail", label: "About", render: () => <AboutSetting /> },
-];
-
-const TOOLS: SettingSection[] = [
-  { mode: "ai", icon: "icon-idea-line", label: "AI service", render: () => <AISetting /> },
-  { mode: "background", icon: "icon-image", label: "Background", render: () => <BackgroundSetting /> },
-  { mode: "font", icon: "icon-font", label: "Font management", render: () => <FontSetting /> },
-  { mode: "chapter", icon: "icon-convert-text", label: "TXT parser", render: () => <ChapterSetting /> },
-  { mode: "text", icon: "icon-edit-line", label: "Text rules", render: () => <TextSetting /> },
-];
-
-const ALL_SECTIONS = [...PREFERENCES, ...TOOLS];
-const NARROW_QUERY = "(max-width: 767px)";
-
-const useIsNarrow = () => {
-  const [isNarrow, setIsNarrow] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(NARROW_QUERY).matches
-  );
-  useEffect(() => {
-    const query = window.matchMedia(NARROW_QUERY);
-    const onChange = () => setIsNarrow(query.matches);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-  return isNarrow;
-};
-
+/** The settings: a list of pages and the one that is open. */
 const SettingDialog = () => {
   const { t } = useTranslation();
   const settingMode = useAppStore((s) => s.manager.settingMode);
-  const handleSetting = useAppStore((s) => s.handleSetting);
-  const handleFetchAssistants = useAppStore((s) => s.handleFetchAssistants);
-  const handleFetchDataSourceList = useAppStore(
-    (s) => s.handleFetchDataSourceList
-  );
-  const handleFetchDefaultSyncOption = useAppStore(
-    (s) => s.handleFetchDefaultSyncOption
-  );
   const handleSettingMode = useAppStore((s) => s.handleSettingMode);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const isNarrow = useIsNarrow();
-  // On phones the dialog lists the sections first, then shows one section.
-  const [isShowingSection, setIsShowingSection] = useState(false);
-
-  useEffect(() => {
-    handleFetchAssistants();
-    handleFetchDataSourceList();
-    handleFetchDefaultSyncOption();
-    const previousFocus = document.activeElement as HTMLElement | null;
-    dialogRef.current?.focus();
-    return () => previousFocus?.focus?.();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    contentRef.current?.scrollTo(0, 0);
-  }, [settingMode, isShowingSection]);
+  const handleSetting = useAppStore((s) => s.handleSetting);
+  const isNarrow = useMediaQuery(PHONE_QUERY);
+  const windowRef = useRef<HTMLDivElement>(null);
+  // Phones show the list or a page. Who asked for a page gets it at once.
+  const [isPageOpen, setIsPageOpen] = useState(settingMode !== "general");
+  const { mode, label, Page } = findSection(settingMode);
+  const hasList = !isNarrow || !isPageOpen;
+  const hasPage = !isNarrow || isPageOpen;
 
   const close = () => {
+    // Fields are stored when they are left.
+    (document.activeElement as HTMLElement | null)?.blur();
     handleSetting(false);
     handleSettingMode("general");
   };
+  useWindowKeys(windowRef, close);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      // Prompts and confirmations opened from a section close first.
-      if (document.querySelector(".vex")) return;
-      event.preventDefault();
-      close();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const store = useAppStore.getState();
+    store.handleFetchAssistants();
+    store.handleFetchDataSourceList();
+    store.handleFetchDefaultSyncOption();
   }, []);
 
-  const current =
-    ALL_SECTIONS.find((section) => section.mode === settingMode) ||
-    ALL_SECTIONS[0];
-  const showList = !isNarrow || !isShowingSection;
-  const showMain = !isNarrow || isShowingSection;
+  // The button that was pressed is gone when the other half shows.
+  useEffect(() => {
+    if (document.activeElement === document.body) windowRef.current?.focus();
+  }, [hasList, hasPage]);
 
-  const renderNavItem = (section: SettingSection) => {
-    const isActive = !isNarrow && current.mode === section.mode;
-    return (
-      <li key={section.mode}>
-        <button
-          type="button"
-          className={"setting-dialog-sidebar-item" + (isActive ? " active" : "")}
-          aria-current={isActive ? "page" : undefined}
-          onClick={() => {
-            handleSettingMode(section.mode);
-            setIsShowingSection(true);
-          }}
-        >
-          <span
-            className={"setting-dialog-sidebar-icon " + section.icon}
-            aria-hidden="true"
-          ></span>
-          <span className="setting-dialog-sidebar-label">
-            <Trans>{section.label}</Trans>
-          </span>
-          {isNarrow && <Icon name="chevron-right" size={18} />}
-        </button>
-      </li>
-    );
-  };
+  const closeButton = (
+    <IconButton icon="close" label={t("Close")} onClick={close} />
+  );
 
   return (
     <div
+      ref={windowRef}
       className={"setting-dialog-container" + (isNarrow ? " is-narrow" : "")}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="setting-dialog-heading"
+      aria-labelledby={HEADING}
       tabIndex={-1}
-      ref={dialogRef}
     >
-      {showList && (
+      {hasList && (
         <nav className="setting-dialog-sidebar" aria-label={t("Setting")}>
-          <div className="setting-dialog-sidebar-head">
+          <div className="setting-dialog-list-head">
             <h2
-              className="setting-dialog-sidebar-title"
-              id={showMain ? undefined : "setting-dialog-heading"}
+              className="setting-dialog-list-title"
+              id={hasPage ? undefined : HEADING}
             >
-              <Trans>Setting</Trans>
+              {t("Setting")}
             </h2>
-            {isNarrow && (
-              <IconButton icon="close" label={t("Close")} onClick={close} />
-            )}
+            {isNarrow && closeButton}
           </div>
-          <p className="setting-dialog-sidebar-group-label" id="setting-group-preferences">
-            <Trans>Preferences</Trans>
-          </p>
-          <ul
-            className="setting-dialog-sidebar-group"
-            aria-labelledby="setting-group-preferences"
-          >
-            {PREFERENCES.map(renderNavItem)}
-          </ul>
-          <p className="setting-dialog-sidebar-group-label" id="setting-group-tools">
-            <Trans>Content and tools</Trans>
-          </p>
-          <ul
-            className="setting-dialog-sidebar-group"
-            aria-labelledby="setting-group-tools"
-          >
-            {TOOLS.map(renderNavItem)}
-          </ul>
+          {GROUPS.map(({ title, sections }) => (
+            <div key={title} className="setting-dialog-group">
+              <h3 className="setting-dialog-group-title">{t(title)}</h3>
+              {sections.map((section) => {
+                const isOpen = hasPage && section.mode === mode;
+                return (
+                  <button
+                    key={section.mode}
+                    type="button"
+                    className={
+                      "setting-dialog-sidebar-item" + (isOpen ? " active" : "")
+                    }
+                    aria-current={isOpen ? "page" : undefined}
+                    onClick={() => {
+                      handleSettingMode(section.mode);
+                      setIsPageOpen(true);
+                    }}
+                  >
+                    <Icon name={section.icon} size={18} />
+                    <span>{t(section.label)}</span>
+                    {isNarrow && <Icon name="chevron-right" size={16} />}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       )}
-
-      {showMain && (
-        <section className="setting-dialog-main">
-          <header className="setting-dialog-main-header">
+      {hasPage && (
+        <section className="setting-dialog-page">
+          <header className="setting-dialog-head">
             {isNarrow && (
               <IconButton
                 icon="chevron-left"
                 label={t("Back")}
-                onClick={() => setIsShowingSection(false)}
+                onClick={() => setIsPageOpen(false)}
               />
             )}
-            <h2 className="setting-dialog-main-title" id="setting-dialog-heading">
-              <Trans>{current.label}</Trans>
+            <h2 id={HEADING} className="setting-dialog-main-title">
+              {t(label)}
             </h2>
-            <IconButton
-              icon="close"
-              label={t("Close")}
-              className="setting-dialog-close"
-              onClick={close}
-            />
+            {closeButton}
           </header>
-
+          {/* A new one for each page, which starts at its top. */}
           <div
-            className={"setting-dialog-info setting-section--" + current.mode}
-            ref={contentRef}
+            key={mode}
+            className={`setting-dialog-info setting-section--${mode}`}
           >
-            {current.render()}
+            <Page />
           </div>
         </section>
       )}

@@ -1,0 +1,92 @@
+.setting-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.theme-setting-item,
+.skin-setting-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 14px 0 var(--space-2);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.theme-setting-item {
+  min-width: 94px;
+}
+.theme-setting-item:hover,
+.skin-setting-item:hover {
+  background: var(--hover-bg);
+}
+.theme-setting-item.active-theme-item,
+.skin-setting-item.active-skin-item {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+.theme-setting-item:focus-visible,
+.skin-setting-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.theme-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+[data-theme="dark"] .theme-dot {
+  box-shadow: 0 0 0 1px var(--divider);
+}
+.theme-dot.is-own {
+  box-sizing: border-box;
+  border: 2px dashed currentColor;
+  box-shadow: none;
+}
+.theme-own-color {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  scroll-margin-bottom: var(--space-4);
+}
+.theme-own-color__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.color-input-box {
+  box-sizing: border-box;
+  width: 200px;
+  height: 38px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+}
+.color-input-box:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.setting-below-row textarea {
+  font-family: ui-monospace, Consolas, monospace;
+}
+@media (pointer: coarse) {
+  .theme-setting-item,
+  .skin-setting-item {
+    height: 44px;
+  }
+}

@@ -1,415 +1,173 @@
-import { useLatest } from "../../../utils/hooks/useLatest";
-import { useTranslation } from "react-i18next";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import "./fontSetting.css";
-import { Trans } from "react-i18next";
-import { ConfigService } from "../../../utils/core";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import FontUtil from "../../../utils/file/fontUtil";
-import { applyCustomSystemFont } from "../../../utils/reader/launchUtil";
+import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
+import { ConfigService } from "../../../utils/core";
+import FontUtil, { type FontItem } from "../../../utils/file/fontUtil";
+import { getFileNameWithoutExtension } from "../../../utils/format";
+import { applyCustomSystemFont } from "../../../utils/reader/launchUtil";
+import { Empty, sayChanged } from "../parts";
+import { AddFile, Preview, Tile, type Use } from "../parts/assets";
+import "./fontSetting.css";
 
-import { FontItem } from "../../../utils/file/fontUtil";
+const APP = "systemFont";
+const BOOK = "fontFamily";
 
-export interface InstalledFont extends FontItem {
-  key: string;
-}
+const useOf = (key: string): Use => ({
+  isInApp: ConfigService.getReaderConfig(APP) === key,
+  isInBook: ConfigService.getReaderConfig(BOOK) === key,
+});
 
-export interface SettingInfoState {
-  fonts: InstalledFont[];
-  loadedUrls: Record<string, string>;
-  isLoading: boolean;
-  previewFont: InstalledFont | null;
-  previewLoading: boolean;
-  appFontKey: string;
-  readerFontKey: string;
-}
-
-const FontSetting = () => {
-  const renderBookFunc = useAppStore((s) => s.book.renderBookFunc);
-  const { t } = useTranslation();
-  const [state, setState] = useState<SettingInfoState>(() => ({
-    fonts: [],
-    loadedUrls: {},
-    isLoading: true,
-    previewFont: null,
-    previewLoading: false,
-    appFontKey: ConfigService.getReaderConfig("systemFont") || "",
-    readerFontKey: ConfigService.getReaderConfig("fontFamily") || "",
-  }));
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const stateRef = useLatest(state);
-
-  const loadAllFonts = useCallback(async () => {
-    setState((prev) => ({ ...prev, isLoading: true }));
-    const ids = FontUtil.getFontIds();
-    const fonts: InstalledFont[] = [];
-
-    for (const id of ids) {
-      const meta = FontUtil.getFontMeta(id);
-      if (!meta) continue;
-      fonts.push({ key: id, ...meta });
-    }
-
-    setState((prev) => ({
-      ...prev,
-      fonts,
-      isLoading: false,
-      appFontKey: ConfigService.getReaderConfig("systemFont") || "",
-      readerFontKey: ConfigService.getReaderConfig("fontFamily") || "",
-    }));
-  }, []);
+/** Some text in the font. */
+const Sample = ({ font }: { font: FontItem }) => {
+  const [url, setUrl] = useState("");
+  const family = `ebuck-sample-${font.value}`;
 
   useEffect(() => {
-    loadAllFonts();
-    window.addEventListener("font-list-changed", loadAllFonts);
+    let isGone = false;
+    let address = "";
+    FontUtil.getFontUrl(font.value).then((found) => {
+      address = found;
+      if (isGone) URL.revokeObjectURL(found);
+      else setUrl(found);
+    });
     return () => {
-      window.removeEventListener("font-list-changed", loadAllFonts);
-      Object.values(stateRef.current.loadedUrls).forEach((url) => {
-        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
-      });
+      isGone = true;
+      if (address) URL.revokeObjectURL(address);
     };
-  }, [loadAllFonts]);
+  }, [font.value]);
 
-  const handleImportClick = () => {
-    fileInputRef.current?.click();
-  };
+  return (
+    <div className="font-sample" style={{ fontFamily: `"${family}"` }}>
+      {url && (
+        <style>{`@font-face { font-family: "${family}"; src: url("${url}"); }`}</style>
+      )}
+      <p className="font-sample__large">Aa 字体 123</p>
+      <p>
+        The quick brown fox jumps over the lazy dog. 天地玄黄，宇宙洪荒。
+      </p>
+      <p>{font.label}</p>
+    </div>
+  );
+};
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    const file = files[0];
-    e.target.value = "";
+const FontSetting = () => {
+  const { t } = useTranslation();
+  const [fonts, setFonts] = useState(() => FontUtil.getInstalledFonts());
+  const [openKey, setOpenKey] = useState("");
+  const isAdding = useRef(false);
+  const opened = fonts.find(({ value }) => value === openKey);
 
-    const ext = FontUtil.getFontExtension(file.name);
-    if (!FontUtil.isValidFontExtension(ext)) {
+  useEffect(() => {
+    // Also after a change of what uses them.
+    const read = () => setFonts(FontUtil.getInstalledFonts());
+    window.addEventListener("font-list-changed", read);
+    return () => window.removeEventListener("font-list-changed", read);
+  }, []);
+
+  const add = async (file: File) => {
+    const type = FontUtil.getFontExtension(file.name);
+    const key = FontUtil.normalizeFontName(file.name);
+    if (!FontUtil.isValidFontExtension(type)) {
       toast.error(t("Only ttf, otf, woff files are supported"));
       return;
     }
-
-    const fontKey = FontUtil.normalizeFontName(file.name);
-    if (FontUtil.getFontMeta(fontKey)) {
+    if (FontUtil.getFontIds().includes(key)) {
       toast.error(t("Font already exists"));
       return;
     }
-
+    if (isAdding.current) return;
+    isAdding.current = true;
     try {
-      const arrayBuffer = await file.arrayBuffer();
-      if (!(await FontUtil.isValidFont(arrayBuffer))) {
+      const buffer = await file.arrayBuffer();
+      if (!(await FontUtil.isValidFont(buffer))) {
         toast.error(t("Invalid or corrupted font file"));
         return;
       }
-      await FontUtil.saveFont(fontKey, arrayBuffer, ext);
-      const label = file.name.replace(/\.[^.]+$/, "");
-      FontUtil.saveFontMeta(fontKey, { label, value: fontKey, type: ext });
-      FontUtil.addFontId(fontKey);
-      const newFont: InstalledFont = {
-        key: fontKey,
-        label,
-        value: fontKey,
-        type: ext,
-      };
-      setState((prev) => ({
-        ...prev,
-        fonts: [...prev.fonts, newFont],
-      }));
+      await FontUtil.saveFont(key, buffer, type);
+      FontUtil.saveFontMeta(key, {
+        label: getFileNameWithoutExtension(file.name),
+        value: key,
+        type,
+      });
+      FontUtil.addFontId(key);
       FontUtil.notifyFontListChanged();
       toast.success(t("Font added successfully"));
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error("The font could not be added", error);
       toast.error(t("Import failed"));
+    } finally {
+      isAdding.current = false;
     }
   };
 
-  const handleDelete = async (e: React.MouseEvent, font: InstalledFont) => {
-    e.stopPropagation();
+  const putInApp = (key: string) => {
+    ConfigService.setReaderConfig(APP, key);
+    applyCustomSystemFont();
+    FontUtil.notifyFontListChanged();
+    sayChanged();
+  };
+
+  const putInBook = (key: string) => {
+    ConfigService.setReaderConfig(BOOK, key);
+    useAppStore.getState().book.renderBookFunc?.();
+    FontUtil.notifyFontListChanged();
+    sayChanged();
+  };
+
+  const remove = async (key: string) => {
+    const { isInApp } = useOf(key);
     try {
-      await FontUtil.deleteFont(font.key);
-      FontUtil.deleteFontMeta(font.key);
-      FontUtil.removeFontId(font.key);
-      FontUtil.clearFontReferences(font.key);
-
-      const updatedUrls = { ...stateRef.current.loadedUrls };
-      if (updatedUrls[font.key]?.startsWith("blob:")) {
-        URL.revokeObjectURL(updatedUrls[font.key]);
-      }
-      delete updatedUrls[font.key];
-
-      setState((prev) => ({
-        ...prev,
-        fonts: prev.fonts.filter((f) => f.key !== font.key),
-        loadedUrls: updatedUrls,
-        previewFont:
-          prev.previewFont?.key === font.key ? null : prev.previewFont,
-        previewLoading:
-          prev.previewFont?.key === font.key ? false : prev.previewLoading,
-        appFontKey: prev.appFontKey === font.key ? "" : prev.appFontKey,
-        readerFontKey:
-          prev.readerFontKey === font.key ? "" : prev.readerFontKey,
-      }));
+      await FontUtil.deleteFont(key);
+      FontUtil.deleteFontMeta(key);
+      FontUtil.removeFontId(key);
+      FontUtil.clearFontReferences(key);
+      if (isInApp) applyCustomSystemFont();
       FontUtil.notifyFontListChanged();
       toast.success(t("Deletion successful"));
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error("The font could not be deleted", error);
       toast.error(t("Deletion failed"));
     }
   };
 
-  const handlePreview = async (font: InstalledFont) => {
-    setState((prev) => ({
-      ...prev,
-      previewFont: font,
-      previewLoading: true,
-    }));
-    let url = stateRef.current.loadedUrls[font.key];
-    if (!url) {
-      url = await FontUtil.getFontUrl(font.key);
-      if (!url) {
-        toast.error(t("Import failed"));
-        setState((prev) => ({
-          ...prev,
-          previewFont: null,
-          previewLoading: false,
-        }));
-        return;
-      }
-      const fontUrl = url;
-      setState((prev) => ({
-        ...prev,
-        loadedUrls: { ...prev.loadedUrls, [font.key]: fontUrl },
-      }));
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-    }
-    try {
-      await document.fonts.load(`16px "${font.key}"`);
-    } catch {
-      // font may still render via @font-face injection
-    }
-    setState((prev) => ({ ...prev, previewLoading: false }));
-  };
-
-  const handleClosePreview = () => {
-    setState((prev) => ({
-      ...prev,
-      previewFont: null,
-      previewLoading: false,
-    }));
-  };
-
-  const handleSetAppFont = async (font: InstalledFont) => {
-    ConfigService.setReaderConfig("systemFont", font.key);
-    await applyCustomSystemFont();
-    setState((prev) => ({ ...prev, appFontKey: font.key }));
-    FontUtil.notifyFontListChanged();
-    toast.success(t("Change successful"));
-  };
-
-  const handleClearAppFont = async () => {
-    ConfigService.setReaderConfig("systemFont", "");
-    await applyCustomSystemFont();
-    setState((prev) => ({ ...prev, appFontKey: "" }));
-    FontUtil.notifyFontListChanged();
-    toast.success(t("Change successful"));
-  };
-
-  const handleSetReaderFont = (font: InstalledFont) => {
-    ConfigService.setReaderConfig("fontFamily", font.key);
-    setState((prev) => ({ ...prev, readerFontKey: font.key }));
-    FontUtil.notifyFontListChanged();
-    renderBookFunc?.();
-    toast.success(t("Change successful"));
-  };
-
-  const handleClearReaderFont = () => {
-    ConfigService.setReaderConfig("fontFamily", "");
-    setState((prev) => ({ ...prev, readerFontKey: "" }));
-    FontUtil.notifyFontListChanged();
-    renderBookFunc?.();
-    toast.success(t("Change successful"));
-  };
-
-  const renderBadge = (font: InstalledFont) => {
-    const isApp = state.appFontKey === font.key;
-    const isReader = state.readerFontKey === font.key;
-    if (!isApp && !isReader) return null;
-    return (
-      <span className="font-setting-badge">
-        {isApp && <Trans>App</Trans>}
-        {isApp && isReader && " · "}
-        {isReader && <Trans>Reader</Trans>}
-      </span>
-    );
-  };
-
-  const renderPreviewActions = (previewFont: InstalledFont) => {
-    const isApp = state.appFontKey === previewFont.key;
-    const isReader = state.readerFontKey === previewFont.key;
-    return (
-      <div
-        className="font-preview-actions"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {isApp ? (
-          <span
-            className="change-location-button"
-            style={{ fontSize: "14px", padding: "6px 16px", height: "32px" }}
-            onClick={handleClearAppFont}
-          >
-            <Trans>Clear app font</Trans>
-          </span>
-        ) : (
-          <span
-            className="change-location-button"
-            style={{ fontSize: "14px", padding: "6px 16px", height: "32px" }}
-            onClick={() => handleSetAppFont(previewFont)}
-          >
-            <Trans>Set as app font</Trans>
-          </span>
-        )}
-        {isReader ? (
-          <span
-            className="change-location-button"
-            style={{ fontSize: "14px", padding: "6px 16px", height: "32px" }}
-            onClick={handleClearReaderFont}
-          >
-            <Trans>Clear book font</Trans>
-          </span>
-        ) : (
-          <span
-            className="change-location-button"
-            style={{ fontSize: "14px", padding: "6px 16px", height: "32px" }}
-            onClick={() => handleSetReaderFont(previewFont)}
-          >
-            <Trans>Set as book font</Trans>
-          </span>
-        )}
-      </div>
-    );
-  };
-
-  const renderFontPreviewStyle = (fontKey: string, url: string) => {
-    if (!url) return {};
-    return {
-      fontFamily: `"${fontKey}"`,
-      // @ts-ignore
-      "--font-face": `@font-face { font-family: "${fontKey}"; src: url("${url}"); }`,
-    } as React.CSSProperties;
-  };
-
-  const injectFontFace = (fontKey: string, url: string) => {
-    if (!url) return null;
-    const styleId = `font-preview-${fontKey}`;
-    return (
-      <style key={styleId}>{`
-        @font-face {
-          font-family: "${fontKey}";
-          src: url("${url}");
-        }
-      `}</style>
-    );
-  };
-
-  const { fonts, loadedUrls, isLoading, previewFont, previewLoading } = state;
-
   return (
     <>
-      {previewFont &&
-        injectFontFace(previewFont.key, loadedUrls[previewFont.key])}
-
-      <div className="font-setting-grid">
-        {isLoading ? (
-          <div className="font-setting-empty">
-            <Trans>Loading...</Trans>
-          </div>
-        ) : fonts.length === 0 ? (
-          <div className="font-setting-empty">
-            <Trans>No fonts added yet</Trans>
-          </div>
-        ) : (
-          fonts.map((font) => (
-            <div
-              key={font.key}
-              className={
-                "font-setting-item" +
-                (state.appFontKey === font.key ||
-                state.readerFontKey === font.key
-                  ? " active-font-item"
-                  : "")
-              }
-              onClick={() => handlePreview(font)}
-              title={font.label}
+      {!fonts.length && <Empty>{t("No fonts added yet")}</Empty>}
+      {fonts.length > 0 && (
+        <div className="setting-tiles">
+          {fonts.map(({ value, label, type }) => (
+            <Tile
+              key={value}
+              className="font-setting-item"
+              name={label}
+              use={useOf(value)}
+              onOpen={() => setOpenKey(value)}
+              onDelete={() => remove(value)}
             >
-              <div className="font-setting-label" title={font.label}>
-                {font.label}
-              </div>
-              <div className="font-setting-type">{font.type}</div>
-              {renderBadge(font)}
-              <span
-                className="font-setting-delete icon-close"
-                onClick={(e) => handleDelete(e, font)}
-              />
-            </div>
-          ))
-        )}
-      </div>
-
-
-      <input
-        ref={fileInputRef}
-        type="file"
+              <span className="font-tile__name">{label}</span>
+              <span className="font-tile__type">{type.toUpperCase()}</span>
+            </Tile>
+          ))}
+        </div>
+      )}
+      <AddFile
         accept=".ttf,.otf,.woff"
-        style={{ display: "none" }}
-        onChange={handleFileChange}
+        label={t("Import local font")}
+        onFile={add}
       />
-
-      <div className="font-setting-actions">
-        <div
-          className="setting-dialog-new-plugin font-setting-action-btn"
-          onClick={handleImportClick}
+      {opened && (
+        <Preview
+          name={opened.label}
+          use={useOf(opened.value)}
+          appTexts={["Set as app font", "Clear app font"]}
+          bookTexts={["Set as book font", "Clear book font"]}
+          onApp={(isOn) => putInApp(isOn ? opened.value : "")}
+          onBook={(isOn) => putInBook(isOn ? opened.value : "")}
+          onClose={() => setOpenKey("")}
         >
-          <span style={{ fontWeight: "bold" }}>
-            <Trans>Import local font</Trans>
-          </span>
-        </div>
-      </div>
-
-      {previewFont && (
-        <div className="font-preview-overlay" onClick={handleClosePreview}>
-          <span
-            className="font-preview-close icon-close"
-            onClick={handleClosePreview}
-          />
-          {previewLoading ? (
-            <div
-              className="font-preview-content font-preview-loading"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Trans>Loading...</Trans>
-            </div>
-          ) : (
-            <>
-              <div
-                className="font-preview-content"
-                style={renderFontPreviewStyle(
-                  previewFont.key,
-                  loadedUrls[previewFont.key]
-                )}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="font-preview-sample">Aa 字体 123</div>
-                <div className="font-preview-paragraph">
-                  <Trans>
-                    The quick brown fox jumps over the lazy dog.
-                    天地玄黄，宇宙洪荒。
-                  </Trans>
-                </div>
-                <div className="font-preview-name">{previewFont.label}</div>
-              </div>
-              {renderPreviewActions(previewFont)}
-            </>
-          )}
-        </div>
+          <Sample font={opened} />
+        </Preview>
       )}
     </>
   );

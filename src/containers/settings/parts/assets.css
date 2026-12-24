@@ -1,0 +1,65 @@
+.setting-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) var(--setting-gutter);
+}
+.setting-tile {
+  position: relative;
+  min-width: 0;
+}
+.setting-tile__open {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 104px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  text-align: start;
+  cursor: pointer;
+}
+.setting-tile__open:hover {
+  border-color: var(--taupe);
+}
+.setting-tile.is-used .setting-tile__open {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.setting-tile__open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.setting-tile__badge {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+}
+.ui-icon-button.setting-tile__delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--surface-1);
+  box-shadow: var(--soft-shadow);
+}
+.ui-icon-button.setting-tile__delete:hover {
+  background: var(--surface-3);
+}
+@media (pointer: coarse) {
+  .ui-icon-button.setting-tile__delete {
+    width: 40px;
+    height: 40px;
+  }
+}

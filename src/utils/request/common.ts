@@ -84,10 +84,11 @@ export const chatStream = async (
   customRequestParams?: AICustomRequestParams
 ) => {
   const messages = [...chat, { role: "user", content: prompt }].slice(-5);
-  const chatUrl = url + "/chat/completions";
+  const chatUrl = url.replace(/\/+$/, "") + "/chat/completions";
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    Authorization: "Bearer " + apiKey,
+    // Models on the user's own machine have no key.
+    ...(apiKey && { Authorization: "Bearer " + apiKey }),
   };
   const payload = JSON.stringify({
     model,

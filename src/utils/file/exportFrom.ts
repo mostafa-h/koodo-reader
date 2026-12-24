@@ -7,10 +7,27 @@ import {
   exportHighlights,
   exportNotes,
   type ExportFormat,
-} from "../../utils/file/export";
-import DatabaseService from "../../utils/storage/databaseService";
+} from "./export";
+import DatabaseService from "../storage/databaseService";
 
 export type ExportKind = "books" | "notes" | "highlights" | "words";
+
+/** The files notes and highlights can be saved as. */
+export const NOTE_FORMATS: [ExportFormat, string][] = [
+  ["csv", "CSV"],
+  ["md", "Markdown"],
+  ["txt", "TXT"],
+  ["html", "HTML"],
+  ["pdf", "PDF"],
+  ["json", "JSON"],
+];
+export const WORD_FORMATS: [ExportFormat, string][] = [
+  ["csv", "CSV"],
+  ["json", "JSON"],
+];
+
+/** Of these books, or of every book and of those that are gone. */
+type Keys = string[] | "all";
 
 const RECORDS = {
   notes: {
@@ -32,22 +49,27 @@ const RECORDS = {
 
 const saveExport = async (
   kind: ExportKind,
-  keys: string[],
+  keys: Keys,
   format: ExportFormat
 ) => {
-  const books = await DatabaseService.getRecordsByKeys(keys, "books");
+  const books =
+    keys === "all"
+      ? await DatabaseService.getAllRecords("books")
+      : await DatabaseService.getRecordsByKeys(keys, "books");
   if (kind === "books") return books.length ? exportBooks(books) : "nothing";
   const { table, isWanted, save } = RECORDS[kind];
   const records = (
-    await DatabaseService.getRecordsByBookKeys(keys, table)
+    keys === "all"
+      ? await DatabaseService.getAllRecords(table)
+      : await DatabaseService.getRecordsByBookKeys(keys, table)
   ).filter(isWanted);
   return records.length ? save(records, books, format) : "nothing";
 };
 
-/** Saves something of the chosen books to a file, and says how it went. */
+/** Saves something of the books to a file, and says how it went. */
 export const exportFrom = async (
   kind: ExportKind,
-  keys: string[],
+  keys: Keys,
   format: ExportFormat = "csv"
 ): Promise<boolean> => {
   const id = "exporting";
