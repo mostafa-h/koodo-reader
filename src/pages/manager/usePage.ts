@@ -10,18 +10,23 @@ export const usePage = (): string => {
   const navigate = useNavigate();
   const isBack = useNavigationType() === "POP";
   const page = location.pathname.split("/")[2] || "";
-  const mode = useAppStore((s) => s.sidebar.mode);
   const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
+  const isAddOpen = useAppStore((s) => s.book.isOpenAddDialog);
   const isFirst = useRef(true);
 
-  // Also when something else has set another mode or shelf: dialogs go by
-  // them, and would delete from the wrong place.
+  // The dialog that adds books to a shelf sets the shelf's mode without
+  // opening it. "Delete" would then take books from that shelf.
   useLayoutEffect(() => {
-    const { handleMode, handleShelf } = useAppStore.getState();
-    // The empty page keeps the mode it came from, a shelf its name.
+    const { sidebar, handleMode } = useAppStore.getState();
+    // The empty page keeps the mode it came from.
+    const wanted = page === "empty" ? location.state?.mode : page;
+    if (wanted && wanted !== sidebar.mode) handleMode(wanted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key, isAddOpen]);
+
+  useLayoutEffect(() => {
+    const { handleShelf } = useAppStore.getState();
     const from = location.state || {};
-    const wanted = page === "empty" ? from.mode : page;
-    if (wanted && wanted !== mode) handleMode(wanted);
     if (page === "empty" && from.shelf && from.shelf !== shelfTitle)
       handleShelf(from.shelf);
     if (page !== "shelf") return;
@@ -36,7 +41,7 @@ export const usePage = (): string => {
       navigate("/manager/home", { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.key, mode, shelfTitle]);
+  }, [location.key, shelfTitle]);
 
   useLayoutEffect(() => {
     const store = useAppStore.getState();
