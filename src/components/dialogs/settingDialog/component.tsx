@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
+import { useDialogKeys } from "../../../utils/hooks/useDialogKeys";
 import { PHONE_QUERY, useMediaQuery } from "../../../utils/hooks/useMediaQuery";
 import { Icon, IconButton } from "../../ui";
 import { findSection, GROUPS } from "./sections";
-import { useWindowKeys } from "./useWindowKeys";
 import "./settingDialog.css";
 
 const HEADING = "setting-dialog-heading";
@@ -29,7 +29,7 @@ const SettingDialog = () => {
     handleSetting(false);
     handleSettingMode("general");
   };
-  useWindowKeys(windowRef, close);
+  useDialogKeys(windowRef, close);
 
   useEffect(() => {
     const store = useAppStore.getState();

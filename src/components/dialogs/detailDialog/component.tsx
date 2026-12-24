@@ -1,307 +1,259 @@
-import { useNavigate } from "react-router-dom";
-import React, { useEffect, useRef, useState } from "react";
-import "./detailDialog.css";
-import { useAppStore } from "../../../store/useAppStore";
+import copyText from "copy-text-to-clipboard";
+import parse from "html-react-parser";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import Parser from "html-react-parser";
-import CoverUtil from "../../../utils/file/coverUtil";
+import { useNavigate } from "react-router-dom";
+import { useAppStore } from "../../../store/useAppStore";
+import { ConfigService } from "../../../utils/core";
 import BookUtil from "../../../utils/file/bookUtil";
-import DatabaseService from "../../../utils/storage/databaseService";
-import { ConfigService, ReadingTimeUtil } from "../../../utils/core";
-import { formatDateToDay, formatTimestamp } from "../../../utils/format";
-import { sanitizeUnsafeHtml } from "../../../utils/ui/sanitize";
+import { useDialogKeys } from "../../../utils/hooks/useDialogKeys";
 import {
   getBookRecordLocation,
   isFavoriteKey,
 } from "../../../utils/reader/bookConfigCache";
-import copy from "copy-text-to-clipboard";
-import toast from "react-hot-toast";
-import BookCover from "../../ui/bookCover";
-import Button from "../../ui/button";
-import IconButton from "../../ui/iconButton";
-import ProgressBar from "../../ui/progressBar";
-import Icon from "../../ui/icon";
+import { sanitizeUnsafeHtml } from "../../../utils/ui/sanitize";
+import { useCover } from "../../libraryTile/useCover";
+import { BookCover, Button, Chip, Icon, IconButton, ProgressBar } from "../../ui";
+import { countNotes, getFacts, getTimeRead, type Fact } from "./bookFacts";
+import "./detailDialog.css";
 
-/** Book details: cover, actions, reading stats, description, shelves and file info. */
+/** Longer descriptions are folded. */
+const FOLD_FROM = 360;
+
+const Description = ({ html }: { html: string }) => {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  const { content, isLong } = useMemo(() => {
+    const clean = sanitizeUnsafeHtml(html || "");
+    const text = new DOMParser().parseFromString(clean, "text/html").body
+      .textContent;
+    return {
+      content: text?.trim() ? parse(clean) : null,
+      isLong: (text || "").length > FOLD_FROM,
+    };
+  }, [html]);
+
+  if (!content) return <p>{t("No description")}</p>;
+  return (
+    <>
+      <div
+        className={
+          "detail-dialog__desc" + (isOpen || !isLong ? " is-open" : "")
+        }
+      >
+        {content}
+      </div>
+      {isLong && (
+        <button
+          type="button"
+          className="detail-dialog__more"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          {isOpen ? t("Show less") : t("Show more")}
+          <Icon name="chevron-down" size={14} />
+        </button>
+      )}
+    </>
+  );
+};
+
+const FactRow = ({ label, value, isWide, canCopy }: Fact) => {
+  const { t } = useTranslation();
+  return (
+    <div className={isWide ? "is-wide" : undefined}>
+      <dt>{t(label)}</dt>
+      <dd className={canCopy ? "has-button" : undefined} title={value}>
+        <span>{value}</span>
+        {canCopy && (
+          <Button
+            variant="quiet"
+            size="sm"
+            icon="copy"
+            aria-label={`${t("Copy")}: ${t(label)}`}
+            onClick={() => {
+              copyText(value);
+              toast(t("Copying successful"));
+            }}
+          >
+            {t("Copy")}
+          </Button>
+        )}
+      </dd>
+    </div>
+  );
+};
+
+/** Everything about the current book. */
 const DetailDialog = () => {
   const { t } = useTranslation();
-  const currentBook = useAppStore((s) => s.book.currentBook);
-  const handleDetailDialog = useAppStore((s) => s.handleDetailDialog);
-  const handleReadingBook = useAppStore((s) => s.handleReadingBook);
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const handleShelf = useAppStore((s) => s.handleShelf);
-  const handleMode = useAppStore((s) => s.handleMode);
   const navigate = useNavigate();
+  const book = useAppStore((s) => s.book.currentBook);
+  const handleDetailDialog = useAppStore((s) => s.handleDetailDialog);
+  const headingId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [cover, setCover] = useState<string | undefined>();
-  const [shelfLocation, setShelfLocation] = useState<string[]>([]);
-  const [noteCount, setNoteCount] = useState({ notes: 0, highlights: 0 });
-  const [isFavorite, setIsFavorite] = useState(() =>
-    isFavoriteKey(currentBook.key)
-  );
-  const [showFullDesc, setShowFullDesc] = useState(false);
+  const isPressed = useRef(false);
+  const cover = useCover(book);
+  const [isFavorite, setIsFavorite] = useState(isFavoriteKey(book.key));
+  const [counts, setCounts] = useState({ notes: 0, highlights: 0 });
+  const [timeRead] = useState(() => getTimeRead(book.key));
+
+  const close = () => handleDetailDialog(false);
+  useDialogKeys(dialogRef, close);
 
   useEffect(() => {
-    let alive = true;
-    (async () => {
-      const [exists, url] = await Promise.all([
-        CoverUtil.isCoverExist(currentBook),
-        CoverUtil.getCover(currentBook),
-      ]);
-      if (alive) setCover(exists && url ? url : undefined);
-      const shelfList = ConfigService.getAllMapConfig("shelfList") || {};
-      if (alive)
-        setShelfLocation(
-          Object.keys(shelfList).filter(
-            (shelf) => (shelfList[shelf] || []).indexOf(currentBook.key) > -1
-          )
-        );
-      try {
-        const notes = await DatabaseService.getRecordsByBookKey(
-          currentBook.key,
-          "notes"
-        );
-        const withText = notes.filter((n) => n.notes && n.notes.trim()).length;
-        if (alive)
-          setNoteCount({ notes: withText, highlights: notes.length - withText });
-      } catch {
-        // The counts stay at zero.
-      }
-    })();
+    let isGone = false;
+    countNotes(book.key).then((found) => {
+      if (!isGone) setCounts(found);
+    });
     return () => {
-      alive = false;
+      isGone = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentBook.key]);
+  }, [book.key]);
 
-  const handleClose = () => {
-    handleDetailDialog(false);
+  const progress = Number(getBookRecordLocation(book.key)?.percentage) || 0;
+  const percent = Math.round(progress * 100);
+  const isReading = percent > 0 && percent < 100;
+  const shelves = ConfigService.getFromAllMapConfig(book.key, "shelfList");
+
+  const read = () => {
+    close();
+    useAppStore.getState().handleReadingBook(book);
+    BookUtil.redirectBook(book);
   };
 
-  // Escape closes the dialog; focus moves into it when it opens.
-  useEffect(() => {
-    dialogRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleShelfClick = (shelfTitle: string) => {
-    handleDetailDialog(false);
-    handleShelf(shelfTitle);
-    handleMode("shelf");
-    navigate("/manager/shelf", { state: { shelf: shelfTitle } });
-  };
-  const handleRead = () => {
-    handleDetailDialog(false);
-    handleReadingBook(currentBook);
-    BookUtil.redirectBook(currentBook);
-  };
   const toggleFavorite = () => {
-    if (isFavorite) {
-      ConfigService.deleteListConfig(currentBook.key, "favoriteBooks");
-      toast.success(t("Cancellation successful"));
-    } else {
-      ConfigService.setListConfig(currentBook.key, "favoriteBooks");
-      toast.success(t("Addition successful"));
-    }
+    if (isFavorite) ConfigService.deleteListConfig(book.key, "favoriteBooks");
+    else ConfigService.setListConfig(book.key, "favoriteBooks");
     setIsFavorite(!isFavorite);
-    handleFetchBooks();
+    toast.success(
+      t(isFavorite ? "Cancellation successful" : "Addition successful")
+    );
+    useAppStore.getState().handleFetchBooks();
   };
 
-  const record = getBookRecordLocation(currentBook.key);
-  const progress = Math.min(
-    1,
-    Math.max(0, parseFloat(record?.percentage || "0") || 0)
-  );
-  const readSeconds =
-    (
-      new ReadingTimeUtil(ConfigService, {
-        registerUnloadHandler: () => () => {},
-      }).getBookTotals() as Record<string, number>
-    )[currentBook.key] || 0;
+  const openShelf = (shelf: string) => {
+    const store = useAppStore.getState();
+    close();
+    store.handleShelf(shelf);
+    store.handleMode("shelf");
+    navigate("/manager/shelf", { state: { shelf } });
+  };
 
-  const fileSize = currentBook.size
-    ? currentBook.size / 1024 / 1024 > 1
-      ? (currentBook.size / 1024 / 1024).toFixed(2) + " MB"
-      : Math.round(currentBook.size / 1024) + " KB"
-    : "-";
-  const infoFields: { label: string; value: string }[] = [
-    { label: "Format", value: currentBook.format || "-" },
-    { label: "File size", value: fileSize },
-    { label: "Publisher", value: currentBook.publisher || "-" },
-    {
-      label: "Published date",
-      value: formatDateToDay(currentBook.published) || "-",
-    },
-    { label: "Language", value: currentBook.language || "-" },
-    { label: "Added on", value: formatTimestamp(parseInt(currentBook.key)) },
-    {
-      label: "Modified date",
-      value: formatDateToDay(currentBook.modified) || "-",
-    },
-    { label: "Rights", value: currentBook.rights || "-" },
-  ].filter((item) => item.value !== "-");
-  const metadataFields: { label: string; value: string }[] = [
-    { label: "Identifier", value: currentBook.identifier },
-    { label: "ISBN", value: currentBook.isbn },
-    { label: "Subject", value: currentBook.subject },
-    { label: "Layout", value: currentBook.layout },
-  ].filter((item) => item.value);
-
-  const description = currentBook.description
-    ? Parser(sanitizeUnsafeHtml(currentBook.description))
-    : null;
-  const descLength = currentBook.description
-    ? currentBook.description.replace(/<[^>]+>/g, "").length
-    : 0;
-  const pct = Math.round(progress * 100);
-  const inProgress = pct > 0 && pct < 100;
-
-  const stats: { label: string; value: React.ReactNode }[] = [
-    {
-      label: t("Progress"),
-      value: pct >= 100 ? t("Finished") : pct > 0 ? pct + "%" : t("New"),
-    },
-    {
-      label: t("Time read"),
-      value:
-        readSeconds >= 60 ? ReadingTimeUtil.formatDuration(readSeconds) : "–",
-    },
-    { label: t("Notes"), value: noteCount.notes },
-    { label: t("Highlights"), value: noteCount.highlights },
+  const stats: [label: string, value: string | number][] = [
+    [
+      "Progress",
+      percent <= 0
+        ? t("New")
+        : percent >= 100
+          ? t("Finished")
+          : `${percent}%`,
+    ],
+    ["Time read", timeRead],
+    ["Notes", counts.notes],
+    ["Highlights", counts.highlights],
   ];
 
   return (
     <div
       className="detail-dialog-backdrop"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) handleClose();
+      // Selecting text and letting go beside the dialog must not close it.
+      onMouseDown={(event) => {
+        isPressed.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (isPressed.current && event.target === event.currentTarget) close();
       }}
     >
       <div
+        ref={dialogRef}
         className="detail-dialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="detail-dialog-title"
+        aria-labelledby={headingId}
         tabIndex={-1}
-        ref={dialogRef}
       >
         <IconButton
           icon="close"
           label={t("Close")}
           className="detail-dialog__close"
-          onClick={handleClose}
+          onClick={close}
         />
-
         <div className="detail-dialog__scroll">
-          <header className="detail-dialog__hero">
+          <div className="detail-dialog__hero">
             <div className="detail-dialog__cover">
               <BookCover
-                src={cover}
-                title={currentBook.name}
-                author={currentBook.author}
-                width={168}
+                src={cover || undefined}
+                title={book.name}
+                author={book.author}
+                width="100%"
               />
             </div>
-            <div className="tw:min-w-0 tw:flex tw:flex-col tw:items-start tw:gap-2">
-              {currentBook.format && (
-                <p className="tw:m-0 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-accent">
-                  {currentBook.format}
-                </p>
-              )}
-              <h2
-                id="detail-dialog-title"
-                className="tw:m-0 tw:font-display tw:font-normal tw:text-xl tw:text-strong"
-              >
-                {currentBook.name}
+            <div className="detail-dialog__about">
+              <span className="detail-dialog__format">
+                {book.format?.toUpperCase()}
+              </span>
+              <h2 id={headingId} className="detail-dialog__name">
+                {book.name}
               </h2>
-              <p className="tw:m-0 tw:text-md tw:text-muted">
-                {currentBook.author || t("Unknown author")}
+              <p className="detail-dialog__author">
+                {book.author || t("Unknown author")}
               </p>
-              {inProgress && (
+              {isReading && (
                 <ProgressBar
                   value={progress}
                   label={t("Reading progress")}
                   showValue
-                  className="tw:w-full tw:max-w-[320px] tw:mt-1"
+                  className="detail-dialog__progress"
                 />
               )}
-              <div className="tw:flex tw:flex-wrap tw:gap-3 tw:mt-3">
-                <Button icon="arrow-right" iconPosition="end" onClick={handleRead}>
-                  {inProgress ? t("Continue reading") : t("Start reading")}
+              <div className="detail-dialog__buttons">
+                <Button icon="arrow-right" iconPosition="end" onClick={read}>
+                  {isReading ? t("Continue reading") : t("Start reading")}
                 </Button>
                 <Button
                   variant="secondary"
                   icon="heart"
-                  aria-pressed={isFavorite}
                   className={
                     "detail-dialog__fav" + (isFavorite ? " is-on" : "")
                   }
+                  aria-pressed={isFavorite}
                   onClick={toggleFavorite}
                 >
                   {isFavorite ? t("In favorites") : t("Add to favorite")}
                 </Button>
               </div>
             </div>
-          </header>
+          </div>
 
           <dl className="detail-dialog__stats">
-            {stats.map((s) => (
-              <div key={s.label} className="detail-dialog__stat">
-                <dt>{s.label}</dt>
-                <dd>{s.value}</dd>
+            {stats.map(([label, value]) => (
+              <div key={label} className="detail-dialog__stat">
+                <dt>{t(label)}</dt>
+                <dd>{value}</dd>
               </div>
             ))}
           </dl>
 
           <section className="detail-dialog__section">
             <h3 className="detail-dialog__heading">{t("Description")}</h3>
-            {description ? (
-              <>
-                <div
-                  className={
-                    "detail-dialog__desc" + (showFullDesc ? " is-open" : "")
-                  }
-                >
-                  {description}
-                </div>
-                {descLength > 360 && (
-                  <button
-                    type="button"
-                    className="detail-dialog__more"
-                    onClick={() => setShowFullDesc(!showFullDesc)}
-                    aria-expanded={showFullDesc}
-                  >
-                    {showFullDesc ? t("Show less") : t("Show more")}
-                    <Icon name="chevron-down" size={16} />
-                  </button>
-                )}
-              </>
-            ) : (
-              <p className="tw:m-0 tw:text-sm tw:text-muted">
-                {t("No description")}
-              </p>
-            )}
+            <Description html={book.description} />
           </section>
 
-          {shelfLocation.length > 0 && (
+          {shelves.length > 0 && (
             <section className="detail-dialog__section">
               <h3 className="detail-dialog__heading">{t("Shelves")}</h3>
-              <div className="tw:flex tw:flex-wrap tw:gap-2">
-                {shelfLocation.map((shelf) => (
-                  <button
-                    type="button"
+              <div className="detail-dialog__shelves">
+                {shelves.map((shelf) => (
+                  <Chip
                     key={shelf}
-                    className="ui-chip"
-                    onClick={() => handleShelfClick(shelf)}
+                    aria-pressed={undefined}
+                    onClick={() => openShelf(shelf)}
                   >
                     <Icon name="shelf" size={14} />
-                    {t(shelf)}
-                  </button>
+                    {shelf}
+                  </Chip>
                 ))}
               </div>
             </section>
@@ -310,32 +262,8 @@ const DetailDialog = () => {
           <section className="detail-dialog__section">
             <h3 className="detail-dialog__heading">{t("Details")}</h3>
             <dl className="detail-dialog__info">
-              {infoFields.map((item) => (
-                <div key={item.label}>
-                  <dt>{t(item.label)}</dt>
-                  <dd title={item.value}>{item.value}</dd>
-                </div>
-              ))}
-              {metadataFields.map((item) => (
-                <div key={item.label} className="is-wide">
-                  <dt>{t(item.label)}</dt>
-                  <dd className="tw:flex tw:items-center tw:gap-1">
-                    <span className="tw:truncate" title={item.value}>
-                      {item.value}
-                    </span>
-                    {(item.label === "Identifier" || item.label === "ISBN") && (
-                      <IconButton
-                        icon="copy"
-                        size="sm"
-                        label={t("Copy")}
-                        onClick={() => {
-                          copy(item.value);
-                          toast(t("Copying successful"));
-                        }}
-                      />
-                    )}
-                  </dd>
-                </div>
+              {getFacts(book).map((fact) => (
+                <FactRow key={fact.label} {...fact} />
               ))}
             </dl>
           </section>

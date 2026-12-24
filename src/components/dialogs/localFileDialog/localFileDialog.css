@@ -1,0 +1,7 @@
+.local-file-dialog p {
+  margin: var(--space-3) 0 0;
+  overflow-wrap: anywhere;
+}
+.local-file-dialog[data-done] {
+  text-align: center;
+}

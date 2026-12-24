@@ -1,218 +1,206 @@
-import { useTranslation } from "react-i18next";
-import React, { useEffect, useRef, useState } from "react";
-import "./editDialog.css";
-import { BookCover, Button, Modal } from "../../ui";
-import { useAppStore } from "../../../store/useAppStore";
+import { useRef, useState } from "react";
 import toast from "react-hot-toast";
-import DatabaseService from "../../../utils/storage/databaseService";
-import CoverUtil from "../../../utils/file/coverUtil";
-import MetadataDialog from "../metadataDialog";
-import { MetadataResult } from "../metadataDialog/types";
-import { applyFound } from "./applyFound";
+import { useTranslation } from "react-i18next";
+import type Book from "../../../models/Book";
+import { useAppStore } from "../../../store/useAppStore";
 import { downloadCover, saveBookCover } from "../../../utils/catalog/bookCovers";
-import { formatDateToDay, trimSpecialCharacters } from "../../../utils/format";
+import CoverUtil from "../../../utils/file/coverUtil";
+import { formatDateToDay } from "../../../utils/format";
+import DatabaseService from "../../../utils/storage/databaseService";
+import { confirmOnEnter } from "../../../utils/ui/confirmOnEnter";
+import { useCover } from "../../libraryTile/useCover";
+import { BookCover, Button, Modal } from "../../ui";
+import MetadataDialog, { type FoundDetails } from "../metadataDialog";
+import { applyFound } from "./applyFound";
+import "./editDialog.css";
 
-const FIELDS = [
-  "name",
-  "author",
-  "publisher",
+const FIELDS = {
+  name: "Book name",
+  author: "Author",
+  publisher: "Publisher",
+  description: "Description",
+  published: "Published date",
+  isbn: "ISBN",
+  language: "Language",
+  subject: "Subject",
+  modified: "Modified date",
+  identifier: "Identifier",
+  rights: "Rights",
+  layout: "Layout",
+};
+type Name = keyof typeof FIELDS;
+type Values = Record<Name, string>;
+
+const BESIDE_COVER: Name[] = ["name", "author", "publisher"];
+const IN_PAIRS: Name[] = [
   "published",
-  "modified",
-  "identifier",
+  "isbn",
   "language",
   "subject",
+  "modified",
+  "identifier",
   "rights",
-  "isbn",
   "layout",
-  "description",
-] as const;
-type Field = (typeof FIELDS)[number];
+];
 
-const isDate = (field: Field) => field === "published" || field === "modified";
+const readValues = (book: Book): Values => {
+  const values = {} as Values;
+  for (const name of Object.keys(FIELDS) as Name[]) {
+    const isDate = name === "published" || name === "modified";
+    const value = String(book[name] ?? "");
+    values[name] = isDate ? formatDateToDay(value) : value;
+  }
+  return values;
+};
 
 const EditDialog = () => {
-  const currentBook = useAppStore((s) => s.book.currentBook);
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const handleEditDialog = useAppStore((s) => s.handleEditDialog);
-  const handleActionDialog = useAppStore((s) => s.handleActionDialog);
-  const handleRefreshBookCover = useAppStore((s) => s.handleRefreshBookCover);
   const { t } = useTranslation();
-  const [values, setValues] = useState<Record<Field, string>>(() => {
-    const initial = {} as Record<Field, string>;
-    for (const field of FIELDS) {
-      const value = String((currentBook as any)[field] || "");
-      initial[field] = isDate(field) ? formatDateToDay(value) : value;
-    }
-    return initial;
-  });
-  const [coverPreview, setCoverPreview] = useState("");
-  // A picked file (data URL) or an address from Open Library.
+  const book = useAppStore((s) => s.book.currentBook);
+  const handleEditDialog = useAppStore((s) => s.handleEditDialog);
+  const cover = useCover(book);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [values, setValues] = useState(() => readValues(book));
+  /** A data URL, or an address on the web. */
   const [newCover, setNewCover] = useState("");
-  const [isMetadataOpen, setMetadataOpen] = useState(false);
-  const [isSaving, setSaving] = useState(false);
-  const coverInputRef = useRef<HTMLInputElement>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const close = () => handleEditDialog(false);
 
-  useEffect(() => {
-    CoverUtil.getCover(currentBook).then((cover) => {
-      if (cover) setCoverPreview((shown) => shown || cover);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const chooseCover = async (file?: File) => {
+    if (file) setNewCover(await CoverUtil.blobToBase64(file));
+  };
 
-  const setValue = (field: Field, value: string) =>
-    setValues((prev) => ({ ...prev, [field]: value }));
+  const apply = (found: FoundDetails) => {
+    setValues((old) => applyFound(old, found));
+    if (found.cover) setNewCover(found.cover);
+  };
 
-  const handleApplyMetadata = (metadata: MetadataResult) => {
-    setValues((prev) => applyFound(prev, metadata));
-    if (metadata.cover) {
-      setNewCover(metadata.cover);
-      setCoverPreview(metadata.cover);
+  const loadNewCover = async (): Promise<string> => {
+    if (!/^https?:/i.test(newCover)) return newCover;
+    try {
+      return await downloadCover(newCover);
+    } catch (error) {
+      console.error("A cover could not be downloaded", error);
+      toast.error(t("Couldn't download the cover. The rest was saved."));
+      return "";
     }
   };
 
-  const handleCancel = () => {
-    handleEditDialog(false);
-  };
-
-  const handleCoverSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    CoverUtil.blobToBase64(file).then((cover) => {
-      setNewCover(cover);
-      setCoverPreview(cover);
-    });
-  };
-
-  const handleComfirm = async () => {
-    setSaving(true);
-    let cover = "";
-    if (newCover) {
-      try {
-        cover = newCover.startsWith("data:")
-          ? newCover
-          : await downloadCover(newCover);
-      } catch (error) {
-        console.error("Could not download the cover", error);
-        toast.error(t("Couldn't download the cover. The rest was saved."));
-      }
+  const save = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
+    try {
+      const store = useAppStore.getState();
+      const picture = await loadNewCover();
+      // A copy: the book in the store is still shown.
+      const next: Book = { ...book, ...values };
+      if (picture) {
+        await saveBookCover(next, picture);
+        store.handleRefreshBookCover(book.key);
+      } else await DatabaseService.updateRecord(next, "books");
+      close();
+      store.handleFetchBooks();
+      toast.success(t("Edition successful"));
+    } catch (error) {
+      console.error("The book could not be saved", error);
+      toast.error(t("Failed to save"));
+      setIsSaving(false);
     }
-    Object.assign(currentBook, values);
-    if (cover) {
-      await saveBookCover(currentBook, cover);
-      handleRefreshBookCover(currentBook.key);
-    } else {
-      await DatabaseService.updateRecord(currentBook, "books");
-    }
-    handleEditDialog(false);
-    handleFetchBooks();
-    toast.success(t("Edition successful"));
-    handleActionDialog(false);
   };
 
-  const field = (name: Field, label: string) => (
-    <label className="ui-field">
-      <span>{t(label)}</span>
-      <input
-        type="text"
-        name={name}
-        value={values[name]}
-        onChange={(event) => setValue(name, event.target.value)}
-      />
-    </label>
-  );
+  const field = (name: Name) => {
+    const props = {
+      name,
+      value: values[name],
+      onChange: (event: { target: { value: string } }) => {
+        const { value } = event.target;
+        setValues((old) => ({ ...old, [name]: value }));
+      },
+    };
+    return (
+      <label key={name} className="ui-field">
+        <span>{t(FIELDS[name])}</span>
+        {name === "description" ? (
+          <textarea rows={4} {...props} />
+        ) : (
+          <input type="text" onKeyDown={confirmOnEnter(save)} {...props} />
+        )}
+      </label>
+    );
+  };
 
   return (
-    <Modal
-      title={t("Edit book")}
-      size="md"
-      closeOnBackdrop={false}
-      onClose={handleCancel}
-      headerAction={
-        <Button
-          size="sm"
-          variant="secondary"
-          icon="search"
-          onClick={() => setMetadataOpen(true)}
-        >
-          {t("Get metadata")}
-        </Button>
-      }
-      footer={
-        <>
-          <Button variant="secondary" onClick={handleCancel}>
-            {t("Cancel")}
+    <>
+      <Modal
+        title={t("Edit book")}
+        size="md"
+        closeOnBackdrop={false}
+        onClose={close}
+        headerAction={
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="search"
+            onClick={() => setIsSearching(true)}
+          >
+            {t("Get metadata")}
           </Button>
-          <Button onClick={handleComfirm} disabled={isSaving}>
-            {t("Save")}
-          </Button>
-        </>
-      }
-    >
-      {isMetadataOpen && (
+        }
+        footer={
+          <>
+            <Button variant="secondary" onClick={close}>
+              {t("Cancel")}
+            </Button>
+            <Button disabled={isSaving} onClick={save}>
+              {t("Save")}
+            </Button>
+          </>
+        }
+      >
+        <div className="ui-form">
+          <div className="edit-dialog__top">
+            <div className="edit-dialog__cover">
+              <BookCover
+                src={newCover || cover || undefined}
+                title={values.name}
+                author={values.author}
+                width={112}
+              />
+              <Button
+                variant="quiet"
+                size="sm"
+                onClick={() => fileRef.current?.click()}
+              >
+                {t("Change cover")}
+              </Button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(event) => {
+                  chooseCover(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
+            </div>
+            <div className="ui-form">{BESIDE_COVER.map(field)}</div>
+          </div>
+          {field("description")}
+          <div className="ui-form__row edit-dialog__pairs">
+            {IN_PAIRS.map(field)}
+          </div>
+        </div>
+      </Modal>
+      {isSearching && (
         <MetadataDialog
-          currentBookName={trimSpecialCharacters(values.name)}
-          currentBookAuthor={values.author}
-          handleMetadataDialog={setMetadataOpen}
-          handleApplyMetadata={handleApplyMetadata}
+          name={values.name}
+          author={values.author}
+          onApply={apply}
+          onClose={() => setIsSearching(false)}
         />
       )}
-      <div className="ui-form">
-        <div className="edit-book__top">
-          <div className="edit-book__cover">
-            <BookCover
-              src={coverPreview}
-              title={values.name}
-              author={values.author}
-              width={112}
-            />
-            <Button
-              size="sm"
-              variant="quiet"
-              onClick={() => coverInputRef.current?.click()}
-            >
-              {t("Change cover")}
-            </Button>
-            <input
-              type="file"
-              accept="image/*"
-              ref={coverInputRef}
-              hidden
-              onChange={handleCoverSelect}
-            />
-          </div>
-          <div className="ui-form">
-            {field("name", "Book name")}
-            {field("author", "Author")}
-            {field("publisher", "Publisher")}
-          </div>
-        </div>
-        <label className="ui-field">
-          <span>{t("Description")}</span>
-          <textarea
-            name="description"
-            rows={4}
-            value={values.description}
-            onChange={(event) => setValue("description", event.target.value)}
-          />
-        </label>
-        <div className="ui-form__row">
-          {field("published", "Published date")}
-          {field("isbn", "ISBN")}
-        </div>
-        <div className="ui-form__row">
-          {field("language", "Language")}
-          {field("subject", "Subject")}
-        </div>
-        <div className="ui-form__row">
-          {field("modified", "Modified date")}
-          {field("identifier", "Identifier")}
-        </div>
-        <div className="ui-form__row">
-          {field("rights", "Rights")}
-          {field("layout", "Layout")}
-        </div>
-      </div>
-    </Modal>
+    </>
   );
 };
 

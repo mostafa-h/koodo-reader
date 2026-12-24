@@ -1,89 +1,68 @@
-import { useTranslation } from "react-i18next";
-import React, { useEffect, useState } from "react";
-import { Button, Modal } from "../../ui";
+import { useState } from "react";
 import toast from "react-hot-toast";
-import { ConfigService, CollectionUtil } from "../../../utils/core";
+import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../../store/useAppStore";
+import { CollectionUtil, ConfigService } from "../../../utils/core";
+import { confirmOnEnter } from "../../../utils/ui/confirmOnEnter";
+import { Button, Modal } from "../../ui";
 
 const collectionUtil = new CollectionUtil(ConfigService);
 
+/** Another name for a collection. */
 const CollectionDialog = () => {
-  const collectionDialogKey = useAppStore((s) => s.collection.collectionDialogKey);
-  const handleCollectionDialog = useAppStore((s) => s.handleCollectionDialog);
-  const handleCollectionDialogKey = useAppStore(
-    (s) => s.handleCollectionDialogKey
-  );
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const handleActionDialog = useAppStore((s) => s.handleActionDialog);
   const { t } = useTranslation();
-  const [name, setName] = useState("");
+  const key = useAppStore((s) => s.collection.collectionDialogKey);
+  const [name, setName] = useState(
+    () => collectionUtil.getCollection(key)?.name ?? ""
+  );
 
-  useEffect(() => {
-    let collection = collectionUtil.getCollection(collectionDialogKey);
-    if (collection) {
-      setName(collection.name);
-    }
-  }, []);
-
-  const closeDialog = () => {
-    handleCollectionDialog(false);
-    handleCollectionDialogKey("");
+  const close = () => {
+    const store = useAppStore.getState();
+    store.handleCollectionDialog(false);
+    store.handleCollectionDialogKey("");
   };
 
-  const handleCancel = () => {
-    closeDialog();
-  };
-
-  const handleComfirm = () => {
-    let trimmedName = name.trim();
-    if (!trimmedName) {
+  const save = () => {
+    if (!name.trim()) {
       toast(t("Collection name is required"));
       return;
     }
-    if (
-      collectionUtil.isCollectionNameExists(
-        trimmedName,
-        collectionDialogKey
-      )
-    ) {
+    if (collectionUtil.isCollectionNameExists(name, key)) {
       toast(t("Collection name already exists"));
       return;
     }
-    collectionUtil.updateCollection(collectionDialogKey, trimmedName);
+    collectionUtil.updateCollection(key, name);
+    close();
     toast.success(t("Edition successful"));
-    handleFetchBooks();
-    handleActionDialog(false);
-    closeDialog();
+    useAppStore.getState().handleFetchBooks();
   };
 
   return (
     <Modal
       title={t("Edit collection")}
-      onClose={handleCancel}
+      onClose={close}
       footer={
         <>
-          <Button variant="secondary" onClick={handleCancel}>
+          <Button variant="secondary" onClick={close}>
             {t("Cancel")}
           </Button>
-          <Button onClick={handleComfirm}>{t("Save")}</Button>
+          <Button onClick={save}>{t("Save")}</Button>
         </>
       }
     >
-      <label className="ui-field">
-        <span>{t("Collection name")}</span>
-        <input
-          type="text"
-          value={name}
-          maxLength={100}
-          autoFocus
-          onChange={(event) => setName(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-              handleComfirm();
-            }
-          }}
-        />
-      </label>
+      <div className="ui-form">
+        <label className="ui-field">
+          <span>{t("Collection name")}</span>
+          <input
+            type="text"
+            autoFocus
+            maxLength={100}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            onKeyDown={confirmOnEnter(save)}
+          />
+        </label>
+      </div>
     </Modal>
   );
 };

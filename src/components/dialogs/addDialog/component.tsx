@@ -1,126 +1,69 @@
-import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import { useAppStore } from "../../../store/useAppStore";
-import { Button, Modal } from "../../ui";
 import toast from "react-hot-toast";
-import { ConfigService, CollectionUtil } from "../../../utils/core";
+import { useTranslation } from "react-i18next";
+import {
+  cleanShelfName,
+  getShelves,
+} from "../../../containers/sidebar/shelves";
+import { useAppStore } from "../../../store/useAppStore";
+import { ConfigService } from "../../../utils/core";
+import { takeOffShelf } from "../../../utils/storage/removeBooks";
+import { confirmOnEnter } from "../../../utils/ui/confirmOnEnter";
+import { Button, Modal } from "../../ui";
 
-const collectionUtil = new CollectionUtil(ConfigService);
-
-const NEW_SHELF_OPTION = "New shelf";
-
+/** Puts the current or the selected books on a shelf. */
 const AddDialog = () => {
-  const currentBook = useAppStore((s) => s.book.currentBook);
-  const selectedBooks = useAppStore((s) => s.manager.selectedBooks);
-  const isSelectBook = useAppStore((s) => s.manager.isSelectBook);
-  const mode = useAppStore((s) => s.sidebar.mode);
-  const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
-  const handleAddDialog = useAppStore((s) => s.handleAddDialog);
-  const handleActionDialog = useAppStore((s) => s.handleActionDialog);
-  const handleSelectBook = useAppStore((s) => s.handleSelectBook);
-  const handleMode = useAppStore((s) => s.handleMode);
-  const handleShelf = useAppStore((s) => s.handleShelf);
-  const handleSelectedBooks = useAppStore((s) => s.handleSelectedBooks);
   const { t } = useTranslation();
-  const [isNew, setIsNew] = useState(true);
-  const [selectedShelfTitle, setShelfTitle] = useState("");
-  const [newName, setNewName] = useState("");
-  const [actionType, setActionType] = useState("copy");
+  const { mode, shelfTitle } = useAppStore((s) => s.sidebar);
+  const handleAddDialog = useAppStore((s) => s.handleAddDialog);
+  const [shelves] = useState(getShelves);
+  const [action, setAction] = useState("copy");
+  /** Empty for a new one. */
+  const [shelf, setShelf] = useState("");
+  const [name, setName] = useState("");
+  const close = () => handleAddDialog(false);
 
-  const handleCancel = () => {
-    handleAddDialog(false);
-  };
-  const deleteKeyFromShelf = (key: string) => {
-    ConfigService.deleteFromMapConfig(shelfTitle, key, "shelfList");
-    if (collectionUtil.isCollection(key)) {
-      let collection = collectionUtil.getCollection(key);
-      if (collection) {
-        collection.books.forEach((bookKey) => {
-          ConfigService.deleteFromMapConfig(
-            shelfTitle,
-            bookKey,
-            "shelfList"
-          );
-        });
-      }
-    }
-  };
-  const handleComfirm = () => {
-    let targetShelfTitle: string = selectedShelfTitle;
-    let shelfList = ConfigService.getAllMapConfig("shelfList");
-
-    if (isNew) {
-      targetShelfTitle = newName.trim();
-      if (!targetShelfTitle) {
-        toast(t("Shelf Title is Empty"));
-        return;
-      }
-      if (shelfList.hasOwnProperty(targetShelfTitle)) {
-        toast(t("Duplicate shelf"));
-        return;
-      }
-      ConfigService.setListConfig(targetShelfTitle, "sortedShelfList");
-    }
-    if (!targetShelfTitle) {
+  const add = () => {
+    const store = useAppStore.getState();
+    const { isSelectBook, selectedBooks } = store.manager;
+    const keys = isSelectBook ? selectedBooks : [store.book.currentBook.key];
+    const target = shelf || name.trim();
+    if (!target) {
       toast(t("Shelf Title is Empty"));
       return;
     }
+    if (!shelf && shelves.includes(target)) {
+      toast(t("Duplicate shelf"));
+      return;
+    }
     if (
-      !isSelectBook &&
-      shelfList[targetShelfTitle] &&
-      shelfList[targetShelfTitle].indexOf(currentBook.key) > -1
+      keys.length === 1 &&
+      ConfigService.getMapConfig(target, "shelfList").includes(keys[0])
     ) {
       toast(t("Duplicate book"));
       return;
     }
-    if (isSelectBook) {
-      selectedBooks.forEach((item) => {
-        if (actionType === "move") {
-          deleteKeyFromShelf(item);
-        }
-        ConfigService.setMapConfig(targetShelfTitle, item, "shelfList");
-      });
-      handleSelectBook(!isSelectBook);
-      if (isSelectBook) {
-        handleSelectedBooks([]);
-      }
-    } else {
-      if (actionType === "move") {
-        deleteKeyFromShelf(currentBook.key);
-      }
-
-      ConfigService.setMapConfig(
-        targetShelfTitle,
-        currentBook.key,
-        "shelfList"
-      );
-    }
-
-    handleAddDialog(false);
+    if (!shelf) ConfigService.setListConfig(target, "sortedShelfList");
+    if (mode === "shelf" && action === "move" && target !== shelfTitle)
+      takeOffShelf(keys, shelfTitle);
+    keys.forEach((key) => ConfigService.setMapConfig(target, key, "shelfList"));
+    store.handleSelectBook(false);
+    store.handleSelectedBooks([]);
+    close();
     toast.success(t("Addition successful"));
-    handleActionDialog(false);
-    handleMode("shelf");
-    setTimeout(() => {
-      handleShelf(targetShelfTitle);
-    }, 1000);
+    store.handleFetchBooks();
   };
-  const shelfTitleList = Array.from(
-    new Set([
-      ...(ConfigService.getAllListConfig("sortedShelfList") || []),
-      ...Object.keys(ConfigService.getAllMapConfig("shelfList")),
-    ])
-  ).filter((item) => item !== NEW_SHELF_OPTION);
 
   return (
     <Modal
       title={t("Add to shelf")}
-      onClose={handleCancel}
+      onClose={close}
       footer={
         <>
-          <Button variant="secondary" onClick={handleCancel}>
+          <Button variant="secondary" onClick={close}>
             {t("Cancel")}
           </Button>
-          <Button onClick={handleComfirm}>{t("Add")}</Button>
+          <Button onClick={add}>{t("Add")}</Button>
         </>
       }
     >
@@ -129,8 +72,8 @@ const AddDialog = () => {
           <label className="ui-field">
             <span>{t("Action")}</span>
             <select
-              value={actionType}
-              onChange={(event) => setActionType(event.target.value)}
+              value={action}
+              onChange={(event) => setAction(event.target.value)}
             >
               <option value="copy">{t("Copy to")}</option>
               <option value="move">{t("Move to")}</option>
@@ -140,34 +83,26 @@ const AddDialog = () => {
         <label className="ui-field">
           <span>{t("Shelf")}</span>
           <select
-            value={isNew ? NEW_SHELF_OPTION : selectedShelfTitle}
-            onChange={(event) => {
-              const value = event.target.value;
-              setIsNew(value === NEW_SHELF_OPTION);
-              setShelfTitle(value === NEW_SHELF_OPTION ? "" : value);
-            }}
+            value={shelf}
+            onChange={(event) => setShelf(event.target.value)}
           >
-            <option value={NEW_SHELF_OPTION}>{t("New shelf")}</option>
-            {shelfTitleList.map((item) => (
-              <option value={item} key={item}>
-                {t(item)}
+            <option value="">{t("New shelf")}</option>
+            {shelves.map((title) => (
+              <option key={title} value={title}>
+                {title}
               </option>
             ))}
           </select>
         </label>
-        {isNew && (
+        {!shelf && (
           <label className="ui-field">
             <span>{t("Shelf name")}</span>
             <input
               type="text"
-              value={newName}
               autoFocus
-              onChange={(event) => setNewName(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                  handleComfirm();
-                }
-              }}
+              value={name}
+              onChange={(event) => setName(cleanShelfName(event.target.value))}
+              onKeyDown={confirmOnEnter(add)}
             />
           </label>
         )}

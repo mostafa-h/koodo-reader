@@ -1,92 +1,68 @@
-import { useTranslation } from "react-i18next";
-import React, { useEffect, useState } from "react";
-import "./collectionDetailDialog.css";
-import { Icon, Modal } from "../../ui";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import BookCardItem from "../../bookCardItem";
-import { ConfigService, CollectionUtil } from "../../../utils/core";
-import DatabaseService from "../../../utils/storage/databaseService";
-import BookModel from "../../../models/Book";
+import { useTranslation } from "react-i18next";
+import type Book from "../../../models/Book";
 import { useAppStore } from "../../../store/useAppStore";
+import { CollectionUtil, ConfigService } from "../../../utils/core";
+import DatabaseService from "../../../utils/storage/databaseService";
+import BookCardItem from "../../bookCardItem";
+import { IconButton, Modal } from "../../ui";
+import "./collectionDetailDialog.css";
 
 const collectionUtil = new CollectionUtil(ConfigService);
 
+/** The books of a collection, newest first. */
 const CollectionDetailDialog = () => {
-  const currentCollectionKey = useAppStore(
-    (s) => s.collection.currentCollectionKey
-  );
+  const { t } = useTranslation();
+  const key = useAppStore((s) => s.collection.currentCollectionKey);
+  // Read again whenever the library was.
+  const library = useAppStore((s) => s.manager.books);
   const handleCollectionDetailDialog = useAppStore(
     (s) => s.handleCollectionDetailDialog
   );
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const { t } = useTranslation();
-  const [books, setBooks] = useState<BookModel[]>([]);
-
-  const loadBooks = async () => {
-    let collection = collectionUtil.getCollection(currentCollectionKey);
-    if (!collection) {
-      setBooks([]);
-      return;
-    }
-    let loadedBooks: BookModel[] = [];
-    let keys = [...collection.books].reverse();
-    for (let i = 0; i < keys.length; i++) {
-      let book = await DatabaseService.getRecord(keys[i], "books");
-      if (book) {
-        loadedBooks.push(book);
-      }
-    }
-    setBooks(loadedBooks);
-  };
+  const [books, setBooks] = useState<Book[] | null>(null);
 
   useEffect(() => {
-    loadBooks();
-  }, [currentCollectionKey]);
+    let isGone = false;
+    const keys = [...(collectionUtil.getCollection(key)?.books ?? [])];
+    DatabaseService.getRecordsByKeys(keys, "books").then((found: Book[]) => {
+      if (isGone) return;
+      const byKey = new Map(found.map((book) => [book.key, book]));
+      setBooks(keys.reverse().flatMap((item) => byKey.get(item) ?? []));
+    });
+    return () => {
+      isGone = true;
+    };
+  }, [key, library]);
 
-  const handleCancel = () => {
-    handleCollectionDetailDialog(false);
-  };
-
-  const handleRemoveBook = (event: React.MouseEvent, book: BookModel) => {
-    event.stopPropagation();
-    collectionUtil.removeBooksFromCollection(currentCollectionKey, [book.key]);
+  const remove = (book: Book) => {
+    collectionUtil.removeBooksFromCollection(key, [book.key]);
     toast.success(t("Removal successful"));
-    loadBooks();
-    handleFetchBooks();
+    useAppStore.getState().handleFetchBooks();
   };
 
-  let collection = collectionUtil.getCollection(currentCollectionKey);
-  if (!collection) {
-    return null;
-  }
   return (
-    <Modal title={collection.name} size="lg" onClose={handleCancel}>
-      {books.length === 0 ? (
-        <p className="collection-detail__empty">
-          {t("No books in this collection")}
-        </p>
-      ) : (
-        <div className="collection-detail">
+    <Modal
+      title={collectionUtil.getCollection(key)?.name ?? ""}
+      size="lg"
+      onClose={() => handleCollectionDetailDialog(false)}
+    >
+      {books?.length === 0 && (
+        <p className="ui-modal__muted">{t("No books in this collection")}</p>
+      )}
+      {!!books?.length && (
+        <div className="collection-books">
           {books.map((book) => (
-            <div className="collection-detail__book" key={book.key}>
-              <BookCardItem
-                {...({
-                  book,
-                  cardScale: 1,
-                  isSelected: false,
-                } as any)}
-              />
-              <button
-                type="button"
-                className="collection-detail__remove"
+            <div key={book.key} className="collection-books__item">
+              <BookCardItem book={book} cardScale={1} />
+              <IconButton
+                icon="close"
+                size="sm"
+                className="collection-books__remove"
+                label={`${t("Remove from collection")}: ${book.name}`}
                 title={t("Remove from collection")}
-                aria-label={t("Remove from collection") + ": " + book.name}
-                onClick={(event) => {
-                  handleRemoveBook(event, book);
-                }}
-              >
-                <Icon name="close" size={14} />
-              </button>
+                onClick={() => remove(book)}
+              />
             </div>
           ))}
         </div>

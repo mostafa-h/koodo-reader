@@ -13,6 +13,7 @@
 }
 .detail-dialog {
   position: relative;
+  font-family: var(--font-ui);
   display: flex;
   flex-direction: column;
   width: min(760px, 100%);
@@ -45,6 +46,49 @@
 }
 .detail-dialog__cover {
   width: 168px;
+}
+.detail-dialog__about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+}
+.detail-dialog__format {
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+}
+.detail-dialog__name {
+  margin: var(--space-2) 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 400;
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+.detail-dialog__author {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+  line-height: var(--lh-normal);
+}
+.detail-dialog__progress {
+  width: 320px;
+  max-width: 100%;
+  margin-top: var(--space-3);
+}
+.detail-dialog__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.detail-dialog__shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 .ui-button.detail-dialog__fav.is-on {
   color: #b5533c;
@@ -165,6 +209,25 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.detail-dialog__info dd.has-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.detail-dialog__info dd.has-button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.detail-dialog__info dd.has-button > .ui-button {
+  flex: none;
+  height: 24px;
+}
+.detail-dialog__section > p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
 
 @keyframes detail-fade {
   from { opacity: 0; }
@@ -204,8 +267,11 @@
     text-align: center;
     padding-right: 0;
   }
-  .detail-dialog__hero > div:last-child {
+  .detail-dialog__about {
     align-items: center;
+  }
+  .detail-dialog__buttons {
+    justify-content: center;
   }
   .detail-dialog__cover {
     width: 140px;

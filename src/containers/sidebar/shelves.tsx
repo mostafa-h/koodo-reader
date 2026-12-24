@@ -7,7 +7,9 @@ import { CollectionUtil, ConfigService } from "../../utils/core";
 
 const collectionUtil = new CollectionUtil(ConfigService);
 
-const NOT_IN_NAMES = /[[\]{}",:/\\|<>*?]/g;
+/** What was typed, without the characters a shelf's name can't have. */
+export const cleanShelfName = (name: string): string =>
+  name.replace(/[[\]{}",:/\\|<>*?]/g, "");
 
 /** Names of the shelves: the sorted ones, then those only in the map. */
 export const getShelves = (): string[] => [
@@ -53,9 +55,7 @@ const NewShelf = ({ onClose }: { onClose: () => void }) => {
         aria-label={t("New shelf")}
         placeholder={t("New shelf")}
         value={name}
-        onChange={(event) =>
-          setName(event.target.value.replace(NOT_IN_NAMES, ""))
-        }
+        onChange={(event) => setName(cleanShelfName(event.target.value))}
         onBlur={(event) => {
           // The button beside it says what is wrong with an empty name.
           const isInside = event.currentTarget.parentElement!.contains(

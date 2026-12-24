@@ -1,173 +1,155 @@
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { Button, Modal } from "../../ui";
-import { useAppStore } from "../../../store/useAppStore";
-import LazyLottie from "../../lazyLottie";
-import toast from "react-hot-toast";
-import { ConfigService } from "../../../utils/core";
-import {
-  exportToLocalFile,
-  LocalFileManager,
-} from "../../../utils/file/localFile";
-import { confirmBrowserStorageWarningAsync } from "../../../utils/ui/dialogs";
-import { isTauri } from "../../../utils/opds/httpFetch";
-import { hasNativeFolder } from "../../../utils/mobile/nativeFolder";
 import { APP_NAME } from "../../../constants/brand";
+import { useAppStore } from "../../../store/useAppStore";
+import { ConfigService } from "../../../utils/core";
+import { exportToLocalFile, LocalFileManager } from "../../../utils/file/localFile";
+import { hasNativeFolder } from "../../../utils/mobile/nativeFolder";
+import { isTauri } from "../../../utils/opds/httpFetch";
+import { confirmBrowserStorageWarningAsync } from "../../../utils/ui/dialogs";
+import LazyLottie from "../../lazyLottie";
+import { Button, Modal } from "../../ui";
+import "./localFileDialog.css";
 
+/** Copies the library into the folder, unless there is one in it already. */
+const fillFolder = async (): Promise<boolean> => {
+  // Fails when the folder can't be read: it may hold a library then.
+  if (await LocalFileManager.readDatabase("books.db")) return true;
+  try {
+    await exportToLocalFile();
+    return true;
+  } catch (error) {
+    console.error("The library could not be copied", error);
+    await LocalFileManager.clearStoredAccess();
+    return false;
+  }
+};
+
+/** Where the library is kept: in the app, or in a folder. */
 const LocalFileDialog = () => {
-  const handleLocalFileDialog = useAppStore((s) => s.handleLocalFileDialog);
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [isFinish, setIsFinish] = useState(false);
-  const [status, setStatus] = useState<{
-    hasAccess: boolean;
-    needsReauthorization: boolean;
-    directoryName?: string;
-  }>({
-    hasAccess: false,
-    needsReauthorization: false,
-    directoryName: "",
-  });
+  const handleLocalFileDialog = useAppStore((s) => s.handleLocalFileDialog);
+  /** The folder that has to be allowed again. */
+  const [folder, setFolder] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const [isDone, setIsDone] = useState(false);
+  const close = () => handleLocalFileDialog(false);
 
   useEffect(() => {
-    LocalFileManager.getPermissionStatus().then((nextStatus) => {
-      setStatus(nextStatus);
-    });
+    let isGone = false;
+    LocalFileManager.getPermissionStatus().then(
+      ({ needsReauthorization, directoryName }) => {
+        if (!isGone && needsReauthorization) setFolder(directoryName ?? "");
+      }
+    );
+    return () => {
+      isGone = true;
+    };
   }, []);
 
-  const handleClose = () => {
-    handleLocalFileDialog(false);
+  const keepInApp = async () => {
+    if (!(await confirmBrowserStorageWarningAsync(true))) return;
+    ConfigService.setItem("isUseLocal", "no");
+    close();
   };
-  const showMessage = (message: string) => {
-    toast(t(message));
-  };
-  const handleSelectFolder = async () => {
+
+  const open = async () => {
+    const id = "local-folder-access";
     if (!LocalFileManager.isSupported()) {
-      showMessage("Your browser doesn't support local file access");
+      toast(t("Your browser doesn't support local file access"));
       return;
     }
-
+    setIsBusy(true);
     try {
-      const directoryHandle = await LocalFileManager.requestDirectoryAccess();
-
-      if (directoryHandle) {
-        toast.loading(
-          t("Granting access to local folder, please wait"),
-          {
-            id: "local-folder-access",
-          }
-        );
-        let fileList = await LocalFileManager.listFiles("config");
-        if (fileList.length > 0 && fileList.indexOf("books.db") > -1) {
-        } else {
-          try {
-            await exportToLocalFile();
-          } catch (error) {
-            console.error("Could not copy the library", error);
-            await LocalFileManager.clearStoredAccess();
-            toast.dismiss("local-folder-access");
-            toast.error(
-              t(
-                "Your library couldn't be copied to this folder. It is still safe inside the app."
-              )
-            );
-            return;
-          }
-        }
-        toast.dismiss("local-folder-access");
-        setIsFinish(true);
-        ConfigService.setItem("isUseLocal", "yes");
-        showMessage("Local folder access granted successfully");
-        handleFetchBooks();
-        setTimeout(() => {
-          navigate("/manager/home");
-        }, 2000);
-      } else {
-        showMessage("Failed to get folder access permission");
+      const picked =
+        folder === null
+          ? await LocalFileManager.requestDirectoryAccess()
+          : await LocalFileManager.ensureDirectoryAccess();
+      if (!picked) {
+        toast.error(t("Failed to get folder access permission"));
+        return;
       }
+      toast.loading(t("Granting access to local folder, please wait"), { id });
+      if (!(await fillFolder())) {
+        toast.error(
+          t(
+            "Your library couldn't be copied to this folder. It is still safe inside the app."
+          ),
+          { id }
+        );
+        return;
+      }
+      ConfigService.setItem("isUseLocal", "yes");
+      toast.success(t("Local folder access granted successfully"), { id });
+      setIsDone(true);
+      useAppStore.getState().handleFetchBooks();
+      setTimeout(() => navigate("/manager/home"), 2000);
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      toast.error("Error selecting folder:" + errorMessage);
-      console.error("Error selecting folder:", error);
-      showMessage("Error occurred while selecting folder");
+      console.error("The library folder could not be set up", error);
+      toast.error(t("Error occurred while selecting folder"), { id });
+    } finally {
+      setIsBusy(false);
     }
   };
 
-  const keepInApp = async () => {
-    const useBrowserStorage = await confirmBrowserStorageWarningAsync(true);
-    if (!useBrowserStorage) return;
-    ConfigService.setItem("isUseLocal", "no");
-    handleClose();
-  };
-  const authorize = async () => {
-    await LocalFileManager.ensureDirectoryAccess();
-    setIsFinish(true);
-    handleFetchBooks();
-    setTimeout(() => {
-      navigate("/manager/home");
-    }, 2000);
+  const getText = () => {
+    if (folder === null)
+      return t(
+        "Grant access to local folder to save your data and reduce the risk of data loss"
+      );
+    if (isTauri())
+      return (
+        <>
+          {t("{{app}} needs to open your library folder again:", {
+            app: APP_NAME,
+            nsSeparator: false,
+          })}{" "}
+          <strong>{folder}</strong>
+        </>
+      );
+    return (
+      <>
+        {t("Need to reauthorize the access to directory")}{" "}
+        <strong>{folder}</strong>,{" "}
+        {t(
+          "Please click the allow on every visit button to avoid this popup once and for all"
+        )}
+      </>
+    );
   };
 
   return (
     <Modal
       title={t("Never lose your data")}
       size="md"
-      onClose={handleClose}
+      onClose={close}
       footer={
-        !isFinish && (
+        !isDone && (
           <>
-            <Button variant="secondary" onClick={keepInApp}>
+            <Button variant="secondary" disabled={isBusy} onClick={keepInApp}>
               {isTauri()
                 ? t("Keep my data inside the app")
                 : t("Continue to store in the browser")}
             </Button>
-            {status.needsReauthorization ? (
-              <Button onClick={authorize}>{t("Authorize")}</Button>
-            ) : (
-              <Button onClick={handleSelectFolder}>{t("Select folder")}</Button>
-            )}
+            <Button disabled={isBusy} onClick={open}>
+              {folder === null ? t("Select folder") : t("Authorize")}
+            </Button>
           </>
         )
       }
     >
-      {isFinish ? (
-        <>
-          <LazyLottie
-            animation="success"
-            loop={false}
-            style={{ height: 80, width: "100%" }}
-          />
-          <p style={{ textAlign: "center" }}>{t("Setup successful")}</p>
-        </>
+      {isDone ? (
+        <div className="local-file-dialog" data-done>
+          <LazyLottie animation="success" loop={false} style={{ height: 80 }} />
+          <p>{t("Setup successful")}</p>
+        </div>
       ) : (
-        <>
-          <LazyLottie
-            animation="safe"
-            loop={false}
-            style={{ height: 120, width: "100%" }}
-          />
-          <p>
-            {status.needsReauthorization && isTauri()
-              ? t("{{app}} needs to open your library folder again:", {
-                  app: APP_NAME,
-                }) +
-                " " +
-                status.directoryName
-              : status.needsReauthorization
-                ? t("Need to reauthorize the access to directory") +
-                  " " +
-                  status.directoryName +
-                  ", " +
-                  t(
-                    "Please click the allow on every visit button to avoid this popup once and for all"
-                  )
-                : t(
-                    "Grant access to local folder to save your data and reduce the risk of data loss"
-                  )}
-          </p>
+        <div className="local-file-dialog">
+          <LazyLottie animation="safe" loop={false} style={{ height: 120 }} />
+          <p>{getText()}</p>
           {hasNativeFolder() && (
             <p className="ui-modal__muted">
               {t(
@@ -175,7 +157,7 @@ const LocalFileDialog = () => {
               )}
             </p>
           )}
-        </>
+        </div>
       )}
     </Modal>
   );

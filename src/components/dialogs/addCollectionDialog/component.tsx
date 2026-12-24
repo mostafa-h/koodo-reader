@@ -1,134 +1,84 @@
-import { useLatest } from "../../../utils/hooks/useLatest";
-import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { useAppStore } from "../../../store/useAppStore";
-import { Button, Modal } from "../../ui";
 import toast from "react-hot-toast";
-import { ConfigService, CollectionUtil } from "../../../utils/core";
+import { useTranslation } from "react-i18next";
+import { useAppStore } from "../../../store/useAppStore";
+import { CollectionUtil, ConfigService } from "../../../utils/core";
 import {
   filterNonCollectionKeys,
   getMovedFromSuffix,
 } from "../../../utils/reader/bookDrag";
+import { confirmOnEnter } from "../../../utils/ui/confirmOnEnter";
+import { Button, Modal } from "../../ui";
 
 const collectionUtil = new CollectionUtil(ConfigService);
+const MAX_LENGTH = 100;
 
-const NEW_COLLECTION_OPTION = "New collection";
+/** Books that were dropped on each other, the selected ones, or this one. */
+const getBooks = (): string[] => {
+  const { collection, manager, book } = useAppStore.getState();
+  const { key } = book.currentBook;
+  const { isSelectBook, selectedBooks } = manager;
+  const keys = collection.collectionDialogBooks.length
+    ? collection.collectionDialogBooks
+    : isSelectBook && selectedBooks.includes(key)
+      ? selectedBooks
+      : [key];
+  return filterNonCollectionKeys(keys).filter(
+    (item) => !collectionUtil.isDeletedKey(item)
+  );
+};
 
 const AddCollectionDialog = () => {
-  const currentBook = useAppStore((s) => s.book.currentBook);
-  const isSelectBook = useAppStore((s) => s.manager.isSelectBook);
-  const selectedBooks = useAppStore((s) => s.manager.selectedBooks);
-  const dialogBooks = useAppStore((s) => s.collection.collectionDialogBooks);
+  const { t } = useTranslation();
   const handleAddCollectionDialog = useAppStore(
     (s) => s.handleAddCollectionDialog
   );
-  const handleActionDialog = useAppStore((s) => s.handleActionDialog);
-  const handleSelectBook = useAppStore((s) => s.handleSelectBook);
-  const handleSelectedBooks = useAppStore((s) => s.handleSelectedBooks);
-  const handleCollectionDialogBooks = useAppStore(
-    (s) => s.handleCollectionDialogBooks
+  const [books] = useState(getBooks);
+  const [collections] = useState(() => collectionUtil.getCollectionList());
+  /** Empty for a new one. */
+  const [chosen, setChosen] = useState("");
+  const [name, setName] = useState("");
+  const close = () => handleAddCollectionDialog(false);
+
+  useEffect(
+    () => () => useAppStore.getState().handleCollectionDialogBooks([]),
+    []
   );
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const { t } = useTranslation();
-  const [isNew, setIsNew] = useState(true);
-  const [collectionKey, setCollectionKey] = useState("");
-  const [newName, setNewName] = useState("");
-  const dialogBooksRef = useLatest(dialogBooks);
 
-  useEffect(() => {
-    return () => {
-      if (dialogBooksRef.current && dialogBooksRef.current.length > 0) {
-        handleCollectionDialogBooks([]);
-      }
-    };
-  }, []);
-
-  const handleCancel = () => {
-    handleAddCollectionDialog(false);
-  };
-
-  const getBookKeys = (): string[] => {
-    let bookKeys =
-      dialogBooks && dialogBooks.length > 0
-        ? dialogBooks
-        : isSelectBook &&
-            selectedBooks.includes(currentBook?.key)
-          ? selectedBooks
-          : currentBook?.key
-            ? [currentBook.key]
-            : [];
-    return filterNonCollectionKeys(bookKeys).filter((key) => {
-      return !collectionUtil.isDeletedKey(key);
-    });
-  };
-
-  const handleComfirm = () => {
-    let targetCollectionKey = collectionKey;
-    if (isNew) {
-      let name = newName.trim();
-      if (!name) {
-        toast(t("Collection name is required"));
-        return;
-      }
-      if (collectionUtil.isCollectionNameExists(name)) {
-        toast(t("Collection name already exists"));
-        return;
-      }
-      let collection = collectionUtil.createCollection(name, []);
-      if (!collection) {
-        return;
-      }
-      targetCollectionKey = collection.key;
-    }
-    let collection = collectionUtil.getCollection(targetCollectionKey);
-    if (!collection) {
+  const add = () => {
+    const title = name.trim();
+    const there = collectionUtil.getCollection(chosen)?.books ?? [];
+    const problem = !books.length
+      ? "Nothing to add"
+      : !chosen && !title
+        ? "Collection name is required"
+        : !chosen && collectionUtil.isCollectionNameExists(title)
+          ? "Collection name already exists"
+          : books.every((key) => there.includes(key)) && "Duplicate book";
+    if (problem) {
+      toast(t(problem));
       return;
     }
-    let bookKeys = getBookKeys().filter((key) => {
-      return collection!.books.indexOf(key) === -1;
-    });
-    if (bookKeys.length === 0) {
-      toast(t("Duplicate book"));
-      return;
-    }
-    let { added, movedFrom } = collectionUtil.addBooksToCollection(
-      targetCollectionKey,
-      bookKeys
-    );
-    if (added > 0 || movedFrom.length > 0) {
-      toast.success(
-        t("Addition successful") + getMovedFromSuffix(movedFrom)
-      );
-    }
-    if (isSelectBook) {
-      handleSelectBook(false);
-      handleSelectedBooks([]);
-    }
-    handleAddCollectionDialog(false);
-    handleActionDialog(false);
-    handleFetchBooks();
-  };
-
-  const handleChange = (nextCollectionKey: string) => {
-    if (nextCollectionKey === NEW_COLLECTION_OPTION) {
-      setIsNew(true);
-      setCollectionKey("");
-    } else {
-      setIsNew(false);
-      setCollectionKey(nextCollectionKey);
-    }
+    const key = chosen || collectionUtil.createCollection(title, [])!.key;
+    const { movedFrom } = collectionUtil.addBooksToCollection(key, books);
+    const store = useAppStore.getState();
+    store.handleSelectBook(false);
+    store.handleSelectedBooks([]);
+    close();
+    toast.success(t("Addition successful") + getMovedFromSuffix(movedFrom));
+    store.handleFetchBooks();
   };
 
   return (
     <Modal
       title={t("Add to collection")}
-      onClose={handleCancel}
+      onClose={close}
       footer={
         <>
-          <Button variant="secondary" onClick={handleCancel}>
+          <Button variant="secondary" onClick={close}>
             {t("Cancel")}
           </Button>
-          <Button onClick={handleComfirm}>{t("Add")}</Button>
+          <Button onClick={add}>{t("Add")}</Button>
         </>
       }
     >
@@ -136,31 +86,27 @@ const AddCollectionDialog = () => {
         <label className="ui-field">
           <span>{t("Collection")}</span>
           <select
-            value={isNew ? NEW_COLLECTION_OPTION : collectionKey}
-            onChange={(event) => handleChange(event.target.value)}
+            value={chosen}
+            onChange={(event) => setChosen(event.target.value)}
           >
-            <option value={NEW_COLLECTION_OPTION}>{t("New collection")}</option>
-            {collectionUtil.getCollectionList().map((collection) => (
-              <option value={collection.key} key={collection.key}>
+            <option value="">{t("New collection")}</option>
+            {collections.map((collection) => (
+              <option key={collection.key} value={collection.key}>
                 {collection.name}
               </option>
             ))}
           </select>
         </label>
-        {isNew && (
+        {!chosen && (
           <label className="ui-field">
             <span>{t("Collection name")}</span>
             <input
               type="text"
-              value={newName}
-              maxLength={100}
               autoFocus
-              onChange={(event) => setNewName(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                  handleComfirm();
-                }
-              }}
+              maxLength={MAX_LENGTH}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              onKeyDown={confirmOnEnter(add)}
             />
           </label>
         )}

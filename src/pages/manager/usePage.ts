@@ -11,18 +11,15 @@ export const usePage = (): string => {
   const isBack = useNavigationType() === "POP";
   const page = location.pathname.split("/")[2] || "";
   const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
-  const isAddOpen = useAppStore((s) => s.book.isOpenAddDialog);
   const isFirst = useRef(true);
 
-  // The dialog that adds books to a shelf sets the shelf's mode without
-  // opening it. "Delete" would then take books from that shelf.
   useLayoutEffect(() => {
     const { sidebar, handleMode } = useAppStore.getState();
     // The empty page keeps the mode it came from.
     const wanted = page === "empty" ? location.state?.mode : page;
     if (wanted && wanted !== sidebar.mode) handleMode(wanted);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.key, isAddOpen]);
+  }, [location.key]);
 
   useLayoutEffect(() => {
     const { handleShelf } = useAppStore.getState();

@@ -7,6 +7,8 @@ import "./modal.css";
 export interface ModalProps {
   title: string;
   onClose: () => void;
+  /** While something inside, such as a field, takes Escape for itself. */
+  onEscape?: () => void;
   children?: React.ReactNode;
   /** Buttons at the bottom, main action last. */
   footer?: React.ReactNode;
@@ -32,6 +34,7 @@ const FOCUSABLE =
 const Modal: React.FC<ModalProps> = ({
   title,
   onClose,
+  onEscape,
   children,
   footer,
   headerAction,
@@ -46,8 +49,8 @@ const Modal: React.FC<ModalProps> = ({
   const layerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pressedBackdrop = useRef(false);
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  const escapeRef = useRef(onClose);
+  escapeRef.current = onEscape ?? onClose;
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -62,10 +65,12 @@ const Modal: React.FC<ModalProps> = ({
     };
     const onKey = (e: KeyboardEvent) => {
       if (!isOnTop() || !panel) return;
+      // A menu inside closes first, and has the arrow and Tab keys.
+      if (panel.querySelector("[role=menu]")) return;
       if (e.key === "Escape" && !e.isComposing) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        closeRef.current();
+        escapeRef.current();
       } else if (e.key === "Tab") {
         const items = Array.from(
           panel.querySelectorAll<HTMLElement>(FOCUSABLE)

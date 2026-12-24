@@ -1,4 +1,5 @@
 .shelf-list {
+  margin-top: var(--space-3);
   border-top: 1px solid var(--divider);
 }
 .shelf-list__row {
@@ -6,39 +7,46 @@
   align-items: center;
   gap: var(--space-1);
   min-height: 52px;
-  margin: 0;
   border-bottom: 1px solid var(--divider);
   background: var(--surface-1);
 }
-.shelf-list__row.is-moving {
+.shelf-list__row.sortable-ghost {
   opacity: 0.4;
 }
 .shelf-list__grip {
-  display: grid;
   flex: none;
-  place-items: center;
   width: 32px;
-  height: 44px;
+  height: 40px;
   margin-left: calc(-1 * var(--space-2));
+  padding: 11px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: radial-gradient(currentColor 1.2px, transparent 1.5px) 0 0 / 6px
+    6px content-box;
   color: var(--text-muted);
   cursor: grab;
-  /* A finger on it moves the shelf instead of scrolling. */
   touch-action: none;
+}
+.shelf-list__grip:active {
+  cursor: grabbing;
+}
+.shelf-list__grip:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 .shelf-list__name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
   font-size: var(--fs-md);
-  color: var(--text-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
-.shelf-list__field {
+.ui-field.shelf-list__rename {
   flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
 }
-.shelf-list__empty {
-  padding: var(--space-5) 0;
-  text-align: center;
-  color: var(--text-muted);
+.shelf-list__rename input {
+  flex: 1;
+  min-width: 0;
 }

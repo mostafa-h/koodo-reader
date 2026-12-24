@@ -1,46 +1,33 @@
-.collection-detail {
+.collection-books {
   display: flex;
   flex-wrap: wrap;
-  align-content: flex-start;
-  min-height: 240px;
+  gap: 0;
 }
-.collection-detail__book {
+.collection-books__item {
   position: relative;
 }
-.collection-detail__book .book-list-item {
-  float: none;
-}
-.collection-detail__book .book-selected-icon {
-  display: none;
-}
-.collection-detail__remove {
+.ui-icon-button.collection-books__remove {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
+  top: 0;
+  right: 0;
   width: 28px;
   height: 28px;
-  padding: 0;
-  border: 1px solid var(--divider);
   border-radius: 50%;
   background: var(--surface-1);
-  color: var(--text-strong);
+  box-shadow: var(--shadow-pop);
   opacity: 0;
-  cursor: pointer;
 }
-.collection-detail__book:hover .collection-detail__remove,
-.collection-detail__remove:focus-visible {
+.collection-books__item:hover .collection-books__remove,
+.collection-books__remove:focus-visible {
   opacity: 1;
 }
+.ui-icon-button.collection-books__remove:hover {
+  background: var(--surface-3);
+}
 @media (hover: none) {
-  .collection-detail__remove {
+  .ui-icon-button.collection-books__remove {
+    width: 36px;
+    height: 36px;
     opacity: 1;
   }
-}
-.collection-detail__empty {
-  padding: var(--space-7) 0;
-  text-align: center;
-  color: var(--text-muted);
 }
