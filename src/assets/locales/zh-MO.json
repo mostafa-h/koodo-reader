@@ -635,5 +635,6 @@
   "The library folder can't be opened": "無法開啟書庫資料夾",
   "Date": "日期",
   "Color": "顏色",
-  "Unknown book": "未知圖書"
+  "Unknown book": "未知圖書",
+  "Not on this device": "不在此裝置上"
 }

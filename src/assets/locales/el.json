@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Δεν είναι δυνατό το άνοιγμα του φακέλου της βιβλιοθήκης",
   "Date": "Ημερομηνία",
   "Color": "Χρώμα",
-  "Unknown book": "Άγνωστο βιβλίο"
+  "Unknown book": "Άγνωστο βιβλίο",
+  "Not on this device": "Δεν υπάρχει σε αυτή τη συσκευή"
 }

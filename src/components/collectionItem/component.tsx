@@ -1,415 +1,139 @@
-import React from "react";
-import "./collectionItem.css";
-import ActionDialog from "../dialogs/actionDialog";
-import CollectionCover from "../collectionCover";
-import { Trans } from "react-i18next";
-import { ConfigService } from "../../utils/core";
-import { useCollectionItem } from "./useCollectionItem";
-import {
-  clampMenuPosition,
-  estimateMenuHeight,
-  CONTEXT_MENU_WIDTH,
-} from "../../utils/ui/menuPosition";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import toast from "react-hot-toast";
+import type Book from "../../models/Book";
 import { useAppStore } from "../../store/useAppStore";
+import { CollectionUtil, ConfigService } from "../../utils/core";
+import type { Collection } from "../../utils/core/collectionUtil";
+import {
+  getCollectionPercentage,
+  isCollectionFavorite,
+  isTopKey,
+} from "../../utils/reader/bookConfigCache";
+import {
+  filterNonCollectionKeys,
+  getMovedFromSuffix,
+} from "../../utils/reader/bookDrag";
+import DatabaseService from "../../utils/storage/databaseService";
+import CoverPicture from "../libraryTile/coverPicture";
+import { LOOKS, type TileView } from "../libraryTile/looks";
+import { useCover } from "../libraryTile/useCover";
+import { useTile } from "../libraryTile/useTile";
+import Icon from "../ui/icon";
+import "./collectionItem.css";
 
-import CollectionModel from "../../models/Collection";
+const collectionUtil = new CollectionUtil(ConfigService);
 
-export interface CollectionItemProps {
-  collection: CollectionModel;
-  viewMode: string;
-  cardScale?: number;
-  isSelected: boolean;
-  allBooksRef?: { current: { key: string }[] };
-  bookIndex?: number;
+interface Props {
+  collection: Collection;
+  view: TileView;
+  /** The covers are read again when the store's list was loaded again. */
+  source?: unknown;
 }
 
-declare var window: any;
+const SmallCover = ({ book }: { book: Book }) => (
+  <CoverPicture
+    cover={useCover(book)}
+    title={book.name}
+    author={book.author}
+  />
+);
 
-const CollectionItem: React.FC<CollectionItemProps> = (props) => {
-  const isOpenActionDialog = useAppStore((s) => s.book.isOpenActionDialog);
-  const currentBook = useAppStore((s) => s.book.currentBook);
-  const isSelectBook = useAppStore((s) => s.manager.isSelectBook);
-  const selectedBooks = useAppStore((s) => s.manager.selectedBooks);
+/** The books whose covers show: the last four, newest first. */
+const useNewestBooks = (keys: string[], source: unknown) => {
+  const [books, setBooks] = useState<Book[]>([]);
   const refreshBookKey = useAppStore((s) => s.manager.refreshBookKey);
-  const handleReadingBook = useAppStore((s) => s.handleReadingBook);
-  const handleActionDialog = useAppStore((s) => s.handleActionDialog);
-  const handleSelectBook = useAppStore((s) => s.handleSelectBook);
-  const handleSelectedBooks = useAppStore((s) => s.handleSelectedBooks);
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const handleCollectionDetailDialog = useAppStore(
-    (s) => s.handleCollectionDetailDialog
-  );
-  const handleCurrentCollectionKey = useAppStore(
-    (s) => s.handleCurrentCollectionKey
-  );
-  const {
-    left,
-    setLeft,
-    top,
-    setTop,
-    isHover,
-    setIsHover,
-    isDropTarget,
-    collectionBook,
-    percentage,
-    handleJump,
-    handleSelectIconClick,
-    isFavoriteBook,
-    isTopBook,
-    handleBookDragStart,
-    handleCollectionDropDragOver,
-    handleCollectionDropDragEnter,
-    handleCollectionDropDragLeave,
-    handleCollectionBookDrop,
-  } = useCollectionItem({
-    ...props,
-    refreshBookKey,
-    isSelectBook,
-    selectedBooks,
-    handleReadingBook,
-    handleSelectBook,
-    handleSelectedBooks,
-    handleFetchBooks,
-    handleCollectionDetailDialog,
-    handleCurrentCollectionKey,
+  const shown = keys.slice(-4).reverse();
+  const isRefreshed = shown.includes(refreshBookKey) && refreshBookKey;
+  const load = () => {
+    let isGone = false;
+    DatabaseService.getRecordsByKeys(shown, "books").then(
+      (found) => isGone || setBooks(found),
+      (error) => console.error("Books could not be read", error)
+    );
+    return () => {
+      isGone = true;
+    };
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(load, [shown.join(), source]);
+  // The key is taken back at once; that must not stop the reading.
+  useEffect(() => {
+    if (isRefreshed) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRefreshed]);
+  return books;
+};
+
+const CollectionItem = ({ collection, view, source }: Props) => {
+  const { t } = useTranslation();
+  const isInTrash = useAppStore((s) => s.sidebar.mode === "trash");
+  const books = useNewestBooks(collection.books, source);
+  const count = collection.books.length;
+  const byline = t("{{count}} books", { count });
+
+  const tile = useTile({
+    book: collectionUtil.getCollectionAsBook(collection),
+    label: `${collection.name}, ${byline}`,
+    isFavorite: isCollectionFavorite(collection),
+    isPinned: isTopKey(collection.key),
+    open: () => {
+      const { handleCurrentCollectionKey, handleCollectionDetailDialog } =
+        useAppStore.getState();
+      if (!isInTrash)
+        ConfigService.setListConfig(collection.key, "recentBooks");
+      handleCurrentCollectionKey(collection.key);
+      handleCollectionDetailDialog(true);
+    },
+    handleDrop: (keys) => {
+      const added = filterNonCollectionKeys(keys).filter(
+        (key) => !collection.books.includes(key)
+      );
+      if (!added.length) return;
+      const { movedFrom } = collectionUtil.addBooksToCollection(
+        collection.key,
+        added
+      );
+      toast.success(t("Added to collection") + getMovedFromSuffix(movedFrom));
+      const { handleSelectBook, handleSelectedBooks, handleFetchBooks } =
+        useAppStore.getState();
+      handleSelectBook(false);
+      handleSelectedBooks([]);
+      handleFetchBooks();
+    },
   });
 
-  const { collection, viewMode } = props;
-  const scale =
-    props.cardScale ??
-    parseFloat(ConfigService.getReaderConfig("cardScale") || "1");
-  const count = collection.books.length;
-
-  const handleMoreAction = (event: any) => {
-    event.preventDefault();
-    const e = event || window.event;
-    let x = e.clientX;
-    if (x > document.body.clientWidth - 300) {
-      x = x - 190;
-    } else {
-      x = x - 10;
-    }
-    const y =
-      document.body.clientHeight - e.clientY > 250
-        ? e.clientY - 10
-        : e.clientY - 240;
-    const pos = clampMenuPosition(
-      x,
-      y,
-      CONTEXT_MENU_WIDTH,
-      estimateMenuHeight(10)
-    );
-    setLeft(pos.left);
-    setTop(pos.top);
-    handleActionDialog(true);
-    handleReadingBook(collectionBook);
-  };
-
-  const actionProps = { left, top };
-  const dropHandlers = {
-    onDragOver: handleCollectionDropDragOver,
-    onDragEnter: handleCollectionDropDragEnter,
-    onDragLeave: handleCollectionDropDragLeave,
-    onDrop: handleCollectionBookDrop,
-  };
-  const renderPercentage = () => (
-    <>
-      {percentage && !isNaN(parseFloat(percentage))
-        ? percentage === "0"
-          ? "New"
-          : percentage === "1"
-            ? "Done"
-            : (parseFloat(percentage) * 100).toFixed(2)
-        : "0"}
-      {percentage &&
-        !isNaN(parseFloat(percentage)) &&
-        percentage !== "0" &&
-        percentage !== "1" && <span>%</span>}
-    </>
-  );
-  const renderCover = (width: number, height: number) => (
-    <div
-      className={
-        "collection-cover-wrapper" +
-        (isDropTarget ? " collection-drop-target" : "")
-      }
-      style={{ width: `${width}px`, height: `${height}px` }}
-    >
-      <CollectionCover
-        bookKeys={collection.books}
-        refreshBookKey={refreshBookKey}
-        width={width}
-        height={height}
-      />
-      <span className="collection-count-badge">{count}</span>
-    </div>
-  );
-  const renderActionDialog = () =>
-    isOpenActionDialog &&
-    currentBook &&
-    collection.key === currentBook.key ? (
-      <div className="action-dialog-parent">
-        <ActionDialog {...(actionProps as any)} />
-      </div>
-    ) : null;
-
-  if (viewMode === "list") {
-    return (
-      <>
-        <div
-          className="book-list-item-container"
-          draggable
-          onDragStart={handleBookDragStart}
-          onContextMenu={(event) => {
-            handleMoreAction(event);
-          }}
-          {...dropHandlers}
-        >
-          <div
-            className="book-item-list-cover"
-            onClick={(event) => {
-              handleJump(event);
-            }}
-            onMouseEnter={() => {
-              setIsHover(true);
-            }}
-            onMouseLeave={() => {
-              setIsHover(false);
-            }}
-            style={{ height: "65px" }}
-          >
-            {renderCover(43, 65)}
-          </div>
-          {isSelectBook || isHover ? (
-            <span
-              className="icon-message book-selected-icon"
-              onMouseEnter={() => {
-                setIsHover(true);
-              }}
-              onClick={(event) => {
-                handleSelectIconClick(event);
-              }}
-              style={
-                props.isSelected
-                  ? { left: "18px", bottom: "5px", opacity: 1 }
-                  : { left: "18px", bottom: "5px", color: "#eee" }
-              }
-            ></span>
-          ) : null}
-          <div
-            className="book-item-list-title"
-            onClick={(event) => {
-              handleJump(event);
-            }}
-          >
-            <div className="book-item-list-subtitle">
-              <div className="book-item-list-subtitle-text">
-                {(isFavoriteBook() || isTopBook()) && (
-                  <span className="book-item-list-status">
-                    {isFavoriteBook() && (
-                      <span className="icon-heart book-item-list-favorite"></span>
-                    )}
-                    {isTopBook() && (
-                      <span className="icon-pin book-item-list-top"></span>
-                    )}
-                  </span>
-                )}
-                <span className="icon-stack collection-title-icon"></span>
-                {collection.name}
-              </div>
-            </div>
-
-            <p className="book-item-list-percentage">{renderPercentage()}</p>
-            <div className="book-item-list-author">
-              <Trans i18nKey="Total books" count={count}>
-                {"Total " + count + " books"}
-              </Trans>
-            </div>
-          </div>
-        </div>
-        {renderActionDialog()}
-      </>
-    );
-  }
-
-  if (viewMode === "cover") {
-    return (
-      <>
-        <div
-          className="book-list-cover-item"
-          draggable
-          onDragStart={handleBookDragStart}
-          onContextMenu={(event) => {
-            handleMoreAction(event);
-          }}
-          {...dropHandlers}
-        >
-          <div className="book-cover-item-header">
-            <div className="reading-progress-icon">
-              <div style={{ position: "relative", left: "4px" }}>
-                {renderPercentage()}
-              </div>
-            </div>
-            <span
-              className="icon-more book-more-action"
-              onClick={(event) => {
-                handleMoreAction(event);
-              }}
-            ></span>
-            {(isFavoriteBook() || isTopBook()) && (
-              <span className="book-cover-status-actions">
-                {isFavoriteBook() && (
-                  <span className="icon-heart book-heart-action"></span>
-                )}
-                {isTopBook() && (
-                  <span className="icon-pin book-top-action"></span>
-                )}
-              </span>
-            )}
-          </div>
-
-          <div
-            className="book-cover-item-cover"
-            onClick={(event) => {
-              handleJump(event);
-            }}
-            onMouseEnter={() => {
-              setIsHover(true);
-            }}
-            onMouseLeave={() => {
-              setIsHover(false);
-            }}
-            style={{
-              height: "170px",
-              alignItems: "center",
-              overflow: "hidden",
-            }}
-          >
-            {renderCover(120, 170)}
-            {isSelectBook || isHover ? (
-              <span
-                className="icon-message book-selected-icon"
-                onMouseEnter={() => {
-                  setIsHover(true);
-                }}
-                onClick={(event) => {
-                  handleSelectIconClick(event);
-                }}
-                style={
-                  props.isSelected
-                    ? {
-                        right: "272px",
-                        top: "30px",
-                        opacity: 1,
-                      }
-                    : {
-                        right: "272px",
-                        top: "30px",
-                        color: "#eee",
-                      }
-                }
-              ></span>
-            ) : null}
-          </div>
-
-          <p className="book-cover-item-title">
-            <span className="icon-stack collection-title-icon"></span>
-            {collection.name}
-          </p>
-          <p className="book-cover-item-author">
-            <Trans i18nKey="Total books" count={count}>
-              {"Total " + count + " books"}
-            </Trans>
-          </p>
-        </div>
-        {renderActionDialog()}
-      </>
-    );
-  }
-
+  const Look = LOOKS[view];
   return (
     <>
-      <div
-        className="book-list-item"
-        draggable
-        onDragStart={handleBookDragStart}
-        onContextMenu={(event) => {
-          handleMoreAction(event);
-        }}
-        {...dropHandlers}
-      >
-        <div
-          className="book-item-cover"
-          onClick={(event) => {
-            handleJump(event);
-          }}
-          onMouseDown={(event) => {
-            if (event.shiftKey) {
-              event.preventDefault();
-            }
-          }}
-          onMouseEnter={() => {
-            setIsHover(true);
-          }}
-          onMouseLeave={() => {
-            setIsHover(false);
-          }}
-          style={{
-            height: `${150 * scale}px`,
-            alignItems: "center",
-            overflow: "hidden",
-          }}
-        >
-          {renderCover(105 * scale, 150 * scale)}
-        </div>
-        {isSelectBook || isHover ? (
-          <span
-            className="icon-message book-selected-icon"
-            onMouseEnter={() => {
-              setIsHover(true);
-            }}
-            onClick={(event) => {
-              handleSelectIconClick(event);
-            }}
-            style={
-              props.isSelected
-                ? { opacity: 1 }
-                : {
-                    color: "#eee",
-                  }
-            }
-          ></span>
-        ) : null}
-
-        <p className="book-item-title">
-          <span className="icon-stack collection-title-icon"></span>
-          {collection.name}
-        </p>
-        <div className="reading-progress-icon">
-          <div style={{ position: "relative", left: "4px" }}>
-            {renderPercentage()}
-          </div>
-        </div>
-
-        <span
-          className="icon-more book-more-action"
-          onClick={(event) => {
-            handleMoreAction(event);
-          }}
-        ></span>
-        {(isFavoriteBook() || isTopBook()) && (
-          <span className="book-status-actions">
-            {isFavoriteBook() && (
-              <span className="icon-heart book-heart-action"></span>
+      <Look
+        tile={tile}
+        picture={
+          <span className={"collection-covers" + (count ? "" : " is-empty")}>
+            {count ? (
+              <>
+                {books.map((book) => (
+                  <span className="collection-covers__book" key={book.key}>
+                    <SmallCover book={book} />
+                  </span>
+                ))}
+                <span className="collection-covers__count" aria-hidden="true">
+                  {count}
+                </span>
+              </>
+            ) : (
+              <Icon name="layers" size={view === "list" ? 18 : 28} />
             )}
-            {isTopBook() && <span className="icon-pin book-top-action"></span>}
           </span>
-        )}
-      </div>
-
-      {renderActionDialog()}
+        }
+        title={collection.name}
+        mark={<Icon name="layers" size={14} className="collection-mark" />}
+        byline={byline}
+        percentage={getCollectionPercentage(collection)}
+      />
+      {tile.menu}
     </>
   );
 };
 
-export default React.memo(CollectionItem);
+export default CollectionItem;

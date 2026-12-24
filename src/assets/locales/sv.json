@@ -637,5 +637,6 @@
   "The library folder can't be opened": "Biblioteksmappen kan inte öppnas",
   "Date": "Datum",
   "Color": "Färg",
-  "Unknown book": "Okänd bok"
+  "Unknown book": "Okänd bok",
+  "Not on this device": "Inte på den här enheten"
 }

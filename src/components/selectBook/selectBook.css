@@ -1,27 +1,83 @@
-.select-more-actions {
+.booklist-manage-container {
   display: flex;
-  flex-direction: column;
-  position: absolute;
-  bottom: 35px;
-  z-index: 10;
-  animation: popup 0.1s ease-in-out 0s 1;
-  border-radius: 5px;
-  width: 160px;
-  padding: 5px;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  /* The first word stands under the heading; focus rings need some room. */
+  margin-inline: calc(-1 * var(--space-2));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
-.select-more-actions-container {
-  display: inline-block;
+.booklist-manage-container::-webkit-scrollbar {
+  display: none;
 }
-.select-book-action {
+.booklist-manage-container .ui-button {
+  flex: none;
+  gap: 6px;
+}
+.booklist-manage-container .ui-button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.select-more {
+  flex: none;
+}
+@media (pointer: coarse) {
+  .booklist-manage-container .ui-button {
+    min-height: 40px;
+  }
+}
+
+.select-menu {
+  position: fixed;
+  z-index: 30;
+  box-sizing: border-box;
+  min-width: 220px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: var(--space-1);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  box-shadow: var(--shadow-pop);
+}
+.select-menu__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-3);
   width: 100%;
-  box-sizing: border-box;
-  line-height: 1.4;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: start;
+  cursor: pointer;
 }
-.select-export-format-submenu {
-  width: 110px;
-  position: absolute;
-  z-index: 11;
+.select-menu__item:hover,
+.select-menu__item:focus-visible {
+  background: var(--hover-bg);
+}
+.select-menu__item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.select-menu__item[aria-expanded="true"] .ui-icon {
+  transform: rotate(180deg);
+}
+.select-menu__item.is-format {
+  min-height: 32px;
+  padding-inline-start: var(--space-5);
+  color: var(--text-muted);
+}
+@media (pointer: coarse) {
+  .select-menu__item,
+  .select-menu__item.is-format {
+    min-height: 44px;
+  }
 }

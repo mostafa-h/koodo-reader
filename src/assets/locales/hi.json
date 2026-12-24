@@ -632,5 +632,6 @@
   "The library folder can't be opened": "लाइब्रेरी फ़ोल्डर नहीं खोला जा सकता",
   "Date": "तारीख",
   "Color": "रंग",
-  "Unknown book": "अज्ञात पुस्तक"
+  "Unknown book": "अज्ञात पुस्तक",
+  "Not on this device": "इस डिवाइस पर नहीं है"
 }

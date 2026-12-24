@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Գրադարանի պանակը հնարավոր չէ բացել",
   "Date": "Ամսաթիվ",
   "Color": "Գույն",
-  "Unknown book": "Անհայտ գիրք"
+  "Unknown book": "Անհայտ գիրք",
+  "Not on this device": "Այս սարքում չկա"
 }

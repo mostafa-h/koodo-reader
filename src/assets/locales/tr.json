@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Kitaplık klasörü açılamıyor",
   "Date": "Tarih",
   "Color": "Renk",
-  "Unknown book": "Bilinmeyen kitap"
+  "Unknown book": "Bilinmeyen kitap",
+  "Not on this device": "Bu cihazda yok"
 }

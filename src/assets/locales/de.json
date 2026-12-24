@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Der Bibliotheksordner kann nicht geöffnet werden",
   "Date": "Datum",
   "Color": "Farbe",
-  "Unknown book": "Unbekanntes Buch"
+  "Unknown book": "Unbekanntes Buch",
+  "Not on this device": "Nicht auf diesem Gerät"
 }

@@ -1,15 +1,13 @@
 .book-list-view {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
   gap: 2px;
   padding: 3px;
   border-radius: var(--radius-md);
   background: var(--surface-2);
 }
 .card-list-mode {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 32px;
   height: 30px;
   padding: 0;
@@ -18,8 +16,6 @@
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: background var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
 }
 .card-list-mode:hover {
   color: var(--text-strong);
@@ -27,68 +23,14 @@
 .card-list-mode.is-active {
   background: var(--surface-1);
   color: var(--text-strong);
-  box-shadow: 0 1px 2px rgba(43, 32, 20, 0.12);
+  box-shadow: var(--soft-shadow);
 }
-
-.book-list-item-box {
-  position: relative;
-  top: 0px;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: var(--space-1) 14px var(--space-6);
-  overflow-y: scroll;
-  /* Wrapping rows, so cards of different heights never snag on each other. */
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  align-items: flex-start;
+input.book-card-scale-slider {
+  width: 120px;
 }
-.book-list-item-box > .book-list-item,
-.book-list-item-box > .book-list-cover-item {
-  flex: 0 0 auto;
-}
-@media (max-width: 767px) {
-  .book-list-item-box {
-    padding: var(--space-1) var(--space-2) var(--space-6);
+@media (pointer: coarse) {
+  .card-list-mode {
+    width: 40px;
+    height: 40px;
   }
-  /* Phone: three cards per row whatever the cover-size setting. */
-  .book-list-item-box > .book-list-item {
-    --s: 1;
-    width: 33.333%;
-    padding: 0 6px var(--space-5);
-  }
-  .book-list-item-box > .book-list-item .book-item-cover,
-  .book-list-item-box > .book-list-item .book-item-meta {
-    width: 100%;
-  }
-  .book-list-item-box > .book-list-item .book-item-cover {
-    height: auto !important;
-    aspect-ratio: 105 / 150;
-  }
-  .book-list-item-box > .book-list-item .book-item-cover .ui-cover {
-    width: 100% !important;
-  }
-  .book-list-item-box > .book-list-item .book-selected-icon {
-    top: calc(10px + 6px);
-    right: 12px;
-  }
-}
-/* Cover mode lays items out in wrapping rows instead of floats: cover items
-   have different heights (empty covers, crop disabled, collections), which
-   makes float placement leave blank holes in the grid. */
-.book-list-cover-box {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  align-items: flex-start;
-}
-.book-list-cover-box > .book-list-cover-item {
-  flex: 0 0 auto;
-}
-.view-mode-down {
-  position: absolute;
-  top: 15px;
-  right: 15px;
 }

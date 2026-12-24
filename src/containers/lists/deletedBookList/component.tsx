@@ -1,180 +1,89 @@
 import { useEffect, useState } from "react";
-import "./booklist.css";
-import BookCardItem from "../../../components/bookCardItem";
-import BookCoverItem from "../../../components/bookCoverItem";
-import BookListItem from "../../../components/bookListItem";
-import CollectionItem from "../../../components/collectionItem";
-import BookModel from "../../../models/Book";
 import { useTranslation } from "react-i18next";
-import ViewMode from "../../../components/viewMode";
 import Button from "../../../components/ui/button";
-import DatabaseService from "../../../utils/storage/databaseService";
-import { ConfigService, CollectionUtil } from "../../../utils/core";
-import EmptyPage from "../../emptyPage";
+import ViewMode, { useCardScale } from "../../../components/viewMode/component";
 import { useAppStore } from "../../../store/useAppStore";
-
-export interface BookListState {
-  fullBooksData: BookModel[];
-}
+import { CollectionUtil, ConfigService } from "../../../utils/core";
+import type { Collection } from "../../../utils/core/collectionUtil";
+import DatabaseService from "../../../utils/storage/databaseService";
+import EmptyPage from "../../emptyPage";
+import TileList from "../tileList";
+import type { TileView } from "../tileList/rows";
+import "../bookList/bookList.css";
 
 const collectionUtil = new CollectionUtil(ConfigService);
 
-const BookList = () => {
+interface Entry {
+  key: string;
+  collection?: Collection;
+}
+
+/** What is in the trash and still exists; null until that is known. */
+const useTrash = () => {
   const deletedBooks = useAppStore((s) => s.manager.deletedBooks);
-  const { t } = useTranslation();
-  const viewMode = useAppStore((s) => s.manager.viewMode);
-  const selectedBooks = useAppStore((s) => s.manager.selectedBooks);
-  const handleDeleteDialog = useAppStore((s) => s.handleDeleteDialog);
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const [fullBooksData, setFullBooksData] = useState<BookModel[]>([]);
-
+  const isLoaded = useAppStore((s) => !!s.manager.books);
+  const [entries, setEntries] = useState<Entry[] | null>(null);
   useEffect(() => {
-    handleFetchBooks();
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const loadDeletedBooks = async () => {
-      let nextFullBooksData: BookModel[] = [];
-      for (let i = 0; i < deletedBooks.length; i++) {
-        let book = deletedBooks[i];
-        if (collectionUtil.isCollection(book.key)) {
-          let collection = collectionUtil.getCollection(book.key);
-          if (collection) {
-            nextFullBooksData.push(
-              collectionUtil.getCollectionAsBook(collection)
-            );
-          }
-          continue;
-        }
-        let fullBook = await DatabaseService.getRecord(book.key, "books");
-        if (fullBook) {
-          nextFullBooksData.push(fullBook);
-        }
-      }
-      if (!cancelled) {
-        setFullBooksData(nextFullBooksData);
-      }
-    };
-    loadDeletedBooks();
-    return () => {
-      cancelled = true;
-    };
-  }, [deletedBooks]);
-
-  const renderBookList = () => {
-    let books = fullBooksData;
-    return books.map((item: BookModel, index: number) => {
-      if (collectionUtil.isCollection(item.key)) {
-        const collection = collectionUtil.getCollection(item.key);
-        if (!collection) return null;
-        return viewMode === "list" ? (
-          <CollectionItem
-            key={index}
-            {...({
-              collection,
-              viewMode: "list",
-              isSelected: selectedBooks.indexOf(item.key) > -1,
-            } as any)}
-          />
-        ) : viewMode === "card" ? (
-          <CollectionItem
-            key={index}
-            {...({
-              collection,
-              viewMode: "card",
-              isSelected: selectedBooks.indexOf(item.key) > -1,
-            } as any)}
-          />
-        ) : (
-          <CollectionItem
-            key={index}
-            {...({
-              collection,
-              viewMode: "cover",
-              isSelected: selectedBooks.indexOf(item.key) > -1,
-            } as any)}
-          />
-        );
-      }
-      if (!item.format || item.format === "COLLECTION") {
-        return null;
-      }
-      return viewMode === "list" ? (
-        <BookListItem
-          {...{
-            key: index,
-            book: item,
-          }}
-        />
-      ) : viewMode === "card" ? (
-        <BookCardItem
-          {...{
-            key: index,
-            book: item,
-            isSelected: selectedBooks.indexOf(item.key) > -1,
-          }}
-        />
-      ) : (
-        <BookCoverItem
-          {...{
-            key: index,
-            book: item,
-            isSelected: selectedBooks.indexOf(item.key) > -1,
-          }}
-        />
-      );
+    if (!isLoaded) return;
+    let isGone = false;
+    DatabaseService.getAllRecordKeys("books").then((keys) => {
+      const known = new Set(keys);
+      const found = deletedBooks.flatMap(({ key }): Entry[] => {
+        const collection = collectionUtil.getCollection(key);
+        if (collection) return [{ key, collection }];
+        return known.has(key) ? [{ key }] : [];
+      });
+      if (!isGone) setEntries(found);
     });
-  };
+    return () => {
+      isGone = true;
+    };
+  }, [deletedBooks, isLoaded]);
+  return { entries, source: deletedBooks };
+};
 
+const DeletedBookList = () => {
+  const { t } = useTranslation();
+  const viewMode = useAppStore((s) => s.manager.viewMode) as TileView;
+  const handleDeleteDialog = useAppStore((s) => s.handleDeleteDialog);
+  const { entries, source } = useTrash();
+  const { scale } = useCardScale();
+
+  if (!entries) return null;
+  if (!entries.length) return <EmptyPage />;
   return (
     <>
-      {fullBooksData.length > 0 ? (
-        <div className="book-list-container-parent">
-          <div className="book-list-container">
-            <ul
-              className={
-                "book-list-item-box" +
-                (viewMode === "cover" ? " book-list-cover-box" : "")
-              }
-            >
-              {renderBookList()}
-            </ul>
-          </div>
+      <div className="book-list-header">
+        <div className="book-list-heading">
+          <h1>{t("Trash")}</h1>
+          <p>{t("{{count}} books", { count: entries.length })}</p>
         </div>
-      ) : (
-        <EmptyPage />
-      )}
-      {fullBooksData.length > 0 ? (
-        <div className="book-list-header">
-          <div className="tw:flex tw:items-start tw:justify-between tw:gap-4">
-            <div className="tw:min-w-0">
-              <h1 className="tw:m-0 tw:font-display tw:font-normal tw:text-xl tw:text-strong">
-                {t("Trash")}
-              </h1>
-              <p className="tw:m-0 tw:mt-1 tw:text-sm tw:text-muted">
-                {t("{{count}} books", { count: fullBooksData.length })}
-              </p>
-            </div>
-            <div className="tw:flex tw:items-center tw:gap-4 tw:shrink-0">
-              <Button
-                variant="secondary"
-                size="sm"
-                icon="trash"
-                className="booklist-delete-all"
-                onClick={() => {
-                  handleDeleteDialog(true);
-                }}
-              >
-                {t("Delete all books")}
-              </Button>
-              <ViewMode />
-            </div>
-          </div>
+        <div className="book-list-header-right">
+          <Button
+            variant="quiet"
+            size="sm"
+            icon="trash"
+            className="is-danger"
+            onClick={() => handleDeleteDialog(true)}
+          >
+            {t("Delete all books")}
+          </Button>
+          <ViewMode />
         </div>
-      ) : null}
+      </div>
+      <div className="book-list-container-parent">
+        <div className="book-list-container">
+          <TileList
+            tiles={entries}
+            view={viewMode}
+            scale={scale}
+            source={source}
+            resetKey="trash"
+          />
+        </div>
+      </div>
     </>
   );
 };
 
-export default BookList;
+export default DeletedBookList;

@@ -1,0 +1,366 @@
+/* Tiles of the library. The sizes of a tile belong to the ones in
+   containers/lists/tileList/rows.ts. */
+.book-list-item,
+.book-list-item-container,
+.book-list-cover-item {
+  position: relative;
+  box-sizing: border-box;
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  user-select: none;
+}
+.book-list-item p,
+.book-list-cover-item p {
+  margin: 0;
+}
+
+/* ---------- Covers ---------- */
+.tile-frame {
+  position: relative;
+  flex: none;
+}
+.book-item-cover,
+.book-item-list-cover,
+.book-cover-item-cover {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+}
+/* Their shadow is in public/assets/styles/theme.css. */
+.book-item-cover,
+.book-cover-item-cover {
+  border-radius: var(--radius-cover);
+  background: var(--cover-bg);
+}
+[role="button"].book-item-cover,
+[role="button"].book-cover-item-cover,
+.tile-text[role="button"] {
+  cursor: pointer;
+}
+.tile-frame .ui-cover {
+  width: 100%;
+}
+.tile-picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-cover);
+}
+.tile-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tile-picture.is-whole img {
+  object-fit: contain;
+  object-position: bottom;
+}
+.tile-picture.has-spine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.1) 1px,
+    rgba(255, 255, 255, 0.05) 1px 2px,
+    rgba(255, 255, 255, 0.2) 2px 3px,
+    rgba(255, 255, 255, 0.09) 3px 4px,
+    rgba(0, 0, 0, 0.06) 4px 5px,
+    rgba(0, 0, 0, 0.1) 5px 6px,
+    rgba(0, 0, 0, 0.14) 6px 7px
+  );
+}
+
+/* ---------- Tick ---------- */
+.book-selected-icon {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(43, 39, 34, 0.35);
+  color: var(--on-accent);
+  opacity: 0;
+  cursor: pointer;
+}
+:hover > .tile-frame > .book-selected-icon,
+.is-selecting .book-selected-icon,
+.book-selected-icon:focus-visible {
+  opacity: 1;
+}
+.is-selected .book-selected-icon {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.book-item-cover:focus-visible + .book-selected-icon,
+.book-cover-item-cover:focus-visible + .book-selected-icon {
+  opacity: 1;
+}
+
+/* ---------- Heart, pin and the three dots ---------- */
+.tile-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 24px;
+}
+.tile-foot .book-progress {
+  flex: 1;
+  overflow: hidden;
+}
+.tile-foot .book-progress .ui-progress {
+  min-width: 0;
+}
+.book-status-actions {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  color: var(--text-muted);
+}
+.book-status-actions .is-favorite {
+  fill: currentColor;
+  color: #b5533c;
+}
+.book-more-action {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+.book-more-action:hover {
+  background: var(--hover-bg);
+}
+@media (pointer: coarse) {
+  .book-more-action::after,
+  .book-selected-icon::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
+
+/* ---------- Card ---------- */
+.book-list-item {
+  width: calc(133px * var(--card-scale, 1) + 8px);
+  padding: calc(10px * var(--card-scale, 1))
+    calc(14px * var(--card-scale, 1) + 4px) 24px;
+}
+.book-item-cover {
+  min-height: 0;
+  aspect-ratio: 105 / 150;
+}
+.has-whole-cover .book-item-cover {
+  aspect-ratio: 105 / 168;
+}
+.book-list-item .book-item-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: var(--space-3);
+  font-family: var(--font-reading);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.book-list-item .book-item-author {
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.book-list-item .tile-foot {
+  margin-top: 6px;
+}
+/* No room for a bar beside two icons: the number says it. */
+.book-list-item .tile-foot:has(.book-status-actions svg + svg) .ui-progress__track {
+  display: none;
+}
+.tile-list__item > .book-list-item {
+  width: 100%;
+}
+
+/* ---------- List ---------- */
+.book-list-item-container {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 160px 80px;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+}
+.book-list-item-container:hover {
+  background: var(--hover-bg);
+}
+.book-item-list-cover {
+  height: 66px;
+  cursor: pointer;
+}
+.book-item-list-cover .tile-picture {
+  background: var(--cover-bg);
+  box-shadow: var(--shadow-cover);
+}
+.book-item-list-cover .tile-picture img {
+  object-fit: contain;
+}
+.book-list-item-container .book-selected-icon {
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+}
+.book-list-item-container .tile-text {
+  display: block;
+  border-radius: var(--radius-sm);
+}
+.tile-text__title,
+.tile-text__byline {
+  display: block;
+  overflow: hidden;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tile-text__title {
+  font-family: var(--font-reading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+}
+.tile-text__byline {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.book-list-item-container .tile-foot {
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+/* ---------- Cover with description ---------- */
+.book-list-cover-item {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-5) 18px;
+}
+.book-list-cover-item .tile-frame {
+  width: 112px;
+}
+.book-cover-item-cover {
+  height: 168px;
+}
+.book-list-cover-item .tile-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+.book-list-cover-item .book-cover-item-title {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--font-reading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+/* Its letters are taller than the line: the box gets room below them. */
+.book-list-cover-item .book-cover-item-author {
+  flex: none;
+  margin-top: 3px;
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.book-list-cover-item .book-cover-item-desc {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.book-list-cover-item .tile-foot {
+  margin-top: auto;
+}
+
+/* ---------- Chosen, and a book over it ---------- */
+.is-selected .book-item-cover,
+.is-selected .book-cover-item-cover {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.book-list-item-container.is-selected {
+  background: var(--accent-soft);
+}
+.is-drop-target .book-item-cover,
+.is-drop-target .book-cover-item-cover {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+}
+.book-list-item-container.is-drop-target {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 767px) {
+  .book-list-item-box .book-list-item {
+    padding: 10px 6px 24px;
+  }
+  .book-list-item-container {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+    row-gap: 0;
+  }
+  .book-list-item-container .tile-frame,
+  .book-list-item-container > .tile-foot {
+    grid-row: 1 / 3;
+  }
+  .book-list-item-container > .tile-foot {
+    grid-column: 3;
+  }
+  .book-list-item-container > .book-progress {
+    grid-column: 2;
+    width: 160px;
+    margin-top: 4px;
+  }
+  .book-list-cover-item {
+    padding: var(--space-2) 0 var(--space-4);
+  }
+}

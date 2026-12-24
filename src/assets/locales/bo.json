@@ -632,5 +632,6 @@
   "The library folder can't be opened": "དཔེ་མཛོད་ཡིག་སྣོད་ཁ་ཕྱེ་ཐུབ་མ་སོང་།",
   "Date": "ཚེས་གྲངས།",
   "Color": "ཚོན་མདོག",
-  "Unknown book": "དཔེ་དེབ་མི་གསལ།"
+  "Unknown book": "དཔེ་དེབ་མི་གསལ།",
+  "Not on this device": "སྒྲིག་ཆས་འདིར་མེད།"
 }

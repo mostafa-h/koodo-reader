@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Fascikla biblioteke ne može da se otvori",
   "Date": "Datum",
   "Color": "Boja",
-  "Unknown book": "Nepoznata knjiga"
+  "Unknown book": "Nepoznata knjiga",
+  "Not on this device": "Nije na ovom uređaju"
 }

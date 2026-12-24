@@ -632,5 +632,6 @@
   "The library folder can't be opened": "A könyvtár mappája nem nyitható meg",
   "Date": "Dátum",
   "Color": "Szín",
-  "Unknown book": "Ismeretlen könyv"
+  "Unknown book": "Ismeretlen könyv",
+  "Not on this device": "Nincs ezen az eszközön"
 }

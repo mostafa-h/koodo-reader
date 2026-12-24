@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Kirjaston kansiota ei voi avata",
   "Date": "Päivämäärä",
   "Color": "Väri",
-  "Unknown book": "Tuntematon kirja"
+  "Unknown book": "Tuntematon kirja",
+  "Not on this device": "Ei tällä laitteella"
 }

@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Папката на библиотеката не може да се отвори",
   "Date": "Дата",
   "Color": "Цвят",
-  "Unknown book": "Неизвестна книга"
+  "Unknown book": "Неизвестна книга",
+  "Not on this device": "Не е на това устройство"
 }

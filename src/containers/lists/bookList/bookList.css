@@ -1,0 +1,86 @@
+/* The page header of the library and the trash. Its place and padding are in
+   pages/manager/appShell.css. */
+.app-shell__main .book-list-header {
+  display: grid;
+  grid-template:
+    "sections sections" auto
+    "heading tools" auto
+    "below below" auto / minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+}
+.book-list-header .library-switcher {
+  grid-area: sections;
+}
+.book-list-heading,
+.book-list-chosen {
+  grid-area: heading;
+  justify-self: start;
+  max-width: 100%;
+}
+.book-list-heading h1,
+.book-list-chosen {
+  overflow: hidden;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 400;
+  line-height: var(--lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.book-list-heading p {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+/* As high as a heading with its number, so that the list stays in place. */
+.book-list-chosen {
+  min-height: calc(
+    var(--fs-xl) * 1.2 + var(--space-1) + var(--fs-sm) * 1.5
+  );
+}
+.book-list-header-right {
+  grid-area: tools;
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: var(--space-4);
+}
+.book-list-filters,
+.book-list-header .booklist-manage-container {
+  grid-area: below;
+  margin-top: var(--space-4);
+}
+.book-list-filters {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+}
+.book-list-filters .ui-chip {
+  flex: none;
+}
+.book-list-filters .ui-chip:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.book-list-nothing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding-top: var(--space-8);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+}
+
+/* Also in the bar of the selection. */
+.book-list-header .ui-button.is-danger {
+  color: #a33a2c;
+}
+[data-theme="dark"] .book-list-header .ui-button.is-danger {
+  color: #e48a7c;
+}

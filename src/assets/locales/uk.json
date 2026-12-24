@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Не вдається відкрити теку бібліотеки",
   "Date": "Дата",
   "Color": "Колір",
-  "Unknown book": "Невідома книга"
+  "Unknown book": "Невідома книга",
+  "Not on this device": "Немає на цьому пристрої"
 }

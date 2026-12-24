@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Složku knihovny nelze otevřít",
   "Date": "Datum",
   "Color": "Barva",
-  "Unknown book": "Neznámá kniha"
+  "Unknown book": "Neznámá kniha",
+  "Not on this device": "Není v tomto zařízení"
 }

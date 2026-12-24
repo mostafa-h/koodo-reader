@@ -632,5 +632,6 @@
   "The library folder can't be opened": "라이브러리 폴더를 열 수 없습니다",
   "Date": "날짜",
   "Color": "색상",
-  "Unknown book": "알 수 없는 책"
+  "Unknown book": "알 수 없는 책",
+  "Not on this device": "이 기기에 없음"
 }

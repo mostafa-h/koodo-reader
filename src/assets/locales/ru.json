@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Не удаётся открыть папку библиотеки",
   "Date": "Дата",
   "Color": "Цвет",
-  "Unknown book": "Неизвестная книга"
+  "Unknown book": "Неизвестная книга",
+  "Not on this device": "Нет на этом устройстве"
 }

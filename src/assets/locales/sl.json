@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Mape knjižnice ni mogoče odpreti",
   "Date": "Datum",
   "Color": "Barva",
-  "Unknown book": "Neznana knjiga"
+  "Unknown book": "Neznana knjiga",
+  "Not on this device": "Ni v tej napravi"
 }

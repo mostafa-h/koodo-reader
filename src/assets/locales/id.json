@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Folder perpustakaan tidak dapat dibuka",
   "Date": "Tanggal",
   "Color": "Warna",
-  "Unknown book": "Buku tidak dikenal"
+  "Unknown book": "Buku tidak dikenal",
+  "Not on this device": "Tidak ada di perangkat ini"
 }

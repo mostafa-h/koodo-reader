@@ -632,5 +632,6 @@
   "The library folder can't be opened": "நூலகக் கோப்புறையைத் திறக்க முடியவில்லை",
   "Date": "தேதி",
   "Color": "நிறம்",
-  "Unknown book": "தெரியாத புத்தகம்"
+  "Unknown book": "தெரியாத புத்தகம்",
+  "Not on this device": "இந்தச் சாதனத்தில் இல்லை"
 }

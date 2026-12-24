@@ -632,5 +632,6 @@
   "The library folder can't be opened": "تعذر فتح مجلد المكتبة",
   "Date": "التاريخ",
   "Color": "اللون",
-  "Unknown book": "كتاب غير معروف"
+  "Unknown book": "كتاب غير معروف",
+  "Not on this device": "غير موجود على هذا الجهاز"
 }

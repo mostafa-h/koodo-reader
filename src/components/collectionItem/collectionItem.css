@@ -1,30 +1,75 @@
-.collection-cover-wrapper {
-  position: relative;
-}
-.collection-count-badge {
+.collection-covers {
   position: absolute;
-  right: 3px;
-  bottom: 3px;
-  min-width: 14px;
-  padding: 1px 5px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  font-size: 10px;
-  line-height: 14px;
-  text-align: center;
-  pointer-events: none;
+  inset: 0;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: var(--radius-cover);
+  background: var(--cover-bg);
+  box-shadow: inset 0 0 0 1px var(--divider);
 }
-.collection-title-icon {
-  margin-right: 4px;
+.collection-covers.is-empty {
+  display: grid;
+  grid-template: 1fr / 1fr;
+  place-items: center;
+  color: var(--text-muted);
+}
+.collection-covers__book {
   position: relative;
-  top: 2px;
-  font-size: 16px;
-  opacity: 0.75;
-}
-.collection-drop-target,
-.book-drop-target {
-  outline: 2px solid #118cd9;
-  outline-offset: -2px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   border-radius: 2px;
+}
+.collection-covers__book .tile-picture::after {
+  display: none;
+}
+.collection-covers__book .ui-cover {
+  height: 100%;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.collection-covers__book .ui-cover__generated {
+  height: 100%;
+  box-sizing: border-box;
+  aspect-ratio: auto;
+}
+.collection-covers__count {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  min-width: 20px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(31, 28, 24, 0.78);
+  color: #fbf8f2;
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  line-height: 20px;
+  text-align: center;
+}
+.collection-mark {
+  margin-inline-end: 5px;
+  vertical-align: -2px;
+  color: var(--text-muted);
+}
+
+/* The list's covers are too small for gaps of that size. */
+.book-item-list-cover .collection-covers {
+  gap: 2px;
+  padding: 3px;
+}
+.book-item-list-cover .collection-covers__count {
+  right: 2px;
+  bottom: 2px;
+  min-width: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 16px;
+}
+.collection-covers .collection-covers__book .tile-picture img {
+  object-fit: cover;
 }

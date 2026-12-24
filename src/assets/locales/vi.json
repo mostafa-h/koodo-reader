@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Không thể mở thư mục thư viện",
   "Date": "Ngày",
   "Color": "Màu",
-  "Unknown book": "Sách không rõ"
+  "Unknown book": "Sách không rõ",
+  "Not on this device": "Không có trên thiết bị này"
 }

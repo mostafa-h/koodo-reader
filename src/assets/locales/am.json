@@ -632,5 +632,6 @@
   "The library folder can't be opened": "የቤተ መጻሕፍት አቃፊው ሊከፈት አይችልም",
   "Date": "ቀን",
   "Color": "ቀለም",
-  "Unknown book": "ያልታወቀ መጽሐፍ"
+  "Unknown book": "ያልታወቀ መጽሐፍ",
+  "Not on this device": "በዚህ መሣሪያ ላይ የለም"
 }

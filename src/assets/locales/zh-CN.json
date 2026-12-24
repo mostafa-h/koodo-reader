@@ -649,5 +649,6 @@
   "The library folder can't be opened": "无法打开书库文件夹",
   "Date": "日期",
   "Color": "颜色",
-  "Unknown book": "未知图书"
+  "Unknown book": "未知图书",
+  "Not on this device": "不在此设备上"
 }

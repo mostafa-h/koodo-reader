@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Biblioteksmappen kan ikke åbnes",
   "Date": "Dato",
   "Color": "Farve",
-  "Unknown book": "Ukendt bog"
+  "Unknown book": "Ukendt bog",
+  "Not on this device": "Ikke på denne enhed"
 }

@@ -632,5 +632,6 @@
   "The library folder can't be opened": "ライブラリのフォルダーを開けません",
   "Date": "日付",
   "Color": "色",
-  "Unknown book": "不明な本"
+  "Unknown book": "不明な本",
+  "Not on this device": "この端末にはありません"
 }

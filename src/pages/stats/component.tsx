@@ -9,7 +9,7 @@ import RangeFilter from "../../components/stats/rangeFilter";
 import BookPicker from "../../components/stats/bookPicker";
 import ReadingChart from "../../components/stats/readingChart";
 import ReadingHeatmap from "../../components/stats/readingHeatmap";
-import EmptyCover from "../../components/emptyCover";
+import BookCover from "../../components/ui/bookCover";
 import {
   ChartTab,
   Preset,
@@ -37,7 +37,6 @@ interface LeaderboardBook {
   key: string;
   name: string;
   author: string;
-  format: string;
   cover: string;
   isCoverExist: boolean;
   seconds: number;
@@ -60,11 +59,11 @@ const LeaderboardCover = ({ item }: { item: LeaderboardBook }) => {
           }}
         />
       ) : (
-        <EmptyCover
-          format={item.format}
+        <BookCover
           title={item.name}
           author={item.author}
-          scale={1}
+          width="100%"
+          shadow={false}
         />
       )}
     </div>
@@ -207,7 +206,6 @@ const Stats = () => {
         key,
         name: book.name,
         author: book.author,
-        format: book.format,
         cover,
         isCoverExist: await CoverUtil.isCoverExist(book),
         seconds,

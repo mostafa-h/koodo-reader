@@ -632,5 +632,6 @@
   "The library folder can't be opened": "De bibliotheekmap kan niet worden geopend",
   "Date": "Datum",
   "Color": "Kleur",
-  "Unknown book": "Onbekend boek"
+  "Unknown book": "Onbekend boek",
+  "Not on this device": "Niet op dit apparaat"
 }

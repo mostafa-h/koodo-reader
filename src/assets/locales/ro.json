@@ -632,5 +632,6 @@
   "The library folder can't be opened": "Dosarul bibliotecii nu poate fi deschis",
   "Date": "Dată",
   "Color": "Culoare",
-  "Unknown book": "Carte necunoscută"
+  "Unknown book": "Carte necunoscută",
+  "Not on this device": "Nu este pe acest dispozitiv"
 }

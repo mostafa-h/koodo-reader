@@ -632,5 +632,6 @@
   "The library folder can't be opened": "เปิดโฟลเดอร์คลังหนังสือไม่ได้",
   "Date": "วันที่",
   "Color": "สี",
-  "Unknown book": "หนังสือที่ไม่รู้จัก"
+  "Unknown book": "หนังสือที่ไม่รู้จัก",
+  "Not on this device": "ไม่มีในอุปกรณ์นี้"
 }
