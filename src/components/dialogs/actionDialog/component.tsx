@@ -11,7 +11,7 @@ import { ConfigService, CollectionUtil } from "../../../utils/core";
 import {
   CONTEXT_MENU_WIDTH,
   shouldSubmenuOpenLeft,
-} from "../../../utils/common";
+} from "../../../utils/ui/menuPosition";
 import {
   isCollectionFavorite,
   isFavoriteKey,

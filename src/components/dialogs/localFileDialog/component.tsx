@@ -10,7 +10,7 @@ import {
   exportToLocalFile,
   LocalFileManager,
 } from "../../../utils/file/localFile";
-import { confirmBrowserStorageWarningAsync } from "../../../utils/common";
+import { confirmBrowserStorageWarningAsync } from "../../../utils/ui/dialogs";
 import { isTauri } from "../../../utils/opds/httpFetch";
 import { hasNativeFolder } from "../../../utils/mobile/nativeFolder";
 import { APP_NAME } from "../../../constants/brand";

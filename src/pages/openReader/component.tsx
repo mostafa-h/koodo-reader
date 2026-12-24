@@ -30,7 +30,8 @@ import {
   ConfigService,
   ReadingTimeUtil,
 } from "../../utils/core";
-import { getPdfPassword, getTextRules } from "../../utils/common";
+import { getPdfPassword } from "../../utils/reader/bookKind";
+import { getTextRules } from "../../utils/reader/textRules";
 import TTSUtil from "../../utils/reader/ttsUtil";
 import { useAppStore } from "../../store/useAppStore";
 import { createReadingPlatform } from "../../utils/reader/readingPlatform";
@@ -109,7 +110,7 @@ import { bookmarkStart, isOnPage, makeBookmark } from "./bookmarks";
 import { customFonts, loadFontInto, type FontOption } from "./fonts";
 import FontPicker from "./fontPicker";
 import CustomThemePanel from "./customThemePanel";
-import { vexComfirmAsync } from "../../utils/common";
+import { vexComfirmAsync } from "../../utils/ui/dialogs";
 import {
   BUNDLED_READING_FONT,
   BUNDLED_READING_FONT_LABEL,

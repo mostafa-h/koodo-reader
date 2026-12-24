@@ -22,7 +22,8 @@ import {
   applyCustomSystemCSS,
   applyAppBackgroundImage,
 } from "./utils/reader/launchUtil";
-import { initExternalLinkGuard, migrateConfig } from "./utils/common";
+import { initExternalLinkGuard } from "./utils/desktop/links";
+import { migrateConfig } from "./utils/storage/upgradeConfig";
 import { applyReadingDefaults } from "./utils/reader/readingDefaults";
 import { initSystemBars } from "./utils/mobile/systemBars";
 import { installInputModality } from "./utils/ui/inputModality";

@@ -10,7 +10,7 @@ import {
   StatTile,
 } from "../../components/ui";
 import { useAppStore } from "../../store/useAppStore";
-import { vexPromptAsync } from "../../utils/common";
+import { vexPromptAsync } from "../../utils/ui/dialogs";
 import { PHONE_QUERY, useMediaQuery } from "../../utils/hooks/useMediaQuery";
 import { formatDuration, useHomeData } from "../home/useHomeData";
 import "./readingOverview.css";

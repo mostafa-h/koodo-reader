@@ -9,7 +9,8 @@ import {
 } from "../../../constants/settingList";
 import { themeList } from "../../../constants/themeList";
 import { HexColorPicker } from "react-colorful";
-import { reloadManager, parseColorInput } from "../../../utils/common";
+import { reloadManager } from "../../../utils/storage/libraryData";
+import { parseColorInput } from "../../../utils/format";
 import SwitchRow from "../../../components/readerSettings/switchRow";
 import FontUtil from "../../../utils/file/fontUtil";
 import {

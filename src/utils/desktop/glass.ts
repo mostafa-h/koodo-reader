@@ -2,7 +2,7 @@
 import toast from "react-hot-toast";
 import i18n from "../../i18n";
 import { APP_NAME } from "../../constants/brand";
-import { vexComfirmAsync } from "../common";
+import { vexComfirmAsync } from "../ui/dialogs";
 
 declare var window: any;
 

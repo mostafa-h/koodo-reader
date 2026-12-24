@@ -1,4 +1,4 @@
-import { TextRule } from "../common";
+import type { TextRule } from "./textRules";
 
 const escapeRegExp = (pattern: string) =>
   pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

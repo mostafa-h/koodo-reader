@@ -10,10 +10,7 @@ import MetadataDialog from "../metadataDialog";
 import { MetadataResult } from "../metadataDialog/types";
 import { applyFound } from "./applyFound";
 import { downloadCover, saveBookCover } from "../../../utils/catalog/bookCovers";
-import {
-  formatDateToDay,
-  trimSpecialCharacters,
-} from "../../../utils/common";
+import { formatDateToDay, trimSpecialCharacters } from "../../../utils/format";
 
 const FIELDS = [
   "name",

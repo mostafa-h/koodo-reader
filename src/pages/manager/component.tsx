@@ -33,7 +33,7 @@ import CollectionDetailDialog from "../../components/dialogs/collectionDetailDia
 import AddCollectionDialog from "../../components/dialogs/addCollectionDialog";
 import PopupNote from "../../components/popups/popupNote";
 import toast from "react-hot-toast";
-import { supportedFormats } from "../../utils/common";
+import { supportedFormats } from "../../utils/file/formats";
 import {
   isBookDragEvent,
   isExternalFileDragEvent,

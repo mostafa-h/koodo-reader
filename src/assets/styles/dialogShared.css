@@ -52,6 +52,15 @@
   box-shadow: var(--focus-ring);
   outline: none;
 }
+.vex.vex-theme-wireframe .vex-form-field {
+  display: block;
+}
+.vex.vex-theme-wireframe .vex-form-field + .vex-form-field {
+  margin-top: var(--space-3);
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-form-field input {
+  margin-top: var(--space-1);
+}
 .vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-buttons {
   display: flex;
   flex-flow: row-reverse wrap;

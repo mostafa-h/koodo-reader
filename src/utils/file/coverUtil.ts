@@ -4,7 +4,13 @@
  */
 import type Book from "../../models/Book";
 import DatabaseService, { isFolderMode } from "../storage/databaseService";
-import { imageType, makeDataUrl, readDataUrl, typeEnding } from "./dataUrl";
+import {
+  blobToDataUrl,
+  imageType,
+  makeDataUrl,
+  readDataUrl,
+  typeEnding,
+} from "./dataUrl";
 import {
   deleteNamedFiles,
   filesNamed,
@@ -116,11 +122,8 @@ class CoverUtil {
     );
   }
 
-  static async blobToBase64(blob: Blob): Promise<string> {
-    return makeDataUrl(
-      blob.type || "application/octet-stream",
-      await blob.arrayBuffer()
-    );
+  static blobToBase64(blob: Blob): Promise<string> {
+    return blobToDataUrl(blob);
   }
 }
 

@@ -1,5 +1,5 @@
 import Note from "../../models/Note";
-import { isReadingRawPDF } from "../common";
+import { isReadingRawPDF } from "./bookKind";
 import DatabaseService from "../storage/databaseService";
 import { syncNote } from "../sync/noteSync";
 import { ConfigService } from "../core";

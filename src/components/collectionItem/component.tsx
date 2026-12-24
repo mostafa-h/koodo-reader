@@ -9,7 +9,7 @@ import {
   clampMenuPosition,
   estimateMenuHeight,
   CONTEXT_MENU_WIDTH,
-} from "../../utils/common";
+} from "../../utils/ui/menuPosition";
 import { useAppStore } from "../../store/useAppStore";
 
 import CollectionModel from "../../models/Collection";

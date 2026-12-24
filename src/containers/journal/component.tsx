@@ -13,7 +13,7 @@ import {
 import { SideContent } from "../../components/sideColumn";
 import BookModel from "../../models/Book";
 import { useAppStore } from "../../store/useAppStore";
-import { vexPromptAsync } from "../../utils/common";
+import { vexPromptAsync } from "../../utils/ui/dialogs";
 import { formatDuration, useBookDetails } from "../home/useHomeData";
 import {
   DEFAULT_DAILY_GOAL,

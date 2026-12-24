@@ -12,7 +12,7 @@ import {
 import BookModel from "../../models/Book";
 import { useAppStore } from "../../store/useAppStore";
 import BookUtil from "../../utils/file/bookUtil";
-import { vexPromptAsync } from "../../utils/common";
+import { vexPromptAsync } from "../../utils/ui/dialogs";
 import {
   PHONE_QUERY,
   SIDE_COLUMN_QUERY,

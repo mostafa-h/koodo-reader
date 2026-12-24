@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "./popupNote.css";
-import { isReadingRawPDF } from "../../../utils/common";
+import { isReadingRawPDF } from "../../../utils/reader/bookKind";
 import Note, { normalizeNoteType } from "../../../models/Note";
 import type { NoteType } from "../../../models/Note";
 import NoteTag from "../../noteTag";

@@ -17,7 +17,7 @@ import {
   SuggestedCatalog,
 } from "../../constants/discoverCatalogs";
 import { useAppStore } from "../../store/useAppStore";
-import { sanitizeUnsafeHtml } from "../../utils/common";
+import { sanitizeUnsafeHtml } from "../../utils/ui/sanitize";
 import {
   OPDSCatalog,
   OPDSEntry,

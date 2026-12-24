@@ -2,7 +2,7 @@
 import JSZip from "jszip";
 import toast from "react-hot-toast";
 import i18n from "../../i18n";
-import { generateSyncRecord } from "../common";
+import { generateSyncRecord } from "../storage/libraryData";
 import { ConfigService } from "../core";
 import DatabaseService, { isFolderMode } from "../storage/databaseService";
 import { readTableFile, TABLES, type TableName } from "../storage/tableFile";

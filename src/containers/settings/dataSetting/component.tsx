@@ -6,9 +6,8 @@ import {
   clearAllData,
   getStorageLocation,
   reloadManager,
-  vexOpenAsync,
-  vexPromptAsync,
-} from "../../../utils/common";
+} from "../../../utils/storage/libraryData";
+import { vexOpenAsync, vexPromptAsync } from "../../../utils/ui/dialogs";
 
 import toast from "react-hot-toast";
 import { LocalFileManager } from "../../../utils/file/localFile";

@@ -4,13 +4,11 @@ import "./header.css";
 import SearchBox from "../../components/searchBox";
 import ImportLocal from "../../components/importLocal";
 import { ConfigService, CollectionUtil } from "../../utils/core";
-import { upgradeConfig } from "../../utils/file/common";
+import { upgradeConfig } from "../../utils/storage/upgradeConfig";
 import toast from "react-hot-toast";
 import DatabaseService from "../../utils/storage/databaseService";
 import BookUtil from "../../utils/file/bookUtil";
-import {
-  confirmBrowserStorageWarningAsync,
-} from "../../utils/common";
+import { confirmBrowserStorageWarningAsync } from "../../utils/ui/dialogs";
 import { LocalFileManager } from "../../utils/file/localFile";
 import { useAppStore } from "../../store/useAppStore";
 import { autoSync, syncNow } from "../../utils/sync/appSync";
@@ -223,11 +221,7 @@ const Header = (props: HeaderProps) => {
         </button>
       </div>
 
-      <ImportLocal
-        {...({
-          handleDrag: props.handleDrag,
-        } as any)}
-      />
+      <ImportLocal handleDrag={props.handleDrag} />
     </div>
   );
 };

@@ -5,9 +5,7 @@ import "./popupAssist.css";
 import { ConfigService, AppConfig } from "../../../utils/core";
 import Parser from "html-react-parser";
 import { Trans } from "react-i18next";
-import {
-  sanitizeUnsafeHtml,
-} from "../../../utils/common";
+import { sanitizeUnsafeHtml } from "../../../utils/ui/sanitize";
 import toast from "react-hot-toast";
 import { saveFile } from "../../../utils/file/saveFile";
 import { chatStream } from "../../../utils/request/common";

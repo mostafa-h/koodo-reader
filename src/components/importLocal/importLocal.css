@@ -1,0 +1,60 @@
+/* Place and size of the button are in pages/manager/appShell.css. */
+.import-from-local {
+  position: fixed;
+  z-index: 5;
+  font-weight: var(--fw-medium);
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+}
+.import-from-local:focus-visible,
+.more-import-option:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.import-label {
+  position: relative;
+}
+.more-import-option {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 11;
+  width: 30px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.import-menu__arrow {
+  border: 4px solid transparent;
+  border-top: 6px solid currentColor;
+  border-bottom: 0;
+}
+.more-options-dropdown {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: 999;
+  width: 200px;
+  padding: var(--space-1) 0;
+  border-radius: 10px;
+  color: var(--text-strong);
+}
+.more-option-item {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 20px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 40px;
+  text-align: start;
+  cursor: pointer;
+}
+.more-option-item:focus-visible {
+  outline: none;
+  background-color: var(--hover-bg);
+}

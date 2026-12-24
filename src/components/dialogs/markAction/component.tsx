@@ -9,7 +9,7 @@ import {
   CONTEXT_MENU_WIDTH,
   estimateMenuHeight,
   SUBMENU_GAP,
-} from "../../../utils/common";
+} from "../../../utils/ui/menuPosition";
 
 export interface MarkActionProps {
   left: number;

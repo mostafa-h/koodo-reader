@@ -8,12 +8,12 @@ import { useTranslation } from "react-i18next";
 import BookCoverFrame from "../bookCoverFrame";
 import { ConfigService } from "../../utils/core";
 import { useBookItem } from "../bookItem/useBookItem";
-import { getFileNameWithoutExtension } from "../../utils/common";
+import { getFileNameWithoutExtension } from "../../utils/format";
 import {
   clampMenuPosition,
   estimateMenuHeight,
   CONTEXT_MENU_WIDTH,
-} from "../../utils/common";
+} from "../../utils/ui/menuPosition";
 import { useAppStore } from "../../store/useAppStore";
 
 import BookModel from "../../models/Book";

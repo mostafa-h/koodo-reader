@@ -1,5 +1,5 @@
 import Book from "../../models/Book";
-import { isPaginatedBook } from "../common";
+import { isPaginatedBook } from "./bookKind";
 
 export const getOuterDoc = () => {
   let pageArea = document.getElementById("page-area");

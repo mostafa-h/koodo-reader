@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 import CoverUtil from "../../../utils/file/coverUtil";
 import DatabaseService from "../../../utils/storage/databaseService";
 import { ConfigService, CollectionUtil } from "../../../utils/core";
-import { removeCollectionToTrash } from "../../../utils/common";
+import { removeCollectionToTrash } from "../../../utils/storage/libraryData";
 
 const collectionUtil = new CollectionUtil(ConfigService);
 

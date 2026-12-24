@@ -3,7 +3,7 @@
  * Moved out of the old OPDS dialog so the Discover page can use it.
  */
 import CryptoJS from "crypto-js";
-import { supportedFormats } from "../common";
+import { supportedFormats } from "../file/formats";
 import { httpFetch } from "./httpFetch";
 
 export interface OPDSCatalog {

@@ -19,7 +19,7 @@ import ViewMode from "../../../components/viewMode";
 import SelectBook from "../../../components/selectBook";
 import Book from "../../../models/Book";
 import DatabaseService from "../../../utils/storage/databaseService";
-import { throttle } from "../../../utils/common";
+import { throttle } from "../../../utils/throttle";
 import { useAppStore } from "../../../store/useAppStore";
 import Chip from "../../../components/ui/chip";
 import Button from "../../../components/ui/button";

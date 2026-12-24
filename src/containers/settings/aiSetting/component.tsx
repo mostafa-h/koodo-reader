@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
-import { vexTextareaAsync } from "../../../utils/common";
+import { vexTextareaAsync } from "../../../utils/ui/dialogs";
 import {
   aiRequest,
   getDefaultAIRequestParams,

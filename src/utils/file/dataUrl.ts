@@ -29,3 +29,9 @@ export const imageType = (fileName: string) => {
   if (ending === "jpg") return "image/jpeg";
   return ending.startsWith("svg") ? "image/svg+xml" : `image/${ending}`;
 };
+
+export const blobToDataUrl = async (blob: Blob): Promise<string> =>
+  makeDataUrl(
+    blob.type || "application/octet-stream",
+    await blob.arrayBuffer()
+  );

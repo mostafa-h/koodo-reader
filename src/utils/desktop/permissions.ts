@@ -6,7 +6,7 @@
 import i18n from "../../i18n";
 import { APP_NAME } from "../../constants/brand";
 import { ConfigService } from "../core";
-import { vexComfirmAsync } from "../common";
+import { vexComfirmAsync } from "../ui/dialogs";
 import { isTauri } from "../opds/httpFetch";
 
 const FONTS_ALLOWED = "isFontListAllowed";

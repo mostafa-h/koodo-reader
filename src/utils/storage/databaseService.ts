@@ -222,6 +222,38 @@ class DatabaseService {
     });
   }
 
+  /** Adds records whose key isn't there yet and says how many. */
+  static addNewRecords(records: any[], table: string): Promise<number> {
+    if (!records.length) return Promise.resolve(0);
+    return inTurn(table, async () => {
+      const known = new Set(
+        (await readTable(table as TableName)).map((record) => record.key)
+      );
+      const added = records.filter(({ key }) => {
+        const isNew = !known.has(key);
+        known.add(key);
+        return isNew;
+      });
+      if (!added.length) return 0;
+      if (isFolderMode())
+        await editFile(table as TableName, (file) => {
+          file.add(added);
+          return true;
+        });
+      else
+        await writeTable(table as TableName, [
+          ...(await readStoredList(table)),
+          ...added,
+        ]);
+      markRecords(
+        table,
+        added.map((record) => record.key),
+        "save"
+      );
+      return added.length;
+    });
+  }
+
   static updateRecord(
     record: any,
     table: string,

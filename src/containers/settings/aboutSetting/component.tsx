@@ -1,10 +1,10 @@
 import { Trans, useTranslation } from "react-i18next";
 import packageJson from "../../../../package.json";
-import { openExternalUrl } from "../../../utils/common";
+import { SOURCE_URL } from "../../../constants/brand";
+import { openExternalUrl } from "../../../utils/desktop/links";
 
 declare var window: any;
 
-const SOURCE_URL = "https://github.com/mostafa-h/koodo-reader";
 const UPSTREAM_URL = "https://github.com/koodo-reader/koodo-reader";
 
 const LinkRow = ({ label, url }: { label: string; url: string }) => {

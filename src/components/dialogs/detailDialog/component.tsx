@@ -8,11 +8,8 @@ import CoverUtil from "../../../utils/file/coverUtil";
 import BookUtil from "../../../utils/file/bookUtil";
 import DatabaseService from "../../../utils/storage/databaseService";
 import { ConfigService, ReadingTimeUtil } from "../../../utils/core";
-import {
-  formatDateToDay,
-  formatTimestamp,
-  sanitizeUnsafeHtml,
-} from "../../../utils/common";
+import { formatDateToDay, formatTimestamp } from "../../../utils/format";
+import { sanitizeUnsafeHtml } from "../../../utils/ui/sanitize";
 import {
   getBookRecordLocation,
   isFavoriteKey,

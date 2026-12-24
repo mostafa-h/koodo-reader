@@ -9,7 +9,7 @@ import { ConfigService, HighlightUtil, CollectionUtil } from "../utils/core";
 import DatabaseService from "../utils/storage/databaseService";
 import BookUtil from "../utils/file/bookUtil";
 import ConfigUtil from "../utils/file/configUtil";
-import { HighlightValue } from "../utils/common";
+import type { HighlightValue } from "../utils/core/highlightUtil";
 import { getCollectionPercentageNumber } from "../utils/reader/bookConfigCache";
 import toast from "react-hot-toast";
 
