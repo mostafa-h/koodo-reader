@@ -341,10 +341,10 @@ const notes = [
   step("notes: none", async (app) => { const out = {}; for (const m of ["note", "highlight"]) { await app.open(); await app.page.evaluate(() => window.compat.D.deleteAllRecords("notes")); await app.load(`manager/${m}`); await app.idle(); out[m] = await app.page.locator(".app-shell__main h1").innerText(); } return out; }),
   step("notes: tags in the note editor", async (app) => {
     await app.open("manager/note"); await app.page.evaluate((k) => { const s = window.compat.store.getState(); s.handleNoteKey(k); s.handleShowPopupNote(true); }, app.lib.notes[0].key); await app.idle(400);
-    const box = app.page.locator(".popup-box-container"), on = async () => (await box.locator(".active-tag, [aria-pressed=true].tag-list-item, .tag-list-item [aria-pressed=true]").allInnerTexts()).map((x) => x.trim());
+    const box = app.page.locator(".note-editor-dialog, .popup-box-container"), on = async () => (await box.locator(".active-tag, [aria-pressed=true].tag-list-item, .tag-list-item [aria-pressed=true]").allInnerTexts()).map((x) => x.trim());
     const out = { before: await on(), remove: await box.locator(".delete-digest-button").count() };
     await box.getByText("to do", { exact: true }).click(); await app.idle(150); out.after = await on();
-    await box.getByText(/^Confirm/).first().click(); await app.idle(500);
+    await box.getByText(/^(Save|Confirm)/).first().click(); await app.idle(500);
     return { ...out, saved: await app.page.evaluate(async (k) => (await window.compat.D.getRecord(k, "notes")).tag, app.lib.notes[0].key) };
   }),
 ];

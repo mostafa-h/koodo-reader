@@ -63,4 +63,6 @@ It takes about a minute and a half and has the options `--only`, `--times` and
   window, menus and dialogs
   (`docs/rewrite/phase-4-settings-and-dialogs.md`).
 - `reader.mjs`: settings that must work in the reader.
+- `stats.mjs`, `popups.mjs`: Reading Stats, Ask AI and the note editor
+  (`docs/rewrite/phase-5-popups-and-stats.md`).
 - `expected.json`: what the old pages did. Don't write it again.

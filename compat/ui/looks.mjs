@@ -9,7 +9,7 @@ import { openSetting } from "./settings.mjs";
 
 const COMMON = ["color", "font-size", "font-weight", "font-family", "line-height"];
 const BOX = ["background-color", "border-radius", "border-top-width", "border-top-color"];
-const measure = (page, parts) => page.evaluate(([parts, COMMON, BOX]) => {
+export const measure = (page, parts) => page.evaluate(([parts, COMMON, BOX]) => {
   const seen = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden"; };
   return Object.fromEntries(parts.map(([name, selector, how]) => {
     const all = [...document.querySelectorAll(selector)].filter(seen).slice(0, how?.first ?? 1);

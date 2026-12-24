@@ -19,6 +19,8 @@ import { settings } from "./settings.mjs";
 import { dialogs } from "./dialogs.mjs";
 import { reader } from "./reader.mjs";
 import { dialogFixes } from "./dialogFixes.mjs";
+import { stats } from "./stats.mjs";
+import { popups } from "./popups.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -42,14 +44,16 @@ const server = createServer(async (req, res) => {
 await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
 const url = `http://127.0.0.1:${server.address().port}`;
 
-const start = async () => {
+const start = async (timezoneId = "UTC") => {
   const profile = mkdtempSync(join(tmpdir(), "compat-ui-"));
-  const ctx = await chromium.launchPersistentContext(profile, { viewport: { width: 1250, height: 760 }, timezoneId: "UTC", locale: "en-US", reducedMotion: "reduce", acceptDownloads: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+  const ctx = await chromium.launchPersistentContext(profile, { viewport: { width: 1250, height: 760 }, timezoneId, locale: "en-US", reducedMotion: "reduce", acceptDownloads: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
   await ctx.addInitScript(() => {
     if (location.protocol === "about:") return;
     window.opened = [];
     window.open = (address) => (window.opened.push(String(address).split("#").pop()), null);
     window.savedFiles = [];
+    const today = sessionStorage.getItem("testToday");
+    if (today) { const Real = Date, off = Real.parse(today) - Real.now(); window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } }; }
     const language = sessionStorage.getItem("testLanguage");
     if (language) Object.defineProperty(navigator, "language", { get: () => language });
     // Made-up drops have no entries. "Folder/a.txt" stands for a file in a folder that is read in two goes.
@@ -84,7 +88,7 @@ const start = async () => {
     });
   };
   const app = {
-    page, ctx, errors, lib, ITEM, url,
+    page, ctx, errors, lib, ITEM, url, start,
     starting: (name) => { now = name; },
     /** A fresh library; `config` replaces settings, `reader` single ones. */
     async open(hash = "manager/home", { config = {}, reader = {}, seed = true, width = 1250, height = 760, direct = width < 768 } = {}) {
@@ -177,7 +181,7 @@ const differences = (a, b, slack, path = "", out = []) => {
 };
 
 const path = join(here, "expected.json"), expected = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {}, got = {};
-const all = [...steps, ...looks, ...fixes, ...settings, ...dialogs, ...reader, ...dialogFixes].filter((s) => s.name.includes(only));
+const all = [...steps, ...looks, ...fixes, ...settings, ...dialogs, ...reader, ...dialogFixes, ...stats, ...popups].filter((s) => s.name.includes(only));
 /** --part=1/3 runs a third of the steps. */
 const [part, parts] = option("part", "1/1").split("/").map(Number);
 const queue = all.filter((_, i) => i % parts === part - 1), count = queue.length;

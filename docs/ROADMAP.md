@@ -338,5 +338,6 @@ until all of them are done.
    - Every export and its messages: `utils/file/exportFrom.ts`.
    - Full screen: `utils/desktop/fullscreen.ts`. Selected text in the reader:
      `pages/openReader/selection.ts`.
-5. **Popups and stats.**
+5. **Popups and stats.** Described in
+   `docs/rewrite/phase-5-popups-and-stats.md`.
 6. **Core, translations, images and the final check.**

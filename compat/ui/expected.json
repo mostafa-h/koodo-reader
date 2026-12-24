@@ -14208,6 +14208,3905 @@
    }
   ]
  },
+ "look: stats": {
+  "activity": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     1030,
+     946,
+     246
+    ]
+   }
+  ],
+  "bar and line": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     1012,
+     377,
+     36,
+     28
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     1050,
+     377,
+     36,
+     28
+    ]
+   }
+  ],
+  "best books": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     692,
+     946,
+     314
+    ]
+   }
+  ],
+  "cards": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     514,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     755,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     997,
+     184,
+     222,
+     142
+    ]
+   }
+  ],
+  "chart": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     350,
+     946,
+     318
+    ]
+   }
+  ],
+  "covers": [
+   {
+    "box": [
+     311,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     449,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     587,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     725,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     863,
+     771,
+     105,
+     150
+    ]
+   }
+  ],
+  "drawing": [
+   {
+    "box": [
+     297,
+     423,
+     896,
+     220
+    ]
+   }
+  ],
+  "labels": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     293,
+     283,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     535,
+     282,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     776,
+     288,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1018,
+     282,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   }
+  ],
+  "names": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     327,
+     926,
+     97,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     465,
+     926,
+     97,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     604,
+     926,
+     96,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     744,
+     926,
+     94,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     881,
+     926,
+     95,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   }
+  ],
+  "pills": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     419,
+     375,
+     66,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     487,
+     375,
+     76,
+     32
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     565,
+     375,
+     83,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     650,
+     375,
+     84,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     736,
+     375,
+     60,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     798,
+     375,
+     93,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     1096,
+     375,
+     97,
+     32
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   }
+  ],
+  "section titles": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     381,
+     108,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     725,
+     896,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     1063,
+     896,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   }
+  ],
+  "title": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     272,
+     104,
+     946,
+     48
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "40px",
+    "font-weight": "400",
+    "line-height": "48px"
+   }
+  ],
+  "values": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     293,
+     247,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     535,
+     246,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     776,
+     252,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1018,
+     246,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   }
+  ]
+ },
+ "look: stats, books": {
+  "activity": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     1030,
+     946,
+     246
+    ]
+   }
+  ],
+  "bar and line": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     1012,
+     377,
+     36,
+     28
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     1050,
+     377,
+     36,
+     28
+    ]
+   }
+  ],
+  "best books": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     692,
+     946,
+     314
+    ]
+   }
+  ],
+  "books": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "14px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     893,
+     415,
+     300,
+     390
+    ]
+   }
+  ],
+  "cards": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     514,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     755,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     997,
+     184,
+     222,
+     142
+    ]
+   }
+  ],
+  "chart": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     350,
+     946,
+     318
+    ]
+   }
+  ],
+  "covers": [
+   {
+    "box": [
+     311,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     449,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     587,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     725,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     863,
+     771,
+     105,
+     150
+    ]
+   }
+  ],
+  "drawing": [
+   {
+    "box": [
+     297,
+     423,
+     896,
+     220
+    ]
+   }
+  ],
+  "entries": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     902,
+     490,
+     282,
+     34
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     902,
+     524,
+     282,
+     50
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     902,
+     574,
+     282,
+     50
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     902,
+     624,
+     282,
+     50
+    ]
+   }
+  ],
+  "field": [
+   {
+    "background-color": "rgba(43, 39, 34, 0.05)",
+    "border-radius": "8px",
+    "border-top-color": "rgb(110, 99, 86)",
+    "border-top-width": "1px",
+    "box": [
+     908,
+     450,
+     270,
+     34
+    ]
+   }
+  ],
+  "labels": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     293,
+     283,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     535,
+     282,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     776,
+     288,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1018,
+     282,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   }
+  ],
+  "names": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     327,
+     926,
+     97,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     465,
+     926,
+     97,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     604,
+     926,
+     96,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     744,
+     926,
+     94,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     881,
+     926,
+     95,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   }
+  ],
+  "pills": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     419,
+     375,
+     66,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     487,
+     375,
+     76,
+     32
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     565,
+     375,
+     83,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     650,
+     375,
+     84,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     736,
+     375,
+     60,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     798,
+     375,
+     93,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     1096,
+     375,
+     97,
+     32
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   }
+  ],
+  "section titles": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     381,
+     108,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     725,
+     896,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     1063,
+     896,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   }
+  ],
+  "title": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     272,
+     104,
+     946,
+     48
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "40px",
+    "font-weight": "400",
+    "line-height": "48px"
+   }
+  ],
+  "values": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     293,
+     247,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     535,
+     246,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     776,
+     252,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1018,
+     246,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   }
+  ]
+ },
+ "look: stats, calendar": {
+  "activity": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     1030,
+     946,
+     246
+    ]
+   }
+  ],
+  "bar and line": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     1012,
+     377,
+     36,
+     28
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     1050,
+     377,
+     36,
+     28
+    ]
+   }
+  ],
+  "best books": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     692,
+     946,
+     314
+    ]
+   }
+  ],
+  "calendar": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "14px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     798,
+     415,
+     300,
+     307
+    ]
+   }
+  ],
+  "cards": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     514,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     755,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     997,
+     184,
+     222,
+     142
+    ]
+   }
+  ],
+  "chart": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     350,
+     946,
+     318
+    ]
+   }
+  ],
+  "covers": [
+   {
+    "box": [
+     311,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     449,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     587,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     725,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     863,
+     771,
+     105,
+     150
+    ]
+   }
+  ],
+  "days": [
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     813,
+     505,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     852,
+     505,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     891,
+     505,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     930,
+     505,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     968,
+     505,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1007,
+     505,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1046,
+     505,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     813,
+     539,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     852,
+     539,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     891,
+     539,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     930,
+     539,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     968,
+     539,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1007,
+     539,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1046,
+     539,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgb(43, 39, 34)",
+    "border-radius": "0px 8px 8px 0px",
+    "border-top-width": "0px",
+    "box": [
+     813,
+     573,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     852,
+     573,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     891,
+     573,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     930,
+     573,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     968,
+     573,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     1007,
+     573,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     1046,
+     573,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     813,
+     607,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     852,
+     607,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     891,
+     607,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     930,
+     607,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     968,
+     607,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     1007,
+     607,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     1046,
+     607,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     813,
+     641,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     852,
+     641,
+     37,
+     32
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-width": "0px",
+    "box": [
+     891,
+     641,
+     37,
+     32
+    ]
+   }
+  ],
+  "drawing": [
+   {
+    "box": [
+     297,
+     423,
+     896,
+     220
+    ]
+   }
+  ],
+  "labels": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     293,
+     283,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     535,
+     282,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     776,
+     288,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1018,
+     282,
+     180,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   }
+  ],
+  "month": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     908,
+     459,
+     81,
+     14
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "14px"
+   }
+  ],
+  "names": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     327,
+     926,
+     97,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     465,
+     926,
+     97,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     604,
+     926,
+     96,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     744,
+     926,
+     94,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     881,
+     926,
+     95,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   }
+  ],
+  "pills": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     419,
+     375,
+     66,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     487,
+     375,
+     76,
+     32
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     565,
+     375,
+     83,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     650,
+     375,
+     84,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     736,
+     375,
+     60,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     798,
+     375,
+     93,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     1096,
+     375,
+     97,
+     32
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   }
+  ],
+  "section titles": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     381,
+     108,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     725,
+     896,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     1063,
+     896,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   }
+  ],
+  "title": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     272,
+     104,
+     946,
+     48
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "40px",
+    "font-weight": "400",
+    "line-height": "48px"
+   }
+  ],
+  "values": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     293,
+     247,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     535,
+     246,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     776,
+     252,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1018,
+     246,
+     180,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   }
+  ]
+ },
+ "look: stats, narrow": {
+  "activity": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     108,
+     1230,
+     710,
+     215
+    ]
+   }
+  ],
+  "bar and line": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     135,
+     577,
+     36,
+     28
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     173,
+     577,
+     36,
+     28
+    ]
+   }
+  ],
+  "best books": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     108,
+     892,
+     710,
+     314
+    ]
+   }
+  ],
+  "cards": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     108,
+     184,
+     345,
+     137
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     473,
+     184,
+     345,
+     137
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     108,
+     341,
+     345,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     473,
+     341,
+     345,
+     142
+    ]
+   }
+  ],
+  "chart": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     108,
+     506,
+     710,
+     362
+    ]
+   }
+  ],
+  "covers": [
+   {
+    "box": [
+     147,
+     971,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     285,
+     971,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     423,
+     971,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     561,
+     971,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     699,
+     971,
+     105,
+     150
+    ]
+   }
+  ],
+  "drawing": [
+   {
+    "box": [
+     133,
+     623,
+     660,
+     220
+    ]
+   }
+  ],
+  "labels": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     129,
+     283,
+     303,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     494,
+     282,
+     303,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     129,
+     444,
+     303,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     494,
+     438,
+     303,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   }
+  ],
+  "names": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     163,
+     1126,
+     97,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     301,
+     1126,
+     97,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     440,
+     1126,
+     96,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     580,
+     1126,
+     94,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     717,
+     1126,
+     95,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   }
+  ],
+  "pills": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     255,
+     531,
+     66,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     323,
+     531,
+     76,
+     32
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     401,
+     531,
+     83,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     486,
+     531,
+     84,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     572,
+     531,
+     60,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     634,
+     531,
+     93,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     219,
+     575,
+     97,
+     32
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   }
+  ],
+  "section titles": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     133,
+     537,
+     108,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     133,
+     925,
+     660,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     133,
+     1263,
+     660,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   }
+  ],
+  "title": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     108,
+     104,
+     710,
+     48
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "40px",
+    "font-weight": "400",
+    "line-height": "48px"
+   }
+  ],
+  "values": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     129,
+     247,
+     303,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     494,
+     246,
+     303,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     129,
+     409,
+     303,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     494,
+     403,
+     303,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   }
+  ]
+ },
+ "look: stats, night": {
+  "activity": [
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     1030,
+     946,
+     246
+    ]
+   }
+  ],
+  "bar and line": [
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     1012,
+     377,
+     36,
+     28
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     1050,
+     377,
+     36,
+     28
+    ]
+   }
+  ],
+  "best books": [
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     692,
+     946,
+     314
+    ]
+   }
+  ],
+  "cards": [
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     514,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     755,
+     184,
+     222,
+     142
+    ]
+   },
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     997,
+     184,
+     222,
+     142
+    ]
+   }
+  ],
+  "chart": [
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     272,
+     350,
+     946,
+     318
+    ]
+   }
+  ],
+  "covers": [
+   {
+    "box": [
+     311,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     449,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     587,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     725,
+     771,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     863,
+     771,
+     105,
+     150
+    ]
+   }
+  ],
+  "drawing": [
+   {
+    "box": [
+     297,
+     423,
+     896,
+     220
+    ]
+   }
+  ],
+  "labels": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     293,
+     283,
+     180,
+     13
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     535,
+     282,
+     180,
+     13
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     776,
+     288,
+     180,
+     13
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1018,
+     282,
+     180,
+     13
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   }
+  ],
+  "names": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     327,
+     926,
+     97,
+     15
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     465,
+     926,
+     97,
+     15
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     604,
+     926,
+     96,
+     15
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     744,
+     926,
+     94,
+     15
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     881,
+     926,
+     95,
+     15
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   }
+  ],
+  "pills": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     419,
+     375,
+     66,
+     32
+    ],
+    "color": "rgb(168, 156, 140)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     487,
+     375,
+     76,
+     32
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     565,
+     375,
+     83,
+     32
+    ],
+    "color": "rgb(168, 156, 140)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     650,
+     375,
+     84,
+     32
+    ],
+    "color": "rgb(168, 156, 140)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     736,
+     375,
+     60,
+     32
+    ],
+    "color": "rgb(168, 156, 140)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     798,
+     375,
+     93,
+     32
+    ],
+    "color": "rgb(168, 156, 140)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     1096,
+     375,
+     97,
+     32
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   }
+  ],
+  "section titles": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     381,
+     108,
+     20
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     725,
+     896,
+     20
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     297,
+     1063,
+     896,
+     20
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   }
+  ],
+  "title": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     272,
+     104,
+     946,
+     48
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "40px",
+    "font-weight": "400",
+    "line-height": "48px"
+   }
+  ],
+  "values": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     293,
+     247,
+     180,
+     28
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     535,
+     246,
+     180,
+     28
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     776,
+     252,
+     180,
+     28
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     1018,
+     246,
+     180,
+     28
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   }
+  ]
+ },
+ "look: stats, phone": {
+  "activity": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     16,
+     1303,
+     358,
+     185
+    ]
+   }
+  ],
+  "bar and line": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     43,
+     650,
+     36,
+     28
+    ]
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     81,
+     650,
+     36,
+     28
+    ]
+   }
+  ],
+  "best books": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     16,
+     965,
+     358,
+     314
+    ]
+   }
+  ],
+  "cards": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     16,
+     176,
+     169,
+     137
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     205,
+     176,
+     169,
+     137
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     16,
+     333,
+     169,
+     155
+    ]
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     205,
+     333,
+     169,
+     155
+    ]
+   }
+  ],
+  "chart": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     16,
+     511,
+     358,
+     430
+    ]
+   }
+  ],
+  "covers": [
+   {
+    "box": [
+     55,
+     1044,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     193,
+     1044,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     331,
+     1044,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     469,
+     1044,
+     105,
+     150
+    ]
+   },
+   {
+    "box": [
+     607,
+     1044,
+     105,
+     150
+    ]
+   }
+  ],
+  "drawing": [
+   {
+    "box": [
+     41,
+     696,
+     308,
+     220
+    ]
+   }
+  ],
+  "labels": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     37,
+     275,
+     127,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     226,
+     274,
+     127,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     37,
+     436,
+     127,
+     26
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     226,
+     430,
+     127,
+     13
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "13px"
+   }
+  ],
+  "names": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     71,
+     1199,
+     97,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     209,
+     1199,
+     97,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     348,
+     1199,
+     96,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     488,
+     1199,
+     94,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     625,
+     1199,
+     95,
+     15
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "12px",
+    "font-weight": "500",
+    "line-height": "15px"
+   }
+  ],
+  "pills": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     41,
+     570,
+     66,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     109,
+     570,
+     76,
+     32
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     187,
+     570,
+     83,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     41,
+     604,
+     84,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     127,
+     604,
+     60,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "1px",
+    "box": [
+     189,
+     604,
+     93,
+     32
+    ],
+    "color": "rgb(110, 99, 86)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   },
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "8px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     127,
+     648,
+     97,
+     32
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px"
+   }
+  ],
+  "section titles": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     41,
+     536,
+     108,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     41,
+     998,
+     308,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     41,
+     1336,
+     308,
+     20
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "20px",
+    "font-weight": "400",
+    "line-height": "20px"
+   }
+  ],
+  "title": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     16,
+     96,
+     358,
+     48
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "40px",
+    "font-weight": "400",
+    "line-height": "48px"
+   }
+  ],
+  "values": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     37,
+     239,
+     127,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     226,
+     238,
+     127,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     37,
+     401,
+     127,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     226,
+     395,
+     127,
+     28
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "25px",
+    "font-weight": "700",
+    "line-height": "27.5px"
+   }
+  ]
+ },
  "look: trash": {
   "authors": [
    {
@@ -17769,6 +21668,962 @@
   "in the app": false,
   "never asked": true
  },
+ "stats: a range of one's own": {
+  "again": [
+   "February 2026",
+   {
+    "between": 14,
+    "end": [
+     "20"
+    ],
+    "free": [
+     "1",
+     "28",
+     28
+    ],
+    "start": [
+     "5"
+    ]
+   }
+  ],
+  "backwards": "Feb 3, 2026 – Feb 12, 2026",
+  "before": [
+   "February 2026",
+   {
+    "between": 14,
+    "end": [],
+    "free": [
+     "1",
+     "28",
+     28
+    ],
+    "start": [
+     "14"
+    ]
+   }
+  ],
+  "chosen": [
+   0,
+   {
+    "bars": [
+     5,
+     137,
+     155,
+     131,
+     126,
+     144,
+     115,
+     135,
+     108,
+     104,
+     124,
+     97,
+     92,
+     113,
+     86
+    ],
+    "beside": [
+     "0m",
+     "20m",
+     "40m",
+     "60m",
+     "80m"
+    ],
+    "title": "Feb 5, 2026 – Feb 20, 2026",
+    "under": [
+     "2/5",
+     "2/7",
+     "2/9",
+     "2/11",
+     "2/13",
+     "2/15",
+     "2/17",
+     "2/19"
+    ]
+   }
+  ],
+  "days": {
+   "between": 14,
+   "end": [
+    "15"
+   ],
+   "free": [
+    "1",
+    "15",
+    15
+   ],
+   "start": []
+  },
+  "month": "March 2026",
+  "next": true,
+  "pointing": [
+   {
+    "between": 3,
+    "end": [
+     "9"
+    ],
+    "free": [
+     "1",
+     "28",
+     28
+    ],
+    "start": [
+     "5"
+    ]
+   },
+   [
+    "Feb 5, 2026 – Feb 9, 2026"
+   ]
+  ],
+  "text": [
+   "Select the first day, then the last day",
+   "Feb 14, 2026 – Mar 15, 2026"
+  ],
+  "week": [
+   "S",
+   "M",
+   "T",
+   "W",
+   "T",
+   "F",
+   "S"
+  ]
+ },
+ "stats: bars and line": [
+  [
+   "true",
+   "false",
+   28,
+   0
+  ],
+  [
+   "false",
+   "true",
+   0,
+   1
+  ],
+  [
+   "2/14",
+   "2/18",
+   "2/22",
+   "2/26",
+   "3/2",
+   "3/6",
+   "3/10",
+   "3/14"
+  ],
+  [
+   "true",
+   "false",
+   28,
+   0
+  ]
+ ],
+ "stats: closing what opens": [
+  [
+   "Custom",
+   "Escape",
+   1,
+   0
+  ],
+  [
+   "Custom",
+   "outside",
+   1,
+   0
+  ],
+  [
+   "Custom",
+   "button",
+   1,
+   0
+  ],
+  [
+   "All books",
+   "Escape",
+   1,
+   0
+  ],
+  [
+   "All books",
+   "outside",
+   1,
+   0
+  ],
+  [
+   "All books",
+   "button",
+   1,
+   0
+  ]
+ ],
+ "stats: in German": {
+  "chart": {
+   "bars": [
+    144,
+    138,
+    165,
+    129,
+    123,
+    150,
+    114,
+    111,
+    99,
+    96,
+    120,
+    84,
+    81,
+    105,
+    72,
+    66,
+    90,
+    57,
+    78,
+    42,
+    36,
+    63,
+    27,
+    21,
+    48,
+    12,
+    9,
+    48
+   ],
+   "beside": [
+    "0m",
+    "15m",
+    "30m",
+    "45m",
+    "60m"
+   ],
+   "title": "Letzte 30 Tage",
+   "under": [
+    "2/14",
+    "2/18",
+    "2/22",
+    "2/26",
+    "3/2",
+    "3/6",
+    "3/10",
+    "3/14"
+   ]
+  },
+  "heat": {
+   "months": [
+    [
+     1,
+     "Apr"
+    ],
+    [
+     5,
+     "Mai"
+    ],
+    [
+     10,
+     "Jun"
+    ],
+    [
+     14,
+     "Jul"
+    ],
+    [
+     18,
+     "Aug"
+    ],
+    [
+     23,
+     "Sep"
+    ],
+    [
+     27,
+     "Okt"
+    ],
+    [
+     31,
+     "Nov"
+    ],
+    [
+     36,
+     "Dez"
+    ],
+    [
+     40,
+     "Jan"
+    ],
+    [
+     45,
+     "Feb"
+    ],
+    [
+     49,
+     "Mär"
+    ]
+   ],
+   "weekdays": [
+    "",
+    "Mo",
+    "",
+    "Mi",
+    "",
+    "Fr",
+    ""
+   ]
+  },
+  "month": [
+   "März 2026",
+   "S",
+   "M",
+   "D",
+   "M",
+   "D",
+   "F",
+   "S",
+   "14. Feb. 2026 – 15. März 2026"
+  ]
+ },
+ "stats: mode and titles": [
+  "stats",
+  [
+   "Reading Stats",
+   "Last 30 Days",
+   "Reading Time Leaderboard",
+   "Reading Activity"
+  ]
+ ],
+ "stats: most read books": [
+  [
+   "1",
+   "Quiet Garden",
+   "Writer E",
+   "36h 0m"
+  ],
+  [
+   "2",
+   "Quiet Harbour",
+   "Writer C",
+   "17h 1m"
+  ],
+  [
+   "3",
+   "Amber Winter, or how a very long title behaves when it takes more than two lines on a small card",
+   "Writer A",
+   "16h 46m"
+  ],
+  [
+   "4",
+   "Amber Garden",
+   "Writer B",
+   "16h 32m"
+  ],
+  [
+   "5",
+   "Amber Clock",
+   "Unknown Author",
+   "16h 23m"
+  ],
+  [
+   "6",
+   "Amber River",
+   "Writer C",
+   "16h 22m"
+  ],
+  [
+   "7",
+   "Amber Station",
+   "Writer D",
+   "16h 22m"
+  ],
+  [
+   "8",
+   "Amber Letters",
+   "Writer D",
+   "16h 12m"
+  ],
+  [
+   "9",
+   "Amber Harbour",
+   "Writer E",
+   "16h 2m"
+  ]
+ ],
+ "stats: nothing read yet": {
+  "best": 0,
+  "chart": {
+   "bars": [],
+   "beside": [
+    "0m",
+    "1m",
+    "2m",
+    "3m",
+    "4m"
+   ],
+   "title": "Last 30 Days",
+   "under": [
+    "2/14",
+    "2/18",
+    "2/22",
+    "2/26",
+    "3/2",
+    "3/6",
+    "3/10",
+    "3/14"
+   ]
+  },
+  "days": {
+   "rgb(239, 231, 216)": 358
+  },
+  "numbers": [
+   "0",
+   "0s",
+   "0",
+   "0s"
+  ]
+ },
+ "stats: one book": {
+  "all": [
+   158,
+   68,
+   53,
+   120,
+   30,
+   23,
+   83
+  ],
+  "chosen": [
+   0,
+   [
+    "Amber River"
+   ],
+   {
+    "bars": [
+     123,
+     66,
+     9
+    ],
+    "beside": [
+     "0m",
+     "15m",
+     "30m",
+     "45m",
+     "60m"
+    ],
+    "title": "Last 30 Days",
+    "under": [
+     "2/14",
+     "2/18",
+     "2/22",
+     "2/26",
+     "3/2",
+     "3/6",
+     "3/10",
+     "3/14"
+    ]
+   }
+  ],
+  "focus": true,
+  "hint": "Search 12 books",
+  "kept": [
+   180
+  ],
+  "marked": [
+   "Amber River"
+  ],
+  "none": [
+   [
+    "All books"
+   ],
+   [
+    "No results found"
+   ]
+  ],
+  "river": [
+   "All books",
+   "Amber River",
+   "Quiet River"
+  ],
+  "text": [
+   "Filter by book"
+  ]
+ },
+ "stats: pointing at a bar": [
+  [
+   "2026-03-11 7 min"
+  ],
+  [
+   "9/29 – 10/5 177 min"
+  ]
+ ],
+ "stats: ranges": {
+  "1 Year": {
+   "bars": [
+    134,
+    119,
+    73,
+    43,
+    120,
+    146,
+    109,
+    94,
+    55,
+    25,
+    176,
+    122,
+    105,
+    59,
+    35,
+    160,
+    127,
+    106,
+    80,
+    39,
+    92,
+    162,
+    110,
+    98,
+    46,
+    68,
+    177,
+    117,
+    90,
+    70,
+    24,
+    161,
+    153,
+    98,
+    77,
+    34,
+    115,
+    161,
+    110,
+    73,
+    52,
+    100,
+    149,
+    134,
+    86,
+    59,
+    35,
+    161,
+    144,
+    89,
+    70,
+    38,
+    9
+   ],
+   "beside": [
+    "0m",
+    "100m",
+    "200m",
+    "300m",
+    "400m"
+   ],
+   "title": "Last Year",
+   "under": [
+    "3/15",
+    "5/3",
+    "6/21",
+    "8/9",
+    "9/27",
+    "11/15",
+    "1/3",
+    "2/21"
+   ]
+  },
+  "3 Months": {
+   "bars": [
+    83,
+    56,
+    52,
+    45,
+    41,
+    61,
+    34,
+    32,
+    50,
+    23,
+    20,
+    38,
+    11,
+    27,
+    137,
+    133,
+    151,
+    126,
+    122,
+    142,
+    115,
+    110,
+    131,
+    99,
+    119,
+    92,
+    90,
+    108,
+    81,
+    79,
+    97,
+    72,
+    68,
+    61,
+    56,
+    74,
+    61,
+    45,
+    65,
+    38,
+    34,
+    54,
+    32,
+    5,
+    137,
+    155,
+    131,
+    126,
+    144,
+    115,
+    135,
+    108,
+    104,
+    124,
+    97,
+    92,
+    113,
+    86,
+    83,
+    74,
+    72,
+    90,
+    63,
+    61,
+    79,
+    54,
+    50,
+    68,
+    43,
+    59,
+    32,
+    27,
+    47,
+    20,
+    16,
+    36,
+    9,
+    7,
+    36
+   ],
+   "beside": [
+    "0m",
+    "20m",
+    "40m",
+    "60m",
+    "80m"
+   ],
+   "title": "Last 3 Months",
+   "under": [
+    "12/15",
+    "12/27",
+    "1/8",
+    "1/20",
+    "2/1",
+    "2/13",
+    "2/25",
+    "3/9"
+   ]
+  },
+  "30 Days": {
+   "bars": [
+    144,
+    138,
+    165,
+    129,
+    123,
+    150,
+    114,
+    111,
+    99,
+    96,
+    120,
+    84,
+    81,
+    105,
+    72,
+    66,
+    90,
+    57,
+    78,
+    42,
+    36,
+    63,
+    27,
+    21,
+    48,
+    12,
+    9,
+    48
+   ],
+   "beside": [
+    "0m",
+    "15m",
+    "30m",
+    "45m",
+    "60m"
+   ],
+   "title": "Last 30 Days",
+   "under": [
+    "2/14",
+    "2/18",
+    "2/22",
+    "2/26",
+    "3/2",
+    "3/6",
+    "3/10",
+    "3/14"
+   ]
+  },
+  "6 Months": {
+   "bars": [
+    150,
+    138,
+    84,
+    59,
+    76,
+    159,
+    145,
+    97,
+    58,
+    32,
+    171,
+    140,
+    119,
+    71,
+    44,
+    146,
+    151,
+    130,
+    77,
+    40,
+    97,
+    154,
+    125,
+    104,
+    58,
+    36
+   ],
+   "beside": [
+    "0m",
+    "95m",
+    "190m",
+    "285m",
+    "380m"
+   ],
+   "title": "Last 6 Months",
+   "under": [
+    "9/15",
+    "10/13",
+    "11/10",
+    "12/8",
+    "1/5",
+    "2/2",
+    "3/2"
+   ]
+  },
+  "7 Days": {
+   "bars": [
+    158,
+    68,
+    53,
+    120,
+    30,
+    23,
+    120
+   ],
+   "beside": [
+    "0m",
+    "6m",
+    "12m",
+    "18m",
+    "24m"
+   ],
+   "title": "Last 7 Days",
+   "under": [
+    "3/9",
+    "3/10",
+    "3/11",
+    "3/12",
+    "3/13",
+    "3/14",
+    "3/15"
+   ]
+  },
+  "first": {
+   "bars": [
+    144,
+    138,
+    165,
+    129,
+    123,
+    150,
+    114,
+    111,
+    99,
+    96,
+    120,
+    84,
+    81,
+    105,
+    72,
+    66,
+    90,
+    57,
+    78,
+    42,
+    36,
+    63,
+    27,
+    21,
+    48,
+    12,
+    9,
+    48
+   ],
+   "beside": [
+    "0m",
+    "15m",
+    "30m",
+    "45m",
+    "60m"
+   ],
+   "title": "Last 30 Days",
+   "under": [
+    "2/14",
+    "2/18",
+    "2/22",
+    "2/26",
+    "3/2",
+    "3/6",
+    "3/10",
+    "3/14"
+   ]
+  }
+ },
+ "stats: reading days": {
+  "colours": {
+   "color(srgb 0.54902 0.585294 0.432353)": 86,
+   "color(srgb 0.678431 0.692157 0.570588)": 40,
+   "color(srgb 0.807843 0.79902 0.708824)": 15,
+   "rgb(239, 231, 216)": 36,
+   "rgb(92, 107, 60)": 181
+  },
+  "days": 358,
+  "first": "2025-03-23: 48m",
+  "last": "2026-03-15: 16m",
+  "legend": [
+   "rgb(239, 231, 216)",
+   "color(srgb 0.807843 0.79902 0.708824)",
+   "color(srgb 0.678431 0.692157 0.570588)",
+   "color(srgb 0.54902 0.585294 0.432353)",
+   "rgb(92, 107, 60)"
+  ],
+  "months": [
+   [
+    1,
+    "Apr"
+   ],
+   [
+    5,
+    "May"
+   ],
+   [
+    10,
+    "Jun"
+   ],
+   [
+    14,
+    "Jul"
+   ],
+   [
+    18,
+    "Aug"
+   ],
+   [
+    23,
+    "Sep"
+   ],
+   [
+    27,
+    "Oct"
+   ],
+   [
+    31,
+    "Nov"
+   ],
+   [
+    36,
+    "Dec"
+   ],
+   [
+    40,
+    "Jan"
+   ],
+   [
+    45,
+    "Feb"
+   ],
+   [
+    49,
+    "Mar"
+   ]
+  ],
+  "weekdays": [
+   "",
+   "Mon",
+   "",
+   "Wed",
+   "",
+   "Fri",
+   ""
+  ],
+  "weeks": 52
+ },
+ "stats: searching leaves the page": [
+  "#/manager/home",
+  "home",
+  true
+ ],
+ "stats: the first month there is": [
+  14,
+  [
+   "January 2025"
+  ],
+  {
+   "between": 0,
+   "end": [],
+   "free": [
+    "20",
+    "31",
+    12
+   ],
+   "start": []
+  }
+ ],
+ "stats: the four numbers": [
+  [
+   "Books read",
+   "6"
+  ],
+  [
+   "Total reading time",
+   "215h 47m"
+  ],
+  [
+   "Reading streak (days)",
+   "10"
+  ],
+  [
+   "Daily average",
+   "34m"
+  ]
+ ],
  "view: card, list, cover are remembered": {
   "Card": {
    "pressed": "true",

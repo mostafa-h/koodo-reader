@@ -12,8 +12,8 @@ const step = (name, run, want) => ({ name: `reader: ${name}`, run, check: same(w
 const fix = (name, run, want) => ({ name: `fix: reader, ${name}`, run, check: same(want) });
 
 /** Opens a book of six chapters at its second. `keys` are bindings by action. */
-export const openReader = async (app, { keys, reader = {} } = {}) => {
-  await app.open("manager/home", { reader: { ...(keys ? { shortcutConfig: JSON.stringify(keys) } : {}), ...reader } });
+export const openReader = async (app, { keys, reader = {}, ...more } = {}) => {
+  await app.open("manager/home", { ...more, reader: { ...(keys ? { shortcutConfig: JSON.stringify(keys) } : {}), ...reader } });
   await app.page.evaluate(async ([k, t]) => { const c = window.compat; await c.Book.addBook(k, "txt", new TextEncoder().encode(t).buffer); c.C.deleteObjectConfig(k, "recordLocation"); location.hash = `#/read/${k}`; }, [BOOK, TEXT]);
   await app.page.locator("foliate-view").waitFor(); await app.idle(900);
   await app.page.evaluate(() => document.querySelector("foliate-view").goTo(1)); await app.idle(500);
@@ -23,7 +23,7 @@ const at = (app) => app.page.evaluate(() => { const r = document.querySelector("
 const press = async (app, k) => { const a = await at(app); await app.page.keyboard.press(k); await app.idle(500); const b = await at(app); return Array.isArray(b) ? [b[0] - a[0], b[0] === a[0] ? b[1] - a[1] : 0] : b; };
 const panel = (app) => app.page.locator(".open-reader-panel, .open-reader-settings").filter({ visible: true });
 const tab = (app) => app.page.locator(".open-reader-panel [role=tab][aria-selected=true]").allInnerTexts().then((l) => l.map((t) => t.replace(/\s*\(?\d*\)?$/, "").trim())).catch(() => []);
-const select = async (app) => { await app.page.evaluate(() => { const d = document.querySelector("foliate-view").renderer.getContents()[0].doc, p = [...d.querySelectorAll("p")].find((e) => e.textContent.startsWith("Paragraph 1 of")), n = d.createTreeWalker(p, 4).nextNode(), r = d.createRange(); r.setStart(n, 0); r.setEnd(n, 11); d.getSelection().removeAllRanges(); d.getSelection().addRange(r); }); await app.idle(500); };
+export const select = async (app) => { await app.page.evaluate(() => { const d = document.querySelector("foliate-view").renderer.getContents()[0].doc, p = [...d.querySelectorAll("p")].find((e) => e.textContent.startsWith("Paragraph 1 of")), n = d.createTreeWalker(p, 4).nextNode(), r = d.createRange(); r.setStart(n, 0); r.setEnd(n, 11); d.getSelection().removeAllRanges(); d.getSelection().addRange(r); }); await app.idle(500); };
 const bar = (app) => app.page.locator(".open-reader-selection-menu").count();
 /** The middle of the selected text in the window. */
 const middle = (app) => app.page.evaluate(() => { const d = document.querySelector("foliate-view").renderer.getContents()[0].doc, r = d.getSelection().getRangeAt(0).getBoundingClientRect(), f = d.defaultView.frameElement.getBoundingClientRect(); return [f.x + r.x + r.width / 2, f.y + r.y + r.height / 2]; });
