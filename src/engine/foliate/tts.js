@@ -21,8 +21,9 @@ const getAlphabet = el => {
     return x ? x : el.parentElement ? getAlphabet(el.parentElement) : null
 }
 
-const getSegmenter = (lang = 'en', granularity = 'word') => {
-    const segmenter = new Intl.Segmenter(lang, { granularity })
+// Books often don't say their language (null).
+const getSegmenter = (lang, granularity = 'word') => {
+    const segmenter = new Intl.Segmenter(lang || 'en', { granularity })
     const granularityIsWord = granularity === 'word'
     return function* (strs, makeRange) {
         const str = strs.join('')

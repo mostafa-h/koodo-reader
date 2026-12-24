@@ -35,6 +35,14 @@ import { getTextRules } from "../../utils/reader/textRules";
 import TTSUtil from "../../utils/reader/ttsUtil";
 import { useAppStore } from "../../store/useAppStore";
 import { createReadingPlatform } from "../../utils/reader/readingPlatform";
+import { readShortcuts } from "../../utils/reader/shortcuts";
+import {
+  endOwnFullscreen,
+  leaveFullscreen,
+  toggleFullscreen,
+} from "../../utils/desktop/fullscreen";
+import type { ShortcutAction } from "../../constants/shortcuts";
+import { useLatest } from "../../utils/hooks/useLatest";
 import { readingThemes } from "../../constants/readingThemes";
 import { APP_NAME } from "../../constants/brand";
 import { IconButton, type IconName } from "../../components/ui";
@@ -80,7 +88,14 @@ import MarkPicker from "./markPicker";
 import { OptionRow, OptionSection, Segmented, SliderRow } from "./optionRow";
 import ScrubField from "./scrubField";
 import SelectionBar, { type BarAction } from "./selectionBar";
-import { marksFor, textMarkCSS, type MarkStyle } from "./textMarks";
+import {
+  isOnSelection,
+  readSelection,
+  selectionIn,
+  type SelectionPlace,
+} from "./selection";
+import { focusOf, readKey } from "./shortcutKeys";
+import { MARKS, marksFor, textMarkCSS, type MarkStyle } from "./textMarks";
 import {
   chosenVoice,
   ReadAloud,
@@ -142,7 +157,6 @@ interface SearchStatus {
 const SEARCH_LIMIT = 1000;
 type TocTab = "contents" | "highlights" | "bookmarks";
 
-/** A selection with where to show its menu (window coordinates). */
 /** How far the up and down keys scroll (px). */
 const SCROLL_STEP_PX = 80;
 
@@ -157,12 +171,6 @@ const windowX = (event: MouseEvent, doc: Document) => {
   const box = frame.getBoundingClientRect();
   return box.left + event.clientX * (box.width / (frame.offsetWidth || 1));
 };
-
-interface SelectionMenu extends PageSelection {
-  x: number;
-  top: number;
-  bottom: number;
-}
 
 /** The note being written or edited. */
 interface NoteEditor {
@@ -230,6 +238,12 @@ const FONT_OPTIONS = [
   "monospace",
 ];
 const collectionUtil = new CollectionUtil(ConfigService);
+
+/** Selecting text doesn't bring up the bar; a right click on it does. */
+const isBarOnDemand = () =>
+  ConfigService.getReaderConfig("isDisablePopup") === "yes";
+/** The mark chosen last, as "style-#color". */
+const LAST_MARK_KEY = "openReaderLastMark";
 
 /** Highlights over a dark page are drawn lighter and without darkening. */
 const isDark = (color: string) => {
@@ -396,6 +410,10 @@ const OpenReader: React.FC = () => {
   const chaptersRef = useRef<Chapter[]>([]);
   const wheelRef = useRef(new WheelPager());
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shortcutsRef = useRef(readShortcuts());
+  const searchFieldRef = useRef<HTMLInputElement>(null);
+  /** Text is selected, whether the bar shows or not. */
+  const hasSelectionRef = useRef(false);
 
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading"
@@ -422,7 +440,7 @@ const OpenReader: React.FC = () => {
   const customThemesRef = useRef(customThemes);
   const [settings, setSettings] = useState(settingsRef.current);
   const [tocTab, setTocTab] = useState<TocTab>("contents");
-  const [selection, setSelection] = useState<SelectionMenu | null>(null);
+  const [selection, setSelection] = useState<SelectionPlace | null>(null);
   const [editor, setEditor] = useState<NoteEditor | null>(null);
   const [, setNotesVersion] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
@@ -528,27 +546,29 @@ const OpenReader: React.FC = () => {
     );
   }, []);
 
-  /** Shows the highlight menu for the selection in a page, if any. */
+  /** Shows the bar for the selection in a page, if any. */
   const checkSelection = useCallback((doc: Document, index: number) => {
-    const sel = doc.getSelection();
-    if (!sel || sel.isCollapsed || !sel.rangeCount || !sel.toString().trim()) {
-      setSelection(null);
-      return;
-    }
-    const range = sel.getRangeAt(0).cloneRange();
-    const rect = range.getBoundingClientRect();
-    const frame = (
-      doc.defaultView?.frameElement as HTMLElement | null
-    )?.getBoundingClientRect();
-    setSelection({
-      doc,
-      index,
-      range,
-      x: (frame?.left ?? 0) + rect.left + rect.width / 2,
-      top: (frame?.top ?? 0) + rect.top,
-      bottom: (frame?.top ?? 0) + rect.bottom,
-    });
+    const found = readSelection(doc, index);
+    hasSelectionRef.current = !!found;
+    if (!isBarOnDemand()) setSelection(found);
+    // The bar goes with the text it was asked for.
+    else
+      setSelection((shown) =>
+        shown && found && shown.text === found.text ? shown : null
+      );
   }, []);
+
+  /** The bar in place of the browser's menu, where text doesn't bring it up. */
+  const onContextMenu = useCallback(
+    (event: MouseEvent, doc: Document, index: number) => {
+      if (!isBarOnDemand()) return;
+      const found = readSelection(doc, index);
+      if (!found || !isOnSelection(found, event.clientX, event.clientY)) return;
+      event.preventDefault();
+      setSelection(found);
+    },
+    []
+  );
 
   const openNote = useCallback((note: Note) => {
     annotationClickRef.current = Date.now();
@@ -740,46 +760,142 @@ const OpenReader: React.FC = () => {
     }
   }, []);
 
+  /** Closes what lies over the page. False when nothing did. */
+  const closeOpen = (): boolean => {
+    const hadAskAI = closeAskAI();
+    // Selected text without its bar.
+    const text =
+      !selection && isBarOnDemand() ? selectionIn(viewRef.current) : null;
+    text?.doc.getSelection()?.removeAllRanges();
+    setPanel(null);
+    setSelection(null);
+    setEditor(null);
+    return hadAskAI || !!(text || panel || selection || editor);
+  };
+
+  /** Marks the text like the last time. */
+  const markAgain = (sel: PageSelection | null) => {
+    const { styleType, color } = highlightUtil.getHighlightValue(
+      ConfigService.getReaderConfig(LAST_MARK_KEY) ||
+        highlightUtil.getNoteHighlightString()
+    );
+    const styles = marksFor(!!annotationsRef.current?.isPdf);
+    const style = styleType as MarkStyle;
+    if (styles.includes(style)) markSelection(sel, style, color);
+    else markSelection(sel, "background", MARKS.background.colors[0][0]);
+  };
+
+  const leaveBook = () => {
+    savePosition();
+    exitReader();
+  };
+
+  /** The panel at the left: opens a tab, changes to it, or closes it. */
+  const toggleTab = (tab: TocTab) => {
+    const isThere = panel === "toc" && tocTab === tab;
+    setTocTab(tab);
+    if (!isTocDocked) setPanel(isThere ? null : "toc");
+  };
+
+  const toggleToc = () => {
+    if (isTocDocked) {
+      toggleTocLock();
+      return;
+    }
+    if (panel !== "toc" && !toc.length) setTocTab("highlights");
+    setPanel(panel === "toc" ? null : "toc");
+  };
+
+  const openSearch = () => {
+    setPanel("search");
+    // A new field takes the focus by itself.
+    searchFieldRef.current?.focus();
+    searchFieldRef.current?.select();
+  };
+
+  const runShortcut = (action: ShortcutAction) => {
+    const report = (error: unknown) =>
+      console.error("Could not change to full screen", error);
+    if (action === "toggleFullscreen") {
+      toggleFullscreen().catch(report);
+      return;
+    }
+    if (action === "exitReader") {
+      leaveFullscreen()
+        .catch((error) => {
+          report(error);
+          return false;
+        })
+        .then((wasFull) => {
+          if (!wasFull) leaveBook();
+        });
+      return;
+    }
+    if (status !== "ready") return;
+    const text = selectionIn(viewRef.current);
+    const actions: Record<
+      Exclude<ShortcutAction, "toggleFullscreen" | "exitReader">,
+      () => unknown
+    > = {
+      nextPage: () => turn("next"),
+      prevPage: () => turn("prev"),
+      nextChapter: () => goChapter(1),
+      prevChapter: () => goChapter(-1),
+      searchInBook: openSearch,
+      openLeftPanel: () => {
+        if (panel !== "toc" && !isTocDocked) setTocTab("contents");
+        toggleToc();
+      },
+      openRightPanel: () => setPanel(panel === "settings" ? null : "settings"),
+      createBookmark: toggleBookmark,
+      openToc: () => toggleTab("contents"),
+      openBookmarkList: () => toggleTab("bookmarks"),
+      openNoteList: () => toggleTab("highlights"),
+      openHighlightList: () => toggleTab("highlights"),
+      selectionNote: () => noteSelection(text),
+      selectionHighlight: () => markAgain(text),
+      selectionSpeak: () => readFrom(text),
+      selectionSearch: () => searchSelection(text),
+    };
+    actions[action]();
+  };
+
+  const handleKey = (event: KeyboardEvent) => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      // A question over the page has the keys.
+      document.querySelector(".vex")
+    )
+      return;
+    const meaning = readKey(
+      {
+        keyCode: event.keyCode,
+        key: event.key,
+        ctrlKey: event.ctrlKey,
+        altKey: event.altKey,
+        shiftKey: event.shiftKey,
+        metaKey: event.metaKey,
+        repeat: event.repeat,
+        altGraph: event.getModifierState("AltGraph"),
+      },
+      shortcutsRef.current,
+      focusOf(event.target)
+    );
+    if (!meaning) return;
+    if (meaning.kind === "step") stepVertically(meaning.direction);
+    else if (meaning.kind === "action") runShortcut(meaning.action);
+    else if (meaning.kind === "escape" && !closeOpen()) {
+      if (!meaning.action) return;
+      runShortcut(meaning.action);
+    }
+    event.preventDefault();
+  };
+  const handleKeyRef = useLatest(handleKey);
+  /** The same function for as long as the book is open. */
   const onKey = useCallback(
-    (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target && /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
-      const isMoveKey = /^((Arrow|Page)(Up|Down)|Arrow(Left|Right))$/.test(
-        event.key
-      );
-      const isChapterKey =
-        event.ctrlKey && /^Arrow(Left|Right)$/.test(event.key);
-      // Panels use these keys themselves, and Shift+arrows select text.
-      if (
-        isMoveKey &&
-        (event.shiftKey ||
-          (event.ctrlKey && !isChapterKey) ||
-          event.altKey ||
-          event.metaKey ||
-          target?.closest?.(
-            ".open-reader-panel, .open-reader-tools, [role=dialog]"
-          ))
-      )
-        return;
-      // Space presses the button in focus.
-      if (event.key === " " && target?.closest?.("button, a, [role=slider]"))
-        return;
-      if (isChapterKey) goChapter(event.key === "ArrowRight" ? 1 : -1);
-      else if (event.key === "ArrowUp") stepVertically(-1);
-      else if (event.key === "ArrowDown") stepVertically(1);
-      else if (event.key === "ArrowLeft") turn("prev");
-      else if (event.key === "ArrowRight") turn("next");
-      else if (event.key === "PageUp") turn("prev");
-      else if (event.key === "PageDown" || event.key === " ") turn("next");
-      else if (event.key === "Escape") {
-        setPanel(null);
-        setSelection(null);
-        setEditor(null);
-        closeAskAI();
-      } else return;
-      event.preventDefault();
-    },
-    [turn, stepVertically, goChapter]
+    (event: KeyboardEvent) => handleKeyRef.current(event),
+    [handleKeyRef]
   );
 
   /**
@@ -823,6 +939,10 @@ const OpenReader: React.FC = () => {
       }
       // This tap only lets go of the selected text.
       if (selection) return;
+      if (hasSelectionRef.current) {
+        hasSelectionRef.current = false;
+        return;
+      }
       const host = hostRef.current;
       if (!display.focus || !moveWatcher.isTouch() || !host) return;
       const side = tapSide(windowX(event, doc), host.getBoundingClientRect());
@@ -993,6 +1113,9 @@ const OpenReader: React.FC = () => {
         doc.addEventListener("wheel", (e) => onWheelRef.current(e), {
           passive: true,
         });
+        doc.addEventListener("contextmenu", (e) =>
+          onContextMenu(e, doc, index)
+        );
         moveWatcher.watch(doc);
         doc.addEventListener("selectionchange", () => {
           if (selectionTimerRef.current)
@@ -1050,6 +1173,7 @@ const OpenReader: React.FC = () => {
       buildSegments,
       checkSelection,
       key,
+      onContextMenu,
       onKey,
       onRelocate,
       openNote,
@@ -1114,6 +1238,7 @@ const OpenReader: React.FC = () => {
         setStatus("error");
       }
     };
+    shortcutsRef.current = readShortcuts();
     run();
     document.addEventListener("keydown", onKey);
     const onHide = () => {
@@ -1124,6 +1249,9 @@ const OpenReader: React.FC = () => {
     return () => {
       cancelled = true;
       savePosition();
+      endOwnFullscreen().catch((err) =>
+        console.error("Could not leave full screen", err)
+      );
       timerRef.current?.stop();
       readAloudRef.current?.stop();
       document.removeEventListener("keydown", onKey);
@@ -1391,20 +1519,24 @@ const OpenReader: React.FC = () => {
   };
 
   /** Adds, changes or removes a mark; the text stays selected for more. */
-  const markSelection = async (style: MarkStyle, color: string) => {
+  const markSelection = async (
+    sel: PageSelection | null,
+    style: MarkStyle,
+    color: string
+  ) => {
     const annotations = annotationsRef.current;
-    if (!selection || !annotations) return;
+    if (!sel || !annotations?.canHighlight) return;
+    ConfigService.setReaderConfig(LAST_MARK_KEY, `${style}-${color}`);
     try {
-      await annotations.toggle(selection, style, color, chapterInfo());
+      await annotations.toggle(sel, style, color, chapterInfo());
     } catch (err) {
       console.error(err);
       toast.error(t("Could not save the highlight"));
     }
   };
 
-  const noteSelection = () => {
-    const sel = selection;
-    if (!sel) return;
+  const noteSelection = (sel: PageSelection | null) => {
+    if (!sel || !annotationsRef.current?.canHighlight) return;
     setSelection(null);
     setEditor({
       selection: sel,
@@ -1479,8 +1611,7 @@ const OpenReader: React.FC = () => {
     }
   }, [isToolOpen]);
 
-  const searchSelection = () => {
-    const sel = selection;
+  const searchSelection = (sel: PageSelection | null) => {
     if (!sel) return;
     const query = sel.range.toString().replace(/\s+/g, " ").trim();
     clearSelection(sel);
@@ -1568,8 +1699,7 @@ const OpenReader: React.FC = () => {
     setSpeechBar(false);
   };
 
-  const readSelection = () => {
-    const sel = selection;
+  const readFrom = (sel: PageSelection | null) => {
     if (!sel) return;
     clearSelection(sel);
     startReading(sel.range);
@@ -1607,11 +1737,11 @@ const OpenReader: React.FC = () => {
     : [];
   const selectionTools: BarAction[] = [
     ...(annotations?.canHighlight
-      ? [{ icon: "note" as const, label: t("Note"), onClick: noteSelection }]
+      ? [{ icon: "note" as const, label: t("Note"), onClick: () => noteSelection(selection) }]
       : []),
     { icon: "copy", label: t("Copy"), onClick: copySelection },
-    { icon: "search", label: t("Search in book"), onClick: searchSelection },
-    { icon: "headphones", label: t("Read aloud"), onClick: readSelection },
+    { icon: "search", label: t("Search in book"), onClick: () => searchSelection(selection) },
+    { icon: "headphones", label: t("Read aloud"), onClick: () => readFrom(selection) },
   ];
 
   const renderToc = (items: TocItem[], depth = 0): React.ReactNode => (
@@ -1711,14 +1841,7 @@ const OpenReader: React.FC = () => {
               label={t("Contents")}
               active={panel === "toc" || isTocDocked}
               disabled={status !== "ready"}
-              onClick={() => {
-                if (isTocDocked) {
-                  toggleTocLock();
-                  return;
-                }
-                if (panel !== "toc" && !toc.length) setTocTab("highlights");
-                setPanel(panel === "toc" ? null : "toc");
-              }}
+              onClick={toggleToc}
             />
             <IconButton
               icon="search"
@@ -1772,10 +1895,7 @@ const OpenReader: React.FC = () => {
             <IconButton
               icon="close"
               label={t("Exit")}
-              onClick={() => {
-                savePosition();
-                exitReader();
-              }}
+              onClick={leaveBook}
             />
           </div>
         </div>
@@ -2196,6 +2316,7 @@ const OpenReader: React.FC = () => {
             }}
           >
             <input
+              ref={searchFieldRef}
               type="search"
               aria-label={t("Search in the book")}
               placeholder={t("Search in the book")}
@@ -2269,7 +2390,7 @@ const OpenReader: React.FC = () => {
           marks={(annotations?.marksOn(selection) ?? []).map((note) =>
             highlightUtil.getHighlightValue(note.color)
           )}
-          onMark={markSelection}
+          onMark={(style, color) => markSelection(selection, style, color)}
           before={
             canAskAI
               ? [

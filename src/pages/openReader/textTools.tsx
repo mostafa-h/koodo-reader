@@ -18,11 +18,13 @@ export const openAskAI = (range: Range) => {
   store.handleOpenMenu(true);
 };
 
-export const closeAskAI = () => {
+/** False when it wasn't open. */
+export const closeAskAI = (): boolean => {
   const store = useAppStore.getState();
-  if (store.viewArea.menuMode !== ASK_AI) return;
+  if (store.viewArea.menuMode !== ASK_AI) return false;
   store.handleOpenMenu(false);
   store.handleMenuMode("");
+  return true;
 };
 
 /** Whether an AI model is picked, so Ask AI can answer. */
