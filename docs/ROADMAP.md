@@ -162,9 +162,8 @@ the fallback until step 8.
      (`speechSynthesis`). The voice, speed and text rules are the old reader's settings, so both
      readers share them. Pages without text (scans, comics) say so instead
      of turning in silence.
-   - Ask AI in the selection menu opens the old reader's popup
-     (`pages/openReader/textTools.tsx` gives it the book and the selected
-     text through the store), including pinning to the right.
+   - Ask AI in the selection menu, free over the page or pinned to the right
+     (`pages/openReader/askAI/`).
    Tested in the browser with a stand-in speech engine on EPUB, MOBI, FB2
    and PDF (`engine/reader/speech.test.ts` for the parts without a page).
    Not done: OCR of scanned pages, which the old engine draws into its own
@@ -338,6 +337,19 @@ until all of them are done.
    - Every export and its messages: `utils/file/exportFrom.ts`.
    - Full screen: `utils/desktop/fullscreen.ts`. Selected text in the reader:
      `pages/openReader/selection.ts`.
-5. **Popups and stats.** Described in
-   `docs/rewrite/phase-5-popups-and-stats.md`.
+5. **Popups and stats (done).** Written again from
+   `docs/rewrite/phase-5-popups-and-stats.md`, without looking at the old
+   files. Reading Stats looks as before and was compared with results saved
+   from the old page (`compat/ui/`); Ask AI and the note editor got the app's
+   own look. What is where now:
+   - Reading Stats: `pages/stats/`. `useStats.ts` counts; what the buttons
+     open is placed by `popover.tsx`.
+   - The library's note editor: `components/dialogs/noteDialog/`. The picker
+     for kinds and colours of marks, which the reader uses too:
+     `components/markPicker/`.
+   - Ask AI: `pages/openReader/askAI/`. What was said, and answers on their
+     way: `talks.ts`. Where its window is: `placement.ts` and `useWindow.ts`.
+     Whether it is open, and about which text: `state.ts`.
+   - A new note goes to other services from `pages/openReader/annotations.ts`.
+   - The store lost everything that nobody read any more.
 6. **Core, translations, images and the final check.**

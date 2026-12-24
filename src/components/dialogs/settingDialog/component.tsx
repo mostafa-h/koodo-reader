@@ -32,10 +32,7 @@ const SettingDialog = () => {
   useDialogKeys(windowRef, close);
 
   useEffect(() => {
-    const store = useAppStore.getState();
-    store.handleFetchAssistants();
-    store.handleFetchDataSourceList();
-    store.handleFetchDefaultSyncOption();
+    useAppStore.getState().handleFetchAssistants();
   }, []);
 
   // The button that was pressed is gone when the other half shows.

@@ -156,8 +156,6 @@ a {
 .next-chapter,
 .progress-slide-circle,
 .previous-chapter,
-.color-option,
-.line-option,
 .nav-search-page-item {
   border: var(--option-border);
 }
@@ -180,7 +178,6 @@ a {
 .next-chapter-single-container,
 .book-bookmark-link,
 .message-box-container,
-.popup-close,
 .only-local-icon,
 .font-featured-progress-bar {
   background-color: var(--control-bg);
@@ -220,8 +217,6 @@ a {
 .nav-close-icon:hover,
 .side-menu-hover-container,
 .side-menu-item.shelf-drop-target .side-menu-selector,
-.note-option:hover,
-.digest-option:hover,
 .translation-option:hover,
 .speaker-option:hover,
 .search-book-option:hover,
@@ -245,9 +240,6 @@ a {
 
 .download-desk-container,
 .new-version,
-.popup-menu-box,
-.popup-color-box,
-.popup-box-container,
 .loading-page-cover,
 .navigation-panel,
 .book-operation-panel,
@@ -280,9 +272,6 @@ a {
 }
 
 .new-version,
-.popup-menu-box,
-.popup-color-box,
-.popup-box-container,
 .card-list-item-card,
 .import-from-cloud,
 .only-local-slider,
@@ -301,7 +290,6 @@ a {
 .active-icon,
 .active-selector,
 .enter-fullscreen-icon,
-.icon-popup,
 .cover-banner,
 .book-love-icon {
   color: var(--on-control);
@@ -368,7 +356,6 @@ a {
   background: var(--panel-bg);
 }
 
-[data-theme="dark"] .editor-box,
 [data-theme="dark"] #jumpPage,
 [data-theme="dark"] #jumpChapter,
 [data-theme="dark"] .card-list-item-show-more,

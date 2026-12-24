@@ -5,16 +5,14 @@ import NoteModel from "../models/Note";
 import BookmarkModel from "../models/Bookmark";
 import Note from "../models/Note";
 import Bookmark from "../models/Bookmark";
-import { ConfigService, HighlightUtil, CollectionUtil } from "../utils/core";
+import { ConfigService, CollectionUtil } from "../utils/core";
 import DatabaseService from "../utils/storage/databaseService";
 import BookUtil from "../utils/file/bookUtil";
 import ConfigUtil from "../utils/file/configUtil";
-import type { HighlightValue } from "../utils/core/highlightUtil";
 import { getCollectionPercentageNumber } from "../utils/reader/bookConfigCache";
 import toast from "react-hot-toast";
 
 const collectionUtil = new CollectionUtil(ConfigService);
-const highlightUtil = new HighlightUtil(ConfigService);
 
 const parseSortCode = (value: string | undefined) => {
   try {
@@ -26,11 +24,6 @@ const parseSortCode = (value: string | undefined) => {
   return { sort: 1, order: 2 };
 };
 
-/** What dialogs may ask of the book that is open in the reader. */
-interface OpenBook {
-  rendition: any;
-}
-
 const initialManager = {
   books: null as unknown as BookModel[],
   /** Null until loaded. */
@@ -40,31 +33,21 @@ const initialManager = {
   isSearch: false,
   searchKeyword: "",
   isShowPopupNote: false,
-  isAboutOpen: false,
-  userInfo: null as any,
-  userConfig: null as any,
   isSettingOpen: false,
   viewMode: "card",
   isSortDisplay: false,
   isShowLoading: false,
-  isNewWarning: false,
   isDetailDialog: false,
-  isLoadMore: false,
-  isShowNew: false,
-  isShowSupport: false,
   bookSortCode: { sort: 1, order: 2 },
   noteSortCode: { sort: 1, order: 2 },
   isSelectBook: false,
-  message: "Addition successful",
   refreshBookKey: "",
   settingMode: "general",
-  settingDrive: "",
   selectedBooks: [] as string[],
 };
 
 const initialBook = {
   isOpenEditDialog: false,
-  isDetailDialog: false,
   isOpenDeleteDialog: false,
   isDeleteAllBooksInTrash: true,
   isOpenDissolveDialog: false,
@@ -72,7 +55,6 @@ const initialBook = {
   isOpenActionDialog: false,
   isReading: false,
   currentBook: {} as BookModel,
-  renderBookFunc: (() => {}) as () => void,
   importBookFunc: (() => {}) as unknown as (file: any) => Promise<void>,
   cloudSyncFunc: (() => {}) as unknown as (userInfo?: any) => Promise<void>,
 };
@@ -81,62 +63,8 @@ const initialReader = {
   bookmarks: [] as BookmarkModel[],
   notes: [] as NoteModel[],
   highlights: [] as NoteModel[],
-  chapters: null as unknown as any[],
-  currentChapter: "",
-  currentChapterIndex: 0,
-  highlight: highlightUtil.getNoteHighlightValue() as HighlightValue,
-  backgroundColor:
-    ConfigService.getReaderConfig("isMergeWord") === "yes"
-      ? "rgba(0,0,0,0)"
-      : ConfigService.getReaderConfig("backgroundColor")
-        ? ConfigService.getReaderConfig("backgroundColor")
-        : ConfigService.getReaderConfig("appSkin") === "night" ||
-            (ConfigService.getReaderConfig("appSkin") === "system" &&
-              ConfigService.getReaderConfig("isOSNight") === "yes")
-          ? "rgba(44,47,49,1)"
-          : "rgba(255,255,255,1)",
   noteKey: "",
-  quoteText: "",
-  htmlBook: null as unknown as OpenBook,
-  scale: ConfigService.getReaderConfig("scale") || "1",
-  isFitPage: ConfigService.getReaderConfig("isFitPage") === "yes",
-  margin: ConfigService.getReaderConfig("margin") || "0",
-  section: null as any,
-  readerMode: "double",
-  isConvertOpen: false,
-  isScaleOpen: false,
-  isPdfCropOpen: false,
-  isStudyLangOpen: false,
-  isAssistReadOpen: false,
-  isSpeechOpen: false,
-  isAnnotationOpen: false,
-  speechStartText: "",
-  isSpeechAutoStart: false,
-  isNavLocked: ConfigService.getReaderConfig("isNavLocked") === "yes",
-  isSettingLocked: ConfigService.getReaderConfig("isSettingLocked") === "yes",
   isDockedRight: ConfigService.getReaderConfig("isDockedRight") === "yes",
-  isHideFooter: ConfigService.getReaderConfig("isHideFooter") === "yes",
-  isHideHeader: ConfigService.getReaderConfig("isHideHeader") === "yes",
-  isHideBackground: ConfigService.getReaderConfig("isHideBackground") === "yes",
-  isParagraphMode: false,
-  isReadingRuler: false,
-  isSpeedReading: false,
-  isAutoReading: false,
-  isMergeWord: ConfigService.getReaderConfig("isMergeWord") === "yes",
-  isShowPageBorder: ConfigService.getReaderConfig("isShowPageBorder") === "yes",
-  textOrientation: ConfigService.getReaderConfig("textOrientation") || "",
-  jumpPosition: null as object | null,
-};
-
-const initialProgressPanel = {
-  percentage: null as unknown as number,
-};
-
-const initialViewArea = {
-  menuMode: "menu",
-  isOpenMenu: false,
-  isChangeDirection: false,
-  isShowBookmark: false,
 };
 
 const initialSidebar = {
@@ -146,17 +74,9 @@ const initialSidebar = {
 };
 
 const initialBackupPage = {
-  isBackup: false,
   isOpenLocalFileDialog: false,
-  isOpenTokenDialog: false,
   isOpenImportDialog: false,
-  isOpenOPDSDialog: false,
   isOpenSortShelfDialog: false,
-  isOpenPopupOptionDialog: false,
-  popupOptionUpdateIndex: 0,
-  dataSourceList: [] as string[],
-  loginOptionList: [] as { email: string; provider: string }[],
-  defaultSyncOption: "",
 };
 
 const initialCollection = {
@@ -172,38 +92,25 @@ export type stateType = {
   manager: typeof initialManager;
   book: typeof initialBook;
   reader: typeof initialReader;
-  progressPanel: typeof initialProgressPanel;
-  viewArea: typeof initialViewArea;
   sidebar: typeof initialSidebar;
   backupPage: typeof initialBackupPage;
   collection: typeof initialCollection;
 };
 
 export type AppActionName =
-  | "handleAbout"
   | "handleActionDialog"
   | "handleAddCollectionDialog"
   | "handleAddDialog"
-  | "handleAnnotationDialog"
-  | "handleAssistReadDialog"
-  | "handleAutoReading"
-  | "handleBackgroundColor"
   | "handleBookSortCode"
   | "handleBookmarks"
   | "handleBooks"
-  | "handleChangeDirection"
   | "handleCloudSyncFunc"
   | "handleCollapse"
   | "handleCollectionDetailDialog"
   | "handleCollectionDialog"
   | "handleCollectionDialogBooks"
   | "handleCollectionDialogKey"
-  | "handleConvertDialog"
-  | "handleCurrentChapter"
-  | "handleCurrentChapterIndex"
   | "handleCurrentCollectionKey"
-  | "handleDataSourceList"
-  | "handleDefaultSyncOption"
   | "handleDeleteDialog"
   | "handleDeletedBooks"
   | "handleDetailDialog"
@@ -213,79 +120,33 @@ export type AppActionName =
   | "handleFetchBookSortCode"
   | "handleFetchBookmarks"
   | "handleFetchBooks"
-  | "handleFetchDataSourceList"
-  | "handleFetchDefaultSyncOption"
-  | "handleFetchLoginOptionList"
   | "handleFetchNoteSortCode"
   | "handleFetchNotes"
-  | "handleFetchPercentage"
   | "handleFetchAssistants"
-  | "handleFetchUserInfo"
   | "handleFetchViewMode"
-  | "handleFitPage"
-  | "handleHideBackground"
-  | "handleHideFooter"
-  | "handleHideHeader"
-  | "handleHighlight"
   | "handleHighlights"
-  | "handleHtmlBook"
   | "handleImportBookFunc"
   | "handleImportDialog"
-  | "handleJumpPosition"
-  | "handleLoadMore"
   | "handleLoadingDialog"
   | "handleLocalFileDialog"
-  | "handleLoginOptionList"
-  | "handleMargin"
-  | "handleMenuMode"
-  | "handleMergeWord"
   | "handleMode"
-  | "handleNavLock"
-  | "handleNewDialog"
-  | "handleNewWarning"
   | "handleNoteKey"
   | "handleNoteSortCode"
   | "handleNotes"
-  | "handleOPDSDialog"
-  | "handleOpenMenu"
-  | "handleParagraphMode"
-  | "handlePdfCropDialog"
-  | "handlePercentage"
-  | "handlePopupOptionDialog"
-  | "handlePopupOptionUpdate"
-  | "handleQuoteText"
-  | "handleReaderMode"
   | "handleReadingBook"
-  | "handleReadingRuler"
   | "handleReadingState"
   | "handleRefreshBookCover"
-  | "handleRenderBookFunc"
-  | "handleScale"
-  | "handleScalePageDialog"
   | "handleSearch"
   | "handleSearchResults"
   | "handleSearchKeyword"
   | "handleSelectBook"
   | "handleSelectedBooks"
   | "handleSetting"
-  | "handleSettingDrive"
-  | "handleSettingLock"
   | "handleSettingMode"
   | "handleShelf"
-  | "handleShowBookmark"
-  | "handleShowBorder"
   | "handleShowPopupNote"
-  | "handleShowSupport"
   | "handleSortDisplay"
   | "handleSortShelfDialog"
-  | "handleSpeechAutoStart"
-  | "handleSpeechDialog"
-  | "handleSpeechStartText"
-  | "handleSpeedReading"
-  | "handleStudyLangDialog"
-  | "handleTextOrientation"
-  | "handleTokenDialog"
-  | "handleUserInfo"
   | "handleViewMode";
 
 export type AppState = stateType & {
@@ -299,10 +160,6 @@ export const useAppStore = create<AppState>()((set, get) => {
     set((s) => ({ book: { ...s.book, ...patch } }));
   const setReader = (patch: Partial<typeof initialReader>) =>
     set((s) => ({ reader: { ...s.reader, ...patch } }));
-  const setProgressPanel = (patch: Partial<typeof initialProgressPanel>) =>
-    set((s) => ({ progressPanel: { ...s.progressPanel, ...patch } }));
-  const setViewArea = (patch: Partial<typeof initialViewArea>) =>
-    set((s) => ({ viewArea: { ...s.viewArea, ...patch } }));
   const setSidebar = (patch: Partial<typeof initialSidebar>) =>
     set((s) => ({ sidebar: { ...s.sidebar, ...patch } }));
   const setBackupPage = (patch: Partial<typeof initialBackupPage>) =>
@@ -314,8 +171,6 @@ export const useAppStore = create<AppState>()((set, get) => {
     manager: initialManager,
     book: initialBook,
     reader: initialReader,
-    progressPanel: initialProgressPanel,
-    viewArea: initialViewArea,
     sidebar: initialSidebar,
     backupPage: initialBackupPage,
     collection: initialCollection,
@@ -327,28 +182,20 @@ export const useAppStore = create<AppState>()((set, get) => {
     handleSearch: (isSearch: boolean) => setManager({ isSearch }),
     handleRefreshBookCover: (key: string) =>
       setManager({ refreshBookKey: key }),
-    handleUserInfo: (userInfo: any) => setManager({ userInfo }),
     handleDetailDialog: (isDetailDialog: boolean) =>
       setManager({ isDetailDialog }),
     handleSetting: (isSettingOpen: boolean) => setManager({ isSettingOpen }),
     handleSettingMode: (settingMode: string) => setManager({ settingMode }),
     handleShowPopupNote: (isShowPopupNote: boolean) =>
       setManager({ isShowPopupNote }),
-    handleSettingDrive: (settingDrive: string) => setManager({ settingDrive }),
-    handleAbout: (isAboutOpen: boolean) => setManager({ isAboutOpen }),
     handleViewMode: (mode: string) => setManager({ viewMode: mode }),
     handleSortDisplay: (isSortDisplay: boolean) =>
       setManager({ isSortDisplay }),
     handleLoadingDialog: (isShowLoading: boolean) =>
       setManager({ isShowLoading }),
-    handleNewDialog: (isShowNew: boolean) => setManager({ isShowNew }),
     handleSelectBook: (isSelectBook: boolean) => setManager({ isSelectBook }),
     handleSelectedBooks: (selectedBooks: string[]) =>
       setManager({ selectedBooks }),
-    handleNewWarning: (isNewWarning: boolean) => setManager({ isNewWarning }),
-    handleShowSupport: (isShowSupport: boolean) =>
-      setManager({ isShowSupport }),
-    handleLoadMore: (isLoadMore: boolean) => setManager({ isLoadMore }),
     handleBookSortCode: (bookSortCode: { sort: number; order: number }) =>
       setManager({ bookSortCode }),
     handleNoteSortCode: (noteSortCode: { sort: number; order: number }) =>
@@ -526,11 +373,7 @@ export const useAppStore = create<AppState>()((set, get) => {
         deletedBookKeys.map((key) => ({ key })) as BookModel[]
       );
     },
-    // Koodo accounts are gone; kept so old callers get "no user".
-    handleFetchUserInfo: async () => {
-      get().handleUserInfo(null);
-      return null;
-    },
+
     handleFetchAssistants: async () => {
       try {
         setManager({ assistants: await loadAssistants() });
@@ -563,8 +406,6 @@ export const useAppStore = create<AppState>()((set, get) => {
     handleDissolveDialog: (mode: boolean) =>
       setBook({ isOpenDissolveDialog: mode }),
     handleAddDialog: (mode: boolean) => setBook({ isOpenAddDialog: mode }),
-    handleRenderBookFunc: (renderBookFunc: () => void) =>
-      setBook({ renderBookFunc }),
     handleImportBookFunc: (importBookFunc: () => void) =>
       setBook({ importBookFunc: importBookFunc as any }),
     handleCloudSyncFunc: (cloudSyncFunc: (userInfo?: any) => Promise<void>) =>
@@ -577,59 +418,9 @@ export const useAppStore = create<AppState>()((set, get) => {
     // reader
     handleNotes: (notes: NoteModel[]) => setReader({ notes }),
     handleHighlights: (highlights: NoteModel[]) => setReader({ highlights }),
-    handleQuoteText: (quoteText: string) => setReader({ quoteText }),
-    handleHighlight: (highlight: HighlightValue) => setReader({ highlight }),
-    handleConvertDialog: (isConvertOpen: boolean) =>
-      setReader({ isConvertOpen }),
-    handleScalePageDialog: (isScaleOpen: boolean) => setReader({ isScaleOpen }),
-    handlePdfCropDialog: (isPdfCropOpen: boolean) =>
-      setReader({ isPdfCropOpen }),
-    handleStudyLangDialog: (isStudyLangOpen: boolean) =>
-      setReader({ isStudyLangOpen }),
-    handleAssistReadDialog: (isAssistReadOpen: boolean) =>
-      setReader({ isAssistReadOpen }),
-    handleSpeechDialog: (isSpeechOpen: boolean) => setReader({ isSpeechOpen }),
-    handleAnnotationDialog: (isAnnotationOpen: boolean) =>
-      setReader({ isAnnotationOpen }),
-    handleSpeechStartText: (speechStartText: string) =>
-      setReader({ speechStartText }),
-    handleSpeechAutoStart: (isSpeechAutoStart: boolean) =>
-      setReader({ isSpeechAutoStart }),
     handleBookmarks: (bookmarks: BookmarkModel[]) => setReader({ bookmarks }),
-    handleHtmlBook: (htmlBook: OpenBook) => setReader({ htmlBook }),
-    handleCurrentChapter: (currentChapter: string) =>
-      setReader({ currentChapter }),
-    handleCurrentChapterIndex: (currentChapterIndex: number) =>
-      setReader({ currentChapterIndex }),
-    handleJumpPosition: (jumpPosition: object | null) =>
-      setReader({ jumpPosition }),
     handleNoteKey: (key: string) => setReader({ noteKey: key }),
-    handleReaderMode: (readerMode: string) => setReader({ readerMode }),
-    handleScale: (scale: string) => setReader({ scale }),
-    handleBackgroundColor: (backgroundColor: string) =>
-      setReader({ backgroundColor }),
-    handleNavLock: (isNavLocked: boolean) => setReader({ isNavLocked }),
     handleDockedRight: (isDockedRight: boolean) => setReader({ isDockedRight }),
-    handleHideHeader: (isHideHeader: boolean) => setReader({ isHideHeader }),
-    handleHideBackground: (isHideBackground: boolean) =>
-      setReader({ isHideBackground }),
-    handleParagraphMode: (isParagraphMode: boolean) =>
-      setReader({ isParagraphMode }),
-    handleReadingRuler: (isReadingRuler: boolean) =>
-      setReader({ isReadingRuler }),
-    handleSpeedReading: (isSpeedReading: boolean) =>
-      setReader({ isSpeedReading }),
-    handleAutoReading: (isAutoReading: boolean) => setReader({ isAutoReading }),
-    handleMergeWord: (isMergeWord: boolean) => setReader({ isMergeWord }),
-    handleShowBorder: (isShowPageBorder: boolean) =>
-      setReader({ isShowPageBorder }),
-    handleFitPage: (isFitPage: boolean) => setReader({ isFitPage }),
-    handleMargin: (margin: string) => setReader({ margin }),
-    handleSettingLock: (isSettingLocked: boolean) =>
-      setReader({ isSettingLocked }),
-    handleHideFooter: (isHideFooter: boolean) => setReader({ isHideFooter }),
-    handleTextOrientation: (textOrientation: string) =>
-      setReader({ textOrientation }),
     handleFetchNotes: async () => {
       let noteSortCode = parseSortCode(
         ConfigService.getReaderConfig("noteSortCode")
@@ -670,23 +461,6 @@ export const useAppStore = create<AppState>()((set, get) => {
       );
     },
 
-    // progressPanel
-    handlePercentage: (percentage: number) => setProgressPanel({ percentage }),
-    handleFetchPercentage: (book: BookModel) => {
-      let percentage =
-        ConfigService.getObjectConfig(book.key, "recordLocation", {})
-          .percentage || 0;
-      get().handlePercentage(percentage);
-    },
-
-    // viewArea
-    handleOpenMenu: (isOpenMenu: boolean) => setViewArea({ isOpenMenu }),
-    handleMenuMode: (menuMode: string) => setViewArea({ menuMode }),
-    handleChangeDirection: (isChangeDirection: boolean) =>
-      setViewArea({ isChangeDirection }),
-    handleShowBookmark: (isShowBookmark: boolean) =>
-      setViewArea({ isShowBookmark }),
-
     // sidebar
     handleShelf: (shelfTitle: string) => setSidebar({ shelfTitle }),
     handleCollapse: (isCollapsed: boolean) => setSidebar({ isCollapsed }),
@@ -697,34 +471,8 @@ export const useAppStore = create<AppState>()((set, get) => {
       setBackupPage({ isOpenLocalFileDialog: isOpen }),
     handleImportDialog: (mode: boolean) =>
       setBackupPage({ isOpenImportDialog: mode }),
-    handleOPDSDialog: (mode: boolean) =>
-      setBackupPage({ isOpenOPDSDialog: mode }),
     handleSortShelfDialog: (isOpen: boolean) =>
       setBackupPage({ isOpenSortShelfDialog: isOpen }),
-    handlePopupOptionDialog: (isOpen: boolean) =>
-      setBackupPage({ isOpenPopupOptionDialog: isOpen }),
-    handlePopupOptionUpdate: (popupOptionUpdateIndex: number) =>
-      setBackupPage({ popupOptionUpdateIndex }),
-    handleTokenDialog: (mode: boolean) =>
-      setBackupPage({ isOpenTokenDialog: mode }),
-    handleDataSourceList: (dataSource: any) =>
-      setBackupPage({ dataSourceList: dataSource }),
-    handleLoginOptionList: (loginOptionList: any) =>
-      setBackupPage({ loginOptionList }),
-    handleDefaultSyncOption: (option: string) =>
-      setBackupPage({ defaultSyncOption: option }),
-    handleFetchDataSourceList: () => {
-      let dataSourceList =
-        ConfigService.getAllListConfig("dataSourceList") || [];
-      get().handleDataSourceList(dataSourceList);
-    },
-    handleFetchLoginOptionList: async () => {
-      get().handleLoginOptionList([]);
-    },
-    handleFetchDefaultSyncOption: () => {
-      let defaultSyncOption = ConfigService.getItem("defaultSyncOption") || "";
-      get().handleDefaultSyncOption(defaultSyncOption);
-    },
 
     // collection
     handleCollectionDialog: (isOpen: boolean) =>

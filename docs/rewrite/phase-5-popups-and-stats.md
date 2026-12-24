@@ -6,7 +6,7 @@ code. How to write it is up to whoever writes it.
 
 - **Reading Stats keeps its look** and what it does. `stats:` and `look: stats`
   steps in `compat/ui/` compare with results saved from the old page; pictures
-  are in `docs/rewrite/phase-5/` (delete them when the page is done).
+  were in `docs/rewrite/phase-5/` and were deleted when the page was done.
 - **Ask AI and the note editor get the design of the app's own dialogs and
   panels.** There are no pictures: they should look like `components/ui/modal`
   and the reader's panels. `popups:` steps say what must stay; `fix:` steps what

@@ -281,7 +281,8 @@
   color: var(--text-strong);
   font: inherit;
   font-size: 15px;
-  line-height: 21px;
+  /* reset.css says otherwise for every field. */
+  line-height: 21px !important;
   resize: none;
 }
 .ask-ai__write textarea:focus {

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { useAppStore } from "../../../store/useAppStore";
 import { ConfigService } from "../../../utils/core";
 import FontUtil, { type FontItem } from "../../../utils/file/fontUtil";
 import { getFileNameWithoutExtension } from "../../../utils/format";
@@ -110,7 +109,6 @@ const FontSetting = () => {
 
   const putInBook = (key: string) => {
     ConfigService.setReaderConfig(BOOK, key);
-    useAppStore.getState().book.renderBookFunc?.();
     FontUtil.notifyFontListChanged();
     sayChanged();
   };
