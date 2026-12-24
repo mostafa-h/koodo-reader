@@ -5,6 +5,7 @@
  * list's letters were Arial by mistake (see fixes.mjs).
  */
 import { key } from "./library.mjs";
+import { openSetting } from "./settings.mjs";
 
 const COMMON = ["color", "font-size", "font-weight", "font-family", "line-height"];
 const BOX = ["background-color", "border-radius", "border-top-width", "border-top-color"];
@@ -33,6 +34,11 @@ const ITEMS = {
 };
 const open = (app, view, more = {}, hash = "manager/home") => app.open(hash, { ...more, config: { bookCollection: {}, topBooks: [key(2)], ...more.config }, reader: { viewMode: view, bookSortCode: '{"sort":3,"order":1}', appSkin: "light", ...more.reader } });
 const look = (name, view, more, extra = []) => ({ name: `look: ${name}`, slack: 2, run: async (app) => { await open(app, view, more, more?.hash); await app.page.mouse.move(700, 4); await app.page.evaluate(() => document.fonts.ready); await app.idle(200); return measure(app.page, [...(more?.shell === false ? [] : SHELL), ...ITEMS[view], ...extra].filter(([part]) => !more?.without?.includes(part))); } });
+
+const SETTINGS = [
+  ["window", ".setting-dialog-container", { only: "area" }], ["list", ".setting-dialog-sidebar", { only: "area" }], ["sections", ".setting-dialog-sidebar-item", { first: 12 }],
+  ["heading", ".setting-dialog-main-title"], ["page", ".setting-dialog-info", { only: "box" }], ["rows", ".setting-section--general .setting-dialog-new-title", { first: 5 }], ["switches", ".setting-dialog-info [role=switch]", { first: 4, only: "area" }],
+];
 
 export const looks = [
   look("cards", "card", { width: 1250 }),
@@ -64,4 +70,6 @@ export const looks = [
       return out;
     },
   },
+  { name: "look: settings, phone", slack: 2, run: async (app) => { await app.open("manager/home", { width: 390, height: 800, reader: { appSkin: "light" } }); await app.page.evaluate(() => window.compat.store.getState().handleSetting(true)); await app.idle(300); const list = await measure(app.page, SETTINGS); await app.page.locator(".setting-dialog-sidebar-item").first().click(); await app.idle(200); return { list, page: await measure(app.page, SETTINGS) }; } },
+  ...["general", "appearance", "shortcut", "data"].flatMap((mode) => [["day", {}], ["night", { reader: { appSkin: "night" } }], ["narrow", { width: 800 }]].filter(([v]) => mode === "general" || v === "day").map(([v, more]) => ({ name: `look: settings, ${mode}, ${v}`, slack: 2, run: async (app) => { await openSetting(app, mode, { ...more, reader: { appSkin: "light", ...more.reader } }); await app.page.mouse.move(2, 2); await app.idle(200); return measure(app.page, SETTINGS); } }))),
 ];

@@ -59,4 +59,8 @@ It takes about a minute and a half and has the options `--only`, `--times` and
 - `looks.mjs`: sizes, places and colours of the parts that keep their look. A
   difference of 2px is fine.
 - `fixes.mjs`: what the old pages did wrong; the old ones failed all of these.
+- `settings.mjs`, `dialogs.mjs`, `dialogFixes.mjs`: the same for the settings
+  window, menus and dialogs
+  (`docs/rewrite/phase-4-settings-and-dialogs.md`).
+- `reader.mjs`: settings that must work in the reader.
 - `expected.json`: what the old pages did. Don't write it again.

@@ -15,6 +15,10 @@ import { byKey, makeLibrary } from "./library.mjs";
 import { steps } from "./steps.mjs";
 import { fixes } from "./fixes.mjs";
 import { looks } from "./looks.mjs";
+import { settings } from "./settings.mjs";
+import { dialogs } from "./dialogs.mjs";
+import { reader } from "./reader.mjs";
+import { dialogFixes } from "./dialogFixes.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -85,6 +89,8 @@ const start = async () => {
     /** A fresh library; `config` replaces settings, `reader` single ones. */
     async open(hash = "manager/home", { config = {}, reader = {}, seed = true, width = 1250, height = 760, direct = width < 768 } = {}) {
       await page.setViewportSize({ width, height });
+      // Some settings reload the app.
+      if (!(await page.evaluate(() => !!window.compat?.fileCommon && !!window.toasts))) await load("manager/home");
       if (seed) {
         await page.evaluate(async ({ config, reader }) => {
           const c = window.compat;
@@ -171,7 +177,7 @@ const differences = (a, b, slack, path = "", out = []) => {
 };
 
 const path = join(here, "expected.json"), expected = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {}, got = {};
-const all = [...steps, ...looks, ...fixes].filter((s) => s.name.includes(only));
+const all = [...steps, ...looks, ...fixes, ...settings, ...dialogs, ...reader, ...dialogFixes].filter((s) => s.name.includes(only));
 /** --part=1/3 runs a third of the steps. */
 const [part, parts] = option("part", "1/1").split("/").map(Number);
 const queue = all.filter((_, i) => i % parts === part - 1), count = queue.length;
@@ -191,7 +197,7 @@ await Promise.all(Array.from({ length: Math.min(workers, queue.length) }, async 
     else {
       got[s.name] = value;
       if (write) problems = value?.threw ? [value.threw] : [];
-      else problems = s.name in expected ? differences(expected[s.name], value, s.slack ?? 0) : ["no expected result saved"];
+      else problems = s.name in expected ? s.compare ? s.compare(expected[s.name], value) : differences(expected[s.name], value, s.slack ?? 0) : ["no expected result saved"];
     }
     if (problems.length) { bad++; console.log(`FAIL ${s.name}\n     ${problems.join("\n     ")}`); }
   }

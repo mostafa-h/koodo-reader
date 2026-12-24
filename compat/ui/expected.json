@@ -1,4 +1,1752 @@
 {
+ "dialogs: delete: a book for good, trash off": {
+  "closed": true,
+  "state": {
+   "bookCollection": {
+    "Harbour series": {
+     "books": [
+      "Quiet Harbour",
+      "Quiet Winter",
+      "Quiet Orchard",
+      "Quiet Clock",
+      "Quiet Station"
+     ],
+     "key": "Harbour series",
+     "name": "Harbour series"
+    },
+    "Nothing yet": {
+     "books": [],
+     "key": "Nothing yet",
+     "name": "Nothing yet"
+    }
+   },
+   "books": {
+    "Amber Garden": {
+     "file": false,
+     "notes": 0,
+     "place": null,
+     "record": false,
+     "time": null
+    }
+   },
+   "deletedBooks": [],
+   "favoriteBooks": [
+    "Amber Letters",
+    "Salt Harbour"
+   ],
+   "recentBooks": [
+    "Quiet Garden",
+    "Amber River",
+    "Harbour series"
+   ],
+   "records": 63,
+   "shelfList": {
+    "Bare": [],
+    "New": null,
+    "To read": [
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   },
+   "sortedShelfList": [
+    "To read",
+    "Bare"
+   ],
+   "topBooks": [
+    "Northern Orchard"
+   ]
+  },
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Delete"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "Amber Garden",
+    "This action will permanently delete the selected books, together with their notes, bookmarks and digests"
+   ],
+   "title": "Delete this book"
+  },
+  "toasts": [
+   "Deleting...",
+   "Deletion successful"
+  ]
+ },
+ "dialogs: delete: a book in the trash": {
+  "closed": true,
+  "state": {
+   "bookCollection": {
+    "Harbour series": {
+     "books": [
+      "Quiet Harbour",
+      "Quiet Winter",
+      "Quiet Orchard",
+      "Quiet Clock",
+      "Quiet Station"
+     ],
+     "key": "Harbour series",
+     "name": "Harbour series"
+    },
+    "Nothing yet": {
+     "books": [],
+     "key": "Nothing yet",
+     "name": "Nothing yet"
+    }
+   },
+   "books": {
+    "Late Harbour": {
+     "file": false,
+     "notes": 0,
+     "place": null,
+     "record": false,
+     "time": null
+    }
+   },
+   "deletedBooks": [
+    "Late Winter"
+   ],
+   "favoriteBooks": [
+    "Amber Letters",
+    "Salt Harbour",
+    "Amber Garden"
+   ],
+   "recentBooks": [
+    "Quiet Garden",
+    "Amber River",
+    "Harbour series"
+   ],
+   "records": 63,
+   "shelfList": {
+    "Bare": [],
+    "New": null,
+    "To read": [
+     "Amber Garden",
+     "Late Orchard",
+     "Quiet Harbour"
+    ]
+   },
+   "sortedShelfList": [
+    "To read",
+    "Bare"
+   ],
+   "topBooks": [
+    "Northern Orchard"
+   ]
+  },
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Delete"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "Late Harbour",
+    "This action will permanently delete this book, together with its notes, bookmarks and digests"
+   ],
+   "title": "Delete this book"
+  },
+  "toasts": [
+   "Deleting...",
+   "Deletion successful"
+  ]
+ },
+ "dialogs: delete: a book to the trash": {
+  "closed": true,
+  "state": {
+   "bookCollection": {
+    "Harbour series": {
+     "books": [
+      "Quiet Harbour",
+      "Quiet Winter",
+      "Quiet Orchard",
+      "Quiet Clock",
+      "Quiet Station"
+     ],
+     "key": "Harbour series",
+     "name": "Harbour series"
+    },
+    "Nothing yet": {
+     "books": [],
+     "key": "Nothing yet",
+     "name": "Nothing yet"
+    }
+   },
+   "books": {
+    "Amber Garden": {
+     "file": true,
+     "notes": 18,
+     "place": {
+      "chapterTitle": "Chapter 1",
+      "percentage": "0.4",
+      "text": ""
+     },
+     "record": true,
+     "time": 120
+    }
+   },
+   "deletedBooks": [
+    "Amber Garden",
+    "Late Harbour",
+    "Late Winter"
+   ],
+   "favoriteBooks": [
+    "Amber Letters",
+    "Salt Harbour"
+   ],
+   "recentBooks": [
+    "Quiet Garden",
+    "Amber River",
+    "Harbour series"
+   ],
+   "records": 64,
+   "shelfList": {
+    "Bare": [],
+    "New": null,
+    "To read": [
+     "Amber Garden",
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   },
+   "sortedShelfList": [
+    "To read",
+    "Bare"
+   ],
+   "topBooks": [
+    "Northern Orchard"
+   ]
+  },
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Delete"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "Amber Garden",
+    "This action will move the book and its notes, bookmarks, and highlights to the trash"
+   ],
+   "title": "Delete this book"
+  },
+  "toasts": [
+   "Deletion successful"
+  ]
+ },
+ "dialogs: delete: a series to the trash": {
+  "closed": true,
+  "state": {
+   "bookCollection": {
+    "Nothing yet": {
+     "books": [],
+     "key": "Nothing yet",
+     "name": "Nothing yet"
+    }
+   },
+   "books": {
+    "Quiet Harbour": {
+     "file": true,
+     "notes": 1,
+     "place": {
+      "chapterTitle": "Chapter 1",
+      "percentage": "1",
+      "text": ""
+     },
+     "record": true,
+     "time": null
+    }
+   },
+   "deletedBooks": [
+    "Quiet Station",
+    "Quiet Clock",
+    "Quiet Orchard",
+    "Quiet Winter",
+    "Quiet Harbour",
+    "Late Harbour",
+    "Late Winter"
+   ],
+   "favoriteBooks": [
+    "Amber Letters",
+    "Salt Harbour",
+    "Amber Garden"
+   ],
+   "recentBooks": [
+    "Quiet Garden",
+    "Amber River"
+   ],
+   "records": 64,
+   "shelfList": {
+    "Bare": [],
+    "New": null,
+    "To read": [
+     "Amber Garden",
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   },
+   "sortedShelfList": [
+    "To read",
+    "Bare"
+   ],
+   "topBooks": [
+    "Northern Orchard"
+   ]
+  },
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Delete"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "Harbour series",
+    "This action will remove this collection, and the books inside will be moved to the recycle bin"
+   ],
+   "title": "Delete collection"
+  },
+  "toasts": [
+   "Deletion successful"
+  ]
+ },
+ "dialogs: delete: cancelled": {
+  "Cancel": [
+   true,
+   {
+    "deletedBooks": [
+     "Late Harbour",
+     "Late Winter"
+    ]
+   }
+  ],
+  "Close": [
+   true,
+   {
+    "deletedBooks": [
+     "Late Harbour",
+     "Late Winter"
+    ]
+   }
+  ],
+  "Escape": [
+   true,
+   {
+    "deletedBooks": [
+     "Late Harbour",
+     "Late Winter"
+    ]
+   }
+  ]
+ },
+ "dialogs: delete: dissolve a series": {
+  "state": {
+   "bookCollection": {
+    "Nothing yet": {
+     "books": [],
+     "key": "Nothing yet",
+     "name": "Nothing yet"
+    }
+   },
+   "deletedBooks": [
+    "Late Harbour",
+    "Late Winter"
+   ]
+  },
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Dissolve"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "Harbour series",
+    "The collection will be removed and all books will be kept in your library."
+   ],
+   "title": "Dissolve collection"
+  },
+  "toasts": [
+   "Dissolve successful"
+  ]
+ },
+ "dialogs: delete: empty the trash": {
+  "at": "#/manager/trash",
+  "state": {
+   "bookCollection": {
+    "Harbour series": {
+     "books": [
+      "Quiet Harbour",
+      "Quiet Winter",
+      "Quiet Orchard",
+      "Quiet Clock",
+      "Quiet Station"
+     ],
+     "key": "Harbour series",
+     "name": "Harbour series"
+    },
+    "Nothing yet": {
+     "books": [],
+     "key": "Nothing yet",
+     "name": "Nothing yet"
+    }
+   },
+   "books": {
+    "Late Harbour": {
+     "file": false,
+     "notes": 0,
+     "place": null,
+     "record": false,
+     "time": null
+    }
+   },
+   "deletedBooks": [],
+   "favoriteBooks": [
+    "Amber Letters",
+    "Salt Harbour",
+    "Amber Garden"
+   ],
+   "recentBooks": [
+    "Quiet Garden",
+    "Amber River",
+    "Harbour series"
+   ],
+   "records": 62,
+   "shelfList": {
+    "Bare": [],
+    "New": null,
+    "To read": [
+     "Amber Garden",
+     "Late Orchard",
+     "Quiet Harbour"
+    ]
+   },
+   "sortedShelfList": [
+    "To read",
+    "Bare"
+   ],
+   "topBooks": [
+    "Northern Orchard"
+   ]
+  },
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Delete"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "This action will permanently remove all the books in the trash, together with their notes, bookmarks, and digests"
+   ],
+   "title": "Delete all books"
+  },
+  "toasts": [
+   "Deleting...",
+   "Deletion successful"
+  ]
+ },
+ "dialogs: delete: from a shelf": {
+  "state": {
+   "bookCollection": {
+    "Harbour series": {
+     "books": [
+      "Quiet Harbour",
+      "Quiet Winter",
+      "Quiet Orchard",
+      "Quiet Clock",
+      "Quiet Station"
+     ],
+     "key": "Harbour series",
+     "name": "Harbour series"
+    },
+    "Nothing yet": {
+     "books": [],
+     "key": "Nothing yet",
+     "name": "Nothing yet"
+    }
+   },
+   "books": {
+    "Amber Garden": {
+     "file": true,
+     "notes": 18,
+     "place": {
+      "chapterTitle": "Chapter 1",
+      "percentage": "0.4",
+      "text": ""
+     },
+     "record": true,
+     "time": 120
+    }
+   },
+   "deletedBooks": [
+    "Late Harbour",
+    "Late Winter"
+   ],
+   "favoriteBooks": [
+    "Amber Letters",
+    "Salt Harbour",
+    "Amber Garden"
+   ],
+   "recentBooks": [
+    "Quiet Garden",
+    "Amber River",
+    "Harbour series"
+   ],
+   "records": 64,
+   "shelfList": {
+    "Bare": [],
+    "New": null,
+    "To read": [
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   },
+   "sortedShelfList": [
+    "To read",
+    "Bare"
+   ],
+   "topBooks": [
+    "Northern Orchard"
+   ]
+  },
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Delete"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "Amber Garden",
+    "This action won't delete the original book"
+   ],
+   "title": "Delete from shelf"
+  },
+  "toasts": [
+   "Deletion successful"
+  ]
+ },
+ "dialogs: delete: on a shelf, the book as well": {
+  "state": {
+   "bookCollection": {
+    "Harbour series": {
+     "books": [
+      "Quiet Harbour",
+      "Quiet Winter",
+      "Quiet Orchard",
+      "Quiet Clock",
+      "Quiet Station"
+     ],
+     "key": "Harbour series",
+     "name": "Harbour series"
+    },
+    "Nothing yet": {
+     "books": [],
+     "key": "Nothing yet",
+     "name": "Nothing yet"
+    }
+   },
+   "books": {
+    "Amber Garden": {
+     "file": true,
+     "notes": 18,
+     "place": {
+      "chapterTitle": "Chapter 1",
+      "percentage": "0.4",
+      "text": ""
+     },
+     "record": true,
+     "time": 120
+    }
+   },
+   "deletedBooks": [
+    "Amber Garden",
+    "Late Harbour",
+    "Late Winter"
+   ],
+   "favoriteBooks": [
+    "Amber Letters",
+    "Salt Harbour"
+   ],
+   "recentBooks": [
+    "Quiet Garden",
+    "Amber River",
+    "Harbour series"
+   ],
+   "records": 64,
+   "shelfList": {
+    "Bare": [],
+    "New": null,
+    "To read": [
+     "Amber Garden",
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   },
+   "sortedShelfList": [
+    "To read",
+    "Bare"
+   ],
+   "topBooks": [
+    "Northern Orchard"
+   ]
+  },
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Delete"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "Amber Garden",
+    "This action will move the book and its notes, bookmarks, and highlights to the trash"
+   ],
+   "title": "Delete this book"
+  },
+  "toasts": [
+   "Deletion successful"
+  ]
+ },
+ "dialogs: delete: selected books": {
+  "selecting": false,
+  "state": {
+   "bookCollection": {
+    "Nothing yet": {
+     "books": [],
+     "key": "Nothing yet",
+     "name": "Nothing yet"
+    }
+   },
+   "books": {
+    "Amber Garden": {
+     "file": true,
+     "notes": 18,
+     "place": {
+      "chapterTitle": "Chapter 1",
+      "percentage": "0.4",
+      "text": ""
+     },
+     "record": true,
+     "time": 120
+    },
+    "Quiet Harbour": {
+     "file": true,
+     "notes": 1,
+     "place": {
+      "chapterTitle": "Chapter 1",
+      "percentage": "1",
+      "text": ""
+     },
+     "record": true,
+     "time": null
+    }
+   },
+   "deletedBooks": [
+    "Quiet Station",
+    "Quiet Clock",
+    "Quiet Orchard",
+    "Quiet Winter",
+    "Quiet Harbour",
+    "Amber Garden",
+    "Late Harbour",
+    "Late Winter"
+   ],
+   "favoriteBooks": [
+    "Amber Letters",
+    "Salt Harbour"
+   ],
+   "recentBooks": [
+    "Quiet Garden",
+    "Amber River"
+   ],
+   "records": 64,
+   "shelfList": {
+    "Bare": [],
+    "New": null,
+    "To read": [
+     "Amber Garden",
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   },
+   "sortedShelfList": [
+    "To read",
+    "Bare"
+   ],
+   "topBooks": [
+    "Northern Orchard"
+   ]
+  },
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Delete"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "Total 2 books",
+    "This action will move the book and its notes, bookmarks, and highlights to the trash"
+   ],
+   "title": "Delete these books"
+  },
+  "toasts": [
+   "Deletion successful"
+  ]
+ },
+ "dialogs: delete: selected on a shelf": {
+  "selecting": false,
+  "state": {
+   "deletedBooks": [
+    "Late Harbour",
+    "Late Winter"
+   ],
+   "shelfList": {
+    "Bare": [],
+    "New": null,
+    "To read": [
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   }
+  },
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Delete"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "Total 2 books",
+    "This action won't delete the original book"
+   ],
+   "title": "Delete from shelf"
+  }
+ },
+ "dialogs: details: buttons": {
+  "off": [
+   [
+    "Amber Letters",
+    "Salt Harbour"
+   ],
+   [
+    "Cancellation successful"
+   ]
+  ],
+  "on": [
+   [
+    "Amber Garden",
+    "Amber Letters",
+    "Salt Harbour"
+   ],
+   [
+    "Addition successful"
+   ]
+  ],
+  "read": [
+   [
+    "/read/1700000001000"
+   ],
+   0,
+   "#/manager/home"
+  ],
+  "shelf": [
+   [
+    "To read",
+    "7 books"
+   ],
+   0
+  ],
+  "text": [
+   "Amber Garden",
+   "Progress\n40%",
+   "Time read\n–",
+   "Notes\n3",
+   "Highlights\n15"
+  ]
+ },
+ "dialogs: details: closing": {
+  "beside": [
+   0,
+   false
+  ],
+  "cross": [
+   0,
+   false
+  ],
+  "escape": [
+   0,
+   false
+  ]
+ },
+ "dialogs: details: everything": [
+  "TXT",
+  "Amber Letters",
+  "Writer D",
+  "Start reading",
+  "In favorites",
+  "Progress",
+  "New",
+  "Time read",
+  "–",
+  "Notes",
+  "0",
+  "Highlights",
+  "15",
+  "DESCRIPTION",
+  "About Amber Letters.",
+  "A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words.",
+  "DETAILS",
+  "Format",
+  "TXT",
+  "File size",
+  "1 KB",
+  "Added on",
+  "11/14/2023"
+ ],
+ "dialogs: edit: a new cover, and cancel": [
+  [
+   false,
+   "Amber River"
+  ],
+  [
+   true,
+   "Changed"
+  ]
+ ],
+ "dialogs: edit: every field": {
+  "closed": true,
+  "labels": [
+   "Book name",
+   "Author",
+   "Publisher",
+   "Description",
+   "Published date",
+   "ISBN",
+   "Language",
+   "Subject",
+   "Modified date",
+   "Identifier",
+   "Rights",
+   "Layout"
+  ],
+  "shown": {
+   "author": "Writer D",
+   "description": "<p>About <b>Amber Letters</b>.</p><p>A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. </p>",
+   "identifier": "",
+   "isbn": "",
+   "language": "",
+   "layout": "",
+   "modified": "",
+   "name": "Amber Letters",
+   "published": "",
+   "publisher": "",
+   "rights": "",
+   "subject": ""
+  },
+  "stays": true,
+  "stored": {
+   "author": "new author",
+   "description": "new description",
+   "identifier": "new identifier",
+   "isbn": "new isbn",
+   "language": "new language",
+   "layout": "new layout",
+   "modified": "new modified",
+   "name": "new name",
+   "published": "new published",
+   "publisher": "new publisher",
+   "rights": "new rights",
+   "subject": "new subject"
+  },
+  "title": "Edit book",
+  "toasts": [
+   "Edition successful"
+  ]
+ },
+ "dialogs: edit: find details online": {
+  "apply": true,
+  "asked": [
+   "Amber Letters Writer D",
+   "other Writer D",
+   "again Writer D"
+  ],
+  "author": "Found Writer",
+  "description": "<p>About <b>Amber Letters</b>.</p><p>A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. A few more words. </p>",
+  "empty": [
+   "Please enter book name"
+  ],
+  "fields": [
+   "Amber Letters",
+   "Writer D"
+  ],
+  "isbn": "9780000000001",
+  "name": "Found Name",
+  "none": "No metadata found",
+  "published": "1999",
+  "publisher": "Found Press",
+  "results": [
+   "Found Name\nFound Writer\n1999 · Found Press · ISBN 9780000000001",
+   "Second"
+  ],
+  "stored": "Found Name",
+  "subject": "Sea, Ships",
+  "toasts": [
+   "Couldn't download the cover. The rest was saved.",
+   "Edition successful"
+  ]
+ },
+ "dialogs: folder: choose one": {
+  "after": {
+   "buttons": [],
+   "role": "dialog",
+   "text": [
+    "Setup successful"
+   ],
+   "title": "Never lose your data"
+  },
+  "closed": true,
+  "text": {
+   "buttons": [
+    "Continue to store in the browser",
+    "Select folder"
+   ],
+   "role": "dialog",
+   "text": [
+    "Grant access to local folder to save your data and reduce the risk of data loss"
+   ],
+   "title": "Never lose your data"
+  },
+  "toasts": [
+   "Granting access to local folder, please wait",
+   "Local folder access granted successfully"
+  ],
+  "used": "yes"
+ },
+ "dialogs: folder: keep the library inside": [
+  "no",
+  true
+ ],
+ "dialogs: loading: what it says": [
+  "Please wait",
+  1,
+  0,
+  false
+ ],
+ "dialogs: menu: exports of a book": {
+  "Delete pre-cache": [
+   [],
+   [
+    "Deletion successful"
+   ]
+  ],
+  "Export books": [
+   [
+    "Amber Garden.txt"
+   ],
+   [
+    "Export successful"
+   ]
+  ],
+  "Export cover": [
+   [
+    "Amber Garden.png"
+   ],
+   []
+  ],
+  "Export dictionary history CSV": [
+   [
+    "ebuck-readeer-Dictionary-History-#.csv"
+   ],
+   []
+  ],
+  "Export dictionary history JSON": [
+   [
+    "ebuck-readeer-Dictionary-History-#.json"
+   ],
+   []
+  ],
+  "Export highlights CSV": [
+   [
+    "ebuck-readeer-Highlight-#.csv"
+   ],
+   []
+  ],
+  "Export notes CSV": [
+   [
+    "ebuck-readeer-Note-#.csv"
+   ],
+   []
+  ],
+  "Export notes HTML": [
+   [
+    "ebuck-readeer-Note-#.html"
+   ],
+   []
+  ],
+  "Export notes JSON": [
+   [
+    "ebuck-readeer-Note-#.json"
+   ],
+   []
+  ],
+  "Export notes Markdown": [
+   [
+    "ebuck-readeer-Note-#.md"
+   ],
+   []
+  ],
+  "Export notes TXT": [
+   [
+    "ebuck-readeer-Note-#.txt"
+   ],
+   []
+  ],
+  "none: Export cover": [
+   [],
+   [
+    "Nothing to export"
+   ]
+  ],
+  "none: Export dictionary history": [
+   [],
+   []
+  ],
+  "none: Export notes": [
+   [],
+   []
+  ]
+ },
+ "dialogs: menu: favourite, pin and back": {
+  "Amber River: Add to favorite": [
+   {
+    "favoriteBooks": [
+     "Amber River",
+     "Amber Letters",
+     "Salt Harbour",
+     "Amber Garden"
+    ],
+    "topBooks": [
+     "Northern Orchard"
+    ]
+   },
+   [
+    "Addition successful"
+   ],
+   0
+  ],
+  "Amber River: Pin to top": [
+   {
+    "favoriteBooks": [
+     "Amber Letters",
+     "Salt Harbour",
+     "Amber Garden"
+    ],
+    "topBooks": [
+     "Amber River",
+     "Northern Orchard"
+    ]
+   },
+   [],
+   0
+  ],
+  "Amber River: Remove from favorite": [
+   {
+    "favoriteBooks": [
+     "Amber Letters",
+     "Salt Harbour",
+     "Amber Garden"
+    ],
+    "topBooks": [
+     "Northern Orchard"
+    ]
+   },
+   [
+    "Cancellation successful"
+   ],
+   0
+  ],
+  "Amber River: Unpin from top": [
+   {
+    "favoriteBooks": [
+     "Amber Letters",
+     "Salt Harbour",
+     "Amber Garden"
+    ],
+    "topBooks": [
+     "Northern Orchard"
+    ]
+   },
+   [],
+   0
+  ],
+  "Harbour series: Add to favorite": [
+   {
+    "favoriteBooks": [
+     "Harbour series",
+     "Amber Letters",
+     "Salt Harbour",
+     "Amber Garden"
+    ],
+    "topBooks": [
+     "Northern Orchard"
+    ]
+   },
+   [
+    "Addition successful"
+   ],
+   0
+  ],
+  "Harbour series: Pin to top": [
+   {
+    "favoriteBooks": [
+     "Harbour series",
+     "Amber Letters",
+     "Salt Harbour",
+     "Amber Garden"
+    ],
+    "topBooks": [
+     "Harbour series",
+     "Northern Orchard"
+    ]
+   },
+   [],
+   0
+  ]
+ },
+ "dialogs: menu: finished and unread": {
+  "Amber Garden: Mark as finished": [
+   [
+    {
+     "chapterTitle": "Chapter 1",
+     "percentage": "1",
+     "text": ""
+    }
+   ],
+   [
+    "Modification successful"
+   ],
+   0
+  ],
+  "Amber Garden: Mark as unread": [
+   [
+    null
+   ],
+   [
+    "Modification successful"
+   ],
+   0
+  ],
+  "Harbour series: Mark as finished": [
+   [
+    {
+     "chapterTitle": "Chapter 1",
+     "percentage": "1",
+     "text": ""
+    },
+    {
+     "chapterTitle": "Chapter 1",
+     "percentage": "1",
+     "text": ""
+    },
+    {
+     "percentage": "1"
+    },
+    {
+     "percentage": "1"
+    },
+    {
+     "percentage": "1"
+    }
+   ],
+   [
+    "Modification successful"
+   ],
+   0
+  ],
+  "Harbour series: Mark as unread": [
+   [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    "Modification successful"
+   ],
+   0
+  ]
+ },
+ "dialogs: menu: last favourite removed": [
+  "#/manager/empty",
+  []
+ ],
+ "dialogs: menu: of a book, a series, in the trash": {
+  "Amber Garden": [
+   "Remove from favorite",
+   "Add to shelf",
+   "Add to collection",
+   "Multiple selection",
+   "Pin to top",
+   "Delete",
+   "Edit",
+   "Mark as",
+   "Details",
+   "More actions"
+  ],
+  "Amber River": [
+   "Add to favorite",
+   "Add to shelf",
+   "Add to collection",
+   "Multiple selection",
+   "Pin to top",
+   "Delete",
+   "Edit",
+   "Mark as",
+   "Details",
+   "More actions"
+  ],
+  "Harbour series": [
+   "Add to favorite",
+   "Add to shelf",
+   "Multiple selection",
+   "Pin to top",
+   "Delete collection",
+   "Edit",
+   "Mark as",
+   "Details",
+   "Dissolve collection"
+  ],
+  "Northern Orchard": [
+   "Add to favorite",
+   "Add to shelf",
+   "Add to collection",
+   "Multiple selection",
+   "Unpin from top",
+   "Delete",
+   "Edit",
+   "Mark as",
+   "Details",
+   "More actions"
+  ],
+  "mark": [
+   "Mark as finished",
+   "Mark as unread"
+  ],
+  "more": [
+   "Export books",
+   "Export cover",
+   "Export notes",
+   "Export highlights",
+   "Export dictionary history",
+   "Delete pre-cache"
+  ],
+  "trash": [
+   "Restore",
+   "Delete"
+  ]
+ },
+ "dialogs: menu: restore from the trash": [
+  {
+   "deletedBooks": [
+    "Late Winter"
+   ]
+  },
+  [
+   "Restore successful"
+  ],
+  [
+   "Late Winter"
+  ]
+ ],
+ "dialogs: menu: select several": [
+  true,
+  [
+   "Amber River"
+  ]
+ ],
+ "dialogs: series: add to a new one": {
+  "closed": true,
+  "list": [
+   "New collection",
+   "Harbour series",
+   "Nothing yet"
+  ],
+  "made": [
+   [
+    "Harbour series",
+    [
+     "Quiet Harbour",
+     "Quiet Winter",
+     "Quiet Orchard",
+     "Quiet Clock",
+     "Quiet Station"
+    ]
+   ],
+   [
+    "Nothing yet",
+    []
+   ],
+   [
+    "Fresh",
+    [
+     "Amber River"
+    ]
+   ]
+  ],
+  "refused": [
+   "Collection name is required",
+   "A collection with the same name already exists"
+  ],
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Add"
+   ],
+   "role": "dialog",
+   "text": [
+    "Collection",
+    "New collection",
+    "Harbour series",
+    "Nothing yet",
+    "Collection name"
+   ],
+   "title": "Add to collection"
+  },
+  "toasts": [
+   "Addition successful"
+  ]
+ },
+ "dialogs: series: add to one, moved from another": [
+  [
+   [
+    "Quiet Harbour",
+    "Quiet Winter",
+    "Quiet Orchard",
+    "Quiet Clock",
+    "Quiet Station",
+    "Amber River"
+   ],
+   []
+  ],
+  [
+   "Addition successful"
+  ],
+  [
+   [
+    "Quiet Winter",
+    "Quiet Orchard",
+    "Quiet Clock",
+    "Quiet Station",
+    "Amber River"
+   ],
+   [
+    "Quiet Harbour"
+   ]
+  ],
+  [
+   "Addition successful (Moved from collection: Harbour series)"
+  ],
+  []
+ ],
+ "dialogs: series: its books": {
+  "after": [
+   [
+    "Quiet Clock",
+    "Quiet Orchard",
+    "Quiet Winter",
+    "Quiet Harbour"
+   ],
+   [
+    "Removal successful"
+   ],
+   [
+    "Quiet Harbour",
+    "Quiet Winter",
+    "Quiet Orchard",
+    "Quiet Clock"
+   ]
+  ],
+  "books": [
+   "Quiet Station",
+   "Quiet Clock",
+   "Quiet Orchard",
+   "Quiet Winter",
+   "Quiet Harbour"
+  ],
+  "empty": {
+   "buttons": [],
+   "role": "dialog",
+   "text": [
+    "No books in this collection"
+   ],
+   "title": "Nothing yet"
+  },
+  "title": "Harbour series"
+ },
+ "dialogs: series: rename": {
+  "key": "",
+  "now": "Sea",
+  "refused": [
+   "Collection name is required",
+   "A collection with the same name already exists"
+  ],
+  "shown": "Harbour series",
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Save"
+   ],
+   "role": "dialog",
+   "text": [
+    "Collection name"
+   ],
+   "title": "Edit collection"
+  },
+  "toasts": [
+   "Edition successful"
+  ]
+ },
+ "dialogs: series: selected books, twice": [
+  [
+   [
+    "Quiet Harbour",
+    "Quiet Winter",
+    "Quiet Orchard",
+    "Quiet Clock",
+    "Quiet Station",
+    "Amber River",
+    "Amber Letters"
+   ],
+   []
+  ],
+  false,
+  [
+   "Addition successful"
+  ]
+ ],
+ "dialogs: shelf: add selected books": [
+  {
+   "shelfList": {
+    "Bare": [
+     "Harbour series",
+     "Amber River"
+    ],
+    "New": null,
+    "To read": [
+     "Amber Garden",
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   }
+  },
+  false,
+  []
+ ],
+ "dialogs: shelf: add to a new one": {
+  "closed": true,
+  "empty": [
+   "Shelf title is empty"
+  ],
+  "list": [
+   "New shelf",
+   "To read",
+   "Bare",
+   "New"
+  ],
+  "state": {
+   "shelfList": {
+    "Bare": [],
+    "Mine": [
+     "Amber River"
+    ],
+    "New": null,
+    "To read": [
+     "Amber Garden",
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   },
+   "sortedShelfList": [
+    "Mine",
+    "To read",
+    "Bare"
+   ]
+  },
+  "taken": [
+   "Duplicate shelf"
+  ],
+  "text": {
+   "buttons": [
+    "Cancel",
+    "Add"
+   ],
+   "role": "dialog",
+   "text": [
+    "Shelf",
+    "New shelf",
+    "To read",
+    "Bare",
+    "New",
+    "Shelf name"
+   ],
+   "title": "Add to shelf"
+  },
+  "toasts": [
+   "Addition successful"
+  ]
+ },
+ "dialogs: shelf: add to one that is there": [
+  [
+   "Duplicate book"
+  ],
+  0,
+  {
+   "shelfList": {
+    "Bare": [
+     "Amber Garden"
+    ],
+    "New": null,
+    "To read": [
+     "Amber Garden",
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   }
+  },
+  [
+   "Addition successful"
+  ]
+ ],
+ "dialogs: shelf: copy and move between shelves": {
+  "copy": {
+   "shelfList": {
+    "Bare": [
+     "Amber Garden"
+    ],
+    "New": null,
+    "To read": [
+     "Amber Garden",
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   }
+  },
+  "list": [
+   "Copy to",
+   "Move to"
+  ],
+  "move": {
+   "shelfList": {
+    "Bare": [
+     "Amber Garden"
+    ],
+    "New": null,
+    "To read": [
+     "Late Orchard",
+     "Quiet Harbour",
+     "Late Harbour"
+    ]
+   }
+  }
+ },
+ "dialogs: shelf: manage": {
+  "ask": {
+   "buttons": [
+    "Cancel",
+    "Delete"
+   ],
+   "role": "alertdialog",
+   "text": [
+    "Bare2",
+    "The books on it stay in your library."
+   ],
+   "title": "Delete this shelf"
+  },
+  "cleaned": "Bare2",
+  "deleted": [
+   {
+    "shelfList": {
+     "New": null,
+     "To read": [
+      "Amber Garden",
+      "Late Orchard",
+      "Quiet Harbour",
+      "Late Harbour"
+     ]
+    },
+    "sortedShelfList": [
+     "To read",
+     "New"
+    ]
+   },
+   [
+    "Deletion successful"
+   ],
+   2
+  ],
+  "refused": [
+   "Duplicate shelf",
+   "Shelf title is empty"
+  ],
+  "renamed": [
+   {
+    "shelfList": {
+     "Bare2": [],
+     "New": null,
+     "To read": [
+      "Amber Garden",
+      "Late Orchard",
+      "Quiet Harbour",
+      "Late Harbour"
+     ]
+    },
+    "sortedShelfList": [
+     "To read",
+     "Bare2",
+     "New"
+    ]
+   },
+   [
+    "Renamed successfully"
+   ]
+  ],
+  "shown": "Bare",
+  "stopped": [
+   0,
+   false
+  ],
+  "text": {
+   "buttons": [],
+   "role": "dialog",
+   "text": [
+    "Drag a shelf to move it.",
+    "To read",
+    "Bare",
+    "New"
+   ],
+   "title": "Manage shelves"
+  }
+ },
+ "dialogs: shelf: move one by dragging": [
+  "Bare",
+  "To read",
+  "New"
+ ],
+ "dialogs: sort: books": {
+  "Ascend": [
+   {
+    "order": 1,
+    "sort": 7
+   },
+   [
+    "Late Station",
+    "Hollow Winter",
+    "Northern River"
+   ],
+   [
+    "File size",
+    "Ascend"
+   ]
+  ],
+  "Author name": [
+   {
+    "order": 1,
+    "sort": 5
+   },
+   [
+    "Amber Clock",
+    "Harbour series",
+    "Salt Winter"
+   ],
+   [
+    "Author name",
+    "Ascend"
+   ]
+  ],
+  "Book name": [
+   {
+    "order": 1,
+    "sort": 2
+   },
+   [
+    "Amber Clock",
+    "Amber Garden",
+    "Amber Harbour"
+   ],
+   [
+    "Book name",
+    "Ascend"
+   ]
+  ],
+  "Descend": [
+   {
+    "order": 2,
+    "sort": 5
+   },
+   [
+    "Amber Harbour",
+    "Quiet Garden",
+    "Salt Letters"
+   ],
+   [
+    "Author name",
+    "Descend"
+   ]
+  ],
+  "File size": [
+   {
+    "order": 2,
+    "sort": 7
+   },
+   [
+    "Salt Letters",
+    "Paper Orchard",
+    "Late Garden"
+   ],
+   [
+    "File size",
+    "Descend"
+   ]
+  ],
+  "all": [
+   "Recently read",
+   "Book name",
+   "Date",
+   "Reading duration",
+   "Author name",
+   "Reading progress",
+   "File size",
+   "Ascend",
+   "Descend"
+  ]
+ },
+ "dialogs: sort: notes": {
+  "Ascend": {
+   "order": 1,
+   "sort": 2
+  },
+  "Descend": {
+   "order": 2,
+   "sort": 2
+  },
+  "Reading progress": {
+   "order": 2,
+   "sort": 2
+  },
+  "all": [
+   "Date",
+   "Reading progress",
+   "Ascend",
+   "Descend"
+  ]
+ },
  "drag: a book onto a book, a collection": {
   "back": false,
   "book": {
@@ -10175,6 +11923,2403 @@
    }
   ]
  },
+ "look: settings, appearance, day": {
+  "heading": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     423,
+     67,
+     628,
+     34
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "28px",
+    "font-weight": "400",
+    "line-height": "33.6px"
+   }
+  ],
+  "list": [
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     135,
+     40,
+     240,
+     680
+    ]
+   }
+  ],
+  "page": [
+   {
+    "box": [
+     375,
+     117,
+     740,
+     603
+    ]
+   }
+  ],
+  "rows": [],
+  "sections": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     136,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     176,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(92, 107, 60, 0.12)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     216,
+     215,
+     38
+    ],
+    "color": "rgb(92, 107, 60)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     256,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     296,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     336,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     376,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     446,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     486,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     526,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     566,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     606,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   }
+  ],
+  "switches": [
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     144,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     205,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     265,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     325,
+     34,
+     18
+    ]
+   }
+  ],
+  "window": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-width": "0px",
+    "box": [
+     135,
+     40,
+     980,
+     680
+    ]
+   }
+  ]
+ },
+ "look: settings, data, day": {
+  "heading": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     423,
+     67,
+     628,
+     34
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "28px",
+    "font-weight": "400",
+    "line-height": "33.6px"
+   }
+  ],
+  "list": [
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     135,
+     40,
+     240,
+     680
+    ]
+   }
+  ],
+  "page": [
+   {
+    "box": [
+     375,
+     117,
+     740,
+     603
+    ]
+   }
+  ],
+  "rows": [],
+  "sections": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     136,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     176,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     216,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     256,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(92, 107, 60, 0.12)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     296,
+     215,
+     38
+    ],
+    "color": "rgb(92, 107, 60)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     336,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     376,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     446,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     486,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     526,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     566,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     606,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   }
+  ],
+  "switches": [
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     144,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     205,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     265,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     325,
+     34,
+     18
+    ]
+   }
+  ],
+  "window": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-width": "0px",
+    "box": [
+     135,
+     40,
+     980,
+     680
+    ]
+   }
+  ]
+ },
+ "look: settings, general, day": {
+  "heading": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     423,
+     67,
+     628,
+     34
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "28px",
+    "font-weight": "400",
+    "line-height": "33.6px"
+   }
+  ],
+  "list": [
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     135,
+     40,
+     240,
+     680
+    ]
+   }
+  ],
+  "page": [
+   {
+    "box": [
+     375,
+     117,
+     740,
+     603
+    ]
+   }
+  ],
+  "rows": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     423,
+     125,
+     644,
+     56
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     423,
+     203,
+     644,
+     56
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     423,
+     281,
+     644,
+     56
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     423,
+     359,
+     644,
+     56
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     423,
+     419,
+     644,
+     56
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   }
+  ],
+  "sections": [
+   {
+    "background-color": "rgba(92, 107, 60, 0.12)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     136,
+     215,
+     38
+    ],
+    "color": "rgb(92, 107, 60)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     176,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     216,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     256,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     296,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     336,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     376,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     446,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     486,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     526,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     566,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     606,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   }
+  ],
+  "switches": [
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     144,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     223,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     301,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     379,
+     34,
+     18
+    ]
+   }
+  ],
+  "window": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-width": "0px",
+    "box": [
+     135,
+     40,
+     980,
+     680
+    ]
+   }
+  ]
+ },
+ "look: settings, general, narrow": {
+  "heading": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     312,
+     67,
+     400,
+     34
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "28px",
+    "font-weight": "400",
+    "line-height": "33.6px"
+   }
+  ],
+  "list": [
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     24,
+     40,
+     240,
+     680
+    ]
+   }
+  ],
+  "page": [
+   {
+    "box": [
+     264,
+     117,
+     512,
+     603
+    ]
+   }
+  ],
+  "rows": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     312,
+     125,
+     416,
+     56
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     312,
+     221,
+     416,
+     56
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     312,
+     317,
+     416,
+     56
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     312,
+     395,
+     416,
+     56
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(43, 39, 34, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     312,
+     455,
+     416,
+     56
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   }
+  ],
+  "sections": [
+   {
+    "background-color": "rgba(92, 107, 60, 0.12)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     136,
+     215,
+     38
+    ],
+    "color": "rgb(92, 107, 60)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     176,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     216,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     256,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     296,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     336,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     376,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     446,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     486,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     526,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     566,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     36,
+     606,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   }
+  ],
+  "switches": [
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     694,
+     144,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     694,
+     241,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     694,
+     337,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(230, 220, 203)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     694,
+     415,
+     34,
+     18
+    ]
+   }
+  ],
+  "window": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-width": "0px",
+    "box": [
+     24,
+     40,
+     752,
+     680
+    ]
+   }
+  ]
+ },
+ "look: settings, general, night": {
+  "heading": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     423,
+     67,
+     628,
+     34
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "28px",
+    "font-weight": "400",
+    "line-height": "33.6px"
+   }
+  ],
+  "list": [
+   {
+    "background-color": "rgb(51, 46, 40)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     135,
+     40,
+     240,
+     680
+    ]
+   }
+  ],
+  "page": [
+   {
+    "box": [
+     375,
+     117,
+     740,
+     603
+    ]
+   }
+  ],
+  "rows": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     423,
+     125,
+     644,
+     56
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     423,
+     203,
+     644,
+     56
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     423,
+     281,
+     644,
+     56
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     423,
+     359,
+     644,
+     56
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-color": "rgba(237, 230, 218, 0.1)",
+    "border-top-width": "1px",
+    "box": [
+     423,
+     419,
+     644,
+     56
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "16px",
+    "font-weight": "500",
+    "line-height": "22.4px"
+   }
+  ],
+  "sections": [
+   {
+    "background-color": "rgba(163, 178, 126, 0.14)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     136,
+     215,
+     38
+    ],
+    "color": "rgb(163, 178, 126)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     176,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     216,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     256,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     296,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     336,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     376,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     446,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     486,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     526,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     566,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     606,
+     215,
+     38
+    ],
+    "color": "rgb(237, 230, 218)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   }
+  ],
+  "switches": [
+   {
+    "background-color": "rgb(61, 55, 48)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     144,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(61, 55, 48)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     223,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(61, 55, 48)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     301,
+     34,
+     18
+    ]
+   },
+   {
+    "background-color": "rgb(61, 55, 48)",
+    "border-radius": "999px",
+    "border-top-width": "0px",
+    "box": [
+     1033,
+     379,
+     34,
+     18
+    ]
+   }
+  ],
+  "window": [
+   {
+    "background-color": "rgb(42, 38, 33)",
+    "border-radius": "10px",
+    "border-top-width": "0px",
+    "box": [
+     135,
+     40,
+     980,
+     680
+    ]
+   }
+  ]
+ },
+ "look: settings, phone": {
+  "list": {
+   "heading": [],
+   "list": [
+    {
+     "background-color": "rgb(239, 231, 216)",
+     "border-radius": "0px",
+     "border-top-width": "0px",
+     "box": [
+      0,
+      0,
+      390,
+      800
+     ]
+    }
+   ],
+   "page": [],
+   "rows": [],
+   "sections": [
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      100,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      150,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      200,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      250,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      300,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      350,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      400,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      480,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      530,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      580,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      630,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "6px",
+     "border-top-width": "0px",
+     "box": [
+      12,
+      680,
+      366,
+      48
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "normal"
+    }
+   ],
+   "switches": [],
+   "window": [
+    {
+     "background-color": "rgb(239, 231, 216)",
+     "border-radius": "0px",
+     "border-top-width": "0px",
+     "box": [
+      0,
+      0,
+      390,
+      800
+     ]
+    }
+   ]
+  },
+  "page": {
+   "heading": [
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "0px",
+     "border-top-width": "0px",
+     "box": [
+      56,
+      19,
+      278,
+      26
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+     "font-size": "22px",
+     "font-weight": "400",
+     "line-height": "26.4px"
+    }
+   ],
+   "list": [],
+   "page": [
+    {
+     "box": [
+      0,
+      65,
+      390,
+      735
+     ]
+    }
+   ],
+   "rows": [
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "0px",
+     "border-top-width": "0px",
+     "box": [
+      16,
+      73,
+      358,
+      52
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "22.4px"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "0px",
+     "border-top-color": "rgba(43, 39, 34, 0.1)",
+     "border-top-width": "1px",
+     "box": [
+      16,
+      165,
+      358,
+      52
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "22.4px"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "0px",
+     "border-top-color": "rgba(43, 39, 34, 0.1)",
+     "border-top-width": "1px",
+     "box": [
+      16,
+      257,
+      358,
+      70
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "22.4px"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "0px",
+     "border-top-color": "rgba(43, 39, 34, 0.1)",
+     "border-top-width": "1px",
+     "box": [
+      16,
+      367,
+      358,
+      52
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "22.4px"
+    },
+    {
+     "background-color": "rgba(0, 0, 0, 0)",
+     "border-radius": "0px",
+     "border-top-color": "rgba(43, 39, 34, 0.1)",
+     "border-top-width": "1px",
+     "box": [
+      16,
+      423,
+      358,
+      52
+     ],
+     "color": "rgb(43, 39, 34)",
+     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+     "font-size": "16px",
+     "font-weight": "500",
+     "line-height": "22.4px"
+    }
+   ],
+   "sections": [],
+   "switches": [
+    {
+     "background-color": "rgb(230, 220, 203)",
+     "border-radius": "999px",
+     "border-top-width": "0px",
+     "box": [
+      340,
+      90,
+      34,
+      18
+     ]
+    },
+    {
+     "background-color": "rgb(230, 220, 203)",
+     "border-radius": "999px",
+     "border-top-width": "0px",
+     "box": [
+      340,
+      183,
+      34,
+      18
+     ]
+    },
+    {
+     "background-color": "rgb(230, 220, 203)",
+     "border-radius": "999px",
+     "border-top-width": "0px",
+     "box": [
+      340,
+      283,
+      34,
+      18
+     ]
+    },
+    {
+     "background-color": "rgb(230, 220, 203)",
+     "border-radius": "999px",
+     "border-top-width": "0px",
+     "box": [
+      340,
+      384,
+      34,
+      18
+     ]
+    }
+   ],
+   "window": [
+    {
+     "background-color": "rgb(251, 248, 242)",
+     "border-radius": "0px",
+     "border-top-width": "0px",
+     "box": [
+      0,
+      0,
+      390,
+      800
+     ]
+    }
+   ]
+  }
+ },
+ "look: settings, shortcut, day": {
+  "heading": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     423,
+     67,
+     628,
+     34
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Serif Display\", \"Lora Variable\", Georgia, \"Times New Roman\", serif",
+    "font-size": "28px",
+    "font-weight": "400",
+    "line-height": "33.6px"
+   }
+  ],
+  "list": [
+   {
+    "background-color": "rgb(239, 231, 216)",
+    "border-radius": "0px",
+    "border-top-width": "0px",
+    "box": [
+     135,
+     40,
+     240,
+     680
+    ]
+   }
+  ],
+  "page": [
+   {
+    "box": [
+     375,
+     117,
+     740,
+     603
+    ]
+   }
+  ],
+  "rows": [],
+  "sections": [
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     136,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     176,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     216,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(92, 107, 60, 0.12)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     256,
+     215,
+     38
+    ],
+    "color": "rgb(92, 107, 60)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     296,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     336,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     376,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     446,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     486,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     526,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     566,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   },
+   {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "6px",
+    "border-top-width": "0px",
+    "box": [
+     147,
+     606,
+     215,
+     38
+    ],
+    "color": "rgb(43, 39, 34)",
+    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "500",
+    "line-height": "normal"
+   }
+  ],
+  "switches": [],
+  "window": [
+   {
+    "background-color": "rgb(251, 248, 242)",
+    "border-radius": "10px",
+    "border-top-width": "0px",
+    "box": [
+     135,
+     40,
+     980,
+     680
+    ]
+   }
+  ]
+ },
  "look: trash": {
   "authors": [
    {
@@ -11630,6 +15775,1982 @@
     "books": [],
     "on": false
    }
+  ]
+ },
+ "settings: about: links": [
+  "https://github.com/mostafa-h/koodo-reader",
+  "https://github.com/koodo-reader/koodo-reader",
+  "https://github.com/mostafa-h/koodo-reader/blob/HEAD/LICENSE"
+ ],
+ "settings: ai: a server that refuses": [
+  "Test failed: HTTP 401: no"
+ ],
+ "settings: ai: add a model by hand": {
+  "empty": [
+   "Please fill in all required fields"
+  ],
+  "form": 0,
+  "providers": [
+   [
+    "",
+    "Please select"
+   ],
+   [
+    "custom",
+    "Custom model"
+   ],
+   [
+    "openai",
+    "OpenAI"
+   ],
+   [
+    "anthropic",
+    "Anthropic"
+   ],
+   [
+    "google",
+    "Google Gemini"
+   ],
+   [
+    "deepseek",
+    "DeepSeek"
+   ],
+   [
+    "mistral",
+    "Mistral AI"
+   ],
+   [
+    "cohere",
+    "Cohere"
+   ],
+   [
+    "groq",
+    "Groq"
+   ],
+   [
+    "together",
+    "Together AI"
+   ],
+   [
+    "fireworks",
+    "Fireworks AI"
+   ],
+   [
+    "perplexity",
+    "Perplexity"
+   ],
+   [
+    "openrouter",
+    "OpenRouter"
+   ],
+   [
+    "ai21",
+    "AI21 Labs"
+   ],
+   [
+    "xai",
+    "xAI (Grok)"
+   ],
+   [
+    "sambanova",
+    "SambaNova"
+   ],
+   [
+    "cerebras",
+    "Cerebras"
+   ],
+   [
+    "hyperbolic",
+    "Hyperbolic"
+   ],
+   [
+    "novita",
+    "Novita AI"
+   ],
+   [
+    "lepton",
+    "Lepton AI"
+   ],
+   [
+    "deepinfra",
+    "DeepInfra"
+   ],
+   [
+    "replicate",
+    "Replicate"
+   ],
+   [
+    "zhipu",
+    "Zhipu AI (智谱)"
+   ],
+   [
+    "qwen",
+    "Alibaba Qwen (通义千问)"
+   ],
+   [
+    "moonshot",
+    "Moonshot (月之暗面)"
+   ],
+   [
+    "baidu",
+    "Baidu ERNIE (文心一言)"
+   ],
+   [
+    "doubao",
+    "Volcengine Doubao (豆包)"
+   ],
+   [
+    "spark",
+    "iFlytek Spark (讯飞星火)"
+   ],
+   [
+    "hunyuan",
+    "Tencent Hunyuan (腾讯混元)"
+   ],
+   [
+    "minimaxi",
+    "MiniMax (国内版)"
+   ],
+   [
+    "minimax",
+    "MiniMax (国际版)"
+   ],
+   [
+    "baichuan",
+    "Baichuan (百川)"
+   ],
+   [
+    "stepfun",
+    "StepFun (阶跃星辰)"
+   ],
+   [
+    "lingyi",
+    "Lingyiwanwu (零一万物)"
+   ],
+   [
+    "siliconflow",
+    "SiliconFlow (硅基流动)"
+   ],
+   [
+    "siliconflowglobal",
+    "SiliconFlow (国际版)"
+   ],
+   [
+    "sensenova",
+    "SenseNova (日日新)"
+   ],
+   [
+    "infini",
+    "Infini AI (无问芯穹)"
+   ],
+   [
+    "ollama",
+    "Ollama (Local)"
+   ],
+   [
+    "lmstudio",
+    "LM Studio (Local)"
+   ],
+   [
+    "vllm",
+    "vLLM (Local)"
+   ],
+   [
+    "azure",
+    "Azure OpenAI"
+   ],
+   [
+    "aws_bedrock",
+    "AWS Bedrock"
+   ]
+  ],
+  "stored": [
+   {
+    "config": {
+     "apiKey": "key",
+     "customAIRequestParams": "",
+     "endpoint": "https://ai.test/v1/",
+     "isCustomAIRequestParams": false,
+     "modelId": "m-1",
+     "modelName": "My model",
+     "providerId": "custom",
+     "providerName": "Custom model"
+    },
+    "displayName": "My model",
+    "key": "string"
+   }
+  ],
+  "test": [
+   [
+    [
+     "POST",
+     "https://ai.test/v1/chat/completions",
+     "Bearer key",
+     "{\"model\":\"m-1\",\"messages\":[{\"role\":\"user\",\"content\":\"Hi, just testing. Reply with OK.\"}]}"
+    ]
+   ],
+   [
+    "Test successful: OK"
+   ]
+  ],
+  "toasts": [
+   "Click Model assignment below the model list; complete the assignment before using the model",
+   "Addition successful"
+  ]
+ },
+ "settings: ai: change, own parameters": {
+  "[1]": [
+   "Request parameters must be a JSON object"
+  ],
+  "preset": "{\n  \"reasoning_effort\": \"none\"\n}",
+  "shown": [
+   "secret",
+   "https://ai.test/v1",
+   "My model",
+   "m-1"
+  ],
+  "stored": {
+   "1700": {
+    "config": {
+     "apiKey": "secret",
+     "customAIRequestParams": "{\"a\":1}",
+     "endpoint": "https://ai.test/v1",
+     "isCustomAIRequestParams": true,
+     "modelId": "m-1",
+     "modelName": "Other",
+     "providerId": "openai",
+     "providerName": "OpenAI"
+    },
+    "displayName": "Other",
+    "key": "1700"
+   }
+  },
+  "toasts": [
+   "Update successful"
+  ],
+  "{": [
+   "Invalid JSON format"
+  ]
+ },
+ "settings: ai: choose, prompt, delete": {
+  "after": [
+   {},
+   "",
+   [
+    "Deletion successful"
+   ]
+  ],
+  "again": "Be brief",
+  "chosen": [
+   "1700",
+   1,
+   [
+    "Change successful"
+   ]
+  ],
+  "list": [
+   [
+    "",
+    "Please select"
+   ],
+   [
+    "1700",
+    "My model"
+   ]
+  ],
+  "prompt": true,
+  "stored": "Be brief"
+ },
+ "settings: ai: models of a provider": {
+  "anthropic": {
+   "asked": [
+    [
+     "GET",
+     "https://api.anthropic.com/v1/models",
+     "key",
+     ""
+    ]
+   ],
+   "filled": [
+    "https://api.anthropic.com/v1",
+    "c-1",
+    "c-1"
+   ],
+   "models": [
+    [
+     "",
+     "Please select a model"
+    ],
+    [
+     "c-1",
+     "c-1"
+    ]
+   ],
+   "toasts": [
+    "Fetched models: 1"
+   ]
+  },
+  "ollama": {
+   "asked": [
+    [
+     "GET",
+     "http://localhost:11434/v1/models",
+     "",
+     ""
+    ]
+   ],
+   "filled": [
+    "http://localhost:11434/v1",
+    "local",
+    "local"
+   ],
+   "models": [
+    [
+     "",
+     "Please select a model"
+    ],
+    [
+     "local",
+     "local"
+    ]
+   ],
+   "toasts": [
+    "Fetched models: 1"
+   ]
+  },
+  "openai": {
+   "asked": [
+    [
+     "GET",
+     "https://api.openai.com/v1/models",
+     "Bearer key",
+     ""
+    ]
+   ],
+   "filled": [
+    "https://api.openai.com/v1",
+    "a",
+    "a"
+   ],
+   "models": [
+    [
+     "",
+     "Please select a model"
+    ],
+    [
+     "a",
+     "a"
+    ],
+    [
+     "b",
+     "b"
+    ]
+   ],
+   "toasts": [
+    "Fetched models: 2"
+   ]
+  },
+  "without": [
+   "Please enter API Key first"
+  ]
+ },
+ "settings: appearance: highlight for reading aloud": {
+  "before": {},
+  "colour": {
+   "ttsHighlight": "underline-#FF9900"
+  },
+  "count": 4,
+  "style": {
+   "ttsHighlight": "underline-#FF0000"
+  },
+  "styles": [
+   "Highlight background",
+   "Underline",
+   "Strikethrough",
+   "Wavy underline"
+  ]
+ },
+ "settings: appearance: highlight for search": {
+  "before": {},
+  "colour": {
+   "searchHighlight": "underline-#FF9900"
+  },
+  "count": 4,
+  "style": {
+   "searchHighlight": "underline-#FF0000"
+  },
+  "styles": [
+   "Highlight background",
+   "Underline",
+   "Strikethrough",
+   "Wavy underline"
+  ]
+ },
+ "settings: appearance: light, night, system": {
+  "Follow OS": [
+   "system",
+   "rgba(255,255,255,1)",
+   "rgba(0,0,0,1)"
+  ],
+  "Follow OS was": [
+   "Night mode"
+  ],
+  "Light mode": [
+   "light",
+   "rgba(255,255,255,1)",
+   "rgba(0,0,0,1)"
+  ],
+  "Light mode was": [
+   "Night mode"
+  ],
+  "Night mode": [
+   "night",
+   "rgba(44,47,49,1)",
+   "rgba(255,255,255,1)"
+  ],
+  "Night mode was": [
+   "Light mode"
+  ],
+  "list": [
+   "Follow OS",
+   "Light mode",
+   "Night mode"
+  ]
+ },
+ "settings: appearance: own style sheet": [
+  0,
+  "/* Enter custom CSS here */",
+  "yes",
+  ".setting-dialog-main-title{letter-spacing:7px}",
+  "7px",
+  "normal",
+  "no",
+  [
+   "Change successful"
+  ]
+ ],
+ "settings: appearance: own theme colour": {
+  "active": [
+   "Custom"
+  ],
+  "read": "#010203",
+  "stored": "#010203",
+  "value": "#123456"
+ },
+ "settings: appearance: system font": {
+  "back": "",
+  "first": [
+   "Built-in font",
+   "Built-in font"
+  ],
+  "stored": true,
+  "value": "Built-in font"
+ },
+ "settings: appearance: theme colour": {
+  "active": [
+   "Default"
+  ],
+  "all": [
+   "Default",
+   "Blue",
+   "Green",
+   "Red",
+   "Purple",
+   "Orange",
+   "Pink",
+   "Yellow",
+   "Violet",
+   "Sky",
+   "Slate",
+   "Custom"
+  ],
+  "stored": "#F16464"
+ },
+ "settings: background: add, use, clear, delete": {
+  "Clear app background": [
+   false,
+   true,
+   "#000000",
+   "#00ff00"
+  ],
+  "Clear book background": [
+   false,
+   false,
+   "",
+   ""
+  ],
+  "Set as app background": [
+   true,
+   false,
+   "",
+   ""
+  ],
+  "Set as book background": [
+   true,
+   true,
+   "#000000",
+   "#00ff00"
+  ],
+  "added": [
+   [
+    "Import successful"
+   ],
+   1
+  ],
+  "badge": true,
+  "deleted": [
+   [
+    false,
+    false,
+    "#000000",
+    "#00ff00"
+   ],
+   0
+  ],
+  "toasts": [
+   "Change successful",
+   "Deletion successful"
+  ]
+ },
+ "settings: chapter: own parsers": {
+  "added": [
+   [
+    [
+     "Mine"
+    ],
+    {
+     "Mine": {
+      "label": "Mine",
+      "regex": "^x",
+      "value": "Mine"
+     }
+    }
+   ],
+   [
+    "Addition successful"
+   ]
+  ],
+  "deleted": [
+   [
+    [],
+    {}
+   ],
+   [
+    "Deletion successful"
+   ]
+  ],
+  "empty": [
+   "Please enter parser name",
+   "Please enter parser regex"
+  ],
+  "form": 0,
+  "renamed": [
+   [
+    [
+     "Other"
+    ],
+    {
+     "Other": {
+      "label": "Other",
+      "regex": "^x",
+      "value": "Other"
+     }
+    }
+   ],
+   [
+    "Modification successful"
+   ]
+  ],
+  "shown": [
+   "Mine",
+   "^x"
+  ],
+  "twice": [
+   "Parser name already exists"
+  ]
+ },
+ "settings: data: cancelled, empty, off, on again": {
+  "again": [
+   [
+    "token",
+    "",
+    "one"
+   ],
+   [
+    "databaseId",
+    "",
+    "two"
+   ]
+  ],
+  "cancelled": [
+   "false",
+   null,
+   null
+  ],
+  "half": [
+   "false",
+   null,
+   null
+  ],
+  "off": [
+   "false",
+   "no",
+   {
+    "notionSyncConfig": {
+     "databaseId": "two",
+     "token": "one"
+    }
+   }
+  ],
+  "on": [
+   "true",
+   "yes",
+   {
+    "notionSyncConfig": {
+     "databaseId": "two",
+     "token": "one"
+    }
+   }
+  ],
+  "toasts": [
+   "Please fill in all fields",
+   "Change successful"
+  ]
+ },
+ "settings: data: clear everything": {
+  "cancelled": [
+   64,
+   []
+  ],
+  "left": [
+   null,
+   "ffffffffffffffffffffffffffffffff"
+  ],
+  "wrong": [
+   64,
+   [
+    "Please type 'CLEAR' to confirm"
+   ]
+  ]
+ },
+ "settings: data: exports": {
+  "Export all dictionary history": {
+   "after": "",
+   "files": [
+    "ebuck-readeer-Dictionary-History-#.csv",
+    "ebuck-readeer-Dictionary-History-#.json"
+   ],
+   "list": [
+    [
+     "",
+     "Select format"
+    ],
+    [
+     "csv",
+     "CSV"
+    ],
+    [
+     "json",
+     "JSON"
+    ]
+   ]
+  },
+  "Export all highlights": {
+   "after": "",
+   "files": [
+    "ebuck-readeer-Highlight-#CSV.zip",
+    "ebuck-readeer-Highlight-#MD.zip",
+    "ebuck-readeer-Highlight-#TXT.zip",
+    "ebuck-readeer-Highlight-#HTML.zip",
+    "ebuck-readeer-Highlight-#JSON.zip"
+   ],
+   "list": [
+    [
+     "",
+     "Select format"
+    ],
+    [
+     "csv",
+     "CSV"
+    ],
+    [
+     "md",
+     "Markdown"
+    ],
+    [
+     "txt",
+     "TXT"
+    ],
+    [
+     "html",
+     "HTML"
+    ],
+    [
+     "pdf",
+     "PDF"
+    ],
+    [
+     "json",
+     "JSON"
+    ]
+   ]
+  },
+  "Export all notes": {
+   "after": "",
+   "files": [
+    "ebuck-readeer-Note-#CSV.zip",
+    "ebuck-readeer-Note-#MD.zip",
+    "ebuck-readeer-Note-#TXT.zip",
+    "ebuck-readeer-Note-#HTML.zip",
+    "ebuck-readeer-Note-#JSON.zip"
+   ],
+   "list": [
+    [
+     "",
+     "Select format"
+    ],
+    [
+     "csv",
+     "CSV"
+    ],
+    [
+     "md",
+     "Markdown"
+    ],
+    [
+     "txt",
+     "TXT"
+    ],
+    [
+     "html",
+     "HTML"
+    ],
+    [
+     "pdf",
+     "PDF"
+    ],
+    [
+     "json",
+     "JSON"
+    ]
+   ]
+  },
+  "books": [
+   "ebuck-readeer-Book-#.zip"
+  ],
+  "toasts": [
+   "Export successful"
+  ]
+ },
+ "settings: data: import notes": {
+  "notes": 51,
+  "toasts": [
+   "Invalid data"
+  ]
+ },
+ "settings: data: nothing to export": [
+  [
+   "Nothing to export"
+  ],
+  [],
+  [],
+  []
+ ],
+ "settings: data: services ask for their keys": {
+  "AnkiConnect": {
+   "fields": [
+    [
+     "host",
+     "[e.g. 127.0.0.1]",
+     ""
+    ],
+    [
+     "port",
+     "[e.g. 8765]",
+     ""
+    ],
+    [
+     "apiKey",
+     "[Api key]",
+     ""
+    ],
+    [
+     "deckName",
+     "[e.g. Vocabulary]",
+     ""
+    ]
+   ],
+   "on": "yes"
+  },
+  "Eudic": {
+   "fields": [
+    [
+     "accessToken",
+     "[Enter your Eudic NIS access token]",
+     ""
+    ],
+    [
+     "categoryName",
+     "[Enter the study list name]",
+     ""
+    ],
+    [
+     "language",
+     "[Language code, e.g. en / fr / de / es]",
+     ""
+    ]
+   ],
+   "on": "yes"
+  },
+  "MaiMemo": {
+   "fields": [
+    [
+     "accessToken",
+     "[Enter your MaiMemo access token]",
+     ""
+    ],
+    [
+     "notepadName",
+     "[Enter the notepad name]",
+     ""
+    ]
+   ],
+   "on": "yes"
+  },
+  "Notion": {
+   "fields": [
+    [
+     "token",
+     "[Enter your Notion personal access token]",
+     ""
+    ],
+    [
+     "databaseId",
+     "[Enter the ID of the Notion database to sync to]",
+     ""
+    ]
+   ],
+   "on": "yes"
+  },
+  "Readwise": {
+   "fields": [
+    [
+     "accessToken",
+     "[Enter your Readwise access token]",
+     ""
+    ]
+   ],
+   "on": "yes"
+  },
+  "SiYuan": {
+   "fields": [
+    [
+     "serverUrl",
+     "[e.g. http://127.0.0.1:6806]",
+     ""
+    ],
+    [
+     "token",
+     "[Enter your SiYuan API token]",
+     ""
+    ]
+   ],
+   "on": "yes"
+  },
+  "Yuque": {
+   "fields": [
+    [
+     "token",
+     "[Enter your Yuque personal access token]",
+     ""
+    ],
+    [
+     "namespace",
+     "[Enter namespace, e.g. username/repo-slug]",
+     ""
+    ]
+   ],
+   "on": "yes"
+  },
+  "stored": {
+   "ankiSyncConfig": {
+    "apiKey": "three",
+    "deckName": "four",
+    "host": "one",
+    "port": "two"
+   },
+   "eudicSyncConfig": {
+    "accessToken": "one",
+    "categoryName": "two",
+    "language": "three"
+   },
+   "maimemoSyncConfig": {
+    "accessToken": "one",
+    "notepadName": "two"
+   },
+   "notionSyncConfig": {
+    "databaseId": "two",
+    "token": "one"
+   },
+   "readwiseSyncConfig": {
+    "accessToken": "one"
+   },
+   "siyuanSyncConfig": {
+    "serverUrl": "one",
+    "token": "two"
+   },
+   "yuqueSyncConfig": {
+    "namespace": "two",
+    "token": "one"
+   }
+  },
+  "toasts": [
+   "Change successful"
+  ]
+ },
+ "settings: data: switching the library folder": 0,
+ "settings: font: add, use, clear, delete": {
+  "Clear app font": [
+   "",
+   "My_Font"
+  ],
+  "Clear book font": [
+   "",
+   ""
+  ],
+  "Set as app font": [
+   "My_Font",
+   "Lora"
+  ],
+  "Set as book font": [
+   "My_Font",
+   "My_Font"
+  ],
+  "added": [
+   "Font added successfully"
+  ],
+  "badge": true,
+  "broken": [
+   "Invalid or corrupted font file"
+  ],
+  "deleted": [
+   "",
+   ""
+  ],
+  "other": [
+   "Only ttf, otf, woff files are supported"
+  ],
+  "toasts": [
+   "Change successful",
+   "Deletion successful"
+  ],
+  "twice": [
+   "Font already exists"
+  ]
+ },
+ "settings: general: language": {
+  "heading": "Allgemein",
+  "list": [
+   [
+    "zhCN",
+    "简体中文"
+   ],
+   [
+    "zhTW",
+    "繁體中文"
+   ],
+   [
+    "zhMO",
+    "繁體中文-澳門"
+   ],
+   [
+    "en",
+    "English"
+   ],
+   [
+    "ru",
+    "Pусский"
+   ],
+   [
+    "es",
+    "Español"
+   ],
+   [
+    "fr",
+    "Français"
+   ],
+   [
+    "ptBR",
+    "Português"
+   ],
+   [
+    "fa",
+    "فارسی"
+   ],
+   [
+    "ja",
+    "日本語"
+   ],
+   [
+    "tr",
+    "Türkçe"
+   ],
+   [
+    "ar",
+    "عربي"
+   ],
+   [
+    "cs",
+    "čeština"
+   ],
+   [
+    "de",
+    "Deutsch"
+   ],
+   [
+    "ko",
+    "한국어"
+   ],
+   [
+    "pl",
+    "Polski"
+   ],
+   [
+    "ro",
+    "Română"
+   ],
+   [
+    "th",
+    "แบบไทย"
+   ],
+   [
+    "it",
+    "italiano"
+   ],
+   [
+    "nl",
+    "Nederlands"
+   ],
+   [
+    "bn",
+    "বাংলা"
+   ],
+   [
+    "bg",
+    "български"
+   ],
+   [
+    "id",
+    "bahasa Indonesia"
+   ],
+   [
+    "hy",
+    "հայերեն"
+   ],
+   [
+    "bo",
+    "བོད་སྐད།"
+   ],
+   [
+    "hi",
+    "हिंदी"
+   ],
+   [
+    "hu",
+    "Magyar"
+   ],
+   [
+    "ga",
+    "Gaeilge"
+   ],
+   [
+    "sv",
+    "Svenska"
+   ],
+   [
+    "tl",
+    "Tagalog"
+   ],
+   [
+    "sl",
+    "Slovenščina"
+   ],
+   [
+    "sr",
+    "Srpski"
+   ],
+   [
+    "uk",
+    "Українська"
+   ],
+   [
+    "ta",
+    "தமிழ்"
+   ],
+   [
+    "el",
+    "ελληνικά"
+   ],
+   [
+    "am",
+    "አማርኛ"
+   ],
+   [
+    "da",
+    "Dansk"
+   ],
+   [
+    "fi",
+    "Suomi"
+   ],
+   [
+    "ie",
+    "Interlingue"
+   ],
+   [
+    "pt",
+    "Português(PT)"
+   ],
+   [
+    "vi",
+    "Tiếng Việt"
+   ]
+  ],
+  "stored": "de"
+ },
+ "settings: general: search engine": {
+  "list": [
+   [
+    "google",
+    "Google"
+   ],
+   [
+    "baidu",
+    "Baidu"
+   ],
+   [
+    "bing",
+    "Bing"
+   ],
+   [
+    "duckduckgo",
+    "DuckDuckGo"
+   ],
+   [
+    "yandex",
+    "Yandex"
+   ],
+   [
+    "yahoo",
+    "Yahoo"
+   ],
+   [
+    "naver",
+    "Naver"
+   ],
+   [
+    "baike",
+    "Baidu Baike"
+   ],
+   [
+    "wiki",
+    "Wikipedia"
+   ]
+  ],
+  "stored": "bing",
+  "value": "google"
+ },
+ "settings: general: shelf to start on": {
+  "list": [
+   [
+    "",
+    "Disabled"
+   ],
+   [
+    "New",
+    "New"
+   ],
+   [
+    "To read",
+    "To read"
+   ],
+   [
+    "Bare",
+    "Bare"
+   ]
+  ],
+  "stored": "To read",
+  "toasts": [
+   "Change successful"
+  ],
+  "value": ""
+ },
+ "settings: shortcuts: change, add, remove": {
+  "added": [
+   {
+    "ctrl": true,
+    "keyCode": 74,
+    "shift": true
+   },
+   {
+    "keyCode": 39
+   },
+   {
+    "keyCode": 32
+   },
+   {
+    "keyCode": 34
+   },
+   {
+    "keyCode": 78
+   }
+  ],
+  "changed": [
+   {
+    "ctrl": true,
+    "keyCode": 74,
+    "shift": true
+   },
+   {
+    "keyCode": 39
+   },
+   {
+    "keyCode": 32
+   },
+   {
+    "keyCode": 34
+   }
+  ],
+  "removed": [
+   {
+    "ctrl": true,
+    "keyCode": 74,
+    "shift": true
+   },
+   {
+    "keyCode": 32
+   },
+   {
+    "keyCode": 34
+   },
+   {
+    "keyCode": 78
+   }
+  ],
+  "toasts": [
+   "Change successful"
+  ],
+  "waiting": "Press shortcut keys..."
+ },
+ "settings: shortcuts: taken, cancelled, reset": {
+  "cancelled": [
+   4,
+   true
+  ],
+  "reset": [
+   {
+    "keyCode": 40
+   },
+   {
+    "keyCode": 39
+   },
+   {
+    "keyCode": 32
+   },
+   {
+    "keyCode": 34
+   }
+  ],
+  "taken": [
+   [
+    "Shortcut conflict"
+   ],
+   5
+  ],
+  "toasts": [
+   "Change successful",
+   "Reset successful"
+  ]
+ },
+ "settings: shortcuts: the list": [
+  [
+   "↓",
+   "→",
+   "Space",
+   "PageDown"
+  ],
+  [
+   "↑",
+   "←",
+   "PageUp"
+  ],
+  [
+   "Ctrl + ←"
+  ],
+  [
+   "Ctrl + →"
+  ],
+  [
+   "F11"
+  ],
+  [
+   "Esc"
+  ],
+  [
+   "Ctrl + F"
+  ],
+  [
+   "F6"
+  ],
+  [
+   "F7"
+  ],
+  [
+   "Ctrl + Shift + B"
+  ],
+  [
+   "Ctrl + Alt + B"
+  ],
+  [
+   "Ctrl + Alt + N"
+  ],
+  [
+   "Ctrl + Alt + H"
+  ],
+  [
+   "Ctrl + Alt + T"
+  ],
+  [
+   "Ctrl + Shift + N"
+  ],
+  [
+   "Ctrl + Shift + H"
+  ],
+  [
+   "Ctrl + Shift + R"
+  ],
+  [
+   "Ctrl + Shift + F"
+  ]
+ ],
+ "settings: switches: appearance": {
+  "before": [
+   "true",
+   "false",
+   "false",
+   "false",
+   "false"
+  ],
+  "isDisableCrop": [
+   "yes",
+   "no"
+  ],
+  "isDisablePDFCover": [
+   "no",
+   "yes"
+  ],
+  "isEnableBookSpine": [
+   "yes",
+   "no"
+  ],
+  "isShowShelfBookCount": [
+   "yes",
+   "no"
+  ],
+  "toasts": [
+   "Change successful"
+  ]
+ },
+ "settings: switches: general": {
+  "before": [
+   "true",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false"
+  ],
+  "isDeleteShelfBook": [
+   "yes",
+   "no"
+  ],
+  "isDisableAI": [
+   "yes",
+   "no"
+  ],
+  "isDisableTrashBin": [
+   "no",
+   "yes"
+  ],
+  "isExportOriginalName": [
+   "yes",
+   "no"
+  ],
+  "isHideShelfBook": [
+   "yes",
+   "no"
+  ],
+  "isUseOriginalName": [
+   "yes",
+   "no"
+  ],
+  "toasts": [
+   "Change successful"
+  ]
+ },
+ "settings: switches: reading": {
+  "before": [
+   "true",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false"
+  ],
+  "isDisableAutoScroll": [
+   "yes",
+   "no"
+  ],
+  "isDisablePopup": [
+   "yes",
+   "no"
+  ],
+  "isManualScroll": [
+   "yes",
+   "no"
+  ],
+  "isOpenBook": [
+   "yes",
+   "no"
+  ],
+  "isOverwriteBackground": [
+   "yes",
+   "no"
+  ],
+  "isOverwriteLink": [
+   "yes",
+   "no"
+  ],
+  "isOverwriteText": [
+   "yes",
+   "no"
+  ],
+  "isPreventTrigger": [
+   "yes",
+   "no"
+  ],
+  "isTouch": [
+   "no",
+   "yes"
+  ],
+  "toasts": [
+   "Change successful"
+  ]
+ },
+ "settings: sync: connect only when filled in": [
+  true,
+  false,
+  "ebuck-reader"
+ ],
+ "settings: text: about": [
+  "Current version",
+  "2.5.1",
+  "ebuck readeer is based on Koodo Reader and, like it, is free software under the GNU AGPL 3.0 licence.",
+  "Source code",
+  "Visit",
+  "Koodo Reader (original project)",
+  "Visit",
+  "Licence",
+  "Visit"
+ ],
+ "settings: text: add, change, delete": {
+  "after": [
+   {
+    "highlightColor": "#60A5FA",
+    "highlightStyle": "wavy",
+    "id": true,
+    "matchType": "plain",
+    "pattern": "three",
+    "scope": "all",
+    "type": "highlight"
+   },
+   {
+    "id": true,
+    "matchType": "plain",
+    "pattern": "uno",
+    "replacement": "two",
+    "scope": "all",
+    "type": "replace"
+   }
+  ],
+  "empty": [
+   "Please enter match pattern",
+   "Please enter replacement"
+  ],
+  "last": [
+   "Modification successful",
+   "Deletion successful"
+  ],
+  "regex": [
+   "Addition successful",
+   "Invalid regex pattern"
+  ],
+  "scopes": [
+   [
+    "all",
+    "All books"
+   ],
+   [
+    "1700000007000",
+    "Amber Clock"
+   ],
+   [
+    "1700000001000",
+    "Amber Garden"
+   ]
+  ],
+  "stored": [
+   {
+    "highlightColor": "#60A5FA",
+    "highlightStyle": "wavy",
+    "id": true,
+    "matchType": "plain",
+    "pattern": "three",
+    "scope": "all",
+    "type": "highlight"
+   },
+   {
+    "bookKey": "1700000002000",
+    "bookName": "Amber River",
+    "id": true,
+    "matchType": "regex",
+    "pattern": "(a|b)",
+    "scope": "book",
+    "type": "delete"
+   },
+   {
+    "id": true,
+    "matchType": "plain",
+    "pattern": "one",
+    "replacement": "two",
+    "scope": "all",
+    "type": "replace"
+   }
+  ],
+  "toasts": []
+ },
+ "settings: text: ai": [
+  "Added AI models",
+  "My model(OpenAI)",
+  "Edit",
+  "Delete",
+  "Model assignment",
+  "AI assistance model",
+  "Edit prompt",
+  "Please select",
+  "My model",
+  "Add new model"
+ ],
+ "settings: text: appearance": [
+  "Don't use first page as PDF cover",
+  "Don't crop book cover",
+  "Show number of books in each shelf",
+  "Enable simulated book cover",
+  "Show a simulated spine and shadow on book covers to make them look like physical books",
+  "System font",
+  "Built-in font",
+  "Lora (built in)",
+  "Theme color",
+  "Default",
+  "Blue",
+  "Green",
+  "Red",
+  "Purple",
+  "Orange",
+  "Pink",
+  "Yellow",
+  "Violet",
+  "Sky",
+  "Slate",
+  "Custom",
+  "TTS highlight style",
+  "Customize the highlight style when listening to audiobooks",
+  "Aa",
+  "Highlight background",
+  "Aa",
+  "Underline",
+  "Aa",
+  "Strikethrough",
+  "Aa",
+  "Wavy underline",
+  "Search highlight style",
+  "Customize the highlight style when searching in books",
+  "Aa",
+  "Highlight background",
+  "Aa",
+  "Underline",
+  "Aa",
+  "Strikethrough",
+  "Aa",
+  "Wavy underline",
+  "Appearance",
+  "Follow OS",
+  "Light mode",
+  "Night mode",
+  "Custom app style",
+  "Customize the appearance of the entire application with CSS"
+ ],
+ "settings: text: background": [
+  "No background images added yet",
+  "Import local image"
+ ],
+ "settings: text: chapter": [
+  "Built-in parsers",
+  "Default parser(Suitable for most txt files)",
+  "Chinese novel parser(Suitable for most Chinese novels, eg. 第一章，第2回)",
+  "^\\s*(第[0-9一二三四五六七八九十百千万零壹贰叁肆伍陆柒捌玖拾佰仟]+[章回])\\s*",
+  "English novel parser(Suitable for most English novels, eg. Chapter 1, Part II)",
+  "^\\s*(Chapter|Part|Book|CHAPTER|PART|BOOK)\\s*",
+  "Number parser(Suitable for novels with number chapter titles, eg. 1, 2, 3)",
+  "^\\s*([0-9]+[\\s.、：:·\\-—]+|[一二三四五六七八九十百千万零]+[\\s.、：:·\\-—]+).+",
+  "Custom parsers",
+  "No custom parsers added",
+  "Add TXT parser"
+ ],
+ "settings: text: data": [
+  "Auto sync notes and highlights to Notion",
+  "Auto sync notes and highlights to Yuque",
+  "Auto sync notes and highlights to Readwise",
+  "Auto sync notes and highlights to SiYuan",
+  "Please enable network serving in SiYuan - Settings - About, and make sure SiYuan is running when syncing",
+  "Auto sync new words to Eudic",
+  "When you look up a word, it will be automatically synced to your Eudic study list",
+  "Auto sync new words to AnkiConnect",
+  "When you look up a word, it will be automatically added to an Anki deck via AnkiConnect (must be running locally)",
+  "Auto sync new words to MaiMemo",
+  "When you look up a word, it will be automatically synced to your MaiMemo notepad",
+  "Export all books",
+  "Export",
+  "Export all notes",
+  "Select format",
+  "CSV",
+  "Markdown",
+  "TXT",
+  "HTML",
+  "PDF",
+  "JSON",
+  "Export all highlights",
+  "Select format",
+  "CSV",
+  "Markdown",
+  "TXT",
+  "HTML",
+  "PDF",
+  "JSON",
+  "Export all dictionary history",
+  "Select format",
+  "CSV",
+  "JSON",
+  "Import notes, highlights and dictionary history",
+  "Select",
+  "Select previously exported CSV or JSON files to import notes, highlights and dictionary history back to the library",
+  "Clear all data",
+  "Clear"
+ ],
+ "settings: text: font": [
+  "No fonts added yet",
+  "Import local font"
+ ],
+ "settings: text: general": [
+  "Disable trash bin",
+  "When deleting books, they will be permanently deleted instead of being sent to the trash",
+  "Hide books already added to the shelf",
+  "Hide books which have been added to the shelf, so they won't show up in home page",
+  "Delete book from shelf also deleting book itself",
+  "When deleting a book from the shelf, the book will be deleted as well",
+  "Export books with original name",
+  "Disable AI features",
+  "Use file name as book title",
+  "Language",
+  "简体中文",
+  "繁體中文",
+  "繁體中文-澳門",
+  "English",
+  "Pусский",
+  "Español",
+  "Français",
+  "Português",
+  "فارسی",
+  "日本語",
+  "Türkçe",
+  "عربي",
+  "čeština",
+  "Deutsch",
+  "한국어",
+  "Polski",
+  "Română",
+  "แบบไทย",
+  "italiano",
+  "Nederlands",
+  "বাংলা",
+  "български",
+  "bahasa Indonesia",
+  "հայերեն",
+  "བོད་སྐད།",
+  "हिंदी",
+  "Magyar",
+  "Gaeilge",
+  "Svenska",
+  "Tagalog",
+  "Slovenščina",
+  "Srpski",
+  "Українська",
+  "தமிழ்",
+  "ελληνικά",
+  "አማርኛ",
+  "Dansk",
+  "Suomi",
+  "Interlingue",
+  "Português(PT)",
+  "Tiếng Việt",
+  "Default search engine",
+  "Google",
+  "Baidu",
+  "Bing",
+  "DuckDuckGo",
+  "Yandex",
+  "Yahoo",
+  "Naver",
+  "Baidu Baike",
+  "Wikipedia",
+  "Auto switch to shelf on startup",
+  "Disabled",
+  "New",
+  "To read",
+  "Bare"
+ ],
+ "settings: text: reading": [
+  "Turn on touch screen mode",
+  "Gesture and UI optimization for touch screen",
+  "Prevent accidental trigger",
+  "Reader menu will not be triggered by hovering but clicking on the area",
+  "Disable automatically scroll to the bottom of the AI chat",
+  "Auto open last read book",
+  "The last book you read will open automatically at launch",
+  "No popup when selecting texts",
+  "Turn it on when you want ebuck readeer to work with other third-party translation service, right clicking on the selected text will trigger popup again",
+  "Disable auto scroll to next or previous chapter",
+  "Disable auto scroll to next or previous chapter when reaching the end of the current chapter",
+  "Overwrite the default link style in the book",
+  "Overwrite the default text style in the book",
+  "Overwrite the default background style in the book"
+ ],
+ "settings: text: shortcut": [
+  "Next pageGo to the next page while reading",
+  "Customize",
+  "↓",
+  "→",
+  "Space",
+  "PageDown",
+  "Previous pageGo to the previous page while reading",
+  "Customize",
+  "↑",
+  "←",
+  "PageUp",
+  "Previous chapterGo to the previous chapter while reading",
+  "Customize",
+  "Ctrl + ←",
+  "Next chapterGo to the next chapter while reading",
+  "Customize",
+  "Ctrl + →",
+  "Toggle fullscreenEnter or exit fullscreen mode",
+  "Customize",
+  "F11",
+  "Exit readerClose the reader or exit fullscreen",
+  "Customize",
+  "Esc",
+  "Search in bookOpen the in-book search panel",
+  "Customize",
+  "Ctrl + F",
+  "Open left reading panelOpen or close the left reading panel",
+  "Customize",
+  "F6",
+  "Open right reading panelOpen or close the right reading panel",
+  "Customize",
+  "F7",
+  "Create bookmarkAdd a bookmark at the current reading position",
+  "Customize",
+  "Ctrl + Shift + B",
+  "Toggle bookmark listOpen or close the bookmark list in the left reading panel",
+  "Customize",
+  "Ctrl + Alt + B",
+  "Toggle note listOpen or close the note list in the left reading panel",
+  "Customize",
+  "Ctrl + Alt + N",
+  "Toggle highlight listOpen or close the highlight list in the left reading panel",
+  "Customize",
+  "Ctrl + Alt + H",
+  "Toggle table of contentsOpen or close table of contents in the left reading panel",
+  "Customize",
+  "Ctrl + Alt + T",
+  "Take note on selectionCreate a note for the selected text",
+  "Customize",
+  "Ctrl + Shift + N",
+  "Highlight selectionHighlight the selected text",
+  "Customize",
+  "Ctrl + Shift + H",
+  "Speak selectionRead the selected text aloud",
+  "Customize",
+  "Ctrl + Shift + R",
+  "Search selection in bookSearch the book using the selected text",
+  "Customize",
+  "Ctrl + Shift + F",
+  "Reset shortcuts to default",
+  "Reset"
+ ],
+ "settings: text: sync": [
+  "Sync between devices",
+  "Keeps reading progress, notes, highlights, bookmarks, shelves, favourites, Wishlist, Read list and reading time the same on all your devices, through a WebDAV storage you choose. Book files are not synced: add them on each device.",
+  "Connect a WebDAV storage",
+  "WebDAV address",
+  "Username",
+  "Password",
+  "Folder",
+  "Test connection",
+  "Connect and sync",
+  "Use the same address, username and folder on every device. The password is stored only on this device.",
+  "Where to get WebDAV storage",
+  "Koofr — koofr.eu — free 10 GB. Address: https://app.koofr.net/dav/Koofr, password: an app password from Preferences → Password.",
+  "InfiniCLOUD — infini-cloud.net — free 20 GB. Turn on Apps Connection in My Page for the address and password.",
+  "Nextcloud — Address: https://<your server>/remote.php/dav/files/<user>, password: an app password.",
+  "NAS — Synology, QNAP and most home NAS boxes have a WebDAV server you can turn on.",
+  "Backup",
+  "Saves the whole library, books included, to one file you can keep or move to another device.",
+  "Back up to a file",
+  "Back up",
+  "Restore from a backup file",
+  "Restore"
+ ],
+ "settings: text: text": [
+  "Replacement rules",
+  "No replacement rules added",
+  "Deletion rules",
+  "No deletion rules added",
+  "Highlight rules",
+  "No highlight rules added",
+  "Add replacement rule",
+  "Add deletion rule",
+  "Add highlight rule"
+ ],
+ "settings: window: Escape closes a question first": [
+  0,
+  true
+ ],
+ "settings: window: a phone shows the list first": [
+  0,
+  12,
+  "About",
+  0,
+  0,
+  1,
+  false
+ ],
+ "settings: window: closing": {
+  "cross": [
+   0,
+   false,
+   "general"
+  ],
+  "escape": [
+   0,
+   false,
+   "general"
+  ]
+ },
+ "settings: window: opened from the sidebar, focus returns": [
+  true,
+  "Settings"
+ ],
+ "settings: window: sections and their order": {
+  "groups": 2,
+  "headings": [
+   [
+    "General",
+    "general",
+    "General"
+   ],
+   [
+    "Reading",
+    "reading",
+    "Reading"
+   ],
+   [
+    "Appearance",
+    "appearance",
+    "Appearance"
+   ],
+   [
+    "Shortcuts",
+    "shortcut",
+    "Shortcuts"
+   ],
+   [
+    "Data",
+    "data",
+    "Data"
+   ],
+   [
+    "Sync and backup",
+    "sync",
+    "Sync and backup"
+   ],
+   [
+    "About",
+    "about",
+    "About"
+   ],
+   [
+    "AI service",
+    "ai",
+    "AI service"
+   ],
+   [
+    "Background",
+    "background",
+    "Background"
+   ],
+   [
+    "Font management",
+    "font",
+    "Font management"
+   ],
+   [
+    "TXT parser",
+    "chapter",
+    "TXT parser"
+   ],
+   [
+    "Text rules",
+    "text",
+    "Text rules"
+   ]
+  ],
+  "list": [
+   "General",
+   "Reading",
+   "Appearance",
+   "Shortcuts",
+   "Data",
+   "Sync and backup",
+   "About",
+   "AI service",
+   "Background",
+   "Font management",
+   "TXT parser",
+   "Text rules"
   ]
  },
  "shell: Escape and dialogs": [

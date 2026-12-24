@@ -319,6 +319,8 @@ until all of them are done.
    - Lists: `containers/lists/`. `tileList/` draws only the rows in sight;
      `bookList/listing.ts` says what is listed.
    - The language of a first start: `utils/language.ts`.
-4. **Settings and dialogs.**
+4. **Settings and dialogs (in progress).** Being written again from
+   `docs/rewrite/phase-4-settings-and-dialogs.md`. The shortcuts and "No popup
+   when selecting texts" get to work in the reader.
 5. **Popups and stats.**
 6. **Core, translations, images and the final check.**
