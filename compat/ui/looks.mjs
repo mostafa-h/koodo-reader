@@ -32,14 +32,15 @@ const ITEMS = {
   cover: [["books", ".book-list-cover-item", { first: 6, only: "area" }], ["covers", ".book-cover-item-cover", { first: 6, only: "area" }], ["titles", ".book-cover-item-title", { first: 5 }], ["authors", ".book-cover-item-author", { first: 5 }], ["text", ".book-cover-item-desc", { first: 2 }], ["progress", ".book-list-cover-item .book-progress", { first: 5 }], ["dots", ".book-more-action", { first: 5, only: "box" }]],
 };
 const open = (app, view, more = {}, hash = "manager/home") => app.open(hash, { ...more, config: { bookCollection: {}, topBooks: [key(2)], ...more.config }, reader: { viewMode: view, bookSortCode: '{"sort":3,"order":1}', appSkin: "light", ...more.reader } });
-const look = (name, view, more, extra = []) => ({ name: `look: ${name}`, slack: 2, run: async (app) => { await open(app, view, more, more?.hash); await app.page.mouse.move(700, 4); await app.page.evaluate(() => document.fonts.ready); await app.idle(200); return measure(app.page, [...(more?.shell === false ? [] : SHELL), ...ITEMS[view], ...extra]); } });
+const look = (name, view, more, extra = []) => ({ name: `look: ${name}`, slack: 2, run: async (app) => { await open(app, view, more, more?.hash); await app.page.mouse.move(700, 4); await app.page.evaluate(() => document.fonts.ready); await app.idle(200); return measure(app.page, [...(more?.shell === false ? [] : SHELL), ...ITEMS[view], ...extra].filter(([part]) => !more?.without?.includes(part))); } });
 
 export const looks = [
   look("cards", "card", { width: 1250 }),
   look("cards, wide window", "card", { width: 1600, height: 900 }),
   look("cards, night", "card", { reader: { appSkin: "night" } }),
   look("cards, tablet", "card", { width: 900 }),
-  look("cards, phone", "card", { width: 390, height: 800 }),
+  // The sync button is back there (see fixes.mjs), which makes the field narrower.
+  look("cards, phone", "card", { width: 390, height: 800, without: ["search", "header buttons"] }),
   look("cards, larger", "card", { shell: false, reader: { cardScale: "1.5" } }),
   look("cards, whole covers", "card", { shell: false, reader: { isDisableCrop: "yes" } }),
   look("cards, with a spine", "card", { shell: false, reader: { isEnableBookSpine: "yes" } }),
