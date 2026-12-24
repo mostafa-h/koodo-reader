@@ -44,15 +44,3 @@ export const LANGUAGES: Choice[] = [
   { value: "pt", label: "Português(PT)" },
   { value: "vi", label: "Tiếng Việt" },
 ];
-
-export const SEARCH_ENGINES: Choice[] = [
-  { value: "google", label: "Google" },
-  { value: "baidu", label: "Baidu" },
-  { value: "bing", label: "Bing" },
-  { value: "duckduckgo", label: "DuckDuckGo" },
-  { value: "yandex", label: "Yandex" },
-  { value: "yahoo", label: "Yahoo" },
-  { value: "naver", label: "Naver" },
-  { value: "baike", label: "Baidu Baike" },
-  { value: "wiki", label: "Wikipedia" },
-];

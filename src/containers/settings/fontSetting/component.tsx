@@ -7,13 +7,13 @@ import FontUtil, { type FontItem } from "../../../utils/file/fontUtil";
 import { getFileNameWithoutExtension } from "../../../utils/format";
 import { applyCustomSystemFont } from "../../../utils/reader/launchUtil";
 import { Empty, sayChanged } from "../parts";
-import { AddFile, Preview, Tile, type Use } from "../parts/assets";
+import { AddFile, Preview, Tile } from "../parts/assets";
 import "./fontSetting.css";
 
 const APP = "systemFont";
 const BOOK = "fontFamily";
 
-const useOf = (key: string): Use => ({
+const usesOf = (key: string) => ({
   isInApp: ConfigService.getReaderConfig(APP) === key,
   isInBook: ConfigService.getReaderConfig(BOOK) === key,
 });
@@ -116,7 +116,7 @@ const FontSetting = () => {
   };
 
   const remove = async (key: string) => {
-    const { isInApp } = useOf(key);
+    const { isInApp } = usesOf(key);
     try {
       await FontUtil.deleteFont(key);
       FontUtil.deleteFontMeta(key);
@@ -141,7 +141,7 @@ const FontSetting = () => {
               key={value}
               className="font-setting-item"
               name={label}
-              use={useOf(value)}
+              {...usesOf(value)}
               onOpen={() => setOpenKey(value)}
               onDelete={() => remove(value)}
             >
@@ -159,11 +159,18 @@ const FontSetting = () => {
       {opened && (
         <Preview
           name={opened.label}
-          use={useOf(opened.value)}
-          appTexts={["Set as app font", "Clear app font"]}
-          bookTexts={["Set as book font", "Clear book font"]}
-          onApp={(isOn) => putInApp(isOn ? opened.value : "")}
-          onBook={(isOn) => putInBook(isOn ? opened.value : "")}
+          uses={[
+            {
+              isOn: usesOf(opened.value).isInApp,
+              texts: ["Set as app font", "Clear app font"],
+              onChange: (isOn) => putInApp(isOn ? opened.value : ""),
+            },
+            {
+              isOn: usesOf(opened.value).isInBook,
+              texts: ["Set as book font", "Clear book font"],
+              onChange: (isOn) => putInBook(isOn ? opened.value : ""),
+            },
+          ]}
           onClose={() => setOpenKey("")}
         >
           <Sample font={opened} />

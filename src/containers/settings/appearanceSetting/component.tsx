@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import SwitchRow from "../../../components/readerSettings/switchRow";
 import Icon, { type IconName } from "../../../components/ui/icon";
-import { ConfigService, HighlightUtil } from "../../../utils/core";
+import { ConfigService } from "../../../utils/core";
 import {
   changeGlass,
   glassSupport,
@@ -15,12 +15,10 @@ import {
 } from "../../../utils/reader/launchUtil";
 import { reloadManager } from "../../../utils/storage/libraryData";
 import { Hint, Row, sayChanged, SelectRow, Switches, type Choice } from "../parts";
-import HighlightChooser from "../parts/highlightChooser";
 import { appearanceSwitches } from "../switches";
 import ThemeColor from "./themeColor";
 import "./appearanceSetting.css";
 
-const highlights = new HighlightUtil(ConfigService);
 const BUILT_IN_FONT = "Built-in font";
 
 const SystemFont = () => {
@@ -65,47 +63,6 @@ const SystemFont = () => {
         applyCustomSystemFont();
       }}
     />
-  );
-};
-
-/** How text is marked while it is read aloud, and when it was searched for. */
-const Highlights = () => {
-  const { t } = useTranslation();
-  const [tts, setTts] = useState(highlights.getTtsHighlightValue);
-  const [search, setSearch] = useState(highlights.getSearchHighlightValue);
-  return (
-    <>
-      <Row
-        title={t("TTS highlight style")}
-        hint={t("Customize the highlight style when listening to audiobooks")}
-      />
-      <div className="setting-below-row">
-        <HighlightChooser
-          label={t("TTS highlight style")}
-          value={tts}
-          preview={highlights.buildTtsHighlightPreviewStyle}
-          onChange={(value) => {
-            setTts(value);
-            highlights.saveTtsHighlightValue(value);
-          }}
-        />
-      </div>
-      <Row
-        title={t("Search highlight style")}
-        hint={t("Customize the highlight style when searching in books")}
-      />
-      <div className="setting-below-row">
-        <HighlightChooser
-          label={t("Search highlight style")}
-          value={search}
-          preview={highlights.buildSearchHighlightPreviewStyle}
-          onChange={(value) => {
-            setSearch(value);
-            highlights.saveSearchHighlightValue(value);
-          }}
-        />
-      </div>
-    </>
   );
 };
 
@@ -243,7 +200,6 @@ const AppearanceSetting = () => (
     <Switches list={appearanceSwitches} />
     <SystemFont />
     <ThemeColor />
-    <Highlights />
     <Skin />
     <Glass />
     <OwnStyle />

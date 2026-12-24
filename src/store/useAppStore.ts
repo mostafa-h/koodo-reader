@@ -126,8 +126,6 @@ const initialReader = {
   isShowPageBorder: ConfigService.getReaderConfig("isShowPageBorder") === "yes",
   textOrientation: ConfigService.getReaderConfig("textOrientation") || "",
   jumpPosition: null as object | null,
-  readerBackgroundImage:
-    ConfigService.getReaderConfig("readerBackgroundImage") || "",
 };
 
 const initialProgressPanel = {
@@ -256,7 +254,6 @@ export type AppActionName =
   | "handlePopupOptionDialog"
   | "handlePopupOptionUpdate"
   | "handleQuoteText"
-  | "handleReaderBackgroundImage"
   | "handleReaderMode"
   | "handleReadingBook"
   | "handleReadingRuler"
@@ -628,8 +625,6 @@ export const useAppStore = create<AppState>()((set, get) => {
       setReader({ isShowPageBorder }),
     handleFitPage: (isFitPage: boolean) => setReader({ isFitPage }),
     handleMargin: (margin: string) => setReader({ margin }),
-    handleReaderBackgroundImage: (readerBackgroundImage: string) =>
-      setReader({ readerBackgroundImage }),
     handleSettingLock: (isSettingLocked: boolean) =>
       setReader({ isSettingLocked }),
     handleHideFooter: (isHideFooter: boolean) => setReader({ isHideFooter }),

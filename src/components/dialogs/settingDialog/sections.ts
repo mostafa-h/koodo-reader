@@ -3,7 +3,6 @@ import AboutSetting from "../../../containers/settings/aboutSetting";
 import AiSetting from "../../../containers/settings/aiSetting";
 import AppearanceSetting from "../../../containers/settings/appearanceSetting";
 import BackgroundSetting from "../../../containers/settings/backgroundSetting";
-import ChapterSetting from "../../../containers/settings/chapterSetting";
 import DataSetting from "../../../containers/settings/dataSetting";
 import FontSetting from "../../../containers/settings/fontSetting";
 import GeneralSetting from "../../../containers/settings/generalSetting";
@@ -74,12 +73,6 @@ export const GROUPS: { title: string; sections: Section[] }[] = [
         label: "Font management",
         icon: "font-size",
         Page: FontSetting,
-      },
-      {
-        mode: "chapter",
-        label: "TXT parser",
-        icon: "chapters",
-        Page: ChapterSetting,
       },
       { mode: "text", label: "Text rules", icon: "replace", Page: TextSetting },
     ],

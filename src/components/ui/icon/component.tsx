@@ -188,7 +188,6 @@ const paths = {
   bulb: (
     <path d="M9 16.5c0-2-3-3.2-3-7a6 6 0 0 1 12 0c0 3.8-3 5-3 7zM9.5 20h5" />
   ),
-  chapters: <path d="M5 5h14M8 9h11M8 12.5h11M5 16.5h14M8 20h11" />,
   replace: (
     <path d="M4 7h11M12 4l3 3-3 3M20 17H9M12 14l-3 3 3 3" />
   ),

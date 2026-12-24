@@ -43,26 +43,12 @@ export const generalSwitches: SwitchSetting[] = [
     name: "isExportOriginalName",
   },
   {
-    title: "Disable AI features",
-    name: "isDisableAI",
-  },
-  {
     title: "Use file name as book title",
     name: "isUseOriginalName",
   },
 ];
 
 export const readingSwitches: SwitchSetting[] = [
-  {
-    title: "Turn on touch screen mode",
-    hint: "Gesture and UI optimization for touch screen",
-    name: "isTouch",
-  },
-  {
-    title: "Prevent accidental trigger",
-    hint: "Reader menu will not be triggered by hovering but clicking on the area",
-    name: "isPreventTrigger",
-  },
   {
     title: "Disable automatically scroll to the bottom of the AI chat",
     name: "isManualScroll",
@@ -76,23 +62,6 @@ export const readingSwitches: SwitchSetting[] = [
     title: "No popup when selecting texts",
     hint: "Turn it on when you want Koodo to work with other third-party translation service, right clicking on the selected text will trigger popup again",
     name: "isDisablePopup",
-  },
-  {
-    title: "Disable auto scroll to next or previous chapter",
-    hint: "Disable auto scroll to next or previous chapter when reaching the end of the current chapter",
-    name: "isDisableAutoScroll",
-  },
-  {
-    title: "Overwrite the default link style in the book",
-    name: "isOverwriteLink",
-  },
-  {
-    title: "Overwrite the default text style in the book",
-    name: "isOverwriteText",
-  },
-  {
-    title: "Overwrite the default background style in the book",
-    name: "isOverwriteBackground",
   },
 ];
 

@@ -94,16 +94,6 @@ class BackgroundUtil {
     ConfigService.deleteListConfig(id, LIST);
   }
 
-  /** Whether the colours may never have been worked out. */
-  static lacksColors(meta: Partial<BackgroundMeta>): boolean {
-    return (
-      !meta.backgroundColor ||
-      !meta.textColor ||
-      (meta.backgroundColor === NO_COLORS.backgroundColor &&
-        meta.textColor === NO_COLORS.textColor)
-    );
-  }
-
   /** The picture's main colour, and black or white for text on it. */
   static async analyzeImageColors(
     url: string

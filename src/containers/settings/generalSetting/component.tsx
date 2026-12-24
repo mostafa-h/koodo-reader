@@ -5,7 +5,7 @@ import { ConfigService } from "../../../utils/core";
 import { readSavedLanguage } from "../../../utils/language";
 import { sayChanged, SelectRow, Switches } from "../parts";
 import { generalSwitches } from "../switches";
-import { LANGUAGES, SEARCH_ENGINES } from "./choices";
+import { LANGUAGES } from "./choices";
 
 /** A reader setting that is chosen from a list. */
 const useChoice = (name: string, fallback: string) => {
@@ -22,10 +22,6 @@ const useChoice = (name: string, fallback: string) => {
 const GeneralSetting = () => {
   const { t } = useTranslation();
   const [language, setLanguage] = useChoice("lang", "en");
-  const [engine, setEngine] = useChoice(
-    "searchEngine",
-    navigator.language === "zh-CN" ? "baidu" : "google"
-  );
   const [shelf, setShelf] = useChoice("startupShelf", "");
   const shelves = Object.keys(ConfigService.getAllMapConfig("shelfList"));
 
@@ -40,12 +36,6 @@ const GeneralSetting = () => {
           setLanguage(code);
           changeLanguage(code);
         }}
-      />
-      <SelectRow
-        title={t("Default search engine")}
-        value={engine}
-        choices={SEARCH_ENGINES}
-        onChange={setEngine}
       />
       <SelectRow
         title={t("Auto switch to shelf on startup")}

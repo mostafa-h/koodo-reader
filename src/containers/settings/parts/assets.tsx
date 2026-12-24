@@ -5,15 +5,11 @@ import { Button, IconButton, Modal } from "../../../components/ui";
 import { AddBar, SmallButton } from ".";
 import "./assets.css";
 
-export interface Use {
-  isInApp: boolean;
-  isInBook: boolean;
-}
-
 interface TileProps {
   className: string;
   name: string;
-  use: Use;
+  isInApp: boolean;
+  isInBook?: boolean;
   onOpen: () => void;
   onDelete: () => void;
   children?: ReactNode;
@@ -22,7 +18,8 @@ interface TileProps {
 export const Tile = ({
   className,
   name,
-  use: { isInApp, isInBook },
+  isInApp,
+  isInBook,
   onOpen,
   onDelete,
   children,
@@ -53,14 +50,17 @@ export const Tile = ({
   );
 };
 
+interface UseButton {
+  isOn: boolean;
+  /** To use it, and to stop using it. */
+  texts: [string, string];
+  onChange: (isOn: boolean) => void;
+}
+
 interface PreviewProps {
   name: string;
-  use: Use;
-  /** Texts of the two buttons, to use it and to stop using it. */
-  appTexts: [string, string];
-  bookTexts: [string, string];
-  onApp: (isOn: boolean) => void;
-  onBook: (isOn: boolean) => void;
+  /** The buttons to use it. */
+  uses: UseButton[];
   onClose: () => void;
   children: ReactNode;
 }
@@ -68,11 +68,7 @@ interface PreviewProps {
 /** Large, with buttons to use it. */
 export const Preview = ({
   name,
-  use: { isInApp, isInBook },
-  appTexts,
-  bookTexts,
-  onApp,
-  onBook,
+  uses,
   onClose,
   children,
 }: PreviewProps) => {
@@ -82,22 +78,15 @@ export const Preview = ({
       title={name}
       size="lg"
       onClose={onClose}
-      footer={
-        <>
-          <Button
-            variant={isInApp ? "secondary" : "primary"}
-            onClick={() => onApp(!isInApp)}
-          >
-            {t(appTexts[isInApp ? 1 : 0])}
-          </Button>
-          <Button
-            variant={isInBook ? "secondary" : "primary"}
-            onClick={() => onBook(!isInBook)}
-          >
-            {t(bookTexts[isInBook ? 1 : 0])}
-          </Button>
-        </>
-      }
+      footer={uses.map(({ isOn, texts, onChange }) => (
+        <Button
+          key={texts[0]}
+          variant={isOn ? "secondary" : "primary"}
+          onClick={() => onChange(!isOn)}
+        >
+          {t(texts[isOn ? 1 : 0])}
+        </Button>
+      ))}
     >
       {children}
     </Modal>
