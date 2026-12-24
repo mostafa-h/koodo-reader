@@ -1,109 +1,90 @@
-import { ConfigService, CollectionUtil } from "../core";
+/** Dragging books inside the app, and telling them from files. */
+import type { DragEvent as ReactDragEvent } from "react";
+import { CollectionUtil, ConfigService } from "../core";
 import i18n from "../../i18n";
+
+/** Kept as it was: an older window may be open next to this one. */
+export const BOOK_DRAG_TYPE = "application/x-koodo-book";
+
+type AnyDragEvent = Pick<DragEvent | ReactDragEvent, "dataTransfer">;
 
 const collectionUtil = new CollectionUtil(ConfigService);
 
-export const BOOK_DRAG_TYPE = "application/x-koodo-book";
+const typesOf = ({ dataTransfer }: AnyDragEvent): readonly string[] =>
+  dataTransfer?.types || [];
 
-export function filterNonCollectionKeys(bookKeys: string[]): string[] {
-  return bookKeys.filter((key) => key && !collectionUtil.isCollection(key));
-}
+export const setBookDragData = (event: AnyDragEvent, keys: string[]) => {
+  if (!event.dataTransfer) return;
+  event.dataTransfer.setData(BOOK_DRAG_TYPE, JSON.stringify(keys));
+  event.dataTransfer.effectAllowed = "copy";
+};
 
-export function getMovedFromSuffix(movedFrom: string[]): string {
-  if (!movedFrom || movedFrom.length === 0) return "";
-  return (
-    " (" + i18n.t("Moved from collection") + ": " + movedFrom.join(", ") + ")"
-  );
-}
-
-export function setBookDragData(e: React.DragEvent, bookKeys: string[]): void {
-  if (!e.dataTransfer) return;
-  e.dataTransfer.setData(BOOK_DRAG_TYPE, JSON.stringify(bookKeys));
-  e.dataTransfer.effectAllowed = "copy";
-}
-
-export function parseBookDragData(e: React.DragEvent | DragEvent): string[] {
-  if (!e.dataTransfer) return [];
-  const raw = e.dataTransfer.getData(BOOK_DRAG_TYPE);
-  if (!raw) return [];
+export const parseBookDragData = (event: AnyDragEvent): string[] => {
+  const text = event.dataTransfer?.getData(BOOK_DRAG_TYPE);
+  if (!text) return [];
   try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [raw];
+    const keys = JSON.parse(text);
+    if (Array.isArray(keys))
+      return keys.filter((key) => key && typeof key === "string");
   } catch {
-    return [raw];
+    // A single key, below.
   }
-}
+  return [text];
+};
 
-export function isBookDragEvent(e: React.DragEvent | DragEvent): boolean {
-  if (!e.dataTransfer) return false;
-  return Array.from(e.dataTransfer.types).includes(BOOK_DRAG_TYPE);
-}
+export const isBookDragEvent = (event: AnyDragEvent): boolean =>
+  typesOf(event).includes(BOOK_DRAG_TYPE);
 
-export function isExternalFileDragEvent(
-  e: React.DragEvent | DragEvent
-): boolean {
-  if (!e.dataTransfer) return false;
-  if (isBookDragEvent(e)) return false;
-  const types = Array.from(e.dataTransfer.types);
-  if (!types.includes("Files")) return false;
-  // Internal image drags (e.g. cover) carry html/uri-list alongside Files
-  if (types.includes("text/html") || types.includes("text/uri-list")) {
-    return false;
-  }
-  return true;
-}
+/** Files from outside. A picture dragged out of a page also has an address. */
+export const isExternalFileDragEvent = (event: AnyDragEvent): boolean => {
+  const types = typesOf(event);
+  return (
+    types.includes("Files") &&
+    ![BOOK_DRAG_TYPE, "text/html", "text/uri-list"].some((type) =>
+      types.includes(type)
+    )
+  );
+};
 
-export function addBooksToShelf(
-  bookKeys: string[],
-  shelfTitle: string
-): number {
-  const shelfList = ConfigService.getAllMapConfig("shelfList");
-  const existing = new Set<string>(shelfList[shelfTitle] || []);
-  let added = 0;
-  for (const key of bookKeys) {
-    if (existing.has(key)) continue;
-    ConfigService.setMapConfig(shelfTitle, key, "shelfList");
-    existing.add(key);
-    added++;
-  }
+export const filterNonCollectionKeys = (keys: string[]): string[] =>
+  keys.filter((key) => key && !collectionUtil.isCollection(key));
+
+export const getMovedFromSuffix = (names: string[]): string =>
+  names.length
+    ? ` (${i18n.t("Moved from collection")}: ${names.join(", ")})`
+    : "";
+
+export const addBooksToShelf = (keys: string[], shelf: string): number => {
+  const there = ConfigService.getMapConfig(shelf, "shelfList");
+  const added = filterNonCollectionKeys(keys).filter(
+    (key) => !there.includes(key)
+  );
+  added.forEach((key) => ConfigService.setMapConfig(shelf, key, "shelfList"));
+  return added.length;
+};
+
+/** Puts the keys that aren't in a list yet at its front. */
+const addToList = (keys: string[], name: string): string[] => {
+  const there = ConfigService.getAllListConfig(name);
+  const added = keys.filter((key) => key && !there.includes(key));
+  added.forEach((key) => ConfigService.setListConfig(key, name));
   return added;
-}
+};
 
-export function addBooksToFavorite(bookKeys: string[]): number {
-  const existing = new Set<string>(
-    ConfigService.getAllListConfig("favoriteBooks")
-  );
-  const deleted = new Set<string>(
-    ConfigService.getAllListConfig("deletedBooks")
-  );
-  let added = 0;
-  for (const key of bookKeys) {
-    if (existing.has(key)) continue;
-    ConfigService.setListConfig(key, "favoriteBooks");
-    if (deleted.has(key)) {
-      ConfigService.deleteListConfig(key, "deletedBooks");
-    }
-    existing.add(key);
-    added++;
-  }
-  return added;
-}
+const removeFromList = (key: string, name: string) => {
+  if (ConfigService.getAllListConfig(name).includes(key))
+    ConfigService.deleteListConfig(key, name);
+};
 
-export function moveBooksToTrash(bookKeys: string[]): number {
-  const existing = new Set<string>(
-    ConfigService.getAllListConfig("deletedBooks")
-  );
-  let moved = 0;
-  for (const key of bookKeys) {
-    if (existing.has(key)) continue;
-    ConfigService.setListConfig(key, "deletedBooks");
-    ConfigService.deleteListConfig(key, "favoriteBooks");
-    existing.add(key);
-    moved++;
-  }
-  let bookOnlyKeys = filterNonCollectionKeys(bookKeys);
-  if (bookOnlyKeys.length > 0) {
-    collectionUtil.removeBooksFromAllCollections(bookOnlyKeys);
-  }
-  return moved;
-}
+export const addBooksToFavorite = (keys: string[]): number => {
+  const added = addToList(keys, "favoriteBooks");
+  added.forEach((key) => removeFromList(key, "deletedBooks"));
+  return added.length;
+};
+
+export const moveBooksToTrash = (keys: string[]): number => {
+  const added = addToList(keys, "deletedBooks");
+  added.forEach((key) => removeFromList(key, "favoriteBooks"));
+  collectionUtil.removeBooksFromAllCollections(filterNonCollectionKeys(added));
+  return added.length;
+};

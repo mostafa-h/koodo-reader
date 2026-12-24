@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 
-export function useLatest<T>(value: T) {
+/** A ref with the value of the last render, for callbacks that live longer. */
+export const useLatest = <T>(value: T) => {
   const ref = useRef(value);
   useLayoutEffect(() => {
     ref.current = value;
-  }, [value]);
+  });
   return ref;
-}
+};
