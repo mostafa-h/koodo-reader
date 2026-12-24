@@ -101,7 +101,7 @@ div.setting-dialog-container            role=dialog, aria-modal, labelled by the
 | Group | `manager.settingMode` and label key |
 | --- | --- |
 | "Preferences" | `general` "General", `reading` "Reading", `appearance` "Appearance", `shortcut` "Shortcuts", `data` "Data", `sync` "Sync and backup", `about` "About" |
-| "Content and tools" | `ai` "AI service", `background` "Background", `font` "Font management", `chapter` "TXT parser", `text` "Text rules" |
+| "Content and tools" | `ai` "AI service", `background` "Background", `font` "Font management", `text` "Text rules" |
 
 - Choosing: `handleSettingMode(mode)`; the page starts at its top. An unknown
   mode shows General. Others open the window at a page of their own with
@@ -139,7 +139,7 @@ bottom right of the window, over the page (`.setting-dialog-new-plugin`), with
 enough room under the last row. Section titles inside a page ("Added AI
 models") are bold.
 
-**Forms** (AI, TXT parser, text rules) appear at the top of the page, which
+**Forms** (AI, text rules) appear at the top of the page, which
 scrolls there. Labels above fields, the main button filled, the others quiet.
 
 Most pages only show, store and say "Changed". A list of settings (title,
@@ -157,16 +157,13 @@ Switches; title key, explanation key, reader setting:
 | "Delete book from shelf also deleting book itself" | "When deleting book from shelf, the book will be deleted as well" · `isDeleteShelfBook` |
 | "Ask before opening links in the browser" | "Show a message first when a link will open a window in your browser" · only with `isTauri()`; name and value from `ASK_BEFORE_LINKS`, `shouldAskBeforeLinks()` (`utils/desktop/externalLinks.ts`) |
 | "Export books with original name" | `isExportOriginalName` |
-| "Disable AI features" | `isDisableAI` |
 | "Use file name as book title" | `isUseOriginalName` |
 
-Then three rows with a select:
+Then two rows with a select:
 
 - "Language": all 41, each in its own name, in the order the test expects.
   `changeLanguage(code)` from `src/i18n` and the reader setting `lang`; without
   one `en`. No message.
-- "Default search engine": `searchEngine`; without one `baidu` when
-  `navigator.language` is `zh-CN`, otherwise `google`. No message.
 - "Auto switch to shelf on startup": `startupShelf`; "Disabled" (`""`) or a
   shelf of the map setting `shelfList`. Changed.
 
@@ -174,19 +171,9 @@ Then three rows with a select:
 
 | | |
 | --- | --- |
-| "Turn on touch screen mode" | "Gesture and UI optimization for touch screen" · `isTouch` |
-| "Prevent accidental trigger" | "Reader menu will not be triggered by hovering but clicking on the area" · `isPreventTrigger` |
 | "Disable automatically scroll to the bottom of the AI chat" | `isManualScroll` |
 | "Auto open last-read book" | "The book that you read from last time will be open automatically when launching" · `isOpenBook` |
 | "No popup when selecting texts" | "Turn it on when you want Koodo to work with other third-party translation service, right clicking on the selected text will trigger popup again" · `isDisablePopup` |
-| "Disable auto scroll to next or previous chapter" | "Disable auto scroll to next or previous chapter when reaching the end of the current chapter" · `isDisableAutoScroll` |
-| "Overwrite the default link style in the book" | `isOverwriteLink` |
-| "Overwrite the default text style in the book" | `isOverwriteText` |
-| "Overwrite the default background style in the book" | `isOverwriteBackground` |
-
-Several of these switches (and a few settings elsewhere) have no effect in the
-app at present. They stay as they are: shown and stored. Don't connect or
-remove them; that is a decision for later.
 
 ## Appearance
 
@@ -215,32 +202,19 @@ In this order:
    colour in use or `#0179CA`. Enter in the field and leaving it turn what was
    typed into `#rrggbb` with `parseColorInput` (`utils/format.ts`), if it is a
    colour. "Confirm" stores and reloads.
-4. "TTS highlight style" ("Customize the highlight style when listening to
-   audiobooks") and "Search highlight style" ("Customize the highlight style
-   when searching in books"). The same chooser twice, and once more in the text
-   rules, so make it one component: `.tts-highlight-style-tab` for each of
-   `AppConfig.HighlightStyleTypes` ("Aa" drawn in the style, and its label),
-   and below `.tts-highlight-color-item`, one for each of
-   `AppConfig.HighlightPresetColors[style]`. Choosing a style also takes its
-   first colour. `new HighlightUtil(ConfigService)` has
-   `getTtsHighlightValue()` → `{ styleType, color }`, `saveTtsHighlightValue`,
-   `buildTtsHighlightPreviewStyle(style, colour)`, the same with `Search`, and
-   `buildHighlightPreviewStyle` for the rules. A style that isn't chosen is
-   previewed in its first colour. Give the colours a name for screen readers.
-   No message.
-5. "Appearance": `.skin-setting-item` buttons with a small icon, the chosen one
+4. "Appearance": `.skin-setting-item` buttons with a small icon, the chosen one
    `active-skin-item`: "Follow OS" `system`, "Light mode" `light`, "Night mode"
    `night`. Reader setting `appSkin`, without one `system`. Choosing also sets
    the reading colours: for night, or for system while the reader setting
    `isOSNight` is `"yes"`, `backgroundColor` `rgba(44,47,49,1)` and `textColor`
    `rgba(255,255,255,1)`; otherwise `rgba(255,255,255,1)` and `rgba(0,0,0,1)`.
    Then `reloadManager()`.
-6. Only while `glassSupport()` isn't `"none"` (`utils/desktop/glass.ts`): the
+5. Only while `glassSupport()` isn't `"none"` (`utils/desktop/glass.ts`): the
    switch "Frosted glass window", `isGlassOn()`, `changeGlass(on)`, with "Your
    desktop shows softly through the sidebar and the library. Book pages stay
    solid.", and with `"slow"` also "On this version of Windows, moving the
    window can feel slower."
-7. "Custom app style" ("Customize the appearance of the entire application with
+6. "Custom app style" ("Customize the appearance of the entire application with
    CSS"), `isCustomSystemCSS`. While on, a text area (placeholder: "Enter custom
    CSS here" inside `/* */`) with the reader setting `customSystemCSS`, stored
    when it is left. Both then call `applyCustomSystemCSS()` (`launchUtil`) and
@@ -508,9 +482,9 @@ provider's name.
 ## Background
 
 `BackgroundUtil` (`utils/file/backgroundUtil.ts`) does the storing. Pictures as
-tiles (`.background-setting-item`, the used ones marked) or "No background
-images added yet" ("Loading..." before). A tile has the picture, a badge "App",
-"Reader" or "App · Reader" when used, and a button to delete it, named "Delete:
+tiles (`.background-setting-item`, the used one marked) or "No background
+images added yet" ("Loading..." before). A tile has the picture, a badge "App"
+when used, and a button to delete it, named "Delete:
 <name>".
 
 - "Import local image": a hidden `input[type=file][accept="image/*"]`. Id: the
@@ -519,17 +493,12 @@ images added yet" ("Loading..." before). A tile has the picture, a badge "App",
   `saveImageMeta(id, { name, extension, backgroundColor, textColor })`,
   `addImageId`. Done "Import successful", problem "Import failed".
 - A click shows it large over everything, with "Set as app background" / "Clear
-  app background" and "Set as book background" / "Clear book background". A
+  app background". A
   "Close" button, a click beside it and Escape close it (only it).
 - App: reader setting `appBackgroundImage` (id or `""`), then
   `applyAppBackgroundImage()` (`launchUtil`). Changed.
-- Book: `readerBackgroundImage`, and its two colours into the reader settings
-  `textColor` and `backgroundColor`; store `handleReaderBackgroundImage(id)`.
-  Clearing sets all three to `""`. Changed. Pictures of earlier versions have
-  no real colours (`BackgroundUtil.lacksColors(meta)`): analyse those when they
-  are chosen and store the result, unless the picture was deleted meanwhile.
 - Deleting: picture, its data and its id; if it was in use, clear that setting
-  (the reading colours stay) and apply. Done "Deletion successful", problem
+  and apply. Done "Deletion successful", problem
   "Deletion failed".
 
 ## Font management
@@ -558,22 +527,6 @@ badge, delete button ("Delete: <name>"); "No fonts added yet".
   `clearFontReferences`, `notifyFontListChanged()`. Messages as for pictures.
 - The page follows `font-list-changed`.
 
-## TXT parser
-
-"Built-in parsers": `AppConfig.ContentRegxConfig` (`label`, `subtitle`,
-`regex`), the expression small below, cut at the row's end. "Custom parsers":
-names in the list setting `txtParserList`, `{ label, value, regex }` in the
-object setting `txtParsers` under the name (`value` is the name too); "Edit" and
-"Delete"; "No custom parsers added". "Add TXT parser" opens the form: "Parser
-name" ("Please enter parser name"), "Parser regex" (placeholder key `Regex
-example: ^(Chapter|Part|Book|CHAPTER|PART|BOOK)\b.*$`), "Add" / "Save",
-"Cancel".
-
-Blanks around both are dropped. Problems: "Please enter parser name", "Please
-enter parser regex", "Parser name already exists". A new name while editing
-replaces the old entry in both settings. Done "Addition successful",
-"Modification successful", "Deletion successful".
-
 ## Text rules
 
 Ids in the list setting `textRuleList`, rules in the object setting `textRules`:
@@ -591,13 +544,22 @@ each opens the form for its type.
 
 Form: "Match type" ("Plain text" first), "Match pattern" ("Please enter match
 pattern"), for replacing "Replacement" ("Please enter replacement"), for
-highlights the chooser "Highlight style" (starts at `background`, `#F3C9C9`),
+highlights the chooser "Highlight style" (starts at `background`, `#F3C9C9`; below),
 "Scope": "All books" and every book (`manager.books`, names from
 `BookUtil.getBookNamesMapByKeys(keys)`). "Add" / "Save", "Cancel".
 
+The chooser: `.tts-highlight-style-tab` for each of
+`AppConfig.HighlightStyleTypes` ("Aa" drawn in the style, and its label), and
+below `.tts-highlight-color-item`, one for each of
+`AppConfig.HighlightPresetColors[style]`. Choosing a style also takes its first
+colour. `buildHighlightPreviewStyle(style, colour)` of `HighlightUtil` draws the
+sample; a style that isn't chosen is shown in its first colour. Give the colours
+a name for screen readers.
+
 Problems, checked in this order: "Please enter match pattern", "Please enter
 replacement" (both without blanks around), "Please select a book", "Invalid
-regex pattern". Messages as for the parsers.
+regex pattern". Done "Addition successful",
+"Modification successful", "Deletion successful".
 
 # The "…" menu of a book
 
@@ -980,9 +942,25 @@ Each has a `fix:` step, unless it says otherwise.
 11. A folder that couldn't be opened was reported as a success, partly in
     English (no step).
 12. Highlight rules show their style's translated name (no step).
-13. The built-in TXT parsers are aligned left like the other rows (no step;
-    `settings-chapter.jpg` shows them centred).
-14. Escape closes a picture's or font's preview, not the settings (no step).
+13. Escape closes a picture's or font's preview, not the settings (no step).
+14. Settings that did nothing are gone (the owner's decision): "Disable AI
+    features" `isDisableAI`, "Default search engine" `searchEngine`, "Turn on
+    touch screen mode" `isTouch`, "Prevent accidental trigger"
+    `isPreventTrigger`, "Disable auto scroll to next or previous chapter"
+    `isDisableAutoScroll`, the three "Overwrite the default … style in the book"
+    `isOverwriteLink`, `isOverwriteText`, `isOverwriteBackground`, the page "TXT
+    parser" (mode `chapter`, `txtParserList`, `txtParsers`), "TTS highlight
+    style" `ttsHighlight`, "Search highlight style" `searchHighlight`, and a
+    picture as book background `readerBackgroundImage`. Some pictures in
+    `docs/rewrite/phase-4/` still show them; `settings-chapter.jpg` and
+    `form-chapter.jpg` are for nothing now. What is stored under these names
+    stays untouched for older versions on other devices, and so does the list of
+    names in `utils/core/commonTool.ts`; pictures are still stored with their
+    colours. Remove what only they used elsewhere: `ContentRegxConfig` in
+    `utils/core/appConfig.ts`, the `Tts` and `Search` methods of `HighlightUtil`,
+    `lacksColors` of `BackgroundUtil`, `readerBackgroundImage` and its handler in
+    the store, and the lines about them in the unit tests and their snapshot
+    (nothing else in the snapshot may change).
 
 # Order of work
 

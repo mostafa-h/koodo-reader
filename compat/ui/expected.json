@@ -12142,22 +12142,6 @@
     "font-size": "14px",
     "font-weight": "500",
     "line-height": "normal"
-   },
-   {
-    "background-color": "rgba(0, 0, 0, 0)",
-    "border-radius": "6px",
-    "border-top-width": "0px",
-    "box": [
-     147,
-     606,
-     215,
-     38
-    ],
-    "color": "rgb(43, 39, 34)",
-    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
-    "font-size": "14px",
-    "font-weight": "500",
-    "line-height": "normal"
    }
   ],
   "switches": [
@@ -12439,22 +12423,6 @@
     "font-size": "14px",
     "font-weight": "500",
     "line-height": "normal"
-   },
-   {
-    "background-color": "rgba(0, 0, 0, 0)",
-    "border-radius": "6px",
-    "border-top-width": "0px",
-    "box": [
-     147,
-     606,
-     215,
-     38
-    ],
-    "color": "rgb(43, 39, 34)",
-    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
-    "font-size": "14px",
-    "font-weight": "500",
-    "line-height": "normal"
    }
   ],
   "switches": [
@@ -12583,7 +12551,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     203,
+     221,
      644,
      56
     ],
@@ -12600,7 +12568,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     281,
+     317,
      644,
      56
     ],
@@ -12617,7 +12585,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     359,
+     395,
      644,
      56
     ],
@@ -12634,7 +12602,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     419,
+     455,
      644,
      56
     ],
@@ -12821,22 +12789,6 @@
     "font-size": "14px",
     "font-weight": "500",
     "line-height": "normal"
-   },
-   {
-    "background-color": "rgba(0, 0, 0, 0)",
-    "border-radius": "6px",
-    "border-top-width": "0px",
-    "box": [
-     147,
-     606,
-     215,
-     38
-    ],
-    "color": "rgb(43, 39, 34)",
-    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
-    "font-size": "14px",
-    "font-weight": "500",
-    "line-height": "normal"
    }
   ],
   "switches": [
@@ -12857,7 +12809,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     223,
+     241,
      34,
      18
     ]
@@ -12868,7 +12820,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     301,
+     337,
      34,
      18
     ]
@@ -12879,7 +12831,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     379,
+     415,
      34,
      18
     ]
@@ -13203,22 +13155,6 @@
     "font-size": "14px",
     "font-weight": "500",
     "line-height": "normal"
-   },
-   {
-    "background-color": "rgba(0, 0, 0, 0)",
-    "border-radius": "6px",
-    "border-top-width": "0px",
-    "box": [
-     36,
-     606,
-     215,
-     38
-    ],
-    "color": "rgb(43, 39, 34)",
-    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
-    "font-size": "14px",
-    "font-weight": "500",
-    "line-height": "normal"
    }
   ],
   "switches": [
@@ -13347,7 +13283,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     203,
+     221,
      644,
      56
     ],
@@ -13364,7 +13300,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     281,
+     317,
      644,
      56
     ],
@@ -13381,7 +13317,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     359,
+     395,
      644,
      56
     ],
@@ -13398,7 +13334,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     419,
+     455,
      644,
      56
     ],
@@ -13585,22 +13521,6 @@
     "font-size": "14px",
     "font-weight": "500",
     "line-height": "normal"
-   },
-   {
-    "background-color": "rgba(0, 0, 0, 0)",
-    "border-radius": "6px",
-    "border-top-width": "0px",
-    "box": [
-     147,
-     606,
-     215,
-     38
-    ],
-    "color": "rgb(237, 230, 218)",
-    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
-    "font-size": "14px",
-    "font-weight": "500",
-    "line-height": "normal"
    }
   ],
   "switches": [
@@ -13621,7 +13541,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     223,
+     241,
      34,
      18
     ]
@@ -13632,7 +13552,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     301,
+     337,
      34,
      18
     ]
@@ -13643,7 +13563,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     379,
+     415,
      34,
      18
     ]
@@ -13849,22 +13769,6 @@
      "box": [
       12,
       630,
-      366,
-      48
-     ],
-     "color": "rgb(43, 39, 34)",
-     "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
-     "font-size": "16px",
-     "font-weight": "500",
-     "line-height": "normal"
-    },
-    {
-     "background-color": "rgba(0, 0, 0, 0)",
-     "border-radius": "6px",
-     "border-top-width": "0px",
-     "box": [
-      12,
-      680,
       366,
       48
      ],
@@ -14279,22 +14183,6 @@
     "box": [
      147,
      566,
-     215,
-     38
-    ],
-    "color": "rgb(43, 39, 34)",
-    "font-family": "\"DM Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
-    "font-size": "14px",
-    "font-weight": "500",
-    "line-height": "normal"
-   },
-   {
-    "background-color": "rgba(0, 0, 0, 0)",
-    "border-radius": "6px",
-    "border-top-width": "0px",
-    "box": [
-     147,
-     606,
      215,
      38
     ],
@@ -16154,38 +16042,6 @@
    "Please enter API Key first"
   ]
  },
- "settings: appearance: highlight for reading aloud": {
-  "before": {},
-  "colour": {
-   "ttsHighlight": "underline-#FF9900"
-  },
-  "count": 4,
-  "style": {
-   "ttsHighlight": "underline-#FF0000"
-  },
-  "styles": [
-   "Highlight background",
-   "Underline",
-   "Strikethrough",
-   "Wavy underline"
-  ]
- },
- "settings: appearance: highlight for search": {
-  "before": {},
-  "colour": {
-   "searchHighlight": "underline-#FF9900"
-  },
-  "count": 4,
-  "style": {
-   "searchHighlight": "underline-#FF0000"
-  },
-  "styles": [
-   "Highlight background",
-   "Underline",
-   "Strikethrough",
-   "Wavy underline"
-  ]
- },
  "settings: appearance: light, night, system": {
   "Follow OS": [
    "system",
@@ -16267,106 +16123,23 @@
   "stored": "#F16464"
  },
  "settings: background: add, use, clear, delete": {
-  "Clear app background": [
-   false,
-   true,
-   "#000000",
-   "#00ff00"
-  ],
-  "Clear book background": [
-   false,
-   false,
-   "",
-   ""
-  ],
-  "Set as app background": [
-   true,
-   false,
-   "",
-   ""
-  ],
-  "Set as book background": [
-   true,
-   true,
-   "#000000",
-   "#00ff00"
-  ],
+  "Clear app background": false,
+  "Set as app background": true,
   "added": [
    [
     "Import successful"
    ],
    1
   ],
-  "badge": true,
+  "badge": 1,
   "deleted": [
-   [
-    false,
-    false,
-    "#000000",
-    "#00ff00"
-   ],
+   false,
    0
   ],
+  "forBooks": 0,
   "toasts": [
    "Change successful",
    "Deletion successful"
-  ]
- },
- "settings: chapter: own parsers": {
-  "added": [
-   [
-    [
-     "Mine"
-    ],
-    {
-     "Mine": {
-      "label": "Mine",
-      "regex": "^x",
-      "value": "Mine"
-     }
-    }
-   ],
-   [
-    "Addition successful"
-   ]
-  ],
-  "deleted": [
-   [
-    [],
-    {}
-   ],
-   [
-    "Deletion successful"
-   ]
-  ],
-  "empty": [
-   "Please enter parser name",
-   "Please enter parser regex"
-  ],
-  "form": 0,
-  "renamed": [
-   [
-    [
-     "Other"
-    ],
-    {
-     "Other": {
-      "label": "Other",
-      "regex": "^x",
-      "value": "Other"
-     }
-    }
-   ],
-   [
-    "Modification successful"
-   ]
-  ],
-  "shown": [
-   "Mine",
-   "^x"
-  ],
-  "twice": [
-   "Parser name already exists"
   ]
  },
  "settings: data: cancelled, empty, off, on again": {
@@ -16918,48 +16691,6 @@
   ],
   "stored": "de"
  },
- "settings: general: search engine": {
-  "list": [
-   [
-    "google",
-    "Google"
-   ],
-   [
-    "baidu",
-    "Baidu"
-   ],
-   [
-    "bing",
-    "Bing"
-   ],
-   [
-    "duckduckgo",
-    "DuckDuckGo"
-   ],
-   [
-    "yandex",
-    "Yandex"
-   ],
-   [
-    "yahoo",
-    "Yahoo"
-   ],
-   [
-    "naver",
-    "Naver"
-   ],
-   [
-    "baike",
-    "Baidu Baike"
-   ],
-   [
-    "wiki",
-    "Wikipedia"
-   ]
-  ],
-  "stored": "bing",
-  "value": "google"
- },
  "settings: general: shelf to start on": {
   "list": [
    [
@@ -17167,14 +16898,9 @@
    "false",
    "false",
    "false",
-   "false",
    "false"
   ],
   "isDeleteShelfBook": [
-   "yes",
-   "no"
-  ],
-  "isDisableAI": [
    "yes",
    "no"
   ],
@@ -17202,49 +16928,19 @@
   "before": [
    "true",
    "false",
-   "false",
-   "false",
-   "false",
-   "false",
-   "false",
-   "false",
    "false"
-  ],
-  "isDisableAutoScroll": [
-   "yes",
-   "no"
   ],
   "isDisablePopup": [
    "yes",
    "no"
   ],
   "isManualScroll": [
-   "yes",
-   "no"
+   "no",
+   "yes"
   ],
   "isOpenBook": [
    "yes",
    "no"
-  ],
-  "isOverwriteBackground": [
-   "yes",
-   "no"
-  ],
-  "isOverwriteLink": [
-   "yes",
-   "no"
-  ],
-  "isOverwriteText": [
-   "yes",
-   "no"
-  ],
-  "isPreventTrigger": [
-   "yes",
-   "no"
-  ],
-  "isTouch": [
-   "no",
-   "yes"
   ],
   "toasts": [
    "Change successful"
@@ -17376,26 +17072,6 @@
   "Sky",
   "Slate",
   "Custom",
-  "TTS highlight style",
-  "Customize the highlight style when listening to audiobooks",
-  "Aa",
-  "Highlight background",
-  "Aa",
-  "Underline",
-  "Aa",
-  "Strikethrough",
-  "Aa",
-  "Wavy underline",
-  "Search highlight style",
-  "Customize the highlight style when searching in books",
-  "Aa",
-  "Highlight background",
-  "Aa",
-  "Underline",
-  "Aa",
-  "Strikethrough",
-  "Aa",
-  "Wavy underline",
   "Appearance",
   "Follow OS",
   "Light mode",
@@ -17406,19 +17082,6 @@
  "settings: text: background": [
   "No background images added yet",
   "Import local image"
- ],
- "settings: text: chapter": [
-  "Built-in parsers",
-  "Default parser(Suitable for most txt files)",
-  "Chinese novel parser(Suitable for most Chinese novels, eg. 第一章，第2回)",
-  "^\\s*(第[0-9一二三四五六七八九十百千万零壹贰叁肆伍陆柒捌玖拾佰仟]+[章回])\\s*",
-  "English novel parser(Suitable for most English novels, eg. Chapter 1, Part II)",
-  "^\\s*(Chapter|Part|Book|CHAPTER|PART|BOOK)\\s*",
-  "Number parser(Suitable for novels with number chapter titles, eg. 1, 2, 3)",
-  "^\\s*([0-9]+[\\s.、：:·\\-—]+|[一二三四五六七八九十百千万零]+[\\s.、：:·\\-—]+).+",
-  "Custom parsers",
-  "No custom parsers added",
-  "Add TXT parser"
  ],
  "settings: text: data": [
   "Auto sync notes and highlights to Notion",
@@ -17472,7 +17135,6 @@
   "Delete book from shelf also deleting book itself",
   "When deleting a book from the shelf, the book will be deleted as well",
   "Export books with original name",
-  "Disable AI features",
   "Use file name as book title",
   "Language",
   "简体中文",
@@ -17516,16 +17178,6 @@
   "Interlingue",
   "Português(PT)",
   "Tiếng Việt",
-  "Default search engine",
-  "Google",
-  "Baidu",
-  "Bing",
-  "DuckDuckGo",
-  "Yandex",
-  "Yahoo",
-  "Naver",
-  "Baidu Baike",
-  "Wikipedia",
   "Auto switch to shelf on startup",
   "Disabled",
   "New",
@@ -17533,20 +17185,11 @@
   "Bare"
  ],
  "settings: text: reading": [
-  "Turn on touch screen mode",
-  "Gesture and UI optimization for touch screen",
-  "Prevent accidental trigger",
-  "Reader menu will not be triggered by hovering but clicking on the area",
   "Disable automatically scroll to the bottom of the AI chat",
   "Auto open last read book",
   "The last book you read will open automatically at launch",
   "No popup when selecting texts",
-  "Turn it on when you want ebuck readeer to work with other third-party translation service, right clicking on the selected text will trigger popup again",
-  "Disable auto scroll to next or previous chapter",
-  "Disable auto scroll to next or previous chapter when reaching the end of the current chapter",
-  "Overwrite the default link style in the book",
-  "Overwrite the default text style in the book",
-  "Overwrite the default background style in the book"
+  "Turn it on when you want ebuck readeer to work with other third-party translation service, right clicking on the selected text will trigger popup again"
  ],
  "settings: text: shortcut": [
   "Next pageGo to the next page while reading",
@@ -17651,7 +17294,7 @@
  ],
  "settings: window: a phone shows the list first": [
   0,
-  12,
+  11,
   "About",
   0,
   0,
@@ -17728,11 +17371,6 @@
     "Font management"
    ],
    [
-    "TXT parser",
-    "chapter",
-    "TXT parser"
-   ],
-   [
     "Text rules",
     "text",
     "Text rules"
@@ -17749,7 +17387,6 @@
    "AI service",
    "Background",
    "Font management",
-   "TXT parser",
    "Text rules"
   ]
  },
