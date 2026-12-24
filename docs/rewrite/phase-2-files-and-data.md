@@ -551,6 +551,13 @@ check them.
    switch any more but can come from an old backup, made imports skip the
    book's file. Ignore them: a file is always stored. With them goes the
    "open the imported book right away" path, which nothing starts any more.
+9. In an article imported from an address, links and pictures with a relative
+   address pointed at the app instead of the site, so those pictures were
+   missing.
+10. `vexPromptAsync` showed characters such as `<` and `&` as codes.
+
+Points 9 and 10 are checked by the normal steps: the saved results were
+corrected for them, and for point 1.
 
 ## Order of work
 

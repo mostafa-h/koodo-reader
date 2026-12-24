@@ -2069,7 +2069,7 @@
   },
   "type": {
    "seen": {
-    "text": "Name &amp;lt;1&amp;gt;",
+    "text": "Name &lt;1&gt;",
     "inputs": [
      [
       "INPUT",
@@ -5634,11 +5634,11 @@
     "name": "Big & Small: News",
     "author": "",
     "description": "",
-    "md5": "ea5c0d6bb9bea27a6f9cbcfed72c46d6",
+    "md5": "dd7f7452b0b15f3ad4c5e23ccdf52556",
     "cover": false,
     "format": "HTML",
     "publisher": "",
-    "size": 1065,
+    "size": 1151,
     "page": 0,
     "path": "https://books.test/news/story",
     "charset": "",
@@ -5650,7 +5650,7 @@
     "rights": "",
     "isbn": "",
     "layout": "reflowable",
-    "file": "1065:5fd6d98fc0364779",
+    "file": "1151:516deef87b108779",
     "recent": 0
    }
   ],
