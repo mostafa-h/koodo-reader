@@ -116,7 +116,7 @@
   --control-bg: var(--surface-3);
   --on-control: var(--text-strong);
   --cover-bg: rgba(237, 230, 218, 0.08);
-  --drag-bg: rgba(237, 230, 218, 0.18);
+  --drag-bg: rgba(0, 0, 0, 0.5);
   --sidebar-divider: rgba(237, 230, 218, 0.08);
   --active-item-bg: rgba(237, 230, 218, 0.1);
   --tab-active-bg: rgba(237, 230, 218, 0.12);

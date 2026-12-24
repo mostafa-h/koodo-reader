@@ -54,7 +54,6 @@ const AskAIWindow = ({
   const { rect, willPin, header, moveKeys, corner } = useWindow(isPinned);
   const isPressedBeside = useRef(false);
 
-
   const clear = () => {
     clearTalk(tab, book.key);
     toast.success(t("Deletion successful"));
