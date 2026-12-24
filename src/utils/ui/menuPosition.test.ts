@@ -41,8 +41,8 @@ describe("menus", () => {
     // The next one goes on in the same direction.
     expect(place(400, wide, 200, true).left).toBe(204);
     expect(place(100, wide, 200, true).left).toBe(296);
-    // Level with its item, unless it would leave the window.
-    expect(place(100, wide, 430).top).toBe(362);
+    // Level with its item, or upwards from it.
+    expect(place(100, wide, 430).top).toBe(236);
     // Over the menu; the item stays in sight.
     expect(place(100, phone)).toEqual({ left: 116, top: 236 });
     expect(place(100, phone, 480)).toEqual({ left: 116, top: 250 });

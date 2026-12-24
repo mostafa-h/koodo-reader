@@ -49,6 +49,8 @@ yarn test
 - Commit or push only when asked.
 - `node compat/run.mjs` and `node compat/ui/run.mjs` compare the app with saved results
   (`compat/README.md`). Never save those again to make a step pass.
+- Deleting books goes through `src/utils/storage/removeBooks.ts`: the record first, then every trace.
+- Keys in the reader come from Settings → Shortcuts: `src/pages/openReader/shortcutKeys.ts`.
 - Page, mode and shelf of the library follow the address (`src/pages/manager/usePage.ts`).
 - Look for existing code before writing new code; keep changes small.
 - All visible text uses `t("key")`, with the key in `src/assets/locales/en.json`.

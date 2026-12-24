@@ -123,7 +123,6 @@ input[type="range"]:focus-visible {
 }
 /* Custom controls whose focus can be moved by script after a click: show
    their ring only when the user is navigating with the keyboard. */
-html[data-input-modality="pointer"] .setting-panel-tab:focus-visible,
 html[data-input-modality="pointer"] .reader-slider__thumb:focus-visible,
 html[data-input-modality="pointer"] .reader-mode-control__option:focus-visible {
   outline: none;

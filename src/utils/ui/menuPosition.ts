@@ -1,5 +1,11 @@
 /** Places of context menus and their submenus. */
 
+export const CONTEXT_MENU_WIDTH = 200;
+export const CONTEXT_MENU_ITEM_HEIGHT = 33;
+export const CONTEXT_MENU_PADDING = 5;
+/** From the left edge of a menu to that of its submenu. */
+export const SUBMENU_GAP = 195;
+
 /** Kept free between a menu and the window's edges. */
 const MARGIN = 8;
 /** How far a submenu lies over the menu it belongs to. */
@@ -20,6 +26,9 @@ const windowSize = (): Viewport => ({
   height: window.innerHeight,
 });
 
+export const estimateMenuHeight = (items: number): number =>
+  items * CONTEXT_MENU_ITEM_HEIGHT + 2 * CONTEXT_MENU_PADDING;
+
 /** Keeps a menu in the window; one that is too large starts at its edge. */
 export const clampMenuPosition = (
   left: number,
@@ -31,6 +40,31 @@ export const clampMenuPosition = (
   left: Math.max(MARGIN, Math.min(left, viewport.width - width - MARGIN)),
   top: Math.max(MARGIN, Math.min(top, viewport.height - height - MARGIN)),
 });
+
+/** Level with its item, or upwards from the item's lower edge. */
+export const getSubmenuPosition = (
+  left: number,
+  top: number,
+  itemHeight: number,
+  width: number,
+  height: number,
+  viewport = windowSize()
+): Position => {
+  const fits = top + height <= viewport.height - MARGIN;
+  return clampMenuPosition(
+    left,
+    fits ? top : top + itemHeight - height,
+    width,
+    height,
+    viewport
+  );
+};
+
+export const shouldSubmenuOpenLeft = (
+  left: number,
+  width: number,
+  viewport = windowSize()
+): boolean => left + SUBMENU_GAP + width > viewport.width - MARGIN;
 
 /**
  * Beside its item: at the right, or else at the left; the other way round when
@@ -51,7 +85,14 @@ export const placeSubmenu = (
     x >= MARGIN && x + width <= viewport.width - MARGIN;
   const side = (isLeftFirst ? [left, right] : [right, left]).find(fits);
   if (side !== undefined)
-    return clampMenuPosition(side, item.top, width, height, viewport);
+    return getSubmenuPosition(
+      side,
+      item.top,
+      item.bottom - item.top,
+      width,
+      height,
+      viewport
+    );
   const isRoomBelow = item.bottom + height <= viewport.height - MARGIN;
   return clampMenuPosition(
     menu.left + 4 * OVERLAP,

@@ -9,7 +9,8 @@ How to write it is up to whoever writes it.
 `look: settings` steps compare with results saved from the old code. Where this
 text and those results differ, the results win, except for the points under "Do
 differently from the old code"; the `fix:` steps for those fail until they are
-done. Pictures are in `docs/rewrite/phase-4/`.
+done. Pictures were in `docs/rewrite/phase-4/`; they were deleted when the parts
+were done, except for the two of the sort menu and "Manage shelves".
 
 Two settings that did nothing get to work in the reader in this phase: the
 shortcuts, and "No popup when selecting texts". See "In the reader".

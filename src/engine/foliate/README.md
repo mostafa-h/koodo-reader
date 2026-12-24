@@ -23,6 +23,8 @@ by John Factotum, MIT licence (see `LICENSE` in this folder).
   missing (a page that is still loading may have no body).
 - `view.js` defines the `<foliate-view>` element as soon as it loads, so
   `../openBook.ts` repeats its `makeBook` steps instead of importing it.
+- `tts.js`: a book that doesn't say its language is split into words as
+  English (it stopped with an error).
 - zip.js runs without web workers (`configure({ useWebWorkers: false })`).
 
 ## Updating

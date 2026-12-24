@@ -51,14 +51,14 @@ const CollectionDetailDialog = () => {
         <p className="ui-modal__muted">{t("No books in this collection")}</p>
       )}
       {!!books?.length && (
-        <div className="collection-books">
+        <div className="collection-detail">
           {books.map((book) => (
-            <div key={book.key} className="collection-books__item">
+            <div key={book.key} className="collection-detail__item">
               <BookCardItem book={book} cardScale={1} />
               <IconButton
                 icon="close"
                 size="sm"
-                className="collection-books__remove"
+                className="collection-detail__remove"
                 label={`${t("Remove from collection")}: ${book.name}`}
                 title={t("Remove from collection")}
                 onClick={() => remove(book)}

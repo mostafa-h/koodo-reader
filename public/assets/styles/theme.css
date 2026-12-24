@@ -140,8 +140,6 @@ a {
 }
 
 .booklist-shelf-list,
-.add-source-card,
-.delete-tag-container,
 .book-more-action,
 .reading-progress-icon,
 .more-option-text,
@@ -150,31 +148,22 @@ a {
 }
 
 .tag-list-item,
-.token-dialog-cancel,
-.voice-add-cancel,
 .tag-list-item-new,
 .input-value,
 .import-from-cloud,
 .booklist-shelf-list,
-.token-dialog-token-box,
-.feedback-dialog-content-box,
-.token-dialog-url-box,
-.token-dialog-username-box,
 .account-login-option,
-.token-dialog-password-box,
 .next-chapter,
 .progress-slide-circle,
 .previous-chapter,
 .color-option,
 .line-option,
-.token-dialog-link-text,
 .nav-search-page-item {
   border: var(--option-border);
 }
 
 .header-search-box,
 .header-search-box::placeholder,
-.feedback-dialog-content-box::placeholder,
 .header-search-text {
   color: var(--text-weak);
 }
@@ -183,8 +172,6 @@ a {
 .book-item-config,
 .book-cover-item-config,
 .download-desk-button,
-.token-dialog-confirm,
-.voice-add-confirm,
 .new-version-open,
 .update-dialog-container-button,
 .import-from-local,
@@ -257,8 +244,6 @@ a {
 }
 
 .download-desk-container,
-.feedback-dialog-container,
-.token-dialog-container,
 .new-version,
 .popup-menu-box,
 .popup-color-box,
@@ -266,29 +251,14 @@ a {
 .loading-page-cover,
 .navigation-panel,
 .book-operation-panel,
-.progress-panel,
-.setting-panel-parent {
+.progress-panel {
   background: var(--panel-bg);
   box-shadow: 0px 0px 7px rgba(0, 0, 0, 0.2);
-}
-
-.setting-panel-tabs {
-  border: 1.5px solid var(--filled-bg);
-}
-
-.setting-panel-tabs-indicator {
-  background-color: var(--filled-bg);
-}
-
-.setting-panel-tab.active {
-  color: var(--on-filled);
 }
 
 .book-item-image,
 .book-item-cover,
 .book-cover,
-.detail-cover,
-.detail-cover-background-container,
 .book-cover-item-cover {
   background: var(--cover-bg);
   box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.18);
@@ -305,22 +275,10 @@ a {
   box-shadow: var(--header-shadow);
 }
 
-.background-color-circle,
-.background-box1,
-.background-box2,
-.background-box3 {
-  box-shadow: var(--soft-shadow);
-}
-
-.book-spine,
-.background-box1,
-.background-box2,
-.background-box3 {
+.book-spine {
   border: var(--spine-border);
 }
 
-.token-dialog-cancel,
-.voice-add-cancel,
 .new-version,
 .popup-menu-box,
 .popup-color-box,
@@ -372,7 +330,6 @@ a {
 }
 
 [data-theme="light"] .card-list-item-show-more,
-[data-theme="light"] .token-dialog-link-text,
 [data-theme="light"] .book-content-search-input {
   color: var(--text-weak);
 }
@@ -394,21 +351,6 @@ a {
   color: var(--on-control);
 }
 
-[data-theme="dark"] .add-source-card {
-  border: var(--option-border);
-}
-
-[data-theme="dark"] .token-dialog-username-box::placeholder,
-[data-theme="dark"] .token-dialog-token-box::placeholder {
-  color: var(--text-weak);
-}
-
-[data-theme="dark"] .token-dialog-username-box,
-[data-theme="dark"] .token-dialog-token-box {
-  background-color: var(--control-bg);
-  color: var(--on-control);
-}
-
 [data-theme="dark"] .previous-chapter-single-container,
 [data-theme="dark"] .next-chapter-single-container {
   opacity: 0.7;
@@ -426,7 +368,6 @@ a {
   background: var(--panel-bg);
 }
 
-[data-theme="dark"] .token-dialog-link-text,
 [data-theme="dark"] .editor-box,
 [data-theme="dark"] #jumpPage,
 [data-theme="dark"] #jumpChapter,

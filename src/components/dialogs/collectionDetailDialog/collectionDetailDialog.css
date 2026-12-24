@@ -1,12 +1,12 @@
-.collection-books {
+.collection-detail {
   display: flex;
   flex-wrap: wrap;
   gap: 0;
 }
-.collection-books__item {
+.collection-detail__item {
   position: relative;
 }
-.ui-icon-button.collection-books__remove {
+.ui-icon-button.collection-detail__remove {
   position: absolute;
   top: 0;
   right: 0;
@@ -17,15 +17,15 @@
   box-shadow: var(--shadow-pop);
   opacity: 0;
 }
-.collection-books__item:hover .collection-books__remove,
-.collection-books__remove:focus-visible {
+.collection-detail__item:hover .collection-detail__remove,
+.collection-detail__remove:focus-visible {
   opacity: 1;
 }
-.ui-icon-button.collection-books__remove:hover {
+.ui-icon-button.collection-detail__remove:hover {
   background: var(--surface-3);
 }
 @media (hover: none) {
-  .ui-icon-button.collection-books__remove {
+  .ui-icon-button.collection-detail__remove {
     width: 36px;
     height: 36px;
     opacity: 1;

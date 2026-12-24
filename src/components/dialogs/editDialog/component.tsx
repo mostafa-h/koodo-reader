@@ -103,7 +103,7 @@ const EditDialog = () => {
       toast.success(t("Edition successful"));
     } catch (error) {
       console.error("The book could not be saved", error);
-      toast.error(t("Failed to save"));
+      toast.error(t("Operation failed"));
       setIsSaving(false);
     }
   };

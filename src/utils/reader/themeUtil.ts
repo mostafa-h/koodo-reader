@@ -2,15 +2,12 @@
 const BG_SOLID_SELECTORS = [
   ".delete-digest-button",
   ".download-desk-button",
-  ".change-location-button",
-  ".token-dialog-confirm",
-  ".voice-add-confirm",
+  ".change-location-button.is-main",
   ".new-version-open",
   ".update-dialog-container-button",
   ".import-from-local",
-  ".single-control-switch",
+  ".single-control-switch.is-on",
   ".side-menu-selector-container",
-  ".setting-dialog-sidebar-item.active",
   ".previous-chapter-single-container",
   ".next-chapter-single-container",
   ".book-bookmark-link",
@@ -20,7 +17,6 @@ const BG_SOLID_SELECTORS = [
 const TEXT_080_SELECTORS = [
   ".header-search-box",
   ".header-search-box::placeholder",
-  ".feedback-dialog-content-box::placeholder",
   ".header-search-text",
 ];
 
@@ -35,9 +31,7 @@ const BG_010_SELECTORS = [
 
 const BG_HOVER_SELECTORS = [
   ".nav-close-icon:hover",
-  ".setting-close-container:hover",
   ".side-menu-hover-container",
-  ".setting-dialog-location-title",
   ".header-search-text:hover",
   ".setting-icon-container:hover",
   ".animation-mask",
@@ -50,7 +44,6 @@ const BORDER_SELECTORS = [
   ".book-subcontent-name",
   ".book-bookmark-list",
   ".nav-search-list-item",
-  ".sort-dialog-seperator",
 ];
 
 const BORDER_TOP_SELECTORS = [".background-loading-spinner"];
