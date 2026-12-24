@@ -5,7 +5,6 @@ import "./selectBook.css";
 import { Trans } from "react-i18next";
 import toast from "react-hot-toast";
 import {
-  exportBookPackage,
   exportBooks,
   exportDictionaryHistory,
   exportHighlights,
@@ -236,32 +235,6 @@ const SelectBook = () => {
                 event?.stopPropagation();
               }}
             >
-              <span
-                className="book-manage-title select-book-action"
-                onClick={async () => {
-                  let bookList = await DatabaseService.getRecordsByKeys(
-                    selectedBooks,
-                    "books"
-                  );
-                  if (bookList.length > 0) {
-                    const result = await exportBookPackage(bookList);
-                    if (result === "success") {
-                      toast.success(t("Export successful"), {
-                        id: "exporting",
-                      });
-                    } else if (result === "failed") {
-                      toast.dismiss("exporting");
-                      toast.error(t("Failed to export"), {
-                        id: "exporting",
-                      });
-                    }
-                  } else {
-                    toast(t("Nothing to export"));
-                  }
-                }}
-              >
-                <Trans>Export book package</Trans>
-              </span>
               <span
                 className="book-manage-title select-book-action"
                 onClick={async () => {

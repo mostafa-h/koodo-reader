@@ -43,7 +43,7 @@ app instead of Electron. There is no account and no tracking.
 ### Reading
 
 - **Formats:** EPUB, PDF, MOBI, AZW, AZW3 (without DRM), FB2, FBZ, CBZ,
-  TXT, Markdown, DOCX and HTML. CAJ files are converted to PDF.
+  TXT, Markdown, DOCX and HTML.
 - **Layout:** one page, two pages or scrolling. Font size, line, letter and
   paragraph spacing, margins and alignment.
 - **Themes:** Light, Sepia and Dark, plus up to 50 themes of your own with

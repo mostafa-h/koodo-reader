@@ -94,8 +94,6 @@ export const DOWNLOAD_TYPES: Record<string, string> = {
   "image/vnd.djvu": "djvu",
   "application/ofd": "ofd",
   "application/x-ofd": "ofd",
-  "application/x-caj": "caj",
-  "application/caj": "caj",
 };
 
 export const ACQUISITION_RELS = [

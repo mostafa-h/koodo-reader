@@ -22,7 +22,7 @@ Penjelasan lengkap ada di [README bahasa Inggris](./README.md).
 
 ## Fitur
 
-- **Format:** EPUB, PDF, MOBI, AZW, AZW3 (tanpa DRM), FB2, FBZ, CBZ, TXT, Markdown, DOCX, HTML; CAJ diubah menjadi PDF
+- **Format:** EPUB, PDF, MOBI, AZW, AZW3 (tanpa DRM), FB2, FBZ, CBZ, TXT, Markdown, DOCX, HTML
 - **Membaca:** satu halaman, dua halaman, atau gulir; tema warna dan font sendiri; pencarian, penanda, sorotan, catatan, dan baca nyaring
 - **Perpustakaan:** rak, favorit, daftar keinginan, dan daftar sudah dibaca (juga tanpa file), impor CSV Goodreads atau StoryGraph
 - **Jurnal:** target harian dan tahunan, hari beruntun, dan waktu membaca

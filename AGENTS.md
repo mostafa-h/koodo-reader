@@ -30,8 +30,7 @@ docs/ROADMAP.md       what was done, why, and what is next
 
 ## Formats
 
-EPUB, PDF, MOBI, AZW, AZW3, FB2, FBZ, CBZ, TXT, MD, DOCX, HTML, HTM and XHTML; CAJ is converted to
-PDF, KDZ is the app's own package. The list is `supportedFormats` in `src/utils/common.ts`.
+EPUB, PDF, MOBI, AZW, AZW3, FB2, FBZ, CBZ, TXT, MD, DOCX, HTML, HTM and XHTML. The list is `supportedFormats` in `src/utils/common.ts`.
 
 ## Commands
 

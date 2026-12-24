@@ -22,7 +22,7 @@ ebuck readeer 把你的书、想读的书和读过的书放在一起。它是 [K
 
 ## 功能
 
-- **格式：** EPUB、PDF、MOBI、AZW、AZW3（无 DRM）、FB2、FBZ、CBZ、TXT、Markdown、DOCX、HTML；CAJ 会转换为 PDF
+- **格式：** EPUB、PDF、MOBI、AZW、AZW3（无 DRM）、FB2、FBZ、CBZ、TXT、Markdown、DOCX、HTML
 - **阅读：** 单页、双页或滚动；自定义主题颜色与字体；搜索、书签、高亮、笔记和朗读
 - **书库：** 书架、收藏、想读和已读列表（没有文件的书也可以），支持导入 Goodreads 或 StoryGraph 的 CSV
 - **日志：** 每日与每年目标、连续阅读天数和阅读时长

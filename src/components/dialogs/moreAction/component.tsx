@@ -8,7 +8,6 @@ import toast from "react-hot-toast";
 import BookUtil from "../../../utils/file/bookUtil";
 import CoverUtil from "../../../utils/file/coverUtil";
 import {
-  exportBookPackage,
   exportDictionaryHistory,
   exportHighlights,
   exportNotes,
@@ -242,29 +241,6 @@ const MoreAction = (
         }
       >
         <div className="action-dialog-actions-container">
-          <div
-            className="action-dialog-edit"
-            style={{ paddingLeft: "0px" }}
-            onClick={async () => {
-              props.handleMoreAction(false);
-              handleActionDialog(false);
-              const result = await exportBookPackage([currentBook]);
-              if (result === "success") {
-                toast.success(t("Export successful"), {
-                  id: "exporting",
-                });
-              } else if (result === "failed") {
-                toast.dismiss("exporting");
-                toast.error(t("Failed to export"), {
-                  id: "exporting",
-                });
-              }
-            }}
-          >
-            <p className="action-name">
-              <Trans>Export book package</Trans>
-            </p>
-          </div>
           <div
             className="action-dialog-edit"
             style={{ paddingLeft: "0px" }}

@@ -22,7 +22,7 @@ Tüm ayrıntılar [İngilizce README](./README.md) dosyasındadır.
 
 ## Özellikler
 
-- **Biçimler:** EPUB, PDF, MOBI, AZW, AZW3 (DRM’siz), FB2, FBZ, CBZ, TXT, Markdown, DOCX, HTML; CAJ PDF’ye dönüştürülür
+- **Biçimler:** EPUB, PDF, MOBI, AZW, AZW3 (DRM’siz), FB2, FBZ, CBZ, TXT, Markdown, DOCX, HTML
 - **Okuma:** tek sayfa, iki sayfa veya kaydırma; kendi renk temalarınız ve yazı tipleriniz; arama, yer imleri, vurgular, notlar ve sesli okuma
 - **Kitaplık:** raflar, favoriler, istek listesi ve okunanlar listesi (dosyası olmasa da), Goodreads veya StoryGraph CSV içe aktarma
 - **Günlük:** günlük ve yıllık hedefler, kesintisiz okuma günleri ve okuma süresi

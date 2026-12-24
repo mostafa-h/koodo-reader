@@ -7,7 +7,6 @@ import { saveFile } from "./saveFile";
 import { ConfigService, HighlightUtil } from "../core";
 import i18n from "../../i18n";
 import toast from "react-hot-toast";
-import DatabaseService from "../storage/databaseService";
 declare var window: any;
 export const zipFilesToBlob = (buffers: ArrayBuffer[], names: string[]) => {
   var zip = new JSZip();
@@ -29,41 +28,6 @@ const getZipFileName = (type: string, format: string): string =>
 export type ExportResult = "success" | "failed" | "cancel";
 
 export type ExportFormat = "csv" | "md" | "txt" | "html" | "pdf" | "json";
-
-export const KDZ_MIME = "application/vnd.koodo.kdz";
-
-// 获取书籍源文件，统一处理 fetchBook 返回 false / File 的情况
-const fetchBookBuffer = async (book: Book): Promise<any> => {
-  const result: boolean | ArrayBuffer | File = await BookUtil.fetchBook(
-    book.key,
-    book.format.toLowerCase(),
-    true,
-    book.path
-  );
-  if (!result) {
-    throw new Error("Book file not found");
-  }
-  if (result instanceof File) {
-    return await result.arrayBuffer();
-  }
-  return result;
-};
-
-// 获取一本书的笔记（含高亮，供后续过滤）与查词历史记录
-const fetchBookRecords = async (
-  book: Book
-): Promise<[Note[], DictHistory[]]> => {
-  const [notes, words] = await Promise.all([
-    DatabaseService.getRecordsByBookKey(book.key, "notes"),
-    DatabaseService.getRecordsByBookKey(book.key, "words"),
-  ]);
-  return [notes, words];
-};
-
-// 过滤规则与导出入口保持一致：notes 分为纯文字笔记与高亮两类
-const isTextNote = (note: any) =>
-  note.notes && note.notes.length > 0 && note.notes !== "annotation";
-const isHighlight = (note: any) => note.notes === "";
 
 export const exportBooks = async (
   books: Book[]
@@ -99,87 +63,6 @@ export const getBookName = (item: Book) => {
   return item.name + `.${item.format.toLocaleLowerCase()}`;
 };
 
-// 生成单本书的图书包内容（ notes / highlights / words 均为该书已查询好的记录）
-const buildBookPackageContent = async (
-  book: Book,
-  bookBuffer: ArrayBuffer,
-  notes: Note[],
-  words: DictHistory[],
-  type: "uint8array" | "blob"
-): Promise<Uint8Array | Blob> => {
-  const zip = new JSZip();
-  const bookName = getBookName(book);
-  zip.file(bookName, bookBuffer);
-  zip.file(
-    "notes.json",
-    JSON.stringify(mapNotesToExportData(notes.filter(isTextNote), [book]), null, 2)
-  );
-  zip.file(
-    "highlights.json",
-    JSON.stringify(
-      mapHighlightsToExportData(notes.filter(isHighlight), [book]),
-      null,
-      2
-    )
-  );
-  zip.file(
-    "words.json",
-    JSON.stringify(mapWordsToExportData(words, [book]), null, 2)
-  );
-  return zip.generateAsync({ type });
-};
-
-// 导出图书包：
-// - 单本：直接保存一个 .kdz
-// - 其余：多个 .kdz 打成一个 zip 后保存
-export const exportBookPackage = async (
-  books: Book[]
-): Promise<ExportResult> => {
-
-  try {
-    toast.loading(i18n.t("Exporting..."), {
-      id: "exporting",
-    });
-    const contents: Uint8Array[] = [];
-    for (let i = 0; i < books.length; i++) {
-      const book = books[i];
-      const bookBuffer = await fetchBookBuffer(book);
-      const [notes, words] = await fetchBookRecords(book);
-      const content = (await buildBookPackageContent(
-        book,
-        bookBuffer,
-        notes,
-        words,
-        "uint8array"
-      )) as Uint8Array;
-      contents.push(content);
-    }
-    let result: ExportResult;
-    if (books.length === 1) {
-      const blob = new Blob([contents[0] as BlobPart], { type: KDZ_MIME });
-      result = await saveFile(
-        blob,
-        sanitizeFileName(books[0].name) + ".kdz"
-      );
-    } else {
-      const zip = new JSZip();
-      books.forEach((book, index) => {
-        zip.file(sanitizeFileName(book.name) + ".kdz", contents[index]);
-      });
-      result = await saveFile(
-        await zip.generateAsync({ type: "blob" }),
-        getZipFileName("Book", "kdz")
-      );
-    }
-    toast.dismiss("exporting");
-    return result;
-  } catch (error) {
-    console.error("Failed to export book packages:", error);
-    toast.dismiss("exporting");
-    toast.error(i18n.t("Failed to export"), { id: "exporting" });
-    return "failed";
-  }
-};
 // 将内容字符串转为 Blob
 const toBlob = (content: string, format: string): Blob => {
   const mimeMap: Record<string, string> = {
@@ -219,7 +102,7 @@ const convertNotesData = (
   return convertArrayToCSV(data);
 };
 
-// 将 notes 记录映射为标准导出格式（kdz 包与 JSON 导出共用）
+// 将 notes 记录映射为标准导出格式
 const mapNotesToExportData = (notes: Note[], books: Book[]): any[] =>
   notes.map((item) => {
     let book = books.filter((subitem) => subitem.key === item.bookKey)[0];
@@ -358,7 +241,7 @@ const convertHighlightsData = (
   return convertArrayToCSV(data);
 };
 
-// 将 highlights 记录映射为标准导出格式（kdz 包与 JSON 导出共用）
+// 将 highlights 记录映射为标准导出格式
 const mapHighlightsToExportData = (highlights: Note[], books: Book[]): any[] =>
   highlights.map((item) => {
     let book = books.filter((subitem) => subitem.key === item.bookKey)[0];
@@ -486,7 +369,7 @@ export const exportHighlights = async (
     return "failed";
   }
 };
-// 将查词历史映射为标准导出格式（kdz 包与 JSON 导出共用）
+// 将查词历史映射为标准导出格式
 const mapWordsToExportData = (dictHistory: DictHistory[], books: Book[]): any[] =>
   dictHistory.map((item) => {
     let book = books.filter((subitem) => subitem.key === item.bookKey)[0];

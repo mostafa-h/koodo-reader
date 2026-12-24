@@ -22,7 +22,7 @@ A descrição completa está no [README em inglês](./README.md).
 
 ## Recursos
 
-- **Formatos:** EPUB, PDF, MOBI, AZW, AZW3 (sem DRM), FB2, FBZ, CBZ, TXT, Markdown, DOCX, HTML; CAJ é convertido em PDF
+- **Formatos:** EPUB, PDF, MOBI, AZW, AZW3 (sem DRM), FB2, FBZ, CBZ, TXT, Markdown, DOCX, HTML
 - **Leitura:** uma página, duas páginas ou rolagem; temas de cores e fontes próprios; busca, marcadores, destaques, notas e leitura em voz alta
 - **Biblioteca:** estantes, favoritos, lista de desejos e lista de lidos (mesmo sem arquivo), importação de CSV do Goodreads ou StoryGraph
 - **Diário:** metas diárias e anuais, dias seguidos e tempo de leitura

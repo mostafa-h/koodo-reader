@@ -213,7 +213,8 @@ the fallback until step 8.
    CBR, CBT, CB7, UMD, CHM, DJVU, OFD, XPS/OXPS, PPT/PPTX, DOC, RTF,
    MHTML and XML. Books already in the library in these formats stay
    listed (notes, details and the file are kept) and say so when opened.
-   CAJ still imports (converted to PDF), as do kdz packages.
+   CAJ (converted to PDF) and Koodo's kdz packages could still be imported
+   until phase 2 of "Replacing Koodo's code" dropped them.
    Old-reader features that went with it and are not rebuilt: reading
    ruler, bionic reading, book layout styles, code highlighting, vertical
    text, Chinese conversion, full-book translation, PDF crop and page
@@ -258,7 +259,7 @@ and right-to-left and vertical text in the new renderer.
 These depended on Koodo's servers, website, browser extension or links, or
 on KOReader. They were removed on `stage4-engine`; stored settings for them
 are cleared on start (`utils/storage/koodoCleanup.ts`). Internal storage
-names (`koodo_directory_handle`, `KoodoFileSystemDB`, `KDZ_MIME`) are kept
+names (`koodo_directory_handle`, `KoodoFileSystemDB`) are kept
 so existing libraries still load.
 
 | Dropped | Alternative |

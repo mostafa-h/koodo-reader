@@ -1,18 +1,16 @@
 import { clearKoodoServiceConfig } from "./storage/koodoCleanup";
 import { clearAppLock } from "./storage/removedFeatures";
 import CryptoJS from "crypto-js";
-import { CommonTool, ConfigService, CollectionUtil, AppConfig } from "./core";
+import { CommonTool, ConfigService, CollectionUtil } from "./core";
 import Book from "../models/Book";
 import DatabaseService from "./storage/databaseService";
-import toast from "react-hot-toast";
 import i18n from "../i18n";
 import localforage from "localforage";
 import { isTauri } from "./opds/httpFetch";
 import { openInUserBrowser } from "./desktop/externalLinks";
 import DOMPurify, { type Config } from "dompurify";
 declare var window: any;
-/** Files the app imports: what the engine reads, plus kdz packages and
- * CAJ files (converted to PDF on import). */
+/** Files the app imports: what the engine reads. */
 export const supportedFormats = [
   ".epub",
   ".pdf",
@@ -20,7 +18,6 @@ export const supportedFormats = [
   ".mobi",
   ".azw3",
   ".azw",
-  ".kdz",
   ".htm",
   ".html",
   ".xhtml",
@@ -29,7 +26,6 @@ export const supportedFormats = [
   ".fb2",
   ".fbz",
   ".cbz",
-  ".caj",
 ];
 export interface HighlightValue {
   styleType: string;
@@ -241,14 +237,6 @@ export const vexOpenAsync = (
     });
   });
 };
-
-export const REPORT_REASONS = [
-  "Inaccurate or misleading information",
-  "Inappropriate or offensive content",
-  "Irrelevant or off-topic response",
-  "Privacy concern",
-  "Other",
-];
 /**
  * Returns the file name (no directory) without the last extension from a path or name.
  * Normalizes `/` and `\`, strips trailing separators, and leaves leading-dot names
@@ -289,10 +277,6 @@ export const getFileNameWithoutExtension = (
   return baseName;
 };
 
-export const sleep = (time: number) => {
-  return new Promise((resolve) => setTimeout(resolve, time));
-};
-
 /** Default interval (ms) for window resize handlers. */
 export const RESIZE_THROTTLE_MS = 300;
 
@@ -327,60 +311,6 @@ export function throttle<T extends (...args: any[]) => void>(
     }
   };
 }
-
-export const scrollContents = (chapterTitle: string, chapterHref: string) => {
-  let contentBody = document.getElementsByClassName("navigation-body")[0];
-  if (!contentBody) return;
-  let contentList = contentBody.getElementsByClassName(
-    "book-content-title-label"
-  );
-  let targetContent = Array.from(contentList).filter((item) => {
-    item.setAttribute("style", "");
-    let dataHref = (item as any).getAttribute("data-href");
-    if (chapterHref) {
-      return item.textContent === chapterTitle && dataHref === chapterHref;
-    } else {
-      return item.textContent === chapterTitle;
-    }
-  });
-  if (targetContent.length > 0) {
-    const target = targetContent[0] as HTMLElement;
-    const targetTop =
-      target.getBoundingClientRect().top -
-      contentBody.getBoundingClientRect().top +
-      contentBody.scrollTop;
-    // 让目标章节落在可视区域 35% 处，即居中偏上
-    contentBody.scrollTo({
-      left: 0,
-      top: Math.max(0, targetTop - contentBody.clientHeight * 0.35),
-      behavior: "smooth",
-    });
-    target.setAttribute(
-      "style",
-      "color: var(--accent); font-weight: 600"
-    );
-  }
-};
-export const handleFullScreen = () => {
-  const el = document.documentElement as any;
-  const requestFS =
-    el.requestFullscreen ||
-    el.webkitRequestFullscreen ||
-    el.mozRequestFullScreen ||
-    el.msRequestFullscreen;
-  requestFS && requestFS.call(el);
-};
-export const handleExitFullScreen = () => {
-  const doc = document as any;
-  const exitFS =
-    doc.exitFullscreen ||
-    doc.webkitExitFullscreen ||
-    doc.mozCancelFullScreen ||
-    doc.msExitFullscreen;
-  if (exitFS && doc.fullscreenElement) {
-    exitFS.call(doc);
-  }
-};
 export const getStorageLocation = () => {
   return ConfigService.getItem("storageLocation");
 };
@@ -392,11 +322,6 @@ export const openExternalUrl = (
   isPlugin: boolean = false,
   type: string = "link"
 ) => {
-  isTauri()
-      ? void openInUserBrowser(url)
-      : window.open(url);
-};
-export const openInBrowser = (url: string) => {
   isTauri()
       ? void openInUserBrowser(url)
       : window.open(url);
@@ -602,109 +527,6 @@ export const sanitizeUnsafeHtml = (
     ],
   });
 };
-
-export const getPageWidth = (
-  readerMode: string,
-  scale: string,
-  margin: number,
-  isNavLocked: boolean,
-  isSettingLocked: boolean,
-  isFitPage: boolean = false
-) => {
-  // 页间距与 kookit 渲染引擎的 getSectionGap 保持一致：
-  // 未设置时取 min(60, 宽度/12)，只能取偶数
-  const getPageGapValue = (width: number) => {
-    const saved = parseInt(ConfigService.getReaderConfig("pageGap") || "");
-    let value = isNaN(saved) ? Math.min(60, Math.floor(width / 12)) : saved;
-    value = value % 2 === 0 ? value : value - 1;
-    return Math.max(value, 0);
-  };
-  const findValidMultiple = (limit: number) => {
-    let multiple = limit - (limit % 2);
-
-    while (multiple >= 0) {
-      const gap = getPageGapValue(multiple);
-      if (multiple - gap >= 4 && ((multiple - gap) / 2) % 2 === 0) {
-        return multiple;
-      }
-      multiple -= 2;
-    }
-
-    return limit;
-  };
-  if (isFitPage && (readerMode === "scroll" || readerMode === "single")) {
-    // 固定左右侧边栏时，页面只在剩余可用区域内铺满，避免被侧边栏遮挡
-    const panelWidth = 300;
-    let pageWidth =
-      document.body.clientWidth -
-      106 -
-      (isNavLocked ? panelWidth : 0) -
-      (isSettingLocked ? panelWidth : 0);
-    let pageOffset = 50 + (isNavLocked ? panelWidth : 0) + "px";
-    return {
-      pageOffset,
-      pageWidth: pageWidth + "px",
-    };
-  }
-
-  //缩放过高时按窗口宽度封顶
-  if (
-    document.body.clientWidth * 0.6 * Math.abs(parseFloat(scale)) >
-    document.body.clientWidth
-  ) {
-    let pageWidth = document.body.clientWidth - 106;
-    let pageOffset = 50 + "px";
-    return {
-      pageOffset,
-      pageWidth: pageWidth + "px",
-    };
-  }
-
-  let pageOffset = "";
-  let pageWidth = 0;
-  if (readerMode === "scroll" || readerMode === "single") {
-    //页面宽度以 scale=1 的默认宽度为基准等比例缩放，
-    //使预设百分比与实际显示宽度成正比，避免低百分比时出现过窄页面
-    //窄窗口下的单页（含双页自动切换场景）以与双页一致的可用全宽为基准，减小两侧空白
-    const isNarrowSinglePage =
-      readerMode === "single" &&
-      document.body.clientWidth < AUTO_SINGLE_PAGE_MAX_WIDTH;
-    const lockedPanelWidth =
-      (isNavLocked ? 300 : 0) + (isSettingLocked ? 300 : 0);
-    let baseWidth = isNarrowSinglePage
-      ? document.body.clientWidth - 2 * margin - 80 - lockedPanelWidth
-      : document.body.clientWidth * 0.6;
-    //窄窗口的基准宽度已扣除固定侧边栏，缩放后不再重复扣减
-    let preWidth =
-      baseWidth * Math.abs(parseFloat(scale)) -
-      (isNarrowSinglePage ? 0 : lockedPanelWidth);
-    let width = findValidMultiple(preWidth);
-    pageOffset = `calc(50vw + ${isNavLocked ? 150 : 0}px - ${
-      isSettingLocked ? 150 : 0
-    }px - ${width / 2}px)`;
-    pageWidth = width;
-  } else if (readerMode === "double") {
-    let width = findValidMultiple(
-      document.body.clientWidth -
-        2 * margin -
-        80 -
-        (isNavLocked ? 300 : 0) -
-        (isSettingLocked ? 300 : 0)
-    );
-    pageOffset = `calc(50vw + ${isNavLocked ? 150 : 0}px - ${
-      isSettingLocked ? 150 : 0
-    }px - ${width / 2}px)`;
-    pageWidth = width;
-  }
-  if (pageWidth > document.body.clientWidth) {
-    pageWidth = document.body.clientWidth - 106;
-    pageOffset = 50 + "px";
-  }
-  return {
-    pageOffset,
-    pageWidth: pageWidth + "px",
-  };
-};
 export const loadFontData = async () => {
   try {
     if (!window.queryLocalFonts) return [];
@@ -836,91 +658,11 @@ export const formatDateToDay = (value?: string): string => {
   if (!match) return String(value);
   return `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
 };
-export const checkBrokenDatabase = async () => {
-  let localSyncRecords = ConfigService.getAllSyncRecord();
-  let localBooks = Object.keys(localSyncRecords).filter(
-    (item) =>
-      item.startsWith("database.sqlite.books") &&
-      localSyncRecords[item].operation !== "delete"
-  );
-  let actualbooks = await DatabaseService.getAllRecordKeys("books");
-  if (localBooks.length > 0 && actualbooks.length === 0) {
-    return true;
-  }
-  return false;
-};
-export const testCORS = async (url: string) => {
-  try {
-    const response = await fetch(url, {
-      method: "GET", // 或 'POST' 等
-      mode: "cors", // 明确指定跨域模式
-      signal: AbortSignal.timeout(8000), // 8 秒超时，避免不可达 URL 长时间挂起
-      headers: {
-        "Content-Type": "application/json", // 如果是POST，可添加
-      },
-      // body: JSON.stringify({ test: 'data' }) // 如果是POST
-    });
-    if (response.ok) {
-      return true;
-    } else {
-      return true;
-    }
-  } catch (error) {
-    console.error("CORS test failed for URL:", url, error);
-    if (window.location.href.startsWith("https://")) {
-      if (url.startsWith("http://")) {
-        toast.error(
-          i18n.t(
-            "This data source cannot be accessed due to browser's security policy. Please switch to another data source or HTTPS-based service provider."
-          ),
-          {
-            duration: 8000,
-          }
-        );
-        return false;
-      }
-    } else {
-      toast.error(
-        i18n.t(
-          "This data source cannot be accessed from browser due to CORS policy. Please switch to another data source or CORS-enabled service provider."
-        ) +
-          " " +
-          i18n.t("You can also use the desktop app to avoid this issue.")
-      );
-    }
-
-    console.error("CORS not supported:", error);
-    return false;
-  }
-};
 export const getPdfPassword = (book: Book) => {
   if (book.format !== "PDF" || !book?.description) return "";
   // 匹配形如 protected PDF: #password# 的内容
   const match = book.description.match(/protected PDF: #(.+?)#/);
   return match ? match[1] : "";
-};
-export const compareVersions = (version1: string, version2: string) => {
-  // Split strings by '.' and convert segments to numbers
-  const parts1 = version1.split(".").map(Number);
-  const parts2 = version2.split(".").map(Number);
-
-  // Determine the maximum length to handle unequal segment counts
-  const maxLength = Math.max(parts1.length, parts2.length);
-
-  for (let i = 0; i < maxLength; i++) {
-    // Use 0 for missing segments in shorter versions
-    const part1 = parts1[i] || 0;
-    const part2 = parts2[i] || 0;
-
-    if (part1 > part2) {
-      return 1; // version1 is greater
-    }
-    if (part1 < part2) {
-      return -1; // version2 is greater
-    }
-  }
-
-  return 0; // Versions are equal
 };
 export const clearAllData = async () => {
   let deviceUuid = "";
@@ -931,23 +673,6 @@ export const clearAllData = async () => {
     ConfigService.setItem("fingerPrint", deviceUuid);
   }
   await localforage.clear();
-};
-export const detectLocalLanguage = (text: string): string => {
-  const chinesePattern = /[\u4e00-\u9fff\u3000-\u303f\uf900-\ufaff]/g;
-  const japanesePattern = /[\u3040-\u309f\u30a0-\u30ff]/g;
-  const koreanPattern = /[\uac00-\ud7af\u1100-\u11ff]/g;
-
-  const chineseCount = (text.match(chinesePattern) || []).length;
-  const japaneseCount = (text.match(japanesePattern) || []).length;
-  const koreanCount = (text.match(koreanPattern) || []).length;
-
-  const cjkTotal = chineseCount + japaneseCount + koreanCount;
-  if (cjkTotal / text.length <= 0.3) return "en";
-
-  if (chineseCount >= japaneseCount && chineseCount >= koreanCount) return "zh";
-  if (japaneseCount >= chineseCount && japaneseCount >= koreanCount)
-    return "ja";
-  return "ko";
 };
 export interface TextRule {
   id: string;
@@ -970,34 +695,6 @@ export const getTextRules = (bookKey?: string): TextRule[] => {
       if (rule.scope === "all") return true;
       return !!bookKey && rule.bookKey === bookKey;
     });
-};
-
-export const getParserRegex = (extension: string, bookKey?: string) => {
-  let parserRegex = "";
-  if (extension.toLowerCase().endsWith("txt")) {
-    let defaultTxtParser = "Default parser";
-    // Per-book parser overrides the global setting
-    if (bookKey) {
-      const rule = ConfigService.getObjectConfig(bookKey, "bookRules", {});
-      if (rule?.defaultTxtParser) {
-        defaultTxtParser = rule.defaultTxtParser;
-      }
-    }
-    //历史bug，部分parser的取值为null
-    let txtParsers: any[] = [
-      ...Object.values(ConfigService.getAllObjectConfig("txtParsers")).filter(
-        (parser) => parser
-      ),
-      ...AppConfig.ContentRegxConfig,
-    ];
-    let txtParser = txtParsers.find(
-      (parser) => parser && parser.value === defaultTxtParser
-    );
-    if (txtParser) {
-      parserRegex = txtParser.regex;
-    }
-  }
-  return parserRegex;
 };
 export const parseColorInput = (input: string): string | null => {
   const trimmed = input.trim();
@@ -1034,44 +731,6 @@ export const parseColorInput = (input: string): string | null => {
   }
   return null;
 };
-
-export const normalizePickerColor = (
-  color: string | undefined,
-  fallback: string
-): string => {
-  if (!color) {
-    return fallback;
-  }
-
-  if (color.startsWith("#")) {
-    const hex = color.slice(1);
-    if (/^[0-9a-fA-F]{6}$/.test(hex)) {
-      return `#${hex.toLowerCase()}`;
-    }
-    if (/^[0-9a-fA-F]{3}$/.test(hex)) {
-      return `#${hex
-        .split("")
-        .map((item) => item + item)
-        .join("")
-        .toLowerCase()}`;
-    }
-    return fallback;
-  }
-
-  const match = color.match(
-    /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*[\d.]+\s*)?\)/
-  );
-  if (!match) {
-    return fallback;
-  }
-
-  return `#${[match[1], match[2], match[3]]
-    .map((item) => {
-      const value = Math.max(0, Math.min(255, parseInt(item, 10)));
-      return value.toString(16).padStart(2, "0");
-    })
-    .join("")}`;
-};
 export const trimSpecialCharacters = (text: string) => {
   return text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
 };
@@ -1096,39 +755,6 @@ export function migrateConfig(): void {
   clearKoodoServiceConfig();
   clearAppLock().catch(console.error);
 }
-
-export const BRUSH_COLORS = [
-  "#E53131",
-  "#F08C00",
-  "#F5C400",
-  "#1FA861",
-  "#1B8CF0",
-  "#6C5CE7",
-  "#E54394",
-  "#2C2C2C",
-];
-
-export const BRUSH_WIDTHS = [2, 4, 8, 14];
-export const ERASER_WIDTH_MIN = 6;
-export const ERASER_WIDTH_MAX = 60;
-export const ERASER_WIDTH_STEP = 2;
-export const ERASER_WIDTH_DEFAULT = 24;
-export const HIGHLIGHTER_COLORS = [
-  "#FFE54C",
-  "#6FFB6B",
-  "#FF8AD1",
-  "#FFB05C",
-  "#6CF2FF",
-  "#C9A3FF",
-  "#FF8A8A",
-  "#7AB5FF",
-];
-export const HIGHLIGHTER_WIDTHS = [4, 8, 14, 20];
-export const SHAPE_TYPES = ["rect", "circle", "ellipse", "line", "arrow"];
-export const ANNOTATION_LINE_STYLES = ["solid", "dashed", "dotted"];
-export const TEXT_SIZE_MIN = 12;
-export const TEXT_SIZE_MAX = 72;
-export const TEXT_SIZE_STEP = 1;
 export const TEXT_COLORS = [
   "#E53131",
   "#F08C00",
@@ -1214,71 +840,6 @@ export function shouldSubmenuOpenLeft(
   };
   return anchorLeft + SUBMENU_GAP + subWidth + CONTEXT_MENU_MARGIN > vw.width;
 }
-
-export const collectSupportedFiles = (
-  fs: any,
-  path: any,
-  dirPath: string
-): string[] => {
-  let files: string[] = [];
-  try {
-    const items = fs.readdirSync(dirPath);
-    for (const item of items) {
-      const fullPath = path.join(dirPath, item);
-      const stat = fs.statSync(fullPath);
-      if (stat.isDirectory && !stat.isFile) {
-        files = files.concat(collectSupportedFiles(fs, path, fullPath));
-      } else if (stat.isFile) {
-        const ext = path.extname(item).toLowerCase();
-        if (supportedFormats.includes(ext)) {
-          files.push(fullPath);
-        }
-      }
-    }
-  } catch (error) {
-    console.error(`Error reading directory ${dirPath}:`, error);
-  }
-  return files;
-};
-
-export const isReadingAidMode = (format: string, bookKey: string) => {
-  let isReadingRawPDF =
-    format === "PDF" &&
-    !ConfigService.getAllListConfig("convertPDFBooks").includes(bookKey);
-  return (
-    (ConfigService.getAllListConfig("paragraphModeBooks").includes(bookKey) ||
-      ConfigService.getAllListConfig("speedReadingBooks").includes(bookKey) ||
-      ConfigService.getAllListConfig("readingRulerBooks").includes(bookKey)) &&
-    !isReadingRawPDF
-  );
-};
-export const getOfficialDictLang = () => {
-  const lang = ConfigService.getReaderConfig("lang") || "";
-  if (lang.startsWith("zh")) {
-    return "chs";
-  } else if (lang.startsWith("ja")) {
-    return "jpn";
-  } else if (lang.startsWith("ko")) {
-    return "kor";
-  } else if (lang.startsWith("fr")) {
-    return "fra";
-  } else if (lang.startsWith("de")) {
-    return "deu";
-  } else if (lang.startsWith("es")) {
-    return "spa";
-  } else if (lang.startsWith("pt")) {
-    return "por";
-  } else {
-    return "eng";
-  }
-};
-// “从右往左翻页”按书保存：记录开启该模式的书籍，与段落模式等阅读辅助开关一致
-export const isRevertDirectionBook = (bookKey?: string) => {
-  return (
-    !!bookKey &&
-    ConfigService.getAllListConfig("revertDirectionBooks").includes(bookKey)
-  );
-};
 export const isReadingRawPDF = (book: Book) => {
   return (
     book.format === "PDF" &&
@@ -1296,19 +857,6 @@ export const isFixedLayoutComic = (book: Book) => {
     book.layout === "pre-paginated"
   );
 };
-// “从偶数页开始渲染”目前只支持原始 PDF、漫画（CB 系列）和固定版式 EPUB/MOBI，
-// 其余分页格式（PPTX/XPS/DjVu/OFD）的页数据不在 chapterDocList 里，无法前置空白页
-// 当前书籍尚未加载时（currentBook 为 {}）没有 format，直接视为不支持
-export const isStartFromEvenSupported = (book: Book) => {
-  if (!book || !book.format) {
-    return false;
-  }
-  return (
-    isReadingRawPDF(book) ||
-    book.format.startsWith("CB") ||
-    isFixedLayoutComic(book)
-  );
-};
 // PDF（原始版式）、漫画（CB 系列）、PPTX/PPT、XPS、OXPS、DjVu、OFD 共用多 iframe 分页结构
 export const isPaginatedBook = (book: Book) => {
   if (!book || !book.format) {
@@ -1317,76 +865,6 @@ export const isPaginatedBook = (book: Book) => {
   return (
     isReadingRawPDF(book) ||
     book.format.startsWith("CB") ||
-    book.format === "PPTX" ||
-    book.format === "PPT" ||
-    book.format === "XPS" ||
-    book.format === "OXPS" ||
-    book.format === "DJVU" ||
-    book.format === "DJV" ||
-    book.format === "OFD" ||
-    isFixedLayoutComic(book)
-  );
-};
-// 双页模式所需的最小窗口宽度，低于该值时未手动设置模式的书籍自动使用单页
-export const AUTO_SINGLE_PAGE_MAX_WIDTH = 900;
-// 返回 null 表示不接管阅读模式：分页格式（PDF/漫画等）、用户手动设置过、自动阅读开启
-// 自动结果只用于运行时，不写回 readerMode 配置，窗口变宽后可以切回双页
-export const getAutoReaderMode = (book: Book): "single" | "double" | null => {
-  if (isPaginatedBook(book)) return null;
-  if (ConfigService.getReaderConfig("readerMode")) return null;
-  if (ConfigService.getAllListConfig("autoReadingBooks").includes(book.key))
-    return null;
-  return document.body.clientWidth < AUTO_SINGLE_PAGE_MAX_WIDTH
-    ? "single"
-    : "double";
-};
-
-// 阅读器顶栏设置弹窗内的原生 <select> 会弹出浏览器原生选项列表。列表是独立的
-// 原生窗口，选项超出弹窗范围后鼠标移入选项，页面会收到由弹窗容器补发的
-// mouseleave，导致弹窗在选择过程中被自动关闭。这里记录「原生下拉列表正在
-// 交互」，期间忽略由 mouseleave 触发的关闭请求，选择完成后恢复自动关闭。
-const NATIVE_SELECT_CHANGE_BUFFER = 300;
-let isNativeSelectInteracting = false;
-let nativeSelectChangeTimer: ReturnType<typeof setTimeout> | null = null;
-
-export const resetNativeSelectGuard = () => {
-  isNativeSelectInteracting = false;
-  if (nativeSelectChangeTimer) {
-    clearTimeout(nativeSelectChangeTimer);
-    nativeSelectChangeTimer = null;
-  }
-};
-
-// 原生下拉列表交互期间，弹窗不跟随 mouseleave 自动关闭
-export const shouldKeepSettingDialogOpen = () => isNativeSelectInteracting;
-
-// 在阅读器挂载时绑定：按下 <select> 开启保护，选择完成或点击其他位置后解除
-export const bindNativeSelectGuard = () => {
-  const handleMouseDown = (event: MouseEvent) => {
-    resetNativeSelectGuard();
-    isNativeSelectInteracting = !!(
-      event.target as HTMLElement | null
-    )?.closest?.("select");
-  };
-  // change 事件与随后补发的 mouseleave 之间没有固定顺序，留一段缓冲再恢复
-  const handleChange = () => {
-    if (nativeSelectChangeTimer) clearTimeout(nativeSelectChangeTimer);
-    nativeSelectChangeTimer = setTimeout(
-      resetNativeSelectGuard,
-      NATIVE_SELECT_CHANGE_BUFFER
-    );
-  };
-  document.addEventListener("mousedown", handleMouseDown, true);
-  document.addEventListener("change", handleChange, true);
-  return () => {
-    document.removeEventListener("mousedown", handleMouseDown, true);
-    document.removeEventListener("change", handleChange, true);
-    resetNativeSelectGuard();
-  };
-};
-// PPTX/PPT/XPS/OXPS/DjVu/OFD 复用漫画结构渲染，暂不支持笔记和高亮
-export const isFixedLayoutBook = (book: Book) => {
-  return (
     book.format === "PPTX" ||
     book.format === "PPT" ||
     book.format === "XPS" ||

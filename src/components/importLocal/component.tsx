@@ -5,7 +5,6 @@ import "./importLocal.css";
 import BookModel from "../../models/Book";
 import { Trans } from "react-i18next";
 import Dropzone from "react-dropzone";
-import JSZip from "jszip";
 import BookUtil from "../../utils/file/bookUtil";
 import toast from "react-hot-toast";
 import DOMPurify from "dompurify";
@@ -19,11 +18,6 @@ import {
   vexPromptAsync,
 } from "../../utils/common";
 import DatabaseService from "../../utils/storage/databaseService";
-import { convertCajToPdf, isCajFormat } from "../../utils/file/cajUtil";
-import {
-  buildImportRecords,
-  importNoteRecords,
-} from "../../utils/file/import";
 import { useAppStore } from "../../store/useAppStore";
 import { readImportRecord } from "../../engine/importRecord";
 
@@ -43,7 +37,6 @@ const supportedFormatsAccept = supportedFormats.reduce<
   Record<string, string[]>
 >((obj, ext) => {
   const extension = ext.replace(".", "");
-  // CAJ, OFD and UMD have no widely registered MIME type, so the picker needs one from here.
   const mimeType = CommonTool.getMimeType(extension);
   if (mimeType) {
     if (!obj[mimeType]) obj[mimeType] = [];
@@ -119,8 +112,7 @@ const ImportLocal = (props: ImportLocalProps) => {
   };
   const handleAddBook = (
     book: BookModel,
-    buffer: ArrayBuffer,
-    isConverted = false
+    buffer: ArrayBuffer
   ) => {
     return new Promise<void>(async (resolve) => {
       toast.loading(
@@ -131,10 +123,8 @@ const ImportLocal = (props: ImportLocalProps) => {
       );
       let isImportPath =
         ConfigService.getReaderConfig("isImportPath") === "yes";
-      // A converted book has no readable source file, so its PDF always has to
-      // be written into the library; opening it in place is not an option.
       const isPreventAdd =
-        !isConverted && ConfigService.getReaderConfig("isPreventAdd") === "yes";
+        ConfigService.getReaderConfig("isPreventAdd") === "yes";
       if (stateRef.current.isOpenFile) {
         if (isPreventAdd) {
           //ignore
@@ -332,132 +322,15 @@ const ImportLocal = (props: ImportLocalProps) => {
     recordPath: string,
     resolve: (value: void) => void
   ) => {
-    if (extension === "kdz") {
-      return await handleKdzBook(
-        bookName,
-        file_content,
-        recordPath,
-        resolve
-      );
-    }
     await importBookSource(
       bookName,
       extension,
       md5,
       file_content,
       fileSize,
-      recordPath,
-      false
+      recordPath
     );
     return resolve();
-  };
-
-  // 解析 kdz 图书包：解包出书籍源文件走正常导入链路，随后导入包内笔记/高亮/生词
-  const handleKdzBook = async (
-    bookName: string,
-    file_content: ArrayBuffer,
-    _recordPath: string,
-    resolve: (value: void) => void
-  ) => {
-    try {
-      const zip = await JSZip.loadAsync(file_content);
-      const innerEntry = Object.entries(zip.files).find(([name, file]) => {
-        if (file.dir) return false;
-        const innerExt = name.split(".").pop()?.toLowerCase();
-        return (
-          innerExt && innerExt !== "kdz" && supportedFormats.includes(`.${innerExt}`)
-        );
-      });
-      if (!innerEntry) {
-        throw new Error("Invalid kdz package");
-      }
-      const innerEntryName = innerEntry[0];
-      const innerName = innerEntryName.split("/").pop() || innerEntryName;
-      const innerExt = innerName.split(".").pop()?.toLowerCase() || "";
-      const innerBuffer = await innerEntry[1].async("arraybuffer");
-      const innerMd5 = await calculateFileMD5(
-        new File([innerBuffer], innerName)
-      );
-      if (!innerMd5) {
-        throw new Error("Md5 error: " + innerName);
-      }
-      const repeatBook: BookModel | null = await BookUtil.getBookByMd5(innerMd5);
-      if (repeatBook) {
-        toast.error(t("Duplicate book"));
-        return resolve();
-      }
-      const innerBookName = innerName.substring(
-        0,
-        innerName.length - innerExt.length - 1
-      );
-      // 先校验包内笔记/高亮/生词数据，避免书籍已入库但数据损坏的半导入状态
-      const records = await parseKdzRecords(zip);
-      const innerBook = await importBookSource(
-        innerBookName,
-        innerExt,
-        innerMd5,
-        innerBuffer,
-        innerBuffer.byteLength,
-        // 书籍源文件在包内，磁盘上无可引用的原始路径，
-        // 处理方式与 CAJ 转换后的 PDF 一致，必须写入书库
-        "",
-        false
-      );
-      if (!innerBook || !innerBook.key) {
-        return resolve();
-      }
-      if (records.length > 0) {
-        const preparedRecords = buildImportRecords(records);
-        if (!preparedRecords) {
-          console.error("Invalid data in kdz package: " + bookName);
-          toast.error(t("Invalid data"));
-          return resolve();
-        }
-        const result = await importNoteRecords(preparedRecords, {
-          targetBookKey: (innerBook as BookModel).key,
-        });
-        if (result === "failed") {
-          toast.error(t("Failed to import"));
-          return resolve();
-        }
-        const { imported, skipped } = result as {
-          imported: number;
-          skipped: number;
-        };
-        toast.success(
-          t(
-            "Imported {{imported}} records, skipped {{skipped}} existing records",
-            { imported, skipped }
-          )
-        );
-      }
-      return resolve();
-    } catch (error) {
-      console.error(error, bookName);
-      toast.error(t("Import failed") + ": " + bookName, {
-        duration: 4000,
-      });
-      return resolve();
-    }
-  };
-
-  // 解析 kdz 包内的 notes.json / highlights.json / words.json
-  const parseKdzRecords = async (zip: JSZip): Promise<any[]> => {
-    const jsonNames = ["notes.json", "highlights.json", "words.json"];
-    const rawRecords: any[] = [];
-    for (const jsonName of jsonNames) {
-      const entry = zip.file(jsonName);
-      if (!entry) {
-        continue;
-      }
-      const content = await entry.async("string");
-      const parsed = JSON.parse(content);
-      if (!Array.isArray(parsed)) {
-        throw new Error("Invalid data in kdz package: " + jsonName);
-      }
-      rawRecords.push(...parsed);
-    }
-    return rawRecords;
   };
 
   const askPdfPassword = async (incorrect: boolean) => {
@@ -478,35 +351,10 @@ const ImportLocal = (props: ImportLocalProps) => {
     md5: string,
     file_content: ArrayBuffer,
     fileSize: number,
-    recordPath: string,
-    isConverted = false
+    recordPath: string
   ): Promise<BookModel | null> => {
     let result: BookModel;
     try {
-      if (isCajFormat(extension)) {
-        toast.loading(
-          t("Converting to PDF") + ": " + bookName.substring(0, 50),
-          { id: "add-book" }
-        );
-        const reportProgress = throttle((fraction: number) => {
-          toast.loading(
-            t("Converting to PDF") +
-              " (" +
-              Math.round(fraction * 100) +
-              "%)" +
-              ": " +
-              bookName.substring(0, 50),
-            { id: "add-book" }
-          );
-        }, 500);
-        file_content = await convertCajToPdf(file_content, reportProgress);
-        // Everything downstream handles the converted bytes as a regular PDF
-        // import; the original .caj is not referenced again.
-        extension = "pdf";
-        fileSize = file_content.byteLength;
-        recordPath = "";
-        isConverted = true;
-      }
       const record = await readImportRecord({
         fileTitle: bookName,
         extension,
@@ -536,8 +384,7 @@ const ImportLocal = (props: ImportLocalProps) => {
     }
     await handleAddBook(
       result as BookModel,
-      file_content as ArrayBuffer,
-      isConverted
+      file_content as ArrayBuffer
     );
 
     return result as BookModel;

@@ -258,49 +258,36 @@ const buildWordRecord = (record: any, bookKey: string) => ({
 });
 
 // 类型识别 + 还原为数据库格式 + 按 key 去重写入
-// targetBookKey 指定时所有记录直通绑定该书（kdz 包导入场景）
-interface ImportNotesOptions {
-  targetBookKey?: string;
-}
 
 export const importNoteRecords = async (
-  preparedRecords: PreparedRecord[],
-  options: ImportNotesOptions = {}
+  preparedRecords: PreparedRecord[]
 ): Promise<ImportResult> => {
-  const { targetBookKey } = options;
-  if (targetBookKey) {
-    preparedRecords = preparedRecords.map((item) => ({
-      ...item,
-      record: { ...item.record, bookKey: targetBookKey },
-    }));
-  } else {
-    // 图书匹配：优先 bookKey，其次按 bookMd5 找原书并改写 bookKey
-    const books = await DatabaseService.getAllRecords("books");
-    const bookByKey = new Map<string, any>(books.map((book: any) => [book.key, book]));
-    const bookByMd5 = new Map<string, any>(books.map((book: any) => [book.md5, book]));
-    const missingBookNames = new Set<string>();
-    for (const item of preparedRecords) {
-      const bookMd5 = item.bookMd5;
-      if (bookByKey.has(item.record.bookKey)) {
-        continue;
-      }
-      const matchedBook = bookMd5 ? bookByMd5.get(bookMd5) : null;
-      if (matchedBook) {
-        item.record.bookKey = matchedBook.key;
-      } else {
-        missingBookNames.add(item.bookName || "Unknown book");
-      }
+  // 图书匹配：优先 bookKey，其次按 bookMd5 找原书并改写 bookKey
+  const books = await DatabaseService.getAllRecords("books");
+  const bookByKey = new Map<string, any>(books.map((book: any) => [book.key, book]));
+  const bookByMd5 = new Map<string, any>(books.map((book: any) => [book.md5, book]));
+  const missingBookNames = new Set<string>();
+  for (const item of preparedRecords) {
+    const bookMd5 = item.bookMd5;
+    if (bookByKey.has(item.record.bookKey)) {
+      continue;
     }
+    const matchedBook = bookMd5 ? bookByMd5.get(bookMd5) : null;
+    if (matchedBook) {
+      item.record.bookKey = matchedBook.key;
+    } else {
+      missingBookNames.add(item.bookName || "Unknown book");
+    }
+  }
 
-    if (missingBookNames.size > 0) {
-      await vexComfirmAsync(
-        i18n.t(
-          "The book {{name}} is not found in the library, please import the original book before importing",
-          { name: Array.from(missingBookNames).join(", ") }
-        )
-      );
-      return "failed";
-    }
+  if (missingBookNames.size > 0) {
+    await vexComfirmAsync(
+      i18n.t(
+        "The book {{name}} is not found in the library, please import the original book before importing",
+        { name: Array.from(missingBookNames).join(", ") }
+      )
+    );
+    return "failed";
   }
 
   // 按 key 去重后写入数据库
