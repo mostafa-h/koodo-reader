@@ -57,7 +57,7 @@ export const looks = [
         await open(app, view); await app.item("Amber River").hover(); await app.idle(300);
         out[view] = await app.item("Amber River").locator(".book-selected-icon").evaluate((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { size: [r.width, r.height].map(Math.round), background: s.backgroundColor, border: s.borderTopColor, name: e.getAttribute("aria-label"), pressed: e.getAttribute("aria-pressed") }; });
         await app.item("Amber River").locator(".book-selected-icon").click(); await app.page.mouse.move(700, 4); await app.idle(300);
-        out[`${view}, chosen`] = await app.item("Amber River").evaluate((e, cover) => { const c = e.querySelector(cover), b = e.querySelector(".book-selected-icon"), s = getComputedStyle(b); return { is: e.classList.contains("is-selected"), background: getComputedStyle(e).backgroundColor, shadow: getComputedStyle(c).boxShadow, outline: getComputedStyle(c).outline, tick: s.backgroundColor, pressed: b.getAttribute("aria-pressed") }; }, cover);
+        out[`${view}, chosen`] = await app.item("Amber River").evaluate((e, cover) => { const c = e.querySelector(cover), b = e.querySelector(".book-selected-icon"), s = getComputedStyle(b); return { is: e.classList.contains("is-selected"), background: getComputedStyle(e).backgroundColor, shadow: getComputedStyle(c).boxShadow, outline: ((o) => (o.outlineStyle === "none" ? "none" : [o.outlineWidth, o.outlineStyle, o.outlineColor].join(" ")))(getComputedStyle(c)), tick: s.backgroundColor, pressed: b.getAttribute("aria-pressed") }; }, cover);
       }
       return out;
     },

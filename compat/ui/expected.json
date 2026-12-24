@@ -6548,7 +6548,7 @@
   "card, chosen": {
    "background": "rgba(0, 0, 0, 0)",
    "is": true,
-   "outline": "rgb(92, 107, 60) solid 2px",
+   "outline": "2px solid rgb(92, 107, 60)",
    "pressed": "true",
    "shadow": "none",
    "tick": "rgb(92, 107, 60)"
@@ -6566,7 +6566,7 @@
   "cover, chosen": {
    "background": "rgba(0, 0, 0, 0)",
    "is": true,
-   "outline": "rgb(92, 107, 60) solid 2px",
+   "outline": "2px solid rgb(92, 107, 60)",
    "pressed": "true",
    "shadow": "none",
    "tick": "rgb(92, 107, 60)"
@@ -6584,7 +6584,7 @@
   "list, chosen": {
    "background": "rgba(92, 107, 60, 0.12)",
    "is": true,
-   "outline": "rgb(43, 39, 34) none 3px",
+   "outline": "none",
    "pressed": "true",
    "shadow": "none",
    "tick": "rgb(92, 107, 60)"
