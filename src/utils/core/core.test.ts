@@ -139,8 +139,6 @@ describe("HighlightUtil", () => {
     for (const t of ["background", "underline", "strikethrough", "wavy", "x"])
       out["preview " + t] = util.buildHighlightPreviewStyle(t, "#111");
     out.note = util.getNoteHighlightValue();
-    out.tts = [util.getTtsHighlightValue(), util.buildTtsHighlightStyle(true)];
-    out.search = util.getSearchHighlightValue();
     expect(plain(out)).toMatchSnapshot();
   });
 });

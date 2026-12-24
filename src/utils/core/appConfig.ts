@@ -1,17 +1,9 @@
 /**
  * Built-in lists and presets for the reader: themes, highlight colours,
- * TXT chapter patterns and AI providers.
+ * and AI providers.
  * Same values as Koodo's closed KookitConfig (checked by core.test.ts),
  * minus Koodo's own server addresses and sign-in settings.
  */
-
-/** Chapter title patterns offered by the TXT parser. */
-const ContentRegxConfig = [
-  {"label": "Default parser", "value": "Default parser", "subtitle": "Suitable for most txt files", "regex": ""},
-  {"label": "Chinese novel parser", "value": "Chinese novel parser", "subtitle": "Suitable for most Chinese novels, eg. 第一章，第2回", "regex": "^\\s*(第[0-9一二三四五六七八九十百千万零壹贰叁肆伍陆柒捌玖拾佰仟]+[章回])\\s*"},
-  {"label": "English novel parser", "value": "English novel parser", "subtitle": "Suitable for most English novels, eg. Chapter 1, Part II", "regex": "^\\s*(Chapter|Part|Book|CHAPTER|PART|BOOK)\\s*"},
-  {"label": "Number parser", "value": "Number parser", "subtitle": "Suitable for novels with number chapter titles, eg. 1, 2, 3", "regex": "^\\s*([0-9]+[\\s.、：:·\\-—]+|[一二三四五六七八九十百千万零]+[\\s.、：:·\\-—]+).+"}
-];
 
 /** Reader settings that can be kept per book. */
 const StyleKeys = [
@@ -161,7 +153,6 @@ const PresetThemeList = [
 ];
 
 export const AppConfig = {
-  ContentRegxConfig,
   StyleKeys,
   AiProviderList,
   DefaultPrompts,

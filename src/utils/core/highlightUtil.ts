@@ -18,12 +18,8 @@ const LEGACY_BACKGROUNDS = ["#FEF3CD", "#FBFACC", "#CEFACD", "#CDE9FA"];
 const LEGACY_LINES = ["#FF0000", "#000080", "#0000FF", "#2EFF2E"];
 
 const DEFAULT_NOTE = "background-#FEF3CD";
-const DEFAULT_MARK = "background-#F3C9C9";
 const DEFAULT_NOTE_VALUE: HighlightValue = { styleType: "background", color: "#FEF3CD" };
-const DEFAULT_MARK_VALUE: HighlightValue = { styleType: "background", color: "#F3C9C9" };
 
-const TTS_KEY = "ttsHighlight";
-const SEARCH_KEY = "searchHighlight";
 const NOTE_KEY = "noteHighlight";
 
 const fromString = (value: string): HighlightValue => {
@@ -73,28 +69,6 @@ export class HighlightUtil {
   };
   saveNoteHighlightValue = (value: HighlightValue) => {
     this.ConfigService.setReaderConfig(NOTE_KEY, this.formatHighlightValue(value));
-  };
-
-  // Text-to-speech: the sentence being read aloud.
-  getTtsHighlightString = (): string =>
-    this.ConfigService.getReaderConfig(TTS_KEY) || DEFAULT_MARK;
-  getTtsHighlightValue = (): HighlightValue => {
-    const value = this.getTtsHighlightString();
-    return value ? fromString(value) : DEFAULT_MARK_VALUE;
-  };
-  saveTtsHighlightValue = (value: HighlightValue) => {
-    this.ConfigService.setReaderConfig(TTS_KEY, this.formatHighlightValue(value));
-  };
-
-  // Search results in the book.
-  getSearchHighlightString = (): string =>
-    this.ConfigService.getReaderConfig(SEARCH_KEY) || DEFAULT_MARK;
-  getSearchHighlightValue = (): HighlightValue => {
-    const value = this.ConfigService.getReaderConfig(SEARCH_KEY);
-    return value ? fromString(value) : DEFAULT_MARK_VALUE;
-  };
-  saveSearchHighlightValue = (value: HighlightValue) => {
-    this.ConfigService.setReaderConfig(SEARCH_KEY, this.formatHighlightValue(value));
   };
 
   /**
@@ -172,15 +146,6 @@ export class HighlightUtil {
         return { background: color };
     }
   };
-
-  buildTtsHighlightStyle = (isOverlay?: boolean, isVertical?: boolean) =>
-    this.buildHighlightStyleForType(this.getTtsHighlightString(), isOverlay, isVertical);
-  buildTtsHighlightPreviewStyle = (styleType: string, color: string) =>
-    this.buildHighlightPreviewStyle(styleType, color);
-  buildSearchHighlightStyle = (isOverlay?: boolean, isVertical?: boolean) =>
-    this.buildHighlightStyleForType(this.getSearchHighlightString(), isOverlay, isVertical);
-  buildSearchHighlightPreviewStyle = (styleType: string, color: string) =>
-    this.buildHighlightPreviewStyle(styleType, color);
 }
 
 export default HighlightUtil;

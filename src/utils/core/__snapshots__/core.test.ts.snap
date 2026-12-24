@@ -257,32 +257,6 @@ exports[`AppConfig > has Koodo's reader data, without its server and sign-in set
       "name": "AWS Bedrock",
     },
   ],
-  "ContentRegxConfig": [
-    {
-      "label": "Default parser",
-      "regex": "",
-      "subtitle": "Suitable for most txt files",
-      "value": "Default parser",
-    },
-    {
-      "label": "Chinese novel parser",
-      "regex": "^\\s*(第[0-9一二三四五六七八九十百千万零壹贰叁肆伍陆柒捌玖拾佰仟]+[章回])\\s*",
-      "subtitle": "Suitable for most Chinese novels, eg. 第一章，第2回",
-      "value": "Chinese novel parser",
-    },
-    {
-      "label": "English novel parser",
-      "regex": "^\\s*(Chapter|Part|Book|CHAPTER|PART|BOOK)\\s*",
-      "subtitle": "Suitable for most English novels, eg. Chapter 1, Part II",
-      "value": "English novel parser",
-    },
-    {
-      "label": "Number parser",
-      "regex": "^\\s*([0-9]+[\\s.、：:·\\-—]+|[一二三四五六七八九十百千万零]+[\\s.、：:·\\-—]+).+",
-      "subtitle": "Suitable for novels with number chapter titles, eg. 1, 2, 3",
-      "value": "Number parser",
-    },
-  ],
   "DefaultPrompts": {
     "aiAssistance": "You are a helpful reading assistant. The user is reading a book. Here is the context:
 {text}
@@ -988,10 +962,6 @@ exports[`HighlightUtil > values and styles 1`] = `
   "preview x": {
     "background": "#111",
   },
-  "search": {
-    "color": "#F3C9C9",
-    "styleType": "background",
-  },
   "strikethrough-#123456": [
     {
       "color": "#123456",
@@ -1001,13 +971,6 @@ exports[`HighlightUtil > values and styles 1`] = `
     "background: linear-gradient(to right, transparent calc(50% - 1px), #123456 calc(50% - 1px), #123456 calc(50% + 1px), transparent calc(50% + 1px));",
     "background: linear-gradient(transparent calc(50% - 1px), #123456 calc(50% - 1px), #123456 calc(50% + 1px), transparent calc(50% + 1px));",
     "background: linear-gradient(transparent calc(50% - 1px), #123456 calc(50% - 1px), #123456 calc(50% + 1px), transparent calc(50% + 1px));",
-  ],
-  "tts": [
-    {
-      "color": "#F3C9C9",
-      "styleType": "background",
-    },
-    "background: rgba(243, 201, 201, 0.8); mix-blend-mode: multiply;",
   ],
   "underline-#FF0000": [
     {
