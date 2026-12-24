@@ -93,7 +93,7 @@ const DetailDialog = () => {
     handleDetailDialog(false);
     handleShelf(shelfTitle);
     handleMode("shelf");
-    navigate("/manager/shelf");
+    navigate("/manager/shelf", { state: { shelf: shelfTitle } });
   };
   const handleRead = () => {
     handleDetailDialog(false);

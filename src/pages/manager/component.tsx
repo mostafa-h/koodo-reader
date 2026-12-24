@@ -1,454 +1,186 @@
+import { useEffect } from "react";
+import { Toaster } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
-import "./manager.css";
-import "./appShell.css";
-import Sidebar from "../../containers/sidebar";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Tooltip } from "react-tooltip";
+import PopupNote from "../../components/popups/popupNote";
+import { SideColumn } from "../../components/sideColumn";
 import BottomNav from "../../containers/bottomNav";
+import Discover from "../../containers/discover";
+import EmptyPage from "../../containers/emptyPage";
+import Header from "../../containers/header";
+import Home from "../../containers/home";
+import Journal from "../../containers/journal";
+import BookList from "../../containers/lists/bookList";
+import DeletedBookList from "../../containers/lists/deletedBookList";
+import NoteList from "../../containers/lists/noteList";
+import { ReadBooks, Wishlist } from "../../containers/readingList";
+import ReadingOverview from "../../containers/readingOverview";
+import Sidebar from "../../containers/sidebar";
+import { useAppStore } from "../../store/useAppStore";
+import { ConfigService } from "../../utils/core";
 import {
   SIDE_COLUMN_QUERY,
   TABLET_QUERY,
   useMediaQuery,
 } from "../../utils/hooks/useMediaQuery";
-import { SideColumn } from "../../components/sideColumn";
-import ReadingOverview from "../../containers/readingOverview";
-import Header from "../../containers/header";
-import DeleteDialog from "../../components/dialogs/deleteDialog";
-import EditDialog from "../../components/dialogs/editDialog";
-import AddDialog from "../../components/dialogs/addDialog";
-import SortDialog from "../../components/dialogs/sortBookDialog";
-import LocalFileDialog from "../../components/dialogs/localFileDialog";
-import { Trans } from "react-i18next";
-import SettingDialog from "../../components/dialogs/settingDialog";
-import { Route, Routes, useLocation } from "react-router-dom";
-import { routes } from "../../router/routes";
-import LoadingDialog from "../../components/dialogs/loadingDialog";
-import { Toaster } from "react-hot-toast";
-import DetailDialog from "../../components/dialogs/detailDialog";
-import { Tooltip } from "react-tooltip";
-import { ConfigService, CollectionUtil } from "../../utils/core";
-import SortShelfDialog from "../../components/dialogs/sortShelfDialog";
-import CollectionDialog from "../../components/dialogs/collectionDialog";
-import CollectionDetailDialog from "../../components/dialogs/collectionDetailDialog";
-import AddCollectionDialog from "../../components/dialogs/addCollectionDialog";
-import PopupNote from "../../components/popups/popupNote";
-import toast from "react-hot-toast";
-import { supportedFormats } from "../../utils/file/formats";
-import {
-  isBookDragEvent,
-  isExternalFileDragEvent,
-} from "../../utils/reader/bookDrag";
-import { useAppStore } from "../../store/useAppStore";
+import Stats from "../stats";
+import Dialogs from "./dialogs";
+import { useFileDrop } from "./useFileDrop";
+import { usePage, useStartupShelf } from "./usePage";
+import "./appShell.css";
+import "./manager.css";
 
-const collectionUtil = new CollectionUtil(ConfigService);
+const PAGES: [string, React.ComponentType<any>][] = [
+  ["dashboard", Home],
+  ["discover", Discover],
+  ["home", BookList],
+  ["shelf", BookList],
+  ["favorite", BookList],
+  ["wishlist", Wishlist],
+  ["read", ReadBooks],
+  ["trash", DeletedBookList],
+  ["journal", Journal],
+  ["note", NoteList],
+  ["highlight", NoteList],
+  ["stats", Stats],
+  ["empty", EmptyPage],
+];
 
-export interface ManagerState {
-  totalBooks: number;
-  isDrag: boolean;
-}
-
-const Manager = () => {
-  const books = useAppStore((s) => s.manager.books);
-  const isShowPopupNote = useAppStore((s) => s.manager.isShowPopupNote);
-  const importBookFunc = useAppStore((s) => s.book.importBookFunc);
-  const cloudSyncFunc = useAppStore((s) => s.book.cloudSyncFunc);
-  const isSettingOpen = useAppStore((s) => s.manager.isSettingOpen);
-  const isOpenImportDialog = useAppStore((s) => s.backupPage.isOpenImportDialog);
-  const isOpenSortShelfDialog = useAppStore(
-    (s) => s.backupPage.isOpenSortShelfDialog
-  );
-  const isShowNew = useAppStore((s) => s.manager.isShowNew);
-  const isShowSupport = useAppStore((s) => s.manager.isShowSupport);
-  const isSelectBook = useAppStore((s) => s.manager.isSelectBook);
-  const isOpenDeleteDialog = useAppStore((s) => s.book.isOpenDeleteDialog);
-  const isOpenActionDialog = useAppStore((s) => s.book.isOpenActionDialog);
-  const isOpenDissolveDialog = useAppStore(
-    (s) => s.book.isOpenDissolveDialog
-  );
-  const currentBook = useAppStore((s) => s.book.currentBook);
-  const isOpenEditDialog = useAppStore((s) => s.book.isOpenEditDialog);
-  const isOpenLocalFileDialog = useAppStore(
-    (s) => s.backupPage.isOpenLocalFileDialog
-  );
-  const isDetailDialog = useAppStore((s) => s.manager.isDetailDialog);
-  const isOpenAddDialog = useAppStore((s) => s.book.isOpenAddDialog);
-  const isOpenCollectionDialog = useAppStore(
-    (s) => s.collection.isOpenCollectionDialog
-  );
-  const isOpenCollectionDetailDialog = useAppStore(
-    (s) => s.collection.isOpenCollectionDetailDialog
-  );
-  const isOpenAddCollectionDialog = useAppStore(
-    (s) => s.collection.isOpenAddCollectionDialog
-  );
-  const isShowLoading = useAppStore((s) => s.manager.isShowLoading);
-  const isSortDisplay = useAppStore((s) => s.manager.isSortDisplay);
-  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const handleFetchAssistants = useAppStore((s) => s.handleFetchAssistants);
-  const handleFetchNotes = useAppStore((s) => s.handleFetchNotes);
-  const handleFetchBookmarks = useAppStore((s) => s.handleFetchBookmarks);
-  const handleFetchBookSortCode = useAppStore(
-    (s) => s.handleFetchBookSortCode
-  );
-  const handleFetchNoteSortCode = useAppStore(
-    (s) => s.handleFetchNoteSortCode
-  );
-  const handleFetchViewMode = useAppStore((s) => s.handleFetchViewMode);
-  const handleReadingState = useAppStore((s) => s.handleReadingState);
-  const handleShelf = useAppStore((s) => s.handleShelf);
-  const handleMode = useAppStore((s) => s.handleMode);
-  const handleEditDialog = useAppStore((s) => s.handleEditDialog);
-  const handleDeleteDialog = useAppStore((s) => s.handleDeleteDialog);
-  const handleDissolveDialog = useAppStore((s) => s.handleDissolveDialog);
-  const handleAddDialog = useAppStore((s) => s.handleAddDialog);
-  const handleSelectBook = useAppStore((s) => s.handleSelectBook);
-  const handleSelectedBooks = useAppStore((s) => s.handleSelectedBooks);
-  const handleDetailDialog = useAppStore((s) => s.handleDetailDialog);
-  const handleLoadingDialog = useAppStore((s) => s.handleLoadingDialog);
-  const handleNewDialog = useAppStore((s) => s.handleNewDialog);
-  const handleLocalFileDialog = useAppStore((s) => s.handleLocalFileDialog);
-  const handleImportDialog = useAppStore((s) => s.handleImportDialog);
-  const handleShowPopupNote = useAppStore((s) => s.handleShowPopupNote);
-  const handleSortShelfDialog = useAppStore((s) => s.handleSortShelfDialog);
-  const handleSetting = useAppStore((s) => s.handleSetting);
-  const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
-  const isTablet = useMediaQuery(TABLET_QUERY);
-  const hasSideColumn = useMediaQuery(SIDE_COLUMN_QUERY);
-  // The journal fills the side column itself.
-  const isJournal = useLocation().pathname === "/manager/journal";
-  const handleCollectionDialog = useAppStore((s) => s.handleCollectionDialog);
-  const handleCollectionDetailDialog = useAppStore(
-    (s) => s.handleCollectionDetailDialog
-  );
-  const handleAddCollectionDialog = useAppStore(
-    (s) => s.handleAddCollectionDialog
-  );
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [state, setState] = useState<ManagerState>({
-    totalBooks: parseInt(ConfigService.getReaderConfig("totalBooks")) || 0,
-    isDrag: false,
-  });
-  const isDraggingFromAppRef = useRef(false);
-  const prevBooksRef = useRef(books);
-
-  const handleDrag = (isDrag: boolean) => {
-    setState((prev) => ({ ...prev, isDrag }));
-  };
-
-  const handleDissolveConfirm = () => {
-    if (!currentBook?.key) return;
-    collectionUtil.dissolveCollection(currentBook.key);
-    handleFetchBooks();
-  };
-
-  const handleDocumentDragStart = (e: DragEvent) => {
-    if (isBookDragEvent(e)) {
-      isDraggingFromAppRef.current = true;
-    }
-  };
-  const handleDocumentDragEnd = () => {
-    if (isDraggingFromAppRef.current) {
-      handleDrag(false);
-    }
-    isDraggingFromAppRef.current = false;
-  };
-  const handleExternalDragEnter = (e: DragEvent) => {
-    if (isExternalFileDragEvent(e)) {
-      handleDrag(true);
-    }
-  };
-
+/** Reads what the pages show, once. */
+const useLibraryData = () => {
   useEffect(() => {
-    handleFetchBooks();
-    handleFetchAssistants();
-    handleFetchNotes();
-    handleFetchBookmarks();
-    handleFetchBookSortCode();
-    handleFetchNoteSortCode();
-    handleFetchViewMode();
-
-    handleReadingState(false);
-    document.addEventListener("dragstart", handleDocumentDragStart, true);
-    document.addEventListener("dragend", handleDocumentDragEnd, true);
-    document.addEventListener("dragenter", handleExternalDragEnter, true);
-    // Auto switch to configured startup shelf
-    const startupShelf = ConfigService.getReaderConfig("startupShelf");
-    if (startupShelf) {
-      const shelfList = ConfigService.getAllMapConfig("shelfList") || {};
-      if (shelfList.hasOwnProperty(startupShelf)) {
-        handleShelf(startupShelf);
-        handleMode("shelf");
-        navigate("/manager/shelf");
-      }
-    }
-    return () => {
-      document.removeEventListener(
-        "dragstart",
-        handleDocumentDragStart,
-        true
-      );
-      document.removeEventListener("dragend", handleDocumentDragEnd, true);
-      document.removeEventListener(
-        "dragenter",
-        handleExternalDragEnter,
-        true
-      );
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const store = useAppStore.getState();
+    store.handleReadingState(false);
+    store.handleFetchBookSortCode();
+    store.handleFetchNoteSortCode();
+    store.handleFetchViewMode();
+    store.handleFetchBooks();
+    store.handleFetchNotes();
+    store.handleFetchBookmarks();
+    store.handleFetchAssistants();
   }, []);
+};
 
+/** False while there are books that aren't loaded yet. */
+const useIsLoaded = (): boolean => {
+  const books = useAppStore((s) => s.manager.books);
   useEffect(() => {
-    const prevBooks = prevBooksRef.current;
-    if (books && state.totalBooks !== books.length) {
-      const totalBooks = books.length;
-      setState((prev) =>
-        prev.totalBooks === totalBooks ? prev : { ...prev, totalBooks }
-      );
-      ConfigService.setReaderConfig("totalBooks", totalBooks.toString());
-    }
-    if (books && books.length === 1 && !prevBooks) {
-      navigate("/manager/home");
-    }
-    prevBooksRef.current = books;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!books) return;
+    const total = String(books.length);
+    if (String(ConfigService.getReaderConfig("totalBooks")) !== total)
+      ConfigService.setReaderConfig("totalBooks", total);
   }, [books]);
+  return !!books || !Number(ConfigService.getReaderConfig("totalBooks"));
+};
 
-  const isOverlayVisible =
-    isSettingOpen ||
-    isOpenImportDialog ||
-    isOpenSortShelfDialog ||
-    isShowNew ||
-    isShowSupport ||
-    isOpenDeleteDialog ||
-    isOpenDissolveDialog ||
-    isOpenEditDialog ||
-    isOpenLocalFileDialog ||
-    isDetailDialog ||
-    isShowPopupNote ||
-    isOpenAddDialog ||
-    isOpenCollectionDialog ||
-    isOpenCollectionDetailDialog ||
-    isOpenAddCollectionDialog ||
-    isShowLoading ||
-    state.isDrag;
-
+/** Escape ends the selection, unless something above it is open. */
+const useEscape = () => {
+  const isSelecting = useAppStore((s) => s.manager.isSelectBook);
   useEffect(() => {
-    if (!isSelectBook || isOverlayVisible || isOpenActionDialog) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
+    if (!isSelecting) return;
+    const handleKey = (event: KeyboardEvent) => {
       if (
         event.key !== "Escape" ||
+        event.defaultPrevented ||
         event.isComposing ||
-        event.defaultPrevented
-      ) {
+        document.querySelector(
+          ".vex, [role=dialog], [role=alertdialog], [role=menu], .action-dialog-container, .sort-dialog-container"
+        )
+      )
         return;
-      }
+      const { handleSelectBook, handleSelectedBooks } = useAppStore.getState();
       handleSelectBook(false);
       handleSelectedBooks([]);
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [
-    isSelectBook,
-    isOverlayVisible,
-    isOpenActionDialog,
-    handleSelectBook,
-    handleSelectedBooks,
-  ]);
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [isSelecting]);
+};
 
-  const PopupProps = {
-    chapterDocIndex: 0,
-    chapter: "test",
-  };
+const closeAll = () => {
+  const store = useAppStore.getState();
+  store.handleSetting(false);
+  store.handleImportDialog(false);
+  store.handleEditDialog(false);
+  store.handleDeleteDialog(false);
+  store.handleAddDialog(false);
+  store.handleDetailDialog(false);
+  store.handleLoadingDialog(false);
+  store.handleSortShelfDialog(false);
+  store.handleSortDisplay(false);
+};
+
+/** The frame around every page of the library. */
+const Manager = () => {
+  const { t } = useTranslation();
+  const page = usePage();
+  const isLoaded = useIsLoaded();
+  const [isDragging, setIsDragging] = useFileDrop();
+  const isCollapsed = useAppStore((s) => s.sidebar.isCollapsed);
+  const isSettingOpen = useAppStore((s) => s.manager.isSettingOpen);
+  const isImportOpen = useAppStore((s) => s.backupPage.isOpenImportDialog);
+  const isShowPopupNote = useAppStore((s) => s.manager.isShowPopupNote);
+  const isTablet = useMediaQuery(TABLET_QUERY);
+  const hasSideColumn = useMediaQuery(SIDE_COLUMN_QUERY);
+  useLibraryData();
+  useStartupShelf();
+  useEscape();
+
   return (
     <div
       className={
         "manager app-shell" + (isCollapsed || isTablet ? " is-rail" : "")
       }
-      onDragEnter={(e) => {
-        if (isExternalFileDragEvent(e)) {
-          handleDrag(true);
-        }
-      }}
     >
       <Tooltip id="my-tooltip" style={{ zIndex: 25 }} />
       {isShowPopupNote && (
         <div
           className="popup-box-container"
-          style={{
-            marginLeft: 0,
-            height: "360px",
-          }}
+          style={{ marginLeft: 0, height: "360px" }}
         >
-          <PopupNote {...(PopupProps as any)} />
+          <PopupNote isDockedRight={false} chapterDocIndex={0} chapter="" />
         </div>
       )}
-
-      <div
-        className={`drag-background${state.isDrag ? " drag-active" : ""}`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-        }}
-        onDrop={async (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          handleDrag(false);
-          const collectFiles = (entry: FileSystemEntry): Promise<File[]> => {
-            return new Promise((resolve) => {
-              if (entry.isFile) {
-                (entry as FileSystemFileEntry).file(
-                  (file) => {
-                    resolve([file]);
-                  },
-                  () => resolve([])
-                );
-              } else if (entry.isDirectory) {
-                const reader = (
-                  entry as FileSystemDirectoryEntry
-                ).createReader();
-                const readAll = (
-                  collected: FileSystemEntry[] = []
-                ): Promise<FileSystemEntry[]> =>
-                  new Promise((res) => {
-                    reader.readEntries(
-                      (results) => {
-                        if (results.length === 0) {
-                          res(collected);
-                        } else {
-                          readAll([...collected, ...Array.from(results)]).then(
-                            res
-                          );
-                        }
-                      },
-                      () => res(collected)
-                    );
-                  });
-                readAll().then((entries) =>
-                  Promise.all(entries.map(collectFiles)).then((arrays) =>
-                    resolve(([] as File[]).concat(...arrays))
-                  )
-                );
-              } else {
-                resolve([]);
-              }
-            });
-          };
-          let allFiles: File[] = [];
-          const items = e.dataTransfer.items;
-          if (items && items.length > 0) {
-            const entries: FileSystemEntry[] = [];
-            for (let i = 0; i < items.length; i++) {
-              const entry = items[i].webkitGetAsEntry();
-              if (entry) entries.push(entry);
-            }
-            const fileArrays = await Promise.all(entries.map(collectFiles));
-            allFiles = ([] as File[]).concat(...fileArrays);
-          }
-          for (const file of allFiles) {
-            const ext = "." + file.name.split(".").pop()?.toLowerCase();
-            if (!supportedFormats.includes(ext)) {
-              toast.error(t("Unsupported file format") + ": " + ext);
-              continue;
-            }
-            await importBookFunc(file);
-          }
-          if (
-            ConfigService.getReaderConfig("isDisableAutoSync") !== "yes" &&
-            ConfigService.getItem("defaultSyncOption")
-          ) {
-            await cloudSyncFunc();
-          }
-        }}
-        onClick={() => {
-          handleEditDialog(false);
-          handleDeleteDialog(false);
-          handleDissolveDialog(false);
-          handleAddDialog(false);
-          handleDetailDialog(false);
-          handleLoadingDialog(false);
-          handleNewDialog(false);
-          handleLocalFileDialog(false);
-          handleImportDialog(false);
-          handleShowPopupNote(false);
-          handleSortShelfDialog(false);
-          handleSetting(false);
-          handleCollectionDialog(false);
-          handleCollectionDetailDialog(false);
-          handleAddCollectionDialog(false);
-          handleDrag(false);
-        }}
-        style={
-          isSettingOpen || isOpenImportDialog || state.isDrag
-            ? {}
-            : {
-                display: "none",
-              }
-        }
-      >
-        {state.isDrag && (
-          <div className="drag-info">
-            <p className="arrow-text">
-              <Trans>Drop your books here</Trans>
-            </p>
-          </div>
-        )}
-      </div>
       <Sidebar />
       <Toaster
         containerStyle={{ top: "calc(16px + var(--titlebar-h, 0px))" }}
-        toastOptions={{
-          style: {
-            padding: "8px 10px",
-            wordWrap: "break-word",
-            wordBreak: "break-word",
-            whiteSpace: "normal",
-            overflowWrap: "break-word",
-          },
-        }}
+        toastOptions={{ style: { overflowWrap: "anywhere" } }}
       />
-      <Header {...({ handleDrag: handleDrag } as any)} />
-      {isOpenDeleteDialog && <DeleteDialog />}
-      {isOpenDissolveDialog && (
-        <DeleteDialog
-          name={currentBook.name}
-          title="Dissolve collection"
-          description="The collection will be removed and all books will be kept in your library."
-          confirmText="Dissolve"
-          successText="Dissolve successful"
-          handleClose={() => handleDissolveDialog(false)}
-          handleConfirm={handleDissolveConfirm}
-        />
-      )}
-      {isOpenEditDialog && <EditDialog />}
-      {isOpenAddDialog && <AddDialog />}
-      {isShowLoading && <LoadingDialog />}
-      {isSortDisplay && <SortDialog />}
-      {isOpenLocalFileDialog && <LocalFileDialog />}
-      {isOpenSortShelfDialog && <SortShelfDialog />}
-      {isSettingOpen && <SettingDialog />}
-      {isDetailDialog && <DetailDialog />}
-      {isOpenCollectionDialog && <CollectionDialog />}
-      {isOpenCollectionDetailDialog && <CollectionDetailDialog />}
-      {isOpenAddCollectionDialog && <AddCollectionDialog />}
-      {hasSideColumn && (
-        <SideColumn>{!isJournal && <ReadingOverview />}</SideColumn>
+      <Header handleDrag={setIsDragging} />
+      <Dialogs />
+      {(isSettingOpen || isImportOpen || isDragging) && (
+        <div
+          className="drag-background"
+          onClick={() => {
+            setIsDragging(false);
+            closeAll();
+          }}
+        >
+          {isDragging && (
+            <p className="drag-background__text">{t("Drop your books here")}</p>
+          )}
+        </div>
       )}
       <main className="app-shell__main">
-        {(!books || books.length === 0) && state.totalBooks ? null : (
+        {isLoaded && (
           <Routes>
-            {routes.map((ele) => (
-              <Route
-                element={<ele.component />}
-                key={ele.path}
-                path={ele.path}
-              />
+            {PAGES.map(([path, Page]) => (
+              <Route key={path} path={path} element={<Page />} />
             ))}
+            <Route
+              path="*"
+              element={<Navigate to="/manager/dashboard" replace />}
+            />
           </Routes>
         )}
       </main>
+      {hasSideColumn && (
+        <SideColumn>{page !== "journal" && <ReadingOverview />}</SideColumn>
+      )}
       <BottomNav />
     </div>
   );
 };
+
 export default Manager;

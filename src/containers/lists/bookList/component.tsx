@@ -109,8 +109,9 @@ const BookList = ({ page, shelf }: { page: string; shelf: string }) => {
 
   const isEmptyPage = !!tiles && !tiles.length && !isSearch;
   useEffect(() => {
-    if (isEmptyPage) navigate("/manager/empty", { replace: true });
-  }, [isEmptyPage, navigate]);
+    if (isEmptyPage)
+      navigate("/manager/empty", { replace: true, state: { mode: page } });
+  }, [isEmptyPage, navigate, page]);
   if (!tiles || isEmptyPage) return null;
 
   const shown = status
@@ -212,9 +213,12 @@ const BookList = ({ page, shelf }: { page: string; shelf: string }) => {
 
 /** Each page starts without a filter. */
 const BookListPage = () => {
-  const page = useLocation().pathname.split("/")[2] || "home";
+  const { pathname, state } = useLocation();
+  const page = pathname.split("/")[2] || "home";
   const shelfTitle = useAppStore((s) => s.sidebar.shelfTitle);
-  const shelf = page === "shelf" ? shelfTitle : "";
+  const shelf = page === "shelf" ? state?.shelf || shelfTitle : "";
+  // Its name comes in a moment.
+  if (page === "shelf" && !shelf) return null;
   return <BookList key={`${page}/${shelf}`} page={page} shelf={shelf} />;
 };
 
