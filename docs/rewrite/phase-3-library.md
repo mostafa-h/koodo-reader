@@ -442,8 +442,8 @@ finishes, the selection ends.
 | "Cancel" | ends the selection |
 | "Add to favorite" | each to `favoriteBooks`; `toast.success` "Add successful" |
 | "Add to shelf" | `handleAddDialog(true)` |
-| "Add to collection" | books only, `handleCollectionDialogBooks`, `handleCollectionDialog(true)`; none: `toast` "Nothing to add" |
-| "Get covers" | `dialogs/coversDialog` with `libraryCoverJobs(keys)` (`utils/catalog/bookCovers`), fetch books after changes; without books: `toast` "Select some books first"; nothing missing: "Nothing to add" |
+| "Add to collection" | books only, `handleCollectionDialogBooks`, `handleAddCollectionDialog(true)`; none: `toast` "Nothing to add" |
+| "Get covers" | `dialogs/coversDialog` with `libraryCoverJobs(keys)` (`utils/catalog/bookCovers`), fetch books after changes; without books: `toast` "Select some books first". The dialog itself deals with books that have a cover |
 | "Delete" | `handleDeleteDialog(true)` |
 | "More actions" | menu; left out while a collection is chosen |
 | "Select all" / "Deselect all" | everything listed / nothing (selection mode stays) |
