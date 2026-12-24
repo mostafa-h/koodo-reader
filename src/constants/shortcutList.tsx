@@ -79,16 +79,6 @@ export const shortcutList: ShortcutListItem[] = [
     desc: "Open or close table of contents in the left reading panel",
   },
   {
-    action: "selectionTranslate",
-    title: "Translate selection",
-    desc: "Translate the currently selected text",
-  },
-  {
-    action: "selectionDict",
-    title: "Dictionary lookup",
-    desc: "Look up the selected text in dictionary",
-  },
-  {
     action: "selectionNote",
     title: "Take note on selection",
     desc: "Create a note for the selected text",

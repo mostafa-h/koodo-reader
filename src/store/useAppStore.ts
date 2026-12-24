@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import BookModel from "../models/Book";
-import PluginModel from "../models/Plugin";
+import { loadAssistants, type Assistant } from "../utils/ai/assistants";
 import NoteModel from "../models/Note";
 import BookmarkModel from "../models/Bookmark";
 import HtmlBookModel from "../models/HtmlBook";
@@ -8,11 +8,8 @@ import Note from "../models/Note";
 import Bookmark from "../models/Bookmark";
 import { ConfigService, HighlightUtil, CollectionUtil } from "../utils/core";
 import DatabaseService from "../utils/storage/databaseService";
-import { officialDictList, officialTranList } from "../constants/settingList";
 import BookUtil from "../utils/file/bookUtil";
 import ConfigUtil from "../utils/file/configUtil";
-import TokenService from "../utils/storage/tokenService";
-import { resolveStoredPlugin } from "../utils/plugins/records";
 import { HighlightValue } from "../utils/common";
 import { getCollectionPercentageNumber } from "../utils/reader/bookConfigCache";
 import toast from "react-hot-toast";
@@ -32,14 +29,14 @@ const parseSortCode = (value: string | undefined) => {
 
 const initialManager = {
   books: null as unknown as BookModel[],
-  plugins: null as unknown as PluginModel[],
+  /** Null until loaded. */
+  assistants: null as Assistant[] | null,
   deletedBooks: [] as BookModel[],
   searchResults: [] as number[],
   isSearch: false,
   searchKeyword: "",
   isShowPopupNote: false,
   isAboutOpen: false,
-  isAuthed: false,
   userInfo: null as any,
   userConfig: null as any,
   isSettingOpen: false,
@@ -57,7 +54,6 @@ const initialManager = {
   message: "Addition successful",
   refreshBookKey: "",
   settingMode: "general",
-  pluginSettingTab: "",
   settingDrive: "",
   selectedBooks: [] as string[],
 };
@@ -96,8 +92,6 @@ const initialReader = {
           ? "rgba(44,47,49,1)"
           : "rgba(255,255,255,1)",
   noteKey: "",
-  originalText: "",
-  originalSentence: "",
   quoteText: "",
   htmlBook: null as unknown as HtmlBookModel,
   scale: ConfigService.getReaderConfig("scale") || "1",
@@ -190,7 +184,6 @@ export type AppActionName =
   | "handleAddDialog"
   | "handleAnnotationDialog"
   | "handleAssistReadDialog"
-  | "handleAuthed"
   | "handleAutoReading"
   | "handleBackgroundColor"
   | "handleBookSortCode"
@@ -215,7 +208,6 @@ export type AppActionName =
   | "handleDissolveDialog"
   | "handleDockedRight"
   | "handleEditDialog"
-  | "handleFetchAuthed"
   | "handleFetchBookSortCode"
   | "handleFetchBookmarks"
   | "handleFetchBooks"
@@ -225,7 +217,7 @@ export type AppActionName =
   | "handleFetchNoteSortCode"
   | "handleFetchNotes"
   | "handleFetchPercentage"
-  | "handleFetchPlugins"
+  | "handleFetchAssistants"
   | "handleFetchUserInfo"
   | "handleFetchViewMode"
   | "handleFitPage"
@@ -254,13 +246,9 @@ export type AppActionName =
   | "handleNotes"
   | "handleOPDSDialog"
   | "handleOpenMenu"
-  | "handleOriginalSentence"
-  | "handleOriginalText"
   | "handleParagraphMode"
   | "handlePdfCropDialog"
   | "handlePercentage"
-  | "handlePluginSettingTab"
-  | "handlePlugins"
   | "handlePopupOptionDialog"
   | "handlePopupOptionUpdate"
   | "handleQuoteText"
@@ -333,7 +321,6 @@ export const useAppStore = create<AppState>()((set, get) => {
 
     // manager
     handleBooks: (books: BookModel[]) => setManager({ books }),
-    handlePlugins: (plugins: PluginModel[]) => setManager({ plugins }),
     handleDeletedBooks: (deletedBooks: BookModel[]) =>
       setManager({ deletedBooks }),
     handleSearch: (isSearch: boolean) => setManager({ isSearch }),
@@ -344,8 +331,6 @@ export const useAppStore = create<AppState>()((set, get) => {
       setManager({ isDetailDialog }),
     handleSetting: (isSettingOpen: boolean) => setManager({ isSettingOpen }),
     handleSettingMode: (settingMode: string) => setManager({ settingMode }),
-    handlePluginSettingTab: (pluginSettingTab: string) =>
-      setManager({ pluginSettingTab }),
     handleShowPopupNote: (isShowPopupNote: boolean) =>
       setManager({ isShowPopupNote }),
     handleSettingDrive: (settingDrive: string) => setManager({ settingDrive }),
@@ -363,7 +348,6 @@ export const useAppStore = create<AppState>()((set, get) => {
     handleShowSupport: (isShowSupport: boolean) =>
       setManager({ isShowSupport }),
     handleLoadMore: (isLoadMore: boolean) => setManager({ isLoadMore }),
-    handleAuthed: (isAuthed: boolean) => setManager({ isAuthed }),
     handleBookSortCode: (bookSortCode: { sort: number; order: number }) =>
       setManager({ bookSortCode }),
     handleNoteSortCode: (noteSortCode: { sort: number; order: number }) =>
@@ -546,125 +530,12 @@ export const useAppStore = create<AppState>()((set, get) => {
       get().handleUserInfo(null);
       return null;
     },
-    handleFetchPlugins: async () => {
-      DatabaseService.getAllRecords("plugins").then(async (pluginList) => {
-        try {
-          const legacyAiPlugins = pluginList.filter(
-            (p: PluginModel) => p.type === "ai"
-          );
-          for (const p of legacyAiPlugins) {
-            const existing = ConfigService.getObjectConfig(
-              p.key,
-              "aiModelConfig",
-              null
-            );
-            if (!existing) {
-              ConfigService.setObjectConfig(
-                p.key,
-                { key: p.key, displayName: p.displayName, config: p.config },
-                "aiModelConfig"
-              );
-            }
-            await DatabaseService.deleteRecord(p.key, "plugins");
-          }
-          pluginList = pluginList.filter((p: PluginModel) => p.type !== "ai");
-
-          const resolvedPlugins = await Promise.all(
-            pluginList.map((plugin) => resolveStoredPlugin(plugin))
-          );
-          pluginList = resolvedPlugins.filter((plugin): plugin is PluginModel =>
-            Boolean(plugin)
-          );
-
-          if (ConfigService.getReaderConfig("aiTranslateModel")) {
-            const modelKey = ConfigService.getReaderConfig("aiTranslateModel");
-            const entry = ConfigService.getObjectConfig(
-              modelKey,
-              "aiModelConfig",
-              null
-            );
-            if (entry && entry.key) {
-              let transPlugin = new PluginModel(
-                "custom-ai-trans-plugin",
-                "translation",
-                "Custom AI Translation",
-                "translation",
-                "1.0.0",
-                "",
-                entry.config || {},
-                officialTranList,
-                [],
-                "",
-                ""
-              );
-              pluginList.push(transPlugin);
-            }
-          }
-          if (ConfigService.getReaderConfig("aiDictModel")) {
-            const modelKey = ConfigService.getReaderConfig("aiDictModel");
-            const entry = ConfigService.getObjectConfig(
-              modelKey,
-              "aiModelConfig",
-              null
-            );
-            if (entry && entry.key) {
-              let dictPlugin = new PluginModel(
-                "custom-ai-dict-plugin",
-                "dictionary",
-                "Custom AI Dictionary",
-                "dict",
-                "1.0.0",
-                "",
-                entry.config || {},
-                officialDictList,
-                [],
-                "",
-                ""
-              );
-              pluginList.push(dictPlugin);
-            }
-          }
-          if (ConfigService.getReaderConfig("aiAssistanceModel")) {
-            const modelKey = ConfigService.getReaderConfig("aiAssistanceModel");
-            const entry = ConfigService.getObjectConfig(
-              modelKey,
-              "aiModelConfig",
-              null
-            );
-            if (entry && entry.key) {
-              let assistPlugin = new PluginModel(
-                "custom-ai-assistant-plugin",
-                "assistant",
-                "Custom AI Assistance",
-                "assistant",
-                "1.0.0",
-                "",
-                entry.config || {},
-                officialTranList,
-                [],
-                "",
-                ""
-              );
-              pluginList.push(assistPlugin);
-            }
-          }
-          get().handlePlugins(pluginList);
-        } catch (error) {
-          const errorMessage =
-            error instanceof Error ? error.message : String(error);
-          toast.error(errorMessage);
-          console.error(error);
-        }
-      });
-    },
-    handleFetchAuthed: () => {
+    handleFetchAssistants: async () => {
       try {
-        TokenService.getToken("is_authed").then((value) => {
-          let isAuthed = value === "yes";
-          get().handleAuthed(isAuthed);
-        });
+        setManager({ assistants: await loadAssistants() });
       } catch (error) {
         console.error(error);
+        toast.error(error instanceof Error ? error.message : String(error));
       }
     },
     handleFetchBookSortCode: () => {
@@ -705,10 +576,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     // reader
     handleNotes: (notes: NoteModel[]) => setReader({ notes }),
     handleHighlights: (highlights: NoteModel[]) => setReader({ highlights }),
-    handleOriginalText: (originalText: string) => setReader({ originalText }),
     handleQuoteText: (quoteText: string) => setReader({ quoteText }),
-    handleOriginalSentence: (originalSentence: string) =>
-      setReader({ originalSentence }),
     handleHighlight: (highlight: HighlightValue) => setReader({ highlight }),
     handleConvertDialog: (isConvertOpen: boolean) =>
       setReader({ isConvertOpen }),

@@ -147,9 +147,7 @@ a {
 .book-more-action,
 .reading-progress-icon,
 .more-option-text,
-.book-subcontent-name,
-.pin-keypad-title,
-.pin-key {
+.book-subcontent-name {
   color: var(--text-color);
 }
 
@@ -163,7 +161,6 @@ a {
 .booklist-shelf-list,
 .token-dialog-token-box,
 .feedback-dialog-content-box,
-.voice-add-content-box,
 .token-dialog-url-box,
 .token-dialog-username-box,
 .account-login-option,
@@ -176,17 +173,14 @@ a {
 .color-option,
 .line-option,
 .token-dialog-link-text,
-.token-dialog-token-text,
-.nav-search-page-item,
-.pin-dot {
+.nav-search-page-item {
   border: var(--option-border);
 }
 
 .header-search-box,
 .header-search-box::placeholder,
 .feedback-dialog-content-box::placeholder,
-.header-search-text,
-.pin-key-cancel {
+.header-search-text {
   color: var(--text-weak);
 }
 
@@ -207,7 +201,6 @@ a {
 .message-box-container,
 .popup-close,
 .only-local-icon,
-.biometric-auth-button,
 .font-featured-progress-bar {
   background-color: var(--control-bg);
   color: var(--on-control);
@@ -234,16 +227,10 @@ a {
   background-color: var(--accent-bg);
 }
 
-.pin-dot.pin-dot-filled {
-  background-color: var(--filled-bg);
-  color: var(--on-filled);
-}
-
 .header-search-box,
 #jumpPage,
 #jumpChapter,
-#newTag,
-.pin-key {
+#newTag {
   background-color: var(--input-bg);
 }
 
@@ -310,14 +297,6 @@ a {
 .setting-dialog-sidebar-item.active {
   background: var(--active-item-bg);
   color: var(--on-control);
-}
-
-.plugin-tab-bar {
-  background: var(--panel-bg);
-}
-
-.plugin-tab-item-active {
-  background: var(--tab-active-bg);
 }
 
 .setting-panel-tabs {
@@ -430,7 +409,6 @@ a {
 
 [data-theme="light"] .card-list-item-show-more,
 [data-theme="light"] .token-dialog-link-text,
-[data-theme="light"] .token-dialog-token-text,
 [data-theme="light"] .book-content-search-input {
   color: var(--text-weak);
 }
@@ -448,39 +426,22 @@ a {
   box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.18);
 }
 
-[data-theme="light"] .biometric-auth-container {
-  background: var(--panel-bg);
-  box-shadow: 0px 0px 7px rgba(0, 0, 0, 0.2);
-}
-
-[data-theme="light"] .pin-keypad-container {
-  background: var(--panel-bg);
-}
-
 [data-theme="light"] .single-control-switch {
   color: var(--on-control);
-}
-
-[data-theme="light"] .protection-overlay {
-  background: #f5f5f5;
 }
 
 [data-theme="dark"] .add-source-card {
   border: var(--option-border);
 }
 
-[data-theme="dark"] .voice-add-content-box::placeholder,
 [data-theme="dark"] .token-dialog-username-box::placeholder,
 [data-theme="dark"] .token-dialog-token-box::placeholder {
   color: var(--text-weak);
 }
 
 [data-theme="dark"] .add-dialog-shelf-list-option,
-[data-theme="dark"] .voice-add-content-box,
 [data-theme="dark"] .token-dialog-username-box,
-[data-theme="dark"] .token-dialog-token-box,
-[data-theme="dark"] .pin-keypad-container,
-[data-theme="dark"] .biometric-auth-container {
+[data-theme="dark"] .token-dialog-token-box {
   background-color: var(--control-bg);
   color: var(--on-control);
 }
@@ -493,8 +454,7 @@ a {
 [data-theme="dark"] .input-value,
 [data-theme="dark"] .tag-list-item-new,
 [data-theme="dark"] .tag-list-item,
-[data-theme="dark"] .more-options-dropdown,
-[data-theme="dark"] .protection-overlay {
+[data-theme="dark"] .more-options-dropdown {
   background: var(--panel-bg);
   box-shadow: 0px 0px 7px rgba(0, 0, 0, 0.2);
 }
@@ -504,10 +464,7 @@ a {
 }
 
 [data-theme="dark"] .token-dialog-link-text,
-[data-theme="dark"] .token-dialog-token-text,
 [data-theme="dark"] .general-setting-dropdown,
-[data-theme="dark"] .trans-lang-selector,
-[data-theme="dark"] .original-lang-selector,
 [data-theme="dark"] .editor-box,
 [data-theme="dark"] #jumpPage,
 [data-theme="dark"] #jumpChapter,

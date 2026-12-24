@@ -1,5 +1,5 @@
 import { clearKoodoServiceConfig } from "./storage/koodoCleanup";
-﻿import Plugin from "../models/Plugin";
+import { clearAppLock } from "./storage/removedFeatures";
 import CryptoJS from "crypto-js";
 import { CommonTool, ConfigService, CollectionUtil, AppConfig } from "./core";
 import Book from "../models/Book";
@@ -7,11 +7,6 @@ import DatabaseService from "./storage/databaseService";
 import toast from "react-hot-toast";
 import i18n from "../i18n";
 import localforage from "localforage";
-import { languageCNMap, languageENMap } from "../constants/ttsList";
-import {
-  ocrTesseractLangList,
-} from "../constants/dropdownList";
-import { getBuiltinPluginDefinition } from "./plugins/catalog";
 import { isTauri } from "./opds/httpFetch";
 import { openInUserBrowser } from "./desktop/externalLinks";
 import DOMPurify, { type Config } from "dompurify";
@@ -247,57 +242,6 @@ export const vexOpenAsync = (
   });
 };
 
-export const vexPasswordInputAsync = (
-  message: string,
-  confirmMessage?: string,
-  isNoOverlay?: boolean
-) => {
-  return new Promise<string | false>((resolve) => {
-    window.vex.dialog.buttons.YES.text = i18n.t("Confirm");
-    window.vex.dialog.buttons.NO.text = i18n.t("Cancel");
-    const inputHtml = confirmMessage
-      ? [
-          `<div style="margin-bottom:10px">`,
-          `<label style="display:block;margin-bottom:4px;font-weight:500">${i18n.t(message)}</label>`,
-          `<input name="vex-pwd" type="password" style="width:100%" required />`,
-          `</div>`,
-          `<div style="margin-bottom:10px">`,
-          `<label style="display:block;margin-bottom:4px;font-weight:500">${i18n.t(confirmMessage)}</label>`,
-          `<input name="vex-pwd-confirm" type="password" style="width:100%" required />`,
-          `</div>`,
-        ].join("")
-      : [
-          `<div style="margin-bottom:10px">`,
-          `<label style="display:block;margin-bottom:4px;font-weight:500">${i18n.t(message)}</label>`,
-          `<input name="vex-pwd" type="password" style="width:100%" required />`,
-          `</div>`,
-        ].join("");
-    window.vex.dialog.open({
-      input: inputHtml,
-      overlayClassName: isNoOverlay ? "no-overlay" : "",
-      callback: function (data) {
-        if (!data) {
-          resolve(false);
-          return;
-        }
-        const pwd: string = data["vex-pwd"] ?? "";
-        if (!pwd) {
-          resolve(false);
-          return;
-        }
-        if (confirmMessage) {
-          const confirm: string = data["vex-pwd-confirm"] ?? "";
-          if (pwd !== confirm) {
-            resolve(false);
-            return;
-          }
-        }
-        resolve(pwd);
-      },
-    });
-  });
-};
-
 export const REPORT_REASONS = [
   "Inaccurate or misleading information",
   "Inappropriate or offensive content",
@@ -305,31 +249,6 @@ export const REPORT_REASONS = [
   "Privacy concern",
   "Other",
 ];
-
-export const vexSelectAsync = (
-  message: string,
-  options: { value: string; label: string }[]
-) => {
-  return new Promise<string | false>((resolve) => {
-    window.vex.dialog.buttons.YES.text = i18n.t("Confirm");
-    window.vex.dialog.buttons.NO.text = i18n.t("Cancel");
-    const optionsHtml = options
-      .map((o) => `<option value="${o.value}">${i18n.t(o.label)}</option>`)
-      .join("");
-    const selectHtml = `<select name="vex-select" style="width:100%;padding:6px">${optionsHtml}</select>`;
-    window.vex.dialog.open({
-      unsafeMessage: i18n.t(message),
-      input: selectHtml,
-      callback: function (data) {
-        if (!data) {
-          resolve(false);
-        } else {
-          resolve(data["vex-select"] ?? false);
-        }
-      },
-    });
-  });
-};
 /**
  * Returns the file name (no directory) without the last extension from a path or name.
  * Normalizes `/` and `\`, strips trailing separators, and leaves leading-dot names
@@ -800,11 +719,6 @@ export const loadFontData = async () => {
     console.error(error);
   }
 };
-
-export function removeSearchParams() {
-  const url = new URL(window.location.href.split("?")[0]);
-  window.history.replaceState({}, document.title, url.toString());
-}
 export const generateSyncRecord = async () => {
   ConfigService.setAllSyncRecord({});
   for (let database of CommonTool.databaseList) {
@@ -906,27 +820,6 @@ export const generateSyncRecord = async () => {
       }
     );
   }
-};
-export const getFullTranslationTarget = (): string => {
-  const langCode =
-    ConfigService.getReaderConfig("fullTranslationTarget") ||
-    ConfigService.getReaderConfig("lang") ||
-    "zhCN";
-  return AppConfig.ConvertLangMap[langCode];
-};
-export const getDefaultTransTarget = (langList) => {
-  //reverse key and value
-  let langMap = {};
-  for (let key in langList) {
-    langMap[langList[key]] = key;
-  }
-
-  const lang = ConfigService.getReaderConfig("lang");
-  const langKeys = Object.keys(langMap);
-  let langTarget = langKeys.find((key) =>
-    key.includes(AppConfig.ConvertLangMap[lang])
-  );
-  return langMap[langTarget || "English"];
 };
 /** Where ebuck readeer's downloads are published. */
 export const RELEASES_URL = "https://github.com/mostafa-h/koodo-reader/releases";
@@ -1179,134 +1072,8 @@ export const normalizePickerColor = (
     })
     .join("")}`;
 };
-export const splitSentences = (text: string, maxLength?: number) => {
-  const lang = detectLocalLanguage(text);
-  const resolvedMaxLength = maxLength ?? (lang === "en" ? 150 : 50);
-
-  const segmenter = new (Intl as any).Segmenter(lang, {
-    granularity: "sentence",
-  });
-  const segments = segmenter.segment(text);
-
-  const sentences = Array.from(segments).map((s: any) => s.segment);
-  const trimmed = sentences
-    .map((sentence) => sentence.trim())
-    .filter((sentence) => sentence.trim() !== "");
-  const splitLongSentence = (sentence: string): string[] => {
-    if (sentence.length <= resolvedMaxLength) return [sentence];
-
-    // Try splitting by common punctuation marks (Chinese and Western)
-    // Avoid lookbehind (?<=) which is unsupported on low-version iOS Safari
-    const rawParts = sentence.split(/([,，;；:：、…])/);
-    const parts = [] as string[];
-    for (let i = 0; i < rawParts.length; i += 2) {
-      const merged = (rawParts[i] + (rawParts[i + 1] ?? "")).trim();
-      if (merged.length > 0) {
-        parts.push(merged);
-      }
-    }
-
-    if (parts.length > 1) {
-      // Greedily merge parts to minimize the number of resulting chunks
-      const result: string[] = [];
-      let current = "";
-      for (const part of parts) {
-        const candidate = current ? current + part : part;
-        if (candidate.length <= resolvedMaxLength) {
-          current = candidate;
-        } else {
-          if (current) result.push(current);
-          // If a single part already exceeds maxLength, keep it as-is
-          current = part;
-        }
-      }
-      if (current) result.push(current);
-      return result;
-    }
-
-    // No punctuation found, keep the sentence as-is
-    return [sentence];
-  };
-
-  return trimmed
-    .flatMap(splitLongSentence)
-    .filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
-};
 export const trimSpecialCharacters = (text: string) => {
   return text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-};
-export const checkReachPageEnd = (
-  nodeIndex: number,
-  nodeList: {
-    text: string;
-    voiceName: string;
-    voiceEngine: string;
-  }[],
-  visibleTextList: string[],
-  currentBook: Book
-) => {
-  if (visibleTextList.length === 0) return true;
-  if (
-    ConfigService.getAllListConfig("multiRoleVoiceBooks").includes(
-      currentBook?.key
-    )
-  ) {
-    if (
-      visibleTextList[visibleTextList.length - 1].indexOf("“") > -1 ||
-      visibleTextList[visibleTextList.length - 1].indexOf('"') > -1
-    ) {
-      return visibleTextList[visibleTextList.length - 1].endsWith(
-        nodeList[nodeIndex].text
-      );
-    } else {
-      return (
-        visibleTextList[visibleTextList.length - 1] === nodeList[nodeIndex].text
-      );
-    }
-  }
-  let nodeTextList = nodeList.map((node) => node.text);
-  let lastMatchIndex = findLastMatchIndex(nodeTextList, visibleTextList);
-  return lastMatchIndex === nodeIndex;
-};
-export const findLastMatchIndex = (a: string[], b: string[]) => {
-  let lastMatchIndex = -1;
-  let aIndex = 0;
-
-  for (let i = 0; i < b.length; i++) {
-    // 从当前 aIndex 开始在 a 中查找 b[i]
-    for (let j = aIndex; j < a.length; j++) {
-      if (a[j].trim() === b[i].trim()) {
-        lastMatchIndex = j;
-        aIndex = j + 1;
-        break;
-      }
-    }
-    // 如果没找到，继续查找下一个 b 元素
-  }
-
-  return lastMatchIndex;
-};
-export const langToName = (lang: string) => {
-  let regionCode = lang.split("-")[1];
-  let langCode = lang.split("-")[0];
-  if (!languageENMap["languages"][langCode]) {
-    return lang;
-  }
-  if ((ConfigService.getReaderConfig("lang") || "").startsWith("zh")) {
-    return (
-      languageCNMap["languages"][langCode] +
-      (regionCode && languageCNMap["territories"][regionCode]
-        ? " (" + languageCNMap["territories"][regionCode] + ")"
-        : "")
-    );
-  } else {
-    return (
-      languageENMap["languages"][langCode] +
-      (regionCode && languageENMap["territories"][regionCode]
-        ? " (" + languageENMap["territories"][regionCode] + ")"
-        : "")
-    );
-  }
 };
 // Old name → new hex color mapping for config migration
 const LEGACY_COLOR_MAP: Record<string, string> = {
@@ -1327,6 +1094,7 @@ export function migrateConfig(): void {
     ConfigService.setReaderConfig("isUseLocal", "");
   }
   clearKoodoServiceConfig();
+  clearAppLock().catch(console.error);
 }
 
 export const BRUSH_COLORS = [
@@ -1371,105 +1139,6 @@ export const TEXT_COLORS = [
   "#E54394",
   "#2C2C2C",
 ];
-export const getDefaultOcrEngine = (currentBook: any) => {
-  const isScanned = !!currentBook?.description?.includes("scanned");
-  const engine = ConfigService.getReaderConfig(
-    isScanned ? "scannedOcrEngine" : "textOcrEngine"
-  );
-  // Koodo's paid OCR and Paddle OCR (its models came from Koodo's server)
-  // are gone; a stored choice of them falls back to the default.
-  if (engine && engine !== "official-ai-ocr" && engine !== "paddle") return engine;
-  if (isScanned) {
-    return "tesseract";
-  } else {
-    return "system-ocr";
-  }
-};
-export const getOcrLangList = (engine: string, plugin?: Plugin) => {
-  const pluginDefinition = getBuiltinPluginDefinition(engine);
-  // 内置 OCR 插件以目录定义为准，自定义 OCR 插件则由调用方传入已安装的记录
-  const langList =
-    pluginDefinition?.type === "ocr"
-      ? pluginDefinition.langList
-      : plugin?.type === "ocr"
-        ? plugin.langList
-        : undefined;
-  if (langList) {
-    if (Array.isArray(langList)) {
-      if (langList.length <= 1) {
-        return [];
-      }
-      return langList.map((item) => ({
-        label: item.nativeLang || item.lang,
-        value: item.code,
-        lang: item.code,
-      }));
-    }
-    if (
-      Object.keys(langList).length <= 1 &&
-      !pluginDefinition?.defaultConfig.language
-    ) {
-      return [];
-    }
-    return Object.entries(langList).map(([value, label]) => ({
-      label: String(label),
-      value,
-      lang: value,
-    }));
-  }
-  let list: any[];
-  if (engine === "tesseract") {
-    list = ocrTesseractLangList;
-  } else if (engine === "system-ocr") {
-    list = [
-      {
-        label: "Auto",
-        value: "auto",
-        lang: "auto",
-      },
-    ];
-  } else {
-    list = [];
-  }
-  return list;
-};
-export const getDefaultOcrLang = (
-  engine: string,
-  currentBook: any,
-  plugin?: Plugin
-) => {
-  const pluginDefinition = getBuiltinPluginDefinition(engine);
-  if (pluginDefinition?.type === "ocr" || plugin?.type === "ocr") {
-    const pluginLangList = getOcrLangList(engine, plugin);
-    if (pluginLangList.length === 0) {
-      return "";
-    }
-    const lang = ConfigService.getReaderConfig(
-      currentBook?.description?.includes("scanned")
-        ? "scannedOcrLang"
-        : "textOcrLang"
-    );
-    if (lang && pluginLangList.some((item) => item.value === lang)) {
-      return lang;
-    }
-    return "";
-  }
-  const lang = ConfigService.getReaderConfig(
-    currentBook?.description?.includes("scanned")
-      ? "scannedOcrLang"
-      : "textOcrLang"
-  );
-  if (lang) return lang;
-  if (engine === "tesseract") {
-    return (
-      ocrTesseractLangList.find(
-        (item) => item.lang === ConfigService.getReaderConfig("lang")
-      )?.value || "chi_sim"
-    );
-  } else if (engine === "system-ocr") {
-    return "auto";
-  }
-};
 export const CONTEXT_MENU_WIDTH = 200;
 export const CONTEXT_MENU_ITEM_HEIGHT = 33;
 export const CONTEXT_MENU_PADDING = 5;
@@ -1670,20 +1339,6 @@ export const getAutoReaderMode = (book: Book): "single" | "double" | null => {
   return document.body.clientWidth < AUTO_SINGLE_PAGE_MAX_WIDTH
     ? "single"
     : "double";
-};
-// 阅读器浮层弹窗（笔记/翻译/词典/问 AI）
-export const POPUP_BOX_MODES = ["note", "trans", "dict", "assistant"];
-
-// 弹窗正在展示且未固定到右侧时，ESC 应优先关闭弹窗而不是退出阅读
-export const isUndockedPopupBoxOpen = (
-  viewArea: { isOpenMenu: boolean; menuMode: string },
-  reader: { isDockedRight: boolean }
-) => {
-  return (
-    !reader.isDockedRight &&
-    viewArea.isOpenMenu &&
-    POPUP_BOX_MODES.includes(viewArea.menuMode)
-  );
 };
 
 // 阅读器顶栏设置弹窗内的原生 <select> 会弹出浏览器原生选项列表。列表是独立的

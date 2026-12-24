@@ -57,8 +57,8 @@ app instead of Electron. There is no account and no tracking.
 - **Highlights and notes**: highlight, bold, underline, wavy underline,
   strikethrough and coloured text, in several colours.
 - **Read aloud** with your device's voices, sentence by sentence.
-- **Translate, Dictionary and Ask AI** appear once you add a plugin or your
-  own AI model for them in Settings.
+- **Ask AI** about the selected text or the chapter, once you add your own AI
+  model in Settings.
 
 ### Library and journal
 

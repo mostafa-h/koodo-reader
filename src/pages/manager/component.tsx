@@ -38,7 +38,6 @@ import {
   isBookDragEvent,
   isExternalFileDragEvent,
 } from "../../utils/reader/bookDrag";
-import ProtectionOverlay from "../../components/protection";
 import { useAppStore } from "../../store/useAppStore";
 
 const collectionUtil = new CollectionUtil(ConfigService);
@@ -85,7 +84,7 @@ const Manager = () => {
   const isShowLoading = useAppStore((s) => s.manager.isShowLoading);
   const isSortDisplay = useAppStore((s) => s.manager.isSortDisplay);
   const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
-  const handleFetchPlugins = useAppStore((s) => s.handleFetchPlugins);
+  const handleFetchAssistants = useAppStore((s) => s.handleFetchAssistants);
   const handleFetchNotes = useAppStore((s) => s.handleFetchNotes);
   const handleFetchBookmarks = useAppStore((s) => s.handleFetchBookmarks);
   const handleFetchBookSortCode = useAppStore(
@@ -162,7 +161,7 @@ const Manager = () => {
 
   useEffect(() => {
     handleFetchBooks();
-    handleFetchPlugins();
+    handleFetchAssistants();
     handleFetchNotes();
     handleFetchBookmarks();
     handleFetchBookSortCode();
@@ -272,7 +271,6 @@ const Manager = () => {
         }
       }}
     >
-      <ProtectionOverlay />
       <Tooltip id="my-tooltip" style={{ zIndex: 25 }} />
       {isShowPopupNote && (
         <div

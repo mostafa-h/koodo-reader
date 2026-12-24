@@ -1,55 +1,9 @@
 /**
  * Built-in lists and presets for the reader: themes, highlight colours,
- * TXT chapter patterns, AI providers, read-aloud languages and voices.
+ * TXT chapter patterns and AI providers.
  * Same values as Koodo's closed KookitConfig (checked by core.test.ts),
  * minus Koodo's own server addresses and sign-in settings.
  */
-import voices from "./voiceLists.json";
-
-/** App language code → language name sent to converters and AI prompts. */
-const ConvertLangMap = {
-  "en": "English",
-  "zhCN": "Chinese",
-  "zhTW": "Chinese",
-  "zhMO": "Chinese",
-  "tr": "Turkish",
-  "ar": "Arabic",
-  "ro": "Romanian",
-  "pl": "Polish",
-  "cs": "Czech",
-  "ja": "Japanese",
-  "ta": "Tamil",
-  "uk": "Ukrainian",
-  "sl": "Slovenian",
-  "bo": "Tibetan",
-  "id": "Indonesian",
-  "hy": "Armenian",
-  "el": "Greek",
-  "hu": "Hungarian",
-  "hi": "Hindi",
-  "bg": "Bulgarian",
-  "nl": "Dutch",
-  "it": "Italian",
-  "bn": "Bengali",
-  "tl": "Tagalog",
-  "sv": "Swedish",
-  "ga": "Irish",
-  "ko": "Korean",
-  "de": "German",
-  "ru": "Russian",
-  "es": "Spanish",
-  "fr": "French",
-  "fa": "Persian",
-  "ptBR": "Portuguese",
-  "th": "Thai",
-  "sr": "Serbian",
-  "am": "Amharic",
-  "da": "Danish",
-  "fi": "Finnish",
-  "ie": "Interlingue",
-  "pt": "Portuguese",
-  "vi": "Vietnamese"
-};
 
 /** Chapter title patterns offered by the TXT parser. */
 const ContentRegxConfig = [
@@ -141,97 +95,10 @@ const AiProviderList = [
   {"id": "aws_bedrock", "name": "AWS Bedrock", "defaultEndpoint": "", "modelsEndpoint": ""}
 ];
 
-/** Built-in prompts for AI translation, dictionary and assistant. */
+/** Built-in prompt for Ask AI. */
 const DefaultPrompts = {
-  "aiTranslate": "You are a professional translator. Translate the following text from {from} to {to}. Only return the translated text, no explanations.\n\nText: {text}",
-  "aiDict": "You are a professional dictionary assistant. Analyze the word or phrase: {word}\nProvide a comprehensive explanation including pronunciation, definitions, example sentences, and usage notes using {to} as the target language. ",
   "aiAssistance": "You are a helpful reading assistant. The user is reading a book. Here is the context:\n{text}\n\nAnswer the user's question concisely and helpfully, and reply with the same language."
 };
-
-/** Languages for read-aloud, with a sample sentence each. */
-const SpeechList = [
-  {"label": "English", "code": "en", "example": "To be, or not to be, that is the question."},
-  {"label": "Simplified Chinese", "code": "zh", "example": "千里之行，始于足下。"},
-  {"label": "Japanese", "code": "ja", "example": "猿も木から落ちる。"},
-  {"label": "Korean", "code": "ko", "example": "가는 날이 장날이다."},
-  {"label": "French", "code": "fr", "example": "Liberté, égalité, fraternité."},
-  {"label": "German", "code": "de", "example": "Der Weg ist das Ziel."},
-  {"label": "Spanish", "code": "es", "example": "La vida es un sueño."},
-  {"label": "Italian", "code": "it", "example": "Dolce far niente."},
-  {"label": "Russian", "code": "ru", "example": "Век живи, век учись."},
-  {"label": "Portuguese", "code": "pt", "example": "Saudade é um sentimento profundo."},
-  {"label": "Hindi", "code": "hi", "example": "सपने वो नहीं जो हम सोते वक्त देखते हैं।"},
-  {"label": "Afrikaans", "code": "af", "example": "Die lewe is 'n geskenk."},
-  {"label": "Amharic", "code": "am", "example": "ዕውቀት ብርሃን ነው።"},
-  {"label": "Arabic", "code": "ar", "example": "العلم نور والجهل ظلام."},
-  {"label": "Azerbaijani", "code": "az", "example": "Elm işıqdır, cəhalət zülmət."},
-  {"label": "Bulgarian", "code": "bg", "example": "Знанието е сила."},
-  {"label": "Bengali", "code": "bn", "example": "জ্ঞানই শক্তি।"},
-  {"label": "Bosnian", "code": "bs", "example": "Znanje je moć."},
-  {"label": "Catalan", "code": "ca", "example": "El saber no ocupa lloc."},
-  {"label": "Czech", "code": "cs", "example": "Bez práce nejsou koláče."},
-  {"label": "Welsh", "code": "cy", "example": "Nid aur popeth melyn."},
-  {"label": "Danish", "code": "da", "example": "Lykken er ikke et sted, men en retning."},
-  {"label": "Greek", "code": "el", "example": "Η γνώση είναι δύναμη."},
-  {"label": "Estonian", "code": "et", "example": "Teadmine on jõud."},
-  {"label": "Basque", "code": "eu", "example": "Jakitea boterea da."},
-  {"label": "Persian", "code": "fa", "example": "دانش قدرت است."},
-  {"label": "Finnish", "code": "fi", "example": "Tieto on valtaa."},
-  {"label": "Filipino", "code": "fil", "example": "Ang kaalaman ay kapangyarihan."},
-  {"label": "Irish", "code": "ga", "example": "Is fearr Gaeilge briste ná Béarla cliste."},
-  {"label": "Galician", "code": "gl", "example": "O saber non ocupa lugar."},
-  {"label": "Gujarati", "code": "gu", "example": "જ્ઞાન શક્તિ છે."},
-  {"label": "Hebrew", "code": "he", "example": "ידע הוא כוח."},
-  {"label": "Croatian", "code": "hr", "example": "Znanje je moć."},
-  {"label": "Hungarian", "code": "hu", "example": "A tudás hatalom."},
-  {"label": "Armenian", "code": "hy", "example": "Գիտելիքը ուժ է."},
-  {"label": "Indonesian", "code": "id", "example": "Pengetahuan adalah kekuatan."},
-  {"label": "Icelandic", "code": "is", "example": "Þekking er máttur."},
-  {"label": "Inuktitut", "code": "iu", "example": "ᐃᓕᓐᓂᐊᕐᓂᖅ ᐱᒻᒪᕆᐅᕗᖅ."},
-  {"label": "Javanese", "code": "jv", "example": "Ilmu iku kelakone kanthi laku."},
-  {"label": "Georgian", "code": "ka", "example": "ცოდნა ძალაა."},
-  {"label": "Kazakh", "code": "kk", "example": "Білім — күш."},
-  {"label": "Khmer", "code": "km", "example": "ចំណេះដឹងគឺជាអំណាច។"},
-  {"label": "Kannada", "code": "kn", "example": "ಜ್ಞಾನವೇ ಶಕ್ತಿ."},
-  {"label": "Lao", "code": "lo", "example": "ຄວາມຮູ້ຄືພະລັງ."},
-  {"label": "Lithuanian", "code": "lt", "example": "Žinios yra jėga."},
-  {"label": "Latvian", "code": "lv", "example": "Zināšanas ir spēks."},
-  {"label": "Macedonian", "code": "mk", "example": "Знаењето е моќ."},
-  {"label": "Malayalam", "code": "ml", "example": "അറിവ് ശക്തിയാണ്."},
-  {"label": "Mongolian", "code": "mn", "example": "Мэдлэг бол хүч."},
-  {"label": "Marathi", "code": "mr", "example": "ज्ञान हीच शक्ती आहे."},
-  {"label": "Malay", "code": "ms", "example": "Ilmu itu cahaya."},
-  {"label": "Maltese", "code": "mt", "example": "L-għarfien huwa l-poter."},
-  {"label": "Burmese", "code": "my", "example": "ဗဟုသုတသည် အားဖြစ်သည်။"},
-  {"label": "Norwegian", "code": "nb", "example": "Kunnskap er makt."},
-  {"label": "Nepali", "code": "ne", "example": "ज्ञान नै शक्ति हो।"},
-  {"label": "Dutch", "code": "nl", "example": "Kennis is macht."},
-  {"label": "Odia", "code": "or", "example": "ଜ୍ଞାନ ହିଁ ଶକ୍ତି।"},
-  {"label": "Punjabi", "code": "pa", "example": "ਗਿਆਨ ਹੀ ਸ਼ਕਤੀ ਹੈ।"},
-  {"label": "Polish", "code": "pl", "example": "Wiedza to potęga."},
-  {"label": "Pashto", "code": "ps", "example": "د پوهې ډیوه روښانه ده."},
-  {"label": "Romanian", "code": "ro", "example": "Cartea este o comoară."},
-  {"label": "Sinhala", "code": "si", "example": "දැනුම බලයකි."},
-  {"label": "Slovak", "code": "sk", "example": "Vedomosti sú sila."},
-  {"label": "Slovenian", "code": "sl", "example": "Znanje je moč."},
-  {"label": "Somali", "code": "so", "example": "Aqoontu waa iftiin."},
-  {"label": "Albanian", "code": "sq", "example": "Dija është fuqi."},
-  {"label": "Serbian", "code": "sr", "example": "Знање је моћ."},
-  {"label": "Sundanese", "code": "su", "example": "Élmu éta cahaya."},
-  {"label": "Swedish", "code": "sv", "example": "Kunskap är makt."},
-  {"label": "Swahili", "code": "sw", "example": "Maarifa ni nguvu."},
-  {"label": "Tamil", "code": "ta", "example": "அறிவே ஆற்றல்."},
-  {"label": "Telugu", "code": "te", "example": "జ్ఞానమే శక్తి."},
-  {"label": "Thai", "code": "th", "example": "ความรู้คือพลัง."},
-  {"label": "Turkish", "code": "tr", "example": "Bilgi güçtür."},
-  {"label": "Ukrainian", "code": "uk", "example": "Знання — сила."},
-  {"label": "Urdu", "code": "ur", "example": "علم ہی طاقت ہے۔"},
-  {"label": "Uzbek", "code": "uz", "example": "Bilim – kuch."},
-  {"label": "Vietnamese", "code": "vi", "example": "Học vấn là sức mạnh."},
-  {"label": "Wu Chinese", "code": "wuu", "example": "学问是力量。"},
-  {"label": "Cantonese", "code": "yue", "example": "知識就係力量。"},
-  {"label": "Zulu", "code": "zu", "example": "Ulwazi lungamandla."}
-];
 
 /** Highlight styles. */
 const HighlightStyleTypes = [
@@ -293,24 +160,12 @@ const PresetThemeList = [
   {"key": "slate", "textColor": "rgba(54, 64, 74,1)", "backgroundColor": "rgba(235, 240, 245,1)", "title": "石板"}
 ];
 
-/** Voices of Koodo's paid read-aloud service (shown only as "Official"). */
-const OfficialVoiceList: { name: string; gender: string; displayName: string; locale: string; language?: string }[] =
-  voices.OfficialVoiceList;
-const AzureTTSVoiceList: { name: string; gender: string; displayName: string; locale: string }[] =
-  voices.AzureTTSVoiceList;
-const SelfHostedVoiceList: string[] = voices.SelfHostedVoiceList;
-
 export const AppConfig = {
-  ConvertLangMap,
   ContentRegxConfig,
   StyleKeys,
   AiProviderList,
   DefaultPrompts,
-  SpeechList,
   HighlightStyleTypes,
   HighlightPresetColors,
   PresetThemeList,
-  OfficialVoiceList,
-  AzureTTSVoiceList,
-  SelfHostedVoiceList,
 };

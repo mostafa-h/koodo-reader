@@ -551,37 +551,6 @@
   right: 20px;
   cursor: pointer;
 }
-.plugin-tab-bar {
-  display: flex;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  padding: 6px var(--setting-gutter);
-  gap: 8px;
-  margin-bottom: 4px;
-}
-.plugin-tab-item {
-  padding: 4px 16px;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  opacity: 0.6;
-  transition:
-    opacity 0.15s,
-    background 0.15s;
-  user-select: none;
-}
-.plugin-tab-item:hover {
-  opacity: 0.9;
-}
-.plugin-tab-item-active {
-  opacity: 1;
-}
-.plugin-section-anchor {
-  height: 0;
-  overflow: hidden;
-}
 .token-dialog-button-container {
   margin-top: 20px;
   margin-bottom: 30px;
@@ -970,7 +939,6 @@
 .setting-dialog-info .token-dialog-token-box,
 .setting-dialog-info .token-dialog-url-box,
 .setting-dialog-info .token-dialog-password-box,
-.setting-dialog-info .voice-add-content-box,
 .setting-dialog-info input[type="text"],
 .setting-dialog-info input[type="number"],
 .setting-dialog-info input[type="password"],
@@ -994,7 +962,6 @@
   padding: 0 12px;
 }
 .setting-dialog-info .token-dialog-token-box,
-.setting-dialog-info .voice-add-content-box,
 .setting-dialog-info textarea {
   padding: 10px 12px;
 }
@@ -1103,27 +1070,6 @@
 }
 .setting-dialog-info .tts-highlight-color-container {
   margin-left: var(--setting-gutter);
-}
-
-/* Plugin tabs */
-.setting-dialog-info .plugin-tab-bar {
-  padding: var(--space-2) var(--setting-gutter);
-  background: var(--surface-1);
-  border-bottom: 1px solid var(--divider);
-}
-.setting-dialog-info .plugin-tab-item {
-  padding: 6px var(--space-4);
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-sm);
-  color: var(--text-strong);
-  opacity: 1;
-}
-.setting-dialog-info .plugin-tab-item:hover {
-  background: var(--hover-bg);
-}
-.setting-dialog-info .plugin-tab-item.plugin-tab-item-active {
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 /* Pro banner: warm surface, olive actions, no animated rainbow border. */

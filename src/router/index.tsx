@@ -12,7 +12,6 @@ import { ConfigService } from "../utils/core";
 import TitleBar from "../components/titleBar";
 import Manager from "../pages/manager";
 import OpenReader from "../pages/openReader";
-import _Redirect from "../pages/redirect";
 
 // Component gallery for development only; not included in production builds.
 const UiPreview = import.meta.env.DEV
@@ -182,7 +181,11 @@ const Router = () => {
             path="/ui-preview"
           />
         )}
-        <Route element={<_Redirect />} path="/" />
+        {/* The start address and any unknown one open the library. */}
+        <Route
+          element={<Navigate to="/manager/dashboard" replace />}
+          path="*"
+        />
       </Routes>
     </HashRouter>
   );

@@ -2,9 +2,8 @@
  * Read aloud for the open reader, on foliate-js's tts.js: it reads the page
  * sentence by sentence, highlights the sentence and turns pages to follow.
  *
- * It uses the system's voices (speechSynthesis).
- * The voice and speed are the old reader's settings (voiceName, voiceEngine,
- * voiceSpeed), so both readers use the same choice.
+ * It uses the device's voices (speechSynthesis), with the stored voice and
+ * speed (voiceName, voiceSpeed).
  */
 
 import { Overlayer } from "../../engine/foliate/overlayer.js";
@@ -16,16 +15,14 @@ import {
 } from "../../engine/reader/speech";
 import TTSUtil from "../../utils/reader/ttsUtil";
 import { ConfigService } from "../../utils/core";
-import type PluginModel from "../../models/Plugin";
 
 declare var window: any;
 
 export type ReadAloudState = "idle" | "loading" | "playing" | "paused";
 
-/** A voice the reader can use. `engine` is "system" or a plugin's key. */
+/** A voice the reader can use. */
 export interface VoiceOption {
   name: string;
-  engine: string;
   label: string;
   lang: string;
 }
@@ -50,32 +47,24 @@ export const systemVoices = async (): Promise<SpeechSynthesisVoice[]> => {
 };
 
 /** The voices to choose from. */
-export const voiceOptions = async (
-  plugins: PluginModel[] | null
-): Promise<VoiceOption[]> => {
-  const list: VoiceOption[] = (await systemVoices()).map((v) => ({
+export const voiceOptions = async (): Promise<VoiceOption[]> =>
+  (await systemVoices()).map((v) => ({
     name: v.name,
-    engine: "system",
     label: v.name,
     lang: v.lang,
   }));
-  return list;
-};
 
 /** The stored voice, if it is still there; else one in the book's language. */
 export const chosenVoice = (voices: VoiceOption[], language = "") => {
   const name = ConfigService.getReaderConfig("voiceName");
-  const engine = ConfigService.getReaderConfig("voiceEngine") || "system";
-  const stored = voices.find((v) => v.name === name && v.engine === engine);
+  const stored = voices.find((v) => v.name === name);
   if (stored) return stored;
   const lang = (language || navigator.language || "").toLowerCase();
   const base = lang.split("-")[0];
-  const system = voices.filter((v) => v.engine === "system");
   return (
-    system.find((v) => v.lang.toLowerCase() === lang) ||
-    system.find((v) => v.lang.toLowerCase().split(/[-_]/)[0] === base) ||
-    system.find((v) => (v as any).default) ||
-    system[0] ||
+    voices.find((v) => v.lang.toLowerCase() === lang) ||
+    voices.find((v) => v.lang.toLowerCase().split(/[-_]/)[0] === base) ||
+    voices.find((v) => (v as any).default) ||
     voices[0] ||
     null
   );
@@ -150,7 +139,6 @@ export class ReadAloud {
 
   constructor(
     private view: any,
-    private plugins: () => PluginModel[] | null,
     private onState: (state: ReadAloudState) => void,
     private onError: (reason: "voice" | "audio" | "text") => void
   ) {}

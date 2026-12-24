@@ -4,7 +4,6 @@ import { useAppStore } from "../../../store/useAppStore";
 import { Trans, useTranslation } from "react-i18next";
 import GeneralSetting from "../../../containers/settings/generalSetting";
 import SyncSetting from "../../../containers/settings/syncSetting";
-import PluginSetting from "../../../containers/settings/pluginSetting";
 import ReadingSetting from "../../../containers/settings/readingSetting";
 import AppearanceSetting from "../../../containers/settings/appearanceSetting";
 import AboutSetting from "../../../containers/settings/aboutSetting";
@@ -14,7 +13,6 @@ import BackgroundSetting from "../../../containers/settings/backgroundSetting";
 import FontSetting from "../../../containers/settings/fontSetting";
 import ChapterSetting from "../../../containers/settings/chapterSetting";
 import TextSetting from "../../../containers/settings/textSetting";
-import MoreSetting from "../../../containers/settings/moreSetting";
 import ShortcutSetting from "../../../containers/settings/shortcutSetting";
 import { Icon, IconButton } from "../../ui";
 
@@ -33,12 +31,10 @@ const PREFERENCES: SettingSection[] = [
   { mode: "shortcut", icon: "icon-keyboard", label: "Shortcuts", render: () => <ShortcutSetting /> },
   { mode: "data", icon: "icon-archive", label: "Data", render: () => <DataSetting /> },
   { mode: "sync", icon: "icon-sync", label: "Sync and backup", render: () => <SyncSetting /> },
-  { mode: "more", icon: "icon-more", label: "More settings", render: () => <MoreSetting /> },
   { mode: "about", icon: "icon-detail", label: "About", render: () => <AboutSetting /> },
 ];
 
 const TOOLS: SettingSection[] = [
-  { mode: "plugins", icon: "icon-internet", label: "Plugins", render: () => <PluginSetting /> },
   { mode: "ai", icon: "icon-idea-line", label: "AI service", render: () => <AISetting /> },
   { mode: "background", icon: "icon-image", label: "Background", render: () => <BackgroundSetting /> },
   { mode: "font", icon: "icon-font", label: "Font management", render: () => <FontSetting /> },
@@ -66,7 +62,7 @@ const SettingDialog = () => {
   const { t } = useTranslation();
   const settingMode = useAppStore((s) => s.manager.settingMode);
   const handleSetting = useAppStore((s) => s.handleSetting);
-  const handleFetchPlugins = useAppStore((s) => s.handleFetchPlugins);
+  const handleFetchAssistants = useAppStore((s) => s.handleFetchAssistants);
   const handleFetchDataSourceList = useAppStore(
     (s) => s.handleFetchDataSourceList
   );
@@ -81,7 +77,7 @@ const SettingDialog = () => {
   const [isShowingSection, setIsShowingSection] = useState(false);
 
   useEffect(() => {
-    handleFetchPlugins();
+    handleFetchAssistants();
     handleFetchDataSourceList();
     handleFetchDefaultSyncOption();
     const previousFocus = document.activeElement as HTMLElement | null;
@@ -114,7 +110,7 @@ const SettingDialog = () => {
 
   const current =
     ALL_SECTIONS.find((section) => section.mode === settingMode) ||
-    ALL_SECTIONS.find((section) => section.mode === "plugins")!;
+    ALL_SECTIONS[0];
   const showList = !isNarrow || !isShowingSection;
   const showMain = !isNarrow || isShowingSection;
 

@@ -121,9 +121,6 @@
 .icon-send:before {
   content: "\e95b";
 }
-.icon-email:before {
-  content: "\e953";
-}
 .icon-backup:before {
   content: "\e92b";
 }
@@ -136,17 +133,11 @@
 .icon-phone:before {
   content: "\e95a";
 }
-.icon-github:before {
-  content: "\e90f";
-}
 .icon-onedrive:before {
   content: "\e930";
 }
 .icon-facebook:before {
   content: "\e931";
-}
-.icon-microsoft:before {
-  content: "\e952";
 }
 .icon-s3compatible:before {
   content: "\e958";
@@ -168,9 +159,6 @@
 }
 .icon-browser:before {
   content: "\e950";
-}
-.icon-internet:before {
-  content: "\e94f";
 }
 .icon-dict:before {
   content: "\e94e";
@@ -225,9 +213,6 @@
 }
 .icon-share:before {
   content: "\e91c";
-}
-.icon-google:before {
-  content: "\e928";
 }
 .icon-speaker:before {
   content: "\e929";

@@ -3,8 +3,6 @@ import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import "./popupMenu.css";
 import PopupNote from "../popupNote";
-import PopupTrans from "../popupTrans";
-import PopupDict from "../popupDict";
 import { getIframeDoc } from "../../../utils/reader/docUtil";
 import PopupAssist from "../popupAssist";
 import { ConfigService } from "../../../utils/core";
@@ -23,7 +21,6 @@ export interface PopupBoxProps {
 export interface PopupBoxStates {
   deleteKey: string;
   rect: DOMRect | null;
-  isShowUrl: boolean;
   popupWidth: number;
   popupHeight: number;
   popupLeft: number;
@@ -46,7 +43,7 @@ const POPUP_POS_KEY = "popupBoxPosition";
 const DEFAULT_WIDTH = 500;
 const PREVIEW_EXTRA_WIDTH = 320;
 const PREVIEW_EXTRA_HEIGHT = 120;
-const POPUP_MODES = ["note", "trans", "dict", "assistant"];
+const POPUP_MODES = ["note", "assistant"];
 
 function getDefaultHeight(menuMode: string) {
   if (menuMode === "assistant") return 400;
@@ -119,7 +116,6 @@ const PopupBox = (props: PopupBoxProps) => {
     return {
       deleteKey: "",
       rect: props.rect,
-      isShowUrl: false,
       popupWidth: savedSize ? savedSize.width : DEFAULT_WIDTH,
       popupHeight: savedSize
         ? savedSize.height
@@ -425,7 +421,6 @@ const PopupBox = (props: PopupBoxProps) => {
     popupBottom,
     isNearRight,
     isDockedRight,
-    isShowUrl,
   } = state;
   const menuMode = isDockedRight ? mode : storeMenuMode;
   const PopupProps = {
@@ -474,22 +469,11 @@ const PopupBox = (props: PopupBoxProps) => {
       };
 
   return (
-    <div
-      style={{
-        display:
-          isShowUrl && (menuMode === "dict" || menuMode === "trans")
-            ? "none"
-            : "block",
-      }}
-    >
+    <div>
       <div className={`popup-box-container`} style={containerStyle}>
         <div className="popup-box-inner" style={innerStyle}>
           {menuMode === "note" ? (
             <PopupNote {...(PopupProps as any)} />
-          ) : menuMode === "trans" ? (
-            <PopupTrans {...(PopupProps as any)} />
-          ) : menuMode === "dict" ? (
-            <PopupDict {...(PopupProps as any)} />
           ) : menuMode === "assistant" ? (
             <PopupAssist {...(PopupProps as any)} />
           ) : null}

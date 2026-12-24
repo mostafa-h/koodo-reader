@@ -2,19 +2,6 @@ import { ConfigService } from "../core";
 import Book from "../../models/Book";
 import BookUtil from "./bookUtil";
 declare var window: any;
-export function getLoginParamsFromUrl() {
-  const url = document.location.href;
-  const params = {};
-  const queryString = url.split("?")[1] || "";
-  const regex = /([^&;=]+)=?([^&;]*)/g;
-  let match;
-
-  while ((match = regex.exec(queryString))) {
-    params[decodeURIComponent(match[1])] = decodeURIComponent(match[2]);
-  }
-
-  return params;
-}
 export const upgradeConfig = async (): Promise<Boolean> => {
   try {
     if (ConfigService.getItem("isUpgradedConfig") === "yes") {

@@ -24,8 +24,6 @@ export type ShortcutAction =
   | "prevChapter"
   | "nextChapter"
   | "openHighlightList"
-  | "selectionTranslate"
-  | "selectionDict"
   | "selectionNote"
   | "selectionHighlight"
   | "selectionSpeak"
@@ -50,8 +48,6 @@ export const SHORTCUT_ACTIONS: ShortcutAction[] = [
   "prevChapter",
   "nextChapter",
   "openHighlightList",
-  "selectionTranslate",
-  "selectionDict",
   "selectionNote",
   "selectionHighlight",
   "selectionSpeak",
@@ -180,8 +176,6 @@ export const DEFAULT_SHORTCUT_CONFIG: ShortcutConfig = {
   openNoteList: [{ keyCode: 78, ctrl: true, alt: true }],
   openHighlightList: [{ keyCode: 72, ctrl: true, alt: true }],
   openToc: [{ keyCode: 84, ctrl: true, alt: true }],
-  selectionTranslate: [{ keyCode: 84, ctrl: true, shift: true }],
-  selectionDict: [{ keyCode: 68, ctrl: true, shift: true }],
   selectionNote: [{ keyCode: 78, ctrl: true, shift: true }],
   selectionHighlight: [{ keyCode: 72, ctrl: true, shift: true }],
   selectionSpeak: [{ keyCode: 82, ctrl: true, shift: true }],

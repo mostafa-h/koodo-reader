@@ -16,10 +16,11 @@
   margin-top: 10px;
 }
 .popup-assist-shortcut:hover {
-  color: #f16464;
+  color: var(--accent);
   opacity: 1;
 }
-.trans-add-content-box::placeholder {
+.assist-input::placeholder {
+  white-space: nowrap;
   opacity: 0.8;
 }
 .popup-message-user {
@@ -83,7 +84,7 @@
   width: 30px;
   height: 30px;
   cursor: pointer;
-  color: #f16464;
+  color: var(--accent);
   font-size: 14px;
   opacity: 0.8;
 }
@@ -91,12 +92,100 @@
   opacity: 1;
 }
 .popup-assistant-send-button {
-  border: 2px solid #f16464;
-  color: #f16464;
+  border: 2px solid var(--accent);
+  color: var(--accent);
   border-radius: 8px;
   padding: 10px;
   margin-top: 10px;
   cursor: pointer;
   text-align: center;
   width: 60px;
+}
+
+/* The box: tabs and model on top, the messages fill the rest. */
+.assist-box {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 6px 24px 24px;
+}
+.assist-head {
+  position: absolute;
+  inset-inline-start: 24px;
+}
+.assist-input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+}
+.assist-tab {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  margin-inline-end: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  color: var(--text-strong);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.assist-tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.assist-tab-icon {
+  font-size: 13px;
+}
+.assist-model {
+  height: 32px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  cursor: pointer;
+}
+.assist-messages {
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.4;
+  user-select: text;
+}
+.assist-messages img {
+  max-width: 100%;
+  height: auto;
+}
+/* Answers are Markdown; the app's reset hides list markers. */
+.assist-messages :is(ul, ol) {
+  margin: 0.75em 0 !important;
+  padding-inline-start: 1.75em !important;
+}
+.assist-messages ul {
+  list-style: disc !important;
+}
+.assist-messages ol {
+  list-style: decimal !important;
+}
+.assist-messages li {
+  display: list-item !important;
+  margin: 0.35em 0 !important;
+  list-style: inherit !important;
 }

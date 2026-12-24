@@ -114,8 +114,7 @@ the fallback until step 8.
    and progress come and go with the buttons.
    Reading options also have named custom themes (background, text, headings,
    links) and a font list with search, with the device's fonts apart.
-   Translate, Dictionary and Ask AI show in the selection menu only once a
-   plugin or AI model for them is set up.
+   Ask AI shows in the selection menu only once an AI model for it is set up.
    WebKit gap: old-format MOBI (MOBI6) sections get no
    Content-Security-Policy, and on WebKit the frames must allow scripts;
    add an app-wide CSP in the Tauri build to close this.
@@ -159,22 +158,18 @@ the fallback until step 8.
      sentence with foliate-js's `tts.js` (from the page shown, or from a
      selection), highlights the sentence, turns pages and goes on into the
      next chapter or PDF page. Play, pause, previous and next sentence,
-     voice and speed. System voices (`speechSynthesis`) work everywhere;
-     voice plugins needed the Electron app and are not supported. The
-     voice, speed and text rules are the old reader's settings, so both
+     voice and speed. It uses the device's voices
+     (`speechSynthesis`). The voice, speed and text rules are the old reader's settings, so both
      readers share them. Pages without text (scans, comics) say so instead
      of turning in silence.
-   - Translate, Dictionary and Ask AI in the selection menu open the old
-     reader's popups (`pages/openReader/textTools.tsx` gives them the book,
-     the selected text and its sentence through the store), including
-     pinning to the right.
+   - Ask AI in the selection menu opens the old reader's popup
+     (`pages/openReader/textTools.tsx` gives it the book and the selected
+     text through the store), including pinning to the right.
    Tested in the browser with a stand-in speech engine on EPUB, MOBI, FB2
    and PDF (`engine/reader/speech.test.ts` for the parts without a page).
    Not done: OCR of scanned pages, which the old engine draws into its own
-   pages. It needs a text layer made from OCR (the app's OCR engines) on
-   PDF and comic pages; planned with step 6. Search in comics finds
-   nothing, as they have no text. Plugin voices need a native Tauri
-   command that makes the audio.
+   pages. The app has no OCR engine any more. Search in comics finds
+   nothing, as they have no text.
 6. **Features only the closed engine had.**
    Done: text settings and bookmarks.
    - Letter and paragraph spacing (the old reader's keys and ranges), the
@@ -271,8 +266,8 @@ so existing libraries still load.
 | KOReader progress sync | Reading positions already sync through our WebDAV sync. If KOReader users ask, add a converter between CFI and KOReader's xpath positions after stage 4 step 4. |
 | Featured backgrounds (Koodo storage) | Bundle a few free backgrounds, and/or let people add one from a link. Custom backgrounds still work. |
 | Featured fonts (Koodo storage) | Pick from Google Fonts (open licence, `fonts.gstatic.com`) or bundle a small set. Custom fonts still work. |
-| Cloud dictionaries (Koodo storage) | Dictionary import still works. Add a list of free dictionaries downloaded from their own sources (FreeDict, Wiktionary dumps, GitHub releases). |
-| Paddle OCR (models from Koodo storage) | Tesseract and system OCR remain. Host the PaddleOCR ONNX models in our own GitHub release, or bundle them in the Tauri app. |
+| Cloud dictionaries (Koodo storage) | None: looking up words was removed (see "Replacing Koodo's code"). |
+| Paddle OCR (models from Koodo storage) | None: OCR was removed (see "Replacing Koodo's code"). |
 | Koodo browser extension (CORS for note and word export in the web build) | Tauri HTTP plugin in the app. The web build supports only services that allow CORS. |
 | `koodo-reader://` links (Copy book link, Copy note link) | `ebuck-readeer://` links with the Tauri deep-link plugin. |
 | Koodo website links (help, tutorials, app download) and the footer | Our own docs in this repository; downloads point to GitHub releases. |
@@ -281,3 +276,24 @@ The Electron files are removed: `main.js`, the preload scripts, the native
 modules, the packaging settings and icons, and every Electron-only branch in
 `src/`. Gone with them are settings that only worked there (proxy, snapshots,
 storage location, local dictionaries, folder import, Markdown folder export).
+
+## Replacing Koodo's code
+
+The rest of Koodo's own code goes in six phases. The licence stays AGPL-3.0
+until all of them are done.
+
+1. **Remove (done).** Gone: the built-in online services (translation,
+   dictionary, voices, OCR), custom plugins, the app lock, the sign-in page
+   and the language name lists. What stays:
+   - Ask AI, with the model picked in Settings (`utils/ai/assistants.ts`).
+   - Words looked up before. They can still be exported, and backups still
+     hold them.
+   - The "plugins" table of old libraries. Backups still read and write it,
+     but the app only takes AI models from it.
+   - The app lock's password or PIN is cleared on start
+     (`utils/storage/removedFeatures.ts`).
+2. **Files and data.** Existing libraries and backups must still open.
+3. **Library.**
+4. **Settings and dialogs.**
+5. **Popups and stats.**
+6. **Core, translations, images and the final check.**

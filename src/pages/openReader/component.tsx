@@ -4,7 +4,7 @@
  *
  * Covers reading, page turning, contents, progress, the main text and theme
  * settings, highlights and notes (shared with the old reader), search, read
- * aloud, and Translate, Dictionary and Ask AI for selected text. What is
+ * aloud, and Ask AI for selected text. What is
  * still missing is listed in docs/ROADMAP.md (stage 4).
  */
 import React, {
@@ -114,11 +114,11 @@ import {
   BUNDLED_READING_FONT,
   BUNDLED_READING_FONT_LABEL,
 } from "../../utils/reader/readingDefaults";
-import { useHasPlugin } from "../../utils/plugins/available";
 import TextTools, {
-  closeTextTool,
-  openTextTool,
-  type TextTool,
+  closeAskAI,
+  openAskAI,
+  useCanAskAI,
+  useIsAskAIDocked,
 } from "./textTools";
 
 declare var window: any;
@@ -438,17 +438,11 @@ const OpenReader: React.FC = () => {
     speechRate(ConfigService.getReaderConfig("voiceSpeed"))
   );
   const [sectionIndex, setSectionIndex] = useState(0);
-  // These need a plugin; without one their buttons stay away.
-  const canTranslate = useHasPlugin("translation");
-  const canLookUp = useHasPlugin("dictionary");
-  const canAskAI = useHasPlugin("assistant");
+  // Without an AI model the Ask AI button stays away.
+  const canAskAI = useCanAskAI();
   const isToolOpen = useAppStore((s) => s.viewArea.isOpenMenu);
-  // A text tool pinned to the right takes that side of the window.
-  const isToolDocked = useAppStore(
-    (s) =>
-      s.reader.isDockedRight &&
-      ["trans", "dict", "assistant"].includes(s.viewArea.menuMode)
-  );
+  // Ask AI pinned to the right takes that side of the window.
+  const isToolDocked = useIsAskAIDocked();
   const [progress, setProgress] = useState<Progress>({
     fraction: 0,
     chapter: "",
@@ -780,7 +774,7 @@ const OpenReader: React.FC = () => {
         setPanel(null);
         setSelection(null);
         setEditor(null);
-        closeTextTool();
+        closeAskAI();
       } else return;
       event.preventDefault();
     },
@@ -969,18 +963,14 @@ const OpenReader: React.FC = () => {
       view.className = "open-reader-view";
       host.append(view);
       viewRef.current = view;
-      readAloudRef.current = new ReadAloud(
-        view,
-        () => useAppStore.getState().manager.plugins,
-        setSpeech,
-        (reason) =>
-          toast.error(
-            reason === "voice"
-              ? t("Could not read aloud with this voice")
-              : reason === "text"
-                ? t("There is no text to read here")
-                : t("Audio loading failed, stopped playback")
-          )
+      readAloudRef.current = new ReadAloud(view, setSpeech, (reason) =>
+        toast.error(
+          reason === "voice"
+            ? t("Could not read aloud with this voice")
+            : reason === "text"
+              ? t("There is no text to read here")
+              : t("Audio loading failed, stopped playback")
+        )
       );
       applyHighlightLook(view, settingsRef.current);
       const annotations = new Annotations(view, key, format === "pdf", () =>
@@ -1503,11 +1493,11 @@ const OpenReader: React.FC = () => {
     runSearch(query);
   };
 
-  const showTextTool = (tool: TextTool) => {
+  const askAI = () => {
     const sel = selection;
     if (!sel) return;
     setSelection(null);
-    openTextTool(tool, sel.range);
+    openAskAI(sel.range);
   };
 
   const runSearch = async (query: string) => {
@@ -1560,7 +1550,7 @@ const OpenReader: React.FC = () => {
   };
 
   const loadVoices = async () => {
-    const list = await voiceOptions(useAppStore.getState().manager.plugins);
+    const list = await voiceOptions();
     setVoices(list);
     const chosen = chosenVoice(
       list,
@@ -1590,11 +1580,10 @@ const OpenReader: React.FC = () => {
   };
 
   const changeVoice = (value: string) => {
-    const next = voices.find((v) => `${v.engine}\u0000${v.name}` === value);
+    const next = voices.find((v) => v.name === value);
     if (!next) return;
     setVoice(next);
     ConfigService.setReaderConfig("voiceName", next.name);
-    ConfigService.setReaderConfig("voiceEngine", next.engine);
     readAloudRef.current?.changeVoice(next);
   };
 
@@ -1626,24 +1615,6 @@ const OpenReader: React.FC = () => {
       : []),
     { icon: "copy", label: t("Copy"), onClick: copySelection },
     { icon: "search", label: t("Search in book"), onClick: searchSelection },
-    ...(canTranslate
-      ? [
-          {
-            icon: "translate" as const,
-            label: t("Translate"),
-            onClick: () => showTextTool("trans"),
-          },
-        ]
-      : []),
-    ...(canLookUp
-      ? [
-          {
-            icon: "open-book" as const,
-            label: t("Dictionary"),
-            onClick: () => showTextTool("dict"),
-          },
-        ]
-      : []),
     { icon: "headphones", label: t("Read aloud"), onClick: readSelection },
   ];
 
@@ -2309,7 +2280,7 @@ const OpenReader: React.FC = () => {
                   {
                     icon: "sparkle",
                     label: t("Ask AI"),
-                    onClick: () => showTextTool("assistant"),
+                    onClick: askAI,
                   },
                 ]
               : []
@@ -2355,15 +2326,12 @@ const OpenReader: React.FC = () => {
           />
           <select
             aria-label={t("Voice")}
-            value={voice ? `${voice.engine}\u0000${voice.name}` : ""}
+            value={voice?.name ?? ""}
             onChange={(e) => changeVoice(e.target.value)}
           >
             {!voices.length && <option value="">{t("Default voice")}</option>}
             {voices.map((v) => (
-              <option
-                key={`${v.engine}\u0000${v.name}`}
-                value={`${v.engine}\u0000${v.name}`}
-              >
+              <option key={v.name} value={v.name}>
                 {v.lang ? `${v.label} (${v.lang})` : v.label}
               </option>
             ))}

@@ -13,13 +13,10 @@ import {
   resetShortcutConfig,
   saveShortcutConfig,
 } from "../../../utils/reader/shortcutUtil";
-import { useHasPlugin } from "../../../utils/plugins/available";
 import "./shortcutSetting.css";
 
 const ShortcutSetting = () => {
   const { t } = useTranslation();
-  const canTranslate = useHasPlugin("translation");
-  const canLookUp = useHasPlugin("dictionary");
   const configRef = useRef<ShortcutConfig>(getShortcutConfig());
   const [, forceUpdate] = useReducer((x) => x + 1, 0);
   const [recording, setRecording] = useState<{
@@ -137,12 +134,6 @@ const ShortcutSetting = () => {
   return (
     <>
       {shortcutList.map((item) => {
-        if (
-          (item.action === "selectionTranslate" && !canTranslate) ||
-          (item.action === "selectionDict" && !canLookUp)
-        ) {
-          return null;
-        }
         return (
           <div className="shortcut-setting-row" key={item.action}>
             <div className="shortcut-setting-header setting-dialog-new-title">

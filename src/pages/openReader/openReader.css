@@ -724,7 +724,7 @@
   max-width: 72px;
 }
 
-/* Translate, Dictionary and Ask AI (the old reader's popups) */
+/* Ask AI (the old reader's popup) */
 .open-reader-tools {
   position: absolute;
   inset: 0;

@@ -36,18 +36,14 @@ export interface SettingInfoState {
   testResult: string;
   fetchedModels: { id: string; name: string }[];
   isFetchingModels: boolean;
-  aiTranslateModel: string;
-  aiDictModel: string;
   aiAssistanceModel: string;
-  aiTranslatePrompt: string;
-  aiDictPrompt: string;
   aiAssistancePrompt: string;
   isCustomAIRequestParams: boolean;
   customAIRequestParams: string;
 }
 
 const AISetting = () => {
-  const handleFetchPlugins = useAppStore((s) => s.handleFetchPlugins);
+  const handleFetchAssistants = useAppStore((s) => s.handleFetchAssistants);
   const { t } = useTranslation();
   const [state, setState] = useState<SettingInfoState>(() => ({
     isAddNew: false,
@@ -63,13 +59,8 @@ const AISetting = () => {
     testResult: "",
     fetchedModels: [],
     isFetchingModels: false,
-    aiTranslateModel: ConfigService.getReaderConfig("aiTranslateModel") || "",
-    aiDictModel: ConfigService.getReaderConfig("aiDictModel") || "",
     aiAssistanceModel:
       ConfigService.getReaderConfig("aiAssistanceModel") || "",
-    aiTranslatePrompt:
-      ConfigService.getReaderConfig("aiTranslatePrompt") || "",
-    aiDictPrompt: ConfigService.getReaderConfig("aiDictPrompt") || "",
     aiAssistancePrompt:
       ConfigService.getReaderConfig("aiAssistancePrompt") || "",
     isCustomAIRequestParams: false,
@@ -349,7 +340,7 @@ const AISetting = () => {
           }
         );
       }
-      handleFetchPlugins();
+      handleFetchAssistants();
       resetForm();
     } catch (e: any) {
       toast.error(t("Operation failed") + ": " + e.message);
@@ -360,14 +351,6 @@ const AISetting = () => {
     try {
       ConfigService.deleteObjectConfig(key, "aiModelConfig");
       // 如果被删除的模型正被某个功能使用，则清空对应配置
-      if (stateRef.current.aiTranslateModel === key) {
-        updateState({ aiTranslateModel: "" });
-        ConfigService.setReaderConfig("aiTranslateModel", "");
-      }
-      if (stateRef.current.aiDictModel === key) {
-        updateState({ aiDictModel: "" });
-        ConfigService.setReaderConfig("aiDictModel", "");
-      }
       if (stateRef.current.aiAssistanceModel === key) {
         updateState({ aiAssistanceModel: "" });
         ConfigService.setReaderConfig("aiAssistanceModel", "");
@@ -376,7 +359,7 @@ const AISetting = () => {
     } catch (e: any) {
       toast.error(t("Deletion failed") + ": " + e.message);
     }
-    handleFetchPlugins();
+    handleFetchAssistants();
   };
 
   const handleEdit = (plugin: any) => {
@@ -410,9 +393,7 @@ const AISetting = () => {
     scrollSettingInfoTop();
   };
 
-  const handleEditPrompt = async (
-    type: "aiTranslate" | "aiDict" | "aiAssistance"
-  ) => {
+  const handleEditPrompt = async (type: "aiAssistance") => {
     const configKey = type + "Prompt";
     const currentValue =
       (stateRef.current as any)[configKey] || AppConfig.DefaultPrompts[type];
@@ -737,80 +718,6 @@ const AISetting = () => {
 
       <div className="setting-dialog-new-title">
         <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <Trans>AI translation model</Trans>
-          <span
-            className="change-location-button"
-            style={{ fontSize: "12px" }}
-            onClick={() => handleEditPrompt("aiTranslate")}
-          >
-            <Trans>Edit prompt</Trans>
-          </span>
-        </span>
-        <select
-          className="lang-setting-dropdown"
-          value={state.aiTranslateModel}
-          onChange={(e) => {
-            const val = e.target.value;
-            updateState({ aiTranslateModel: val });
-            ConfigService.setReaderConfig("aiTranslateModel", val);
-            toast.success(t("Change successful"));
-            handleFetchPlugins();
-          }}
-        >
-          <option value="" className="lang-setting-option">
-            {t("Please select")}
-          </option>
-          {aiModels.map((item) => (
-            <option
-              key={item.key}
-              value={item.key}
-              className="lang-setting-option"
-            >
-              {item.displayName}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="setting-dialog-new-title">
-        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <Trans>AI dictionary model</Trans>
-          <span
-            className="change-location-button"
-            style={{ fontSize: "12px" }}
-            onClick={() => handleEditPrompt("aiDict")}
-          >
-            <Trans>Edit prompt</Trans>
-          </span>
-        </span>
-        <select
-          className="lang-setting-dropdown"
-          value={state.aiDictModel}
-          onChange={(e) => {
-            const val = e.target.value;
-            updateState({ aiDictModel: val });
-            ConfigService.setReaderConfig("aiDictModel", val);
-            toast.success(t("Change successful"));
-            handleFetchPlugins();
-          }}
-        >
-          <option value="" className="lang-setting-option">
-            {t("Please select")}
-          </option>
-          {aiModels.map((item) => (
-            <option
-              key={item.key}
-              value={item.key}
-              className="lang-setting-option"
-            >
-              {item.displayName}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="setting-dialog-new-title">
-        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <Trans>AI assistance model</Trans>
           <span
             className="change-location-button"
@@ -828,7 +735,7 @@ const AISetting = () => {
             updateState({ aiAssistanceModel: val });
             ConfigService.setReaderConfig("aiAssistanceModel", val);
             toast.success(t("Change successful"));
-            handleFetchPlugins();
+            handleFetchAssistants();
           }}
         >
           <option value="" className="lang-setting-option">

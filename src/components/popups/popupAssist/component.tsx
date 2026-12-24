@@ -13,6 +13,7 @@ import { saveFile } from "../../../utils/file/saveFile";
 import { chatStream } from "../../../utils/request/common";
 import { marked } from "marked";
 import { sampleQuestion } from "../../../constants/settingList";
+import { ASSISTANT_KEY } from "../../../utils/ai/assistants";
 import { useAppStore } from "../../../store/useAppStore";
 
 export type AiChatMessage = {
@@ -46,10 +47,9 @@ const HISTORY_KEY_BY_MODE: Record<string, string> = {
 
 const PopupAssist = (props: PopupAssistProps) => {
   const currentBook = useAppStore((s) => s.book.currentBook);
-  const originalText = useAppStore((s) => s.reader.originalText);
   const quoteText = useAppStore((s) => s.reader.quoteText);
   const htmlBook = useAppStore((s) => s.reader.htmlBook);
-  const plugins = useAppStore((s) => s.manager.plugins) || [];
+  const assistants = useAppStore((s) => s.manager.assistants) || [];
   const handleOpenMenu = useAppStore((s) => s.handleOpenMenu);
   const handleMenuMode = useAppStore((s) => s.handleMenuMode);
   const handleSetting = useAppStore((s) => s.handleSetting);
@@ -195,15 +195,12 @@ const PopupAssist = (props: PopupAssistProps) => {
       handleQuoteText("");
     }
     if (!state.aiService) {
-      let pluginList = plugins.filter(
-        (item) =>
-          item.type === "assistant" && !item.key.startsWith("official-ai-")
-      );
-      if (pluginList.length > 0) {
+      const [assistant] = assistants;
+      if (assistant) {
         mergeState({
-          aiService: pluginList[0].key,
+          aiService: assistant.key,
         });
-        ConfigService.setReaderConfig("aiService", pluginList[0].key);
+        ConfigService.setReaderConfig("aiService", assistant.key);
       } else {
         mergeState({
           isAddNew: true,
@@ -304,28 +301,16 @@ const PopupAssist = (props: PopupAssistProps) => {
     scrollToBottom();
   }, [messages, state.mode]);
   const handleAnswer = async () => {
-    let answerText =
-      stateRef.current.mode === "ask"
-        ? originalText
-            .replace(/(\r\n|\n|\r)/gm, "")
-            // Remove common garbage characters
-            .replace(
-              /[^\x20-\x7E\u00A0-\u00FF\u0100-\u017F\u4E00-\u9FFF\u3000-\u303F]/g,
-              ""
-            )
-            // Remove consecutive spaces
-            .replace(/\s{2,}/g, " ")
-            .trim()
-        : "";
+    let answerText = "";
     if (
       (!ConfigService.getReaderConfig("aiService") ||
-        plugins.findIndex(
+        assistants.findIndex(
           (item) => item.key === ConfigService.getReaderConfig("aiService")
         ) === -1)
     ) {
       mergeState({ isAddNew: true });
     }
-    if (stateRef.current.mode === "ask" && !answerText) {
+    if (stateRef.current.mode === "ask") {
       answerText = await htmlBook.rendition.chapterText();
     }
     handleDoAnswer(answerText);
@@ -335,10 +320,10 @@ const PopupAssist = (props: PopupAssistProps) => {
       if (
         ConfigService.getReaderConfig("aiService") &&
         ConfigService.getReaderConfig("aiService") ===
-          "custom-ai-assistant-plugin"
+          ASSISTANT_KEY
       ) {
-        let plugin = plugins.find(
-          (item) => item.key === "custom-ai-assistant-plugin"
+        let plugin = assistants.find(
+          (item) => item.key === ASSISTANT_KEY
         );
         if (!plugin) {
           return;
@@ -431,7 +416,7 @@ const PopupAssist = (props: PopupAssistProps) => {
     }
   };
   const handleChangeAiService = (aiService: string) => {
-    let plugin = plugins.find((item) => item.key === aiService);
+    let plugin = assistants.find((item) => item.key === aiService);
     if (!plugin) {
       return;
     }
@@ -592,9 +577,9 @@ const PopupAssist = (props: PopupAssistProps) => {
     }, 100);
   };
   return (
-      <div className="dict-container">
+      <div className="assist-box">
         <div
-          className="dict-service-container"
+          className="assist-head"
           style={{
             display: "flex",
             justifyContent: "space-between",
@@ -619,8 +604,8 @@ const PopupAssist = (props: PopupAssistProps) => {
             <div
               className={
                 state.mode === "ask"
-                  ? "trans-service-selector"
-                  : "trans-service-selector-inactive"
+                  ? "assist-tab is-active"
+                  : "assist-tab"
               }
               onClick={() => {
                 mergeState({ isAddNew: false, mode: "ask" });
@@ -628,14 +613,14 @@ const PopupAssist = (props: PopupAssistProps) => {
               }}
               style={{ width: props.isDockedRight ? "50%" : undefined }}
             >
-              <span className={`icon-bookmark trans-icon`}></span>
+              <span className={`icon-bookmark assist-tab-icon`}></span>
               {t("Reading Assistant")}
             </div>
             <div
               className={
                 state.mode === "chat"
-                  ? "trans-service-selector"
-                  : "trans-service-selector-inactive"
+                  ? "assist-tab is-active"
+                  : "assist-tab"
               }
               onClick={() => {
                 mergeState({ isAddNew: false, mode: "chat" });
@@ -646,7 +631,7 @@ const PopupAssist = (props: PopupAssistProps) => {
                 marginRight: props.isDockedRight ? "0px" : "10px",
               }}
             >
-              <span className={`icon-idea trans-icon`}></span>
+              <span className={`icon-idea assist-tab-icon`}></span>
               {t("Chat Assistant")}
             </div>
           </div>
@@ -690,10 +675,10 @@ const PopupAssist = (props: PopupAssistProps) => {
             </div>
 
             <select
-              className="dict-service-selector"
+              className="assist-model"
               style={{
                 margin: 0,
-                color: "#f16464",
+                color: "var(--accent)",
                 width: "150px",
               }}
               value={state.aiService}
@@ -715,25 +700,21 @@ const PopupAssist = (props: PopupAssistProps) => {
               >
                 {t("Please select")}
               </option>
-              {plugins
-                .filter((item) => item.type === "assistant")
-                .map((item) => {
-                  return (
-                    <option
-                      value={item.key}
-                      key={item.key}
-                      className="add-dialog-shelf-list-option"
-                    >
-                      {t(item.displayName)}
-                    </option>
-                  );
-                })}
+              {assistants.map((item) => (
+                <option
+                  value={item.key}
+                  key={item.key}
+                  className="add-dialog-shelf-list-option"
+                >
+                  {t(item.displayName)}
+                </option>
+              ))}
               <option
                 value={"add-new"}
                 key={"add-new"}
                 className="add-dialog-shelf-list-option"
               >
-                {t("Add new plugin")}
+                {t("Add new model")}
               </option>
             </select>
           </div>
@@ -745,7 +726,7 @@ const PopupAssist = (props: PopupAssistProps) => {
               marginTop: "150px",
               textAlign: "center",
               fontSize: "17px",
-              color: "#f16464",
+              color: "var(--accent)",
             }}
           >
             <span
@@ -761,7 +742,7 @@ const PopupAssist = (props: PopupAssistProps) => {
                 handleSettingMode("ai");
               }}
             >
-              <Trans>Add new plugin</Trans>
+              <Trans>Add new model</Trans>
             </span>
           </div>
         )}
@@ -778,7 +759,7 @@ const PopupAssist = (props: PopupAssistProps) => {
               }}
             >
               <div
-                className="dict-text-box"
+                className="assist-messages"
                 style={{
                   flex: 1,
                   marginTop: "0px",
@@ -878,8 +859,8 @@ const PopupAssist = (props: PopupAssistProps) => {
                         ? "Ask anything about this chapter"
                         : "Ask anything about reading or learning"
                     )}
-                    id="trans-add-content-box"
-                    className="trans-add-content-box"
+                    id="assist-input"
+                    className="assist-input"
                     style={{
                       height: "40px",
                       resize: "none",
