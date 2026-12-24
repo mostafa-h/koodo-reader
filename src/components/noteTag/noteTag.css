@@ -1,98 +1,97 @@
-.tag-list-item {
-  min-width: 45px;
-  height: 24px;
-  opacity: 1;
-  border-radius: 15px;
+.tag-list {
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  margin-right: 10px;
-  font-size: 13px;
-  margin-top: 2px;
-  font-weight: 500;
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding-left: 10px;
-  padding-right: 10px;
-}
-
-.tag-title {
-  font-size: 15px;
-  line-height: 31px;
-  opacity: 1;
-  margin-left: 5px;
-  font-weight: 500;
-  min-width: 31px;
-}
-.tag-container {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  margin: 0px 0px;
+  gap: var(--space-2);
+  min-width: 0;
   overflow-x: auto;
-  overflow-y: hidden;
-  width: max-content;
-  min-width: calc(100% - 20px);
-  /* Shows on hover only. */
-  --scrollbar-bg: transparent;
+  scrollbar-width: none;
 }
-
-.tag-container:hover {
-  --scrollbar-bg: rgba(128, 128, 128, 0.4);
+.tag-list::-webkit-scrollbar {
+  display: none;
 }
-.note-tag-container {
-  display: flex;
-  flex-direction: column;
-  overflow: visible;
+.tag-list > * {
+  flex: none;
 }
-.tag-dropdown-icon {
-  float: right;
-  margin-left: 10px;
+.tag-list .ui-chip:focus-visible,
+.tag-list .tag-list-item-new:focus-visible,
+.tag-list .delete-digest-button:focus-visible,
+.tag-list .tag-list-field:focus {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* theme.css has rules for these names, from before they were chips. */
+.tag-list .ui-chip.tag-list-item {
+  border: 1px solid var(--divider);
+  background: transparent;
+}
+.tag-list .ui-chip.tag-list-item.is-selected {
+  border-color: var(--text-strong);
+  background: var(--text-strong);
+}
+/* The outer one only holds the chip and its button. */
+.tag-list .tag-list-item.is-removable {
   position: relative;
-  top: 2px;
-  line-height: 30px;
+  display: inline-flex;
+  border: 0;
+  background: none;
+}
+.tag-list .active-tag.is-removable .ui-chip {
+  padding-inline-end: 34px;
+}
+.tag-list .delete-digest-button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-block: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent !important;
+  color: var(--app-bg) !important;
   cursor: pointer;
-  transition: transform 0.1s ease;
 }
-.note-tag-show-icon {
-  transform-origin: center center;
-  display: inline-block;
-  transition: transform 0.1s ease;
-  margin: 5px;
-}
-#newTag {
-  width: 100%;
-  border: none;
-  border-radius: 10px;
-  height: 100%;
-  padding-left: 10px;
-}
-#newTag:focus {
-  outline: none;
-}
-.tag-list-item-new {
-  width: 20px;
-  height: 20px;
-  opacity: 1;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  margin-right: 10px;
-  font-size: 10px;
-  margin-top: 7px;
-  position: relative;
-  bottom: 1px;
+.tag-list button.tag-list-item-new {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   box-sizing: border-box;
-  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--divider);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
 }
-.icon-add {
-  font-weight: bold;
+.tag-list .tag-list-item-new:hover {
+  border-color: var(--taupe);
+  color: var(--text-strong);
 }
-.delete-tag-container {
-  position: relative;
-  left: 30px;
-  bottom: 10px;
+.tag-list .tag-list-field {
+  width: 140px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+}
+@media (pointer: coarse) {
+  .tag-list .tag-list-item-new {
+    width: 40px;
+    height: 40px;
+  }
+  .tag-list .tag-list-field {
+    height: 40px;
+  }
+  .tag-list .delete-digest-button {
+    inset-inline-end: 2px;
+    width: 32px;
+    height: 40px;
+  }
 }

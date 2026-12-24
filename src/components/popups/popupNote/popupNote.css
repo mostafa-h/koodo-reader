@@ -162,6 +162,17 @@
   justify-content: space-between;
   cursor: pointer;
 }
+.note-button-container .book-manage-title {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.note-button-container .book-manage-title:hover {
+  background: var(--hover-bg);
+}
 .confirm-button {
   font-size: 15px;
   line-height: 15px;

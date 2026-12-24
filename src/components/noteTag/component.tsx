@@ -1,208 +1,147 @@
-import { useEffect, useState } from "react";
-import "./noteTag.css";
-import DeleteIcon from "../deleteIcon";
-import { Trans } from "react-i18next";
-import { ConfigService } from "../../utils/core";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../store/useAppStore";
+import { ConfigService } from "../../utils/core";
+import ConfigUtil from "../../utils/file/configUtil";
+import DeleteDialog from "../dialogs/deleteDialog";
+import Chip from "../ui/chip";
+import Icon from "../ui/icon";
+import "./noteTag.css";
 
-export interface NoteTagProps {
-  isEdit: boolean;
-
-  isCard: boolean;
+interface Props {
+  /** The chosen ones. */
   tag: string[];
-  handleTag: (tag: string[]) => void;
+  handleTag: (tags: string[]) => void;
+  /** In the library a chosen tag can be deleted from everywhere. */
+  isRemovable?: boolean;
 }
 
-const NoteTag = (props: NoteTagProps) => {
-  const isReading = useAppStore((s) => s.book.isReading);
-  const isShowPopupNote = useAppStore((s) => s.manager.isShowPopupNote);
-  const [tagIndex, setTagIndex] = useState<number[]>([]);
-  const [isInput, setIsInput] = useState(false);
-  const [isEntered, setIsEntered] = useState(false);
+/** All tags, to choose some and to add new ones. */
+const NoteTag = ({ tag, handleTag, isRemovable }: Props) => {
+  const { t } = useTranslation();
+  const handleFetchNotes = useAppStore((s) => s.handleFetchNotes);
+  const [chosen, setChosen] = useState(tag || []);
+  const [all, setAll] = useState<string[]>(() =>
+    ConfigService.getAllListConfig("noteTags")
+  );
+  const [isAdding, setIsAdding] = useState(false);
+  const [toDelete, setToDelete] = useState("");
+  /** Enter takes the field away, which also counts as leaving it. */
+  const isTyping = useRef(false);
 
-  const tagToIndex = (tag: string[]) => {
-    let temp: number[] = [];
-    if (!tag) return [];
-    for (
-      let i = 0;
-      i < ConfigService.getAllListConfig("noteTags").length;
-      i++
-    ) {
-      if (tag.indexOf(ConfigService.getAllListConfig("noteTags")[i]) > -1) {
-        temp.push(i);
-      }
-    }
-    return temp;
+  // The note's own tags arrive later; the list may be a new one each time.
+  const given = JSON.stringify(tag || []);
+  useEffect(() => setChosen(JSON.parse(given)), [given]);
+
+  const choose = (tags: string[]) => {
+    setChosen(tags);
+    handleTag(tags);
   };
+  const toggle = (name: string) =>
+    choose(
+      chosen.includes(name)
+        ? chosen.filter((item) => item !== name)
+        : [...chosen, name]
+    );
 
-  const indextoTag = (indexList: number[]) => {
-    let temp: any = [];
-    for (let i = 0; i < indexList.length; i++) {
-      temp.push(ConfigService.getAllListConfig("noteTags")[indexList[i]]);
-    }
-    return temp;
-  };
-
-  useEffect(() => {
-    if (isReading || isShowPopupNote) {
-      setTagIndex(tagToIndex(props.tag));
-    }
-  }, [props.tag, isReading, isShowPopupNote]);
-
-  useEffect(() => {
-    if (isInput) {
-      document.getElementById("newTag")?.focus();
-    }
-  }, [isInput]);
-
-  const handleChangeTag = (index: number) => {
-    let temp: number[] = [...tagIndex];
-    if (tagIndex.indexOf(index) > -1) {
-      temp = [...tagIndex];
-      let indexResult = temp.indexOf(index);
-      temp.splice(indexResult, 1);
-      setTagIndex(temp);
-      props.handleTag(indextoTag(temp));
-    } else {
-      temp.push(index);
-      setTagIndex(temp);
-      props.handleTag(indextoTag(temp));
-    }
-  };
-
-  const handleAddTag = (event: any) => {
-    setIsInput(false);
-    if (!event.target.value) {
+  const closeField = (text = "") => {
+    if (!isTyping.current) return;
+    isTyping.current = false;
+    setIsAdding(false);
+    const name = text.trim();
+    if (!name || ConfigService.getAllListConfig("noteTags").includes(name))
       return;
-    }
-    ConfigService.setListConfig(event.target.value, "noteTags");
-    setTagIndex(tagToIndex(props.tag));
-    props.handleTag(indextoTag(tagToIndex(props.tag)));
+    ConfigService.setListConfig(name, "noteTags");
+    setAll(ConfigService.getAllListConfig("noteTags"));
   };
 
-  const handleInput = () => {
-    setIsInput(true);
-  };
-
-  const handleShowTags = (_bool: boolean) => {
-    if (document.querySelector(".card-list-container")) {
-      (document.querySelector(".card-list-container") as any)?.setAttribute(
-        "style",
-        `height:calc(100% - ${
-          (document.querySelector(".card-list-container") as any)?.offsetTop
-        }px)`
-      );
-    }
-  };
-
-  const calculateContainerWidth = () => {
-    const noteTags = props.isCard
-      ? props.tag
-      : ConfigService.getAllListConfig("noteTags");
-
-    if (!noteTags || noteTags.length === 0) {
-      return { minWidth: "100%" };
-    }
-
-    const baseWidth = 100;
-    const tagWidth = 60;
-    const addButtonWidth = props.isCard ? 0 : 30;
-    const calculatedWidth =
-      baseWidth + noteTags.length * tagWidth + addButtonWidth;
-
-    return {
-      maxWidth: "100%",
-      width: `${Math.max(calculatedWidth, 300)}px`,
-    };
-  };
-
-  const renderTag = () => {
-    let noteTags = props.isCard
-      ? props.tag
-      : ConfigService.getAllListConfig("noteTags");
-    return noteTags.map((item: any, index: number) => {
-      return (
-        <li
-          key={item}
-          className={
-            tagIndex.indexOf(index) > -1 && !props.isCard
-              ? "tag-list-item active-tag "
-              : "tag-list-item"
-          }
-        >
-          <div
-            className="center"
-            onClick={() => {
-              handleChangeTag(index);
-            }}
-          >
-            <Trans>{item}</Trans>
-          </div>
-          <div className="delete-tag-container">
-            {tagIndex.indexOf(index) > -1 &&
-            !isReading &&
-            !isShowPopupNote &&
-            !props.isCard ? (
-              <DeleteIcon
-                {...({
-                  tagName: item,
-                  mode: "tags",
-                  index: index,
-                  handleChangeTag: handleChangeTag,
-                } as any)}
-              />
-            ) : null}
-          </div>
-        </li>
-      );
-    });
+  const deleteTag = async (name: string) => {
+    await ConfigUtil.deleteTagFromNotes(name);
+    ConfigService.deleteListConfig(name, "noteTags");
+    setAll(ConfigService.getAllListConfig("noteTags"));
+    choose(chosen.filter((item) => item !== name));
+    handleFetchNotes();
   };
 
   return (
-    <div className="note-tag-container">
-      <ul className="tag-container" style={calculateContainerWidth()}>
-        <span
-          className="tag-title"
-          style={{ marginRight: "10px", marginLeft: "0px" }}
-        >
-          <Trans>Tags</Trans>
-        </span>
-
-        <li
-          className="tag-list-item-new"
-          onClick={() => {
-            handleInput();
+    <div className="tag-list" role="group" aria-label={t("Tags")}>
+      {isAdding ? (
+        <input
+          id="newTag"
+          className="tag-list-field"
+          autoFocus
+          aria-label={t("New tag")}
+          placeholder={t("New tag")}
+          onBlur={(event) => closeField(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === "Enter") closeField(event.currentTarget.value);
+            else if (event.key === "Escape") {
+              // Only the field, not what is around it.
+              event.preventDefault();
+              event.stopPropagation();
+              closeField();
+            }
           }}
-          style={isInput ? { width: "80px" } : {}}
+        />
+      ) : (
+        <button
+          type="button"
+          className="tag-list-item-new"
+          aria-label={t("New tag")}
+          title={t("New tag")}
+          onClick={() => {
+            isTyping.current = true;
+            setIsAdding(true);
+          }}
         >
-          <div className="center">
-            {isInput ? (
-              <input
-                type="text"
-                name="newTag"
-                id="newTag"
-                onBlur={(event) => {
-                  if (!isEntered) {
-                    handleAddTag(event);
-                  } else {
-                    setIsEntered(false);
-                  }
-                }}
-                onKeyDown={(event: any) => {
-                  if (event.key === "Enter") {
-                    setIsEntered(true);
-                    handleAddTag(event);
-                  }
-                }}
-              />
-            ) : (
-              <span className="icon-add"></span>
+          <Icon name="plus" size={16} />
+        </button>
+      )}
+      {[...all, ...chosen.filter((name) => !all.includes(name))].map((name) => {
+        const isChosen = chosen.includes(name);
+        const active = isChosen ? " active-tag" : "";
+        if (!isRemovable)
+          return (
+            <Chip
+              key={name}
+              selected={isChosen}
+              className={"tag-list-item" + active}
+              onClick={() => toggle(name)}
+            >
+              {name}
+            </Chip>
+          );
+        return (
+          <span key={name} className={"tag-list-item is-removable" + active}>
+            <Chip selected={isChosen} onClick={() => toggle(name)}>
+              {name}
+            </Chip>
+            {isChosen && (
+              <button
+                type="button"
+                className="delete-digest-button"
+                aria-label={`${t("Delete this tag")}: ${name}`}
+                title={t("Delete this tag")}
+                onClick={() => setToDelete(name)}
+              >
+                <Icon name="close" size={12} />
+              </button>
             )}
-          </div>
-        </li>
-        {renderTag()}
-      </ul>
+          </span>
+        );
+      })}
+      {toDelete && (
+        <DeleteDialog
+          title="Delete this tag"
+          name={toDelete}
+          description="This action will clear and remove this tag"
+          handleClose={() => setToDelete("")}
+          handleConfirm={() => deleteTag(toDelete)}
+        />
+      )}
     </div>
   );
 };
+
 export default NoteTag;
