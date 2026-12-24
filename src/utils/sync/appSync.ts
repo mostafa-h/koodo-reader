@@ -1,3 +1,5 @@
+import { LocalFileManager } from "../file/localFile";
+import { isFolderMode } from "../storage/databaseService";
 import { useAppStore } from "../../store/useAppStore";
 import { getSyncSettings, isSyncConfigured } from "./syncConfig";
 import { runSync, type SyncResult } from "./syncEngine";
@@ -11,8 +13,15 @@ const refreshApp = async () => {
   window.dispatchEvent(new Event("ebuck-catalog-change"));
 };
 
-/** Sync started by the user; errors are thrown to the caller. */
-export const syncNow = (): Promise<SyncResult> => runSync({ refresh: refreshApp });
+/**
+ * Sync started by the user; errors are thrown to the caller. Without its
+ * folder the library looks empty, and sync would delete it everywhere.
+ */
+export const syncNow = async (): Promise<SyncResult> => {
+  if (isFolderMode() && !(await LocalFileManager.getPermissionStatus()).hasAccess)
+    throw new Error("The library folder can't be opened");
+  return runSync({ refresh: refreshApp });
+};
 
 /** Sync in the background, if turned on; failures only show in settings. */
 export const autoSync = async () => {

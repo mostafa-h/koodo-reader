@@ -1,255 +1,341 @@
+/**
+ * The library's tables: books, notes, bookmarks, looked-up words, plugins.
+ * They are lists in the app's own storage or, with a library folder, SQLite
+ * files in it.
+ *
+ * A change always reads the table first, and fails without touching anything
+ * when that isn't possible: writing over a table that couldn't be read would
+ * lose it.
+ */
 import localforage from "localforage";
-import SqlUtil from "../file/sqlUtil";
 import { ConfigService } from "../core";
-import { LocalFileManager } from "../file/localFile";
-declare var window: any;
+import { LocalFileManager, NoFolderError } from "../file/localFile";
+import { markRecords } from "./syncRecords";
+import {
+  makeTableFile,
+  readTableFile,
+  TableFile,
+  type TableName,
+} from "./tableFile";
+
+/** Asked every time: it can change while the app runs. */
+export const isFolderMode = () => ConfigService.getItem("isUseLocal") === "yes";
+
+const fileOf = (table: string) => `${table}.db`;
+
+const readStoredList = async (table: string): Promise<any[]> => {
+  const list = await localforage.getItem<any[]>(table);
+  if (list === null || list === undefined) return [];
+  if (!Array.isArray(list)) throw new Error(`The table ${table} is damaged`);
+  return list;
+};
+
+const readFromFolder = async (table: TableName): Promise<any[]> => {
+  const data = await LocalFileManager.readDatabase(fileOf(table));
+  return data ? readTableFile(data, table) : [];
+};
+
+/** Every record; fails when the table can't be read. */
+const readTable = (table: TableName) =>
+  isFolderMode() ? readFromFolder(table) : readStoredList(table);
+
+/** For lists: nothing to show without a folder, but other problems count. */
+const readForDisplay = (table: TableName) =>
+  readTable(table).catch((error) => {
+    if (error instanceof NoFolderError) return [];
+    throw error;
+  });
+
+/**
+ * Reads that are under way. A page of books asks for its records one by one
+ * at the same moment; they share one reading of the file.
+ */
+const reading = new Map<string, Promise<any[]>>();
+
+const readShared = (table: TableName) => {
+  const id = `${isFolderMode()}-${table}`;
+  let read = reading.get(id);
+  if (!read) {
+    read = readForDisplay(table).finally(() => {
+      if (reading.get(id) === read) reading.delete(id);
+    });
+    reading.set(id, read);
+  }
+  return read;
+};
+
+const queues = new Map<string, Promise<unknown>>();
+
+/**
+ * Runs changes to one table one after another, also those of the reader in
+ * another tab, so that none undoes another.
+ */
+const inTurn = <T>(table: string, change: () => Promise<T>): Promise<T> => {
+  const run = () =>
+    typeof navigator !== "undefined" && navigator.locks
+      ? (navigator.locks.request(`library-${table}`, change) as Promise<T>)
+      : change();
+  const result = (queues.get(table) || Promise.resolve())
+    .then(run)
+    .finally(() => reading.clear());
+  queues.set(
+    table,
+    result.catch(() => {})
+  );
+  return result;
+};
+
+const writeTable = async (table: TableName, records: any[]) => {
+  if (!isFolderMode()) {
+    if (records.length) await localforage.setItem(table, records);
+    else await localforage.removeItem(table);
+  } else if (records.length) {
+    await LocalFileManager.writeDatabase(
+      fileOf(table),
+      await makeTableFile(records, table)
+    );
+  } else {
+    await LocalFileManager.removeDatabase(fileOf(table));
+  }
+};
+
+/**
+ * In a library folder covers are files, so the database gets none. One that
+ * is in there all the same may be the only copy and stays.
+ */
+const withFolderCovers = (books: any[], before: any[]) => {
+  const covers = new Map(before.map((book) => [book.key, book.cover]));
+  return books.map((b) => ({ ...b, cover: covers.get(b.key) || "" }));
+};
+
+/**
+ * Changes a table file in place, so that everything else in it stays exactly
+ * as it was. `edit` says whether there is something to save.
+ */
+const editFile = async (
+  table: TableName,
+  edit: (file: TableFile) => boolean
+) => {
+  const data = await LocalFileManager.readDatabase(fileOf(table));
+  const file = data
+    ? await TableFile.open(data, table)
+    : await TableFile.create(table);
+  try {
+    if (!edit(file)) return;
+    if (file.isEmpty) await LocalFileManager.removeDatabase(fileOf(table));
+    else await LocalFileManager.writeDatabase(fileOf(table), file.toBuffer());
+  } finally {
+    file.close();
+  }
+};
+
+/** Removes the records that match and gives their keys. */
+const removeWhere = async (
+  table: TableName,
+  matches: (record: any) => boolean
+): Promise<string[]> => {
+  if (isFolderMode()) {
+    let keys: string[] = [];
+    await editFile(table, (file) => {
+      keys = file
+        .records()
+        .filter(matches)
+        .map((record) => record.key);
+      file.remove(keys);
+      return keys.length > 0;
+    });
+    return keys;
+  }
+  const records = await readStoredList(table);
+  const keys = records.filter(matches).map((record) => record.key);
+  if (keys.length)
+    await writeTable(
+      table,
+      records.filter((record) => !matches(record))
+    );
+  return keys;
+};
 
 class DatabaseService {
-  static async getDbBuffer(dbName: string) {
-    let sqlUtil = new SqlUtil();
-    let records = await this.getAllRecords(dbName);
-    return sqlUtil.JsonToDbBuffer(records, dbName);
+  static async getAllRecords(table: string): Promise<any[]> {
+    return readForDisplay(table as TableName);
   }
 
-  static async getAllRecords(dbName: string) {
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      let sqlUtil = new SqlUtil();
-      let dbBuffer = await LocalFileManager.readFile(
-        dbName + ".db",
-        "config"
-      );
-      if (!dbBuffer) {
-        return [];
-      }
-      let records = sqlUtil.dbBufferToJson(dbBuffer, dbName);
-      return records;
-    } else {
-      const records = (await localforage.getItem(dbName)) || [];
-      return records;
-    }
+  static async getRecord(key: string, table: string): Promise<any> {
+    const records = await readShared(table as TableName);
+    const record = records.find((item) => item.key === key);
+    // A copy: the list may be shared with others who asked.
+    return record ? structuredClone(record) : null;
   }
-  /** The records about to be changed and saved again; throws if unreadable. */
-  private static async getRecordsToChange(dbName: string): Promise<any[]> {
-    if (ConfigService.getItem("isUseLocal") !== "yes")
-      return this.getAllRecords(dbName);
-    const dbBuffer = await LocalFileManager.readDatabase(dbName + ".db");
-    return dbBuffer ? new SqlUtil().dbBufferToJson(dbBuffer, dbName) : [];
+
+  static async getAllRecordKeys(table: string): Promise<string[]> {
+    return (await this.getAllRecords(table)).map((record) => record.key);
   }
-  static async saveAllRecords(records: any[], dbName: string, isRecord = true) {
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      let sqlUtil = new SqlUtil();
-      let dbBuffer = await sqlUtil.JsonToDbBuffer(records, dbName);
-      await LocalFileManager.saveFile(dbName + ".db", dbBuffer, "config");
-    } else {
-      await localforage.setItem(dbName, records);
-    }
-    for (let record of records) {
-      if (isRecord) {
-        ConfigService.setSyncRecord(
-          {
-            type: "database",
-            catergory: "sqlite",
-            name: dbName,
-            key: record.key,
-          },
-          { operation: "save", time: Date.now() }
-        );
-      }
-    }
-  }
-  static async deleteAllRecords(dbName: string, isRecord = true) {
-    let records = await this.getAllRecords(dbName);
-    for (let record of records) {
-      if (isRecord) {
-        ConfigService.setSyncRecord(
-          {
-            type: "database",
-            catergory: "sqlite",
-            name: dbName,
-            key: record.key,
-          },
-          { operation: "delete", time: Date.now() }
-        );
-      }
-    }
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      await LocalFileManager.deleteFile(dbName + ".db", "config");
-    } else {
-      await localforage.removeItem(dbName);
-    }
-  }
-  static async saveRecord(record: any, dbName: string, isRecord = true) {
-    let records = await this.getRecordsToChange(dbName);
-    // Replace by key instead of appending: the old push() left TWO rows for
-    // the same key whenever the sync pulled a row this device already had
-    // (e.g. a renamed book), so the stale copy stayed visible next to the
-    // new one.
-    const existingIndex = records.findIndex(
-      (row: any) => row?.key === record.key
-    );
-    if (existingIndex > -1) {
-      records[existingIndex] = record;
-    } else {
-      records.push(record);
-    }
-    // isRecord=false: write the table WITHOUT re-stamping every row.
-    // saveAllRecords with isRecord=true marks EACH row save@Date.now(), so a
-    // single-row write re-stamped the whole library's records - a sync does
-    // many of them and then uploads the churned map, which is how a cloud
-    // `delete` record for a row got overwritten by a fresh `save` and the
-    // deleted book came back on every device. This method stamps its own
-    // single record below.
-    await this.saveAllRecords(records, dbName, false);
-    if (isRecord) {
-      ConfigService.setSyncRecord(
-        {
-          type: "database",
-          catergory: "sqlite",
-          name: dbName,
-          key: record.key,
-        },
-        { operation: "save", time: Date.now() }
-      );
-    }
-  }
-  static async deleteRecord(key: string, dbName: string, isRecord = true) {
-    let records = await this.getRecordsToChange(dbName);
-    records = records.filter((b) => b.key !== key);
-    if (records.length === 0) {
-      await this.deleteAllRecords(dbName);
-    } else {
-      // isRecord=false: only the deleted key gets a record (stamped below);
-      // re-stamping the remaining rows here would churn every other book's
-      // record time on each delete (see saveRecord for the full story).
-      await this.saveAllRecords(records, dbName, false);
-    }
-    if (isRecord) {
-      ConfigService.setSyncRecord(
-        { type: "database", catergory: "sqlite", name: dbName, key: key },
-        { operation: "delete", time: Date.now() }
-      );
-    }
-  }
-  static async updateRecord(record: any, dbName: string, isRecord = true) {
-    let records = await this.getRecordsToChange(dbName);
-    records = records.map((b) => {
-      if (b.key === record.key) {
-        return record;
-      }
-      return b;
-    });
-    // isRecord=false: only the updated key gets a record (stamped below) -
-    // see saveRecord for why re-stamping every row here is dangerous.
-    await this.saveAllRecords(records, dbName, false);
-    if (isRecord) {
-      ConfigService.setSyncRecord(
-        {
-          type: "database",
-          catergory: "sqlite",
-          name: dbName,
-          key: record.key,
-        },
-        { operation: "update", time: Date.now() }
-      );
-    }
-  }
-  static async getRecord(key: string, dbName: string): Promise<any | null> {
-    let records = await this.getAllRecords(dbName);
-    for (let record of records) {
-      if (record.key === key) {
-        return record;
-      }
-    }
-    return null;
-  }
-  static async getAllRecordKeys(dbName: string): Promise<string[]> {
-    let records = await this.getAllRecords(dbName);
-    return records.map((record) => record.key);
-  }
+
   static async getRecordsByBookKey(
     bookKey: string,
-    dbName: string
+    table: string
   ): Promise<any[]> {
-    let records = await this.getAllRecords(dbName);
-    return records.filter((record) => record.bookKey === bookKey);
+    return this.getRecordsByBookKeys([bookKey], table);
   }
+
   static async getRecordsByBookKeys(
     bookKeys: string[],
-    dbName: string
+    table: string
   ): Promise<any[]> {
-    let records = await this.getAllRecords(dbName);
-    return records.filter((record) => bookKeys.includes(record.bookKey));
+    const wanted = new Set(bookKeys);
+    return (await this.getAllRecords(table)).filter((record) =>
+      wanted.has(record.bookKey)
+    );
   }
+
   static async getRecordsByKeys(
     keys: string[],
-    dbName: string
+    table: string
   ): Promise<any[]> {
-    // 契约与移动端一致：返回顺序 = 传入 keys 顺序（去重，DB 中缺失的 key
-    // 丢弃）。语句层（getByKeysStatement）只按 key 批量取行、不保证顺序，
-    // 顺序统一在 service 层恢复，三端行为保持一致。
-    let records: any[];
-    records = await this.getAllRecords(dbName);
-    records = records.filter((record) => keys.includes(record.key));
-    const recordMap = new Map(
-      records.map((record) => [record.key, record])
-    );
-    return keys
-      .filter((key, index) => keys.indexOf(key) === index)
-      .map((key) => recordMap.get(key))
-      .filter(Boolean);
+    if (!keys.length) return [];
+    const records = await this.getAllRecords(table);
+    const byKey = new Map(records.map((record) => [record.key, record]));
+    return [...new Set(keys)].flatMap((key) => byKey.get(key) ?? []);
   }
-  static async updateAllRecords(
-    records: any[],
-    dbName: string,
-    isRecord = true
-  ) {
-    // isRecord=false: the loop after this branch already stamps each updated
-    // record as `update`. Letting saveAllRecords keep its default true would
-    // ALSO mark every row passed in as save@Date.now(), so one update of a
-    // few rows re-stamped them all as saves and churned the sync map (same
-    // bug class as saveRecord/deleteRecord/updateRecord - see saveRecord).
-    await this.saveAllRecords(records, dbName, false);
-    for (let record of records) {
-      if (isRecord) {
-        ConfigService.setSyncRecord(
-          {
-            type: "database",
-            catergory: "sqlite",
-            name: dbName,
-            key: record.key,
-          },
-          { operation: "update", time: Date.now() }
+
+  static saveRecord(
+    record: any,
+    table: string,
+    mark = true
+  ): Promise<void> {
+    return inTurn(table, async () => {
+      if (isFolderMode()) {
+        await editFile(table as TableName, (file) => {
+          if (!file.replace(record))
+            file.add([table === "books" ? { ...record, cover: "" } : record]);
+          return true;
+        });
+      } else {
+        const records = await readStoredList(table);
+        const at = records.findIndex((item) => item.key === record.key);
+        if (at < 0) records.push(record);
+        else records[at] = record;
+        await writeTable(table as TableName, records);
+      }
+      if (mark) markRecords(table, [record.key], "save");
+    });
+  }
+
+  static updateRecord(
+    record: any,
+    table: string,
+    mark = true
+  ): Promise<void> {
+    return inTurn(table, async () => {
+      if (isFolderMode()) {
+        await editFile(table as TableName, (file) => file.replace(record));
+      } else {
+        const records = await readStoredList(table);
+        const at = records.findIndex((item) => item.key === record.key);
+        if (at >= 0) {
+          records[at] = record;
+          await writeTable(table as TableName, records);
+        }
+      }
+      if (mark) markRecords(table, [record.key], "update");
+    });
+  }
+
+  /**
+   * Changes many records in one go. `change` gives the new record, or null
+   * for one that stays as it is.
+   */
+  static changeRecords(
+    table: string,
+    change: (record: any) => any | null,
+    mark = true
+  ): Promise<void> {
+    return inTurn(table, async () => {
+      const changed = (await readTable(table as TableName))
+        .map(change)
+        .filter(Boolean);
+      if (!changed.length) return;
+      if (isFolderMode()) {
+        await editFile(table as TableName, (file) => {
+          changed.forEach((record) => file.replace(record));
+          return true;
+        });
+      } else {
+        const byKey = new Map(changed.map((record) => [record.key, record]));
+        const records = await readStoredList(table);
+        await writeTable(
+          table as TableName,
+          records.map((record) => byKey.get(record.key) || record)
         );
       }
-    }
+      if (mark)
+        markRecords(
+          table,
+          changed.map((record) => record.key),
+          "update"
+        );
+    });
   }
-  static async deleteRecordsByBookKey(bookKey: string, dbName: string) {
-    let records = await this.getRecordsByBookKey(bookKey, dbName);
-    for (let record of records) {
-      ConfigService.setSyncRecord(
-        {
-          type: "database",
-          catergory: "sqlite",
-          name: dbName,
-          key: record.key,
-        },
-        { operation: "delete", time: Date.now() }
+
+  static deleteRecord(key: string, table: string, mark = true): Promise<void> {
+    return inTurn(table, async () => {
+      const removed = await removeWhere(
+        table as TableName,
+        (record) => record.key === key
       );
-    }
-    const remaining = (await this.getAllRecords(dbName)).filter(
-      (b) => b.bookKey !== bookKey
+      if (mark) markRecords(table, removed, "delete");
+    });
+  }
+
+  static deleteRecordsByBookKey(
+    bookKey: string,
+    table: string
+  ): Promise<void> {
+    return inTurn(table, async () => {
+      const removed = await removeWhere(
+        table as TableName,
+        (record) => record.bookKey === bookKey
+      );
+      markRecords(table, removed, "delete");
+    });
+  }
+
+  static saveAllRecords(
+    records: any[],
+    table: string,
+    mark = true
+  ): Promise<void> {
+    return inTurn(table, async () => {
+      const before = await readTable(table as TableName);
+      await writeTable(
+        table as TableName,
+        table === "books" && isFolderMode()
+          ? withFolderCovers(records, before)
+          : records
+      );
+      if (!mark) return;
+      const kept = new Set(records.map((record) => record.key));
+      markRecords(table, [...kept], "save");
+      markRecords(
+        table,
+        before.map((record) => record.key).filter((key) => !kept.has(key)),
+        "delete"
+      );
+    });
+  }
+
+  static deleteAllRecords(table: string, mark = true): Promise<void> {
+    return this.saveAllRecords([], table, mark);
+  }
+
+  /** The table as an SQLite file, for a backup. Fails when it can't be read. */
+  static async getDbBuffer(table: string): Promise<ArrayBuffer> {
+    const records = await readTable(table as TableName);
+    return makeTableFile(
+      table === "books" ? records.map((b) => ({ ...b, cover: "" })) : records,
+      table as TableName
     );
-    if (remaining.length === 0) {
-      // every row belonged to this bookKey and is already delete-stamped above
-      await this.deleteAllRecords(dbName, false);
-    } else {
-      // isRecord=false: this method already stamped `delete` for every record
-      // of bookKey above. saveAllRecords with its default true re-stamps EVERY
-      // REMAINING row save@Date.now(), so deleting one book's notes/bookmarks
-      // churned the whole table's records and could overwrite a cloud `delete`
-      // record with a fresh `save` - the same defect as saveRecord above.
-      await this.saveAllRecords(remaining, dbName, false);
-    }
   }
 }
 

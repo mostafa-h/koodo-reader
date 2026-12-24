@@ -1081,16 +1081,11 @@ const OpenReader: React.FC = () => {
           ConfigService.getReaderConfig(k)
         );
         setSettings(settingsRef.current);
-        const data = await BookUtil.fetchBook(
-          key,
-          book.format.toLowerCase(),
-          true,
-          book.path
-        );
-        if (!data || !(data as ArrayBuffer).byteLength) {
+        const data = await BookUtil.fetchBook(key, book.format);
+        if (!data?.byteLength) {
           throw new Error(t("Book not exists"));
         }
-        dataRef.current = data as ArrayBuffer;
+        dataRef.current = data;
         if (cancelled) return;
         DatabaseService.getRecordsByBookKey(key, "bookmarks")
           .then((list: Bookmark[]) => !cancelled && setBookmarks(list ?? []))

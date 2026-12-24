@@ -1,161 +1,112 @@
-import { ConfigService, CommonTool } from "../core";
-import DatabaseService from "../storage/databaseService";
-import Note from "../../models/Note";
+/** Finding notes, and the settings that go into a backup. */
+import type Note from "../../models/Note";
 import { CATALOG_CONFIG_KEYS } from "../catalog/catalogStore";
+import { CommonTool, ConfigService } from "../core";
+import DatabaseService from "../storage/databaseService";
 
-// 仅供当前设备使用的配置：备份、快照和恢复时一律跳过，
-// 避免图书内脚本执行权限等敏感开关随图书库迁移到其他设备
-export const BACKUP_SKIP_CONFIG_KEYS = ["allowScriptBooks"];
+/**
+ * Settings that belong to one device: never written to a backup and never
+ * taken from one. The first is a permission the user gave there; the others
+ * say where this device's library is and which secrets are its own.
+ */
+export const BACKUP_SKIP_CONFIG_KEYS = [
+  "allowScriptBooks",
+  "isUseLocal",
+  "fingerPrint",
+];
+
+const BACKUP_CONFIG_KEYS = [
+  ...CommonTool.configList,
+  "dictList",
+  "backgroundList",
+  "fontList",
+  "readerConfig",
+  "customBackgrounds",
+  "customFonts",
+  "customDicts",
+  ...CATALOG_CONFIG_KEYS,
+];
+
+const kindOf = (note: Note) =>
+  !note.notes
+    ? "highlight"
+    : note.notes === "annotation"
+      ? "annotation"
+      : "note";
+
+const getNotes = async (bookKey = "", type = ""): Promise<Note[]> =>
+  (await DatabaseService.getAllRecords("notes")).filter(
+    (note) =>
+      (!bookKey || note.bookKey === bookKey) && (!type || kindOf(note) === type)
+  );
+
+const sortNotes = (
+  notes: Note[],
+  field: "key" | "percentage" = "key",
+  order = "DESC"
+) => {
+  const value = (note: Note) => Number(note[field]) || 0;
+  return notes.sort((a, b) =>
+    order === "DESC" ? value(b) - value(a) : value(a) - value(b)
+  );
+};
 
 class ConfigUtil {
-  public static syncData: any = {};
-  public static updateData: any = {};
   static async getNotesByBookKeyAndTypeWithSort(
     bookKey: string,
     type: string,
-    sort: string = "key",
-    order: string = "DESC"
-  ) {
-    let notes: Note[] = await DatabaseService.getAllRecords("notes");
-    let filteredNotes = notes.filter((note) => {
-      let typeMatch =
-        (type === "note" && note.notes !== "" && note.notes !== "annotation") ||
-        (type === "highlight" && note.notes === "") ||
-        (type === "annotation" && note.notes === "annotation") ||
-        !type;
-      let bookKeyMatch = bookKey ? note.bookKey === bookKey : true;
-      return typeMatch && bookKeyMatch;
-    });
-    if (sort === "key") {
-      filteredNotes.sort((a, b) => {
-        if (order === "ASC") {
-          return Number(a.key) - Number(b.key);
-        } else {
-          return Number(b.key) - Number(a.key);
-        }
-      });
-    } else if (sort === "percentage") {
-      filteredNotes.sort((a, b) => {
-        if (order === "ASC") {
-          return Number(a.percentage) - Number(b.percentage);
-        } else {
-          return Number(b.percentage) - Number(a.percentage);
-        }
-      });
-    }
-    return filteredNotes;
+    sort = "key",
+    order = "DESC"
+  ): Promise<Note[]> {
+    return sortNotes(
+      await getNotes(bookKey, type),
+      sort === "percentage" ? "percentage" : "key",
+      order
+    );
   }
+
   static async searchNotesByKeyword(
-    keyword: string,
+    word: string,
     bookKey: string,
     type: string
-  ) {
-    let notes = await DatabaseService.getAllRecords("notes");
-    let filteredNotes = notes.filter(
-      (note) =>
-        ((type === "note" &&
-          note.notes !== "" &&
-          note.notes !== "annotation") ||
-          (type === "highlight" && note.notes === "") ||
-          !type) &&
-        (note.bookKey === bookKey || !bookKey) &&
-        (note.notes.toLowerCase().includes(keyword.toLowerCase()) ||
-          note.text.toLowerCase().includes(keyword.toLowerCase()))
+  ): Promise<any[]> {
+    const wanted = word.toLowerCase();
+    return sortNotes(
+      (await getNotes(bookKey, type)).filter((note) =>
+        [note.notes, note.text].some((text) =>
+          text?.toLowerCase().includes(wanted)
+        )
+      )
     );
-    filteredNotes.sort((a, b) => b.key - a.key);
-    return filteredNotes;
   }
-  static async searchBookmarksByKeyword(keyword: string, bookKey: string) {
-    let bookmarks = await DatabaseService.getAllRecords("bookmarks");
-    let filteredBookmarks = bookmarks.filter(
-      (bookmark) =>
-        (bookmark.bookKey === bookKey || !bookKey) &&
-        (bookmark.label.toLowerCase().includes(keyword.toLowerCase()) ||
-          bookmark.chapter.toLowerCase().includes(keyword.toLowerCase()))
+
+  static async getNoteWithTags(tags: string[]): Promise<Note[]> {
+    return sortNotes(
+      (await getNotes()).filter((note) =>
+        tags.every((tag) => note.tag?.includes(tag))
+      )
     );
-    filteredBookmarks.sort((a, b) => b.key - a.key);
-    return filteredBookmarks;
   }
-  static async getNoteWithTags(tags: string[]) {
-    let notes = await DatabaseService.getAllRecords("notes");
-    let filteredNotes = notes.filter((note) => {
-      for (let i = 0; i < tags.length; i++) {
-        if (!note.tag.includes(tags[i])) {
-          return false;
-        }
-      }
-      return true;
-    });
-    filteredNotes.sort((a, b) => b.key - a.key);
-    return filteredNotes;
+
+  static deleteTagFromNotes(tag: string): Promise<void> {
+    return DatabaseService.changeRecords("notes", (note) =>
+      note.tag?.includes(tag)
+        ? { ...note, tag: note.tag.filter((item: string) => item !== tag) }
+        : null
+    );
   }
-  static async deleteTagFromNotes(tagName: string) {
-    let notes: any[] = await DatabaseService.getAllRecords("notes");
-    let filteredNotes = notes.filter((note) => note.tag.includes(tagName));
-    let updatedNotes = filteredNotes.map((item) => {
-      return {
-        ...item,
-        tag: item.tag.filter((subitem) => subitem !== tagName),
-      };
-    });
-    for (let i = 0; i < updatedNotes.length; i++) {
-      await DatabaseService.updateRecord(updatedNotes[i], "notes");
-    }
-  }
-  static async getNoteList() {
-    let notes = await DatabaseService.getAllRecords("notes");
-    notes.sort((a, b) => b.key - a.key);
-    return notes;
-  }
-  static async dumpConfig(type: string) {
-    let config = {};
-    if (type === "sync") {
-      config = ConfigService.getAllSyncRecord();
-    } else {
-      let configList = CommonTool.configList;
-      configList = [
-        ...configList,
-        "dictList",
-        "backgroundList",
-        "fontList",
-        "readerConfig",
-        "customBackgrounds",
-        "customFonts",
-        "customDicts",
-        ...CATALOG_CONFIG_KEYS,
-      ];
-      for (let i = 0; i < configList.length; i++) {
-        let item = configList[i];
-        if (BACKUP_SKIP_CONFIG_KEYS.includes(item)) {
-          continue;
-        }
-        if (ConfigService.getItem(item)) {
-          config[item] = ConfigService.getItem(item);
-        }
-      }
+
+  /** All marks for sync, or the settings with a value, as stored text. */
+  static dumpConfig(what: "sync" | "config"): Record<string, any> {
+    if (what === "sync") return ConfigService.getAllSyncRecord();
+    const config: Record<string, string> = {};
+    for (const name of BACKUP_CONFIG_KEYS) {
+      const value = ConfigService.getItem(name);
+      if (value && !BACKUP_SKIP_CONFIG_KEYS.includes(name))
+        config[name] = value;
     }
     return config;
   }
-  static clearConfig(type: string) {
-    if (type === "sync") {
-      ConfigService.removeItem("syncRecord");
-    } else {
-      let configList = CommonTool.configList;
-      for (let i = 0; i < configList.length; i++) {
-        let item = configList[i];
-        ConfigService.removeItem(item);
-      }
-    }
-  }
-  static async loadConfig(type: string, configStr: string) {
-    let tempConfig = JSON.parse(configStr);
-    if (type === "sync") {
-      ConfigService.setAllSyncRecord(tempConfig);
-    } else {
-      for (let key in tempConfig) {
-        ConfigService.setItem(key, tempConfig[key]);
-      }
-    }
-  }
 }
+
 export default ConfigUtil;

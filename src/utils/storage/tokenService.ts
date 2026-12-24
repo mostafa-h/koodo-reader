@@ -1,179 +1,109 @@
-import { v4 as uuidv4 } from "uuid";
+/**
+ * Secrets of earlier versions: one object in the settings, signed so that
+ * changes from outside are noticed. (A JSON Web Token; it isn't encrypted.)
+ */
+import { v4 as uuid } from "uuid";
 import { CommonTool, ConfigService } from "../core";
-export default class TokenService {
-  static async saveAllToken(token: string): Promise<void> {
-    if (!token) return;
-    const encrypted = await this.encryptString(token);
-    localStorage.setItem("encryptedToken", encrypted);
-  }
 
-  static async getAllToken(): Promise<string | null> {
-    let encrypted = localStorage.getItem("encryptedToken") || "";
-    if (!encrypted) return null;
-    let decrypted = await this.decryptString(encrypted);
-    return decrypted;
-  }
+const STORE = "encryptedToken";
+const FINGERPRINT = "fingerPrint";
+const HEADER = '{"alg":"HS256","typ":"JWT"}';
 
-  static async setToken(key: string, value: string): Promise<void> {
-    const tokens = JSON.parse((await this.getAllToken()) || "{}");
-    tokens[key] = value;
-    await this.saveAllToken(JSON.stringify(tokens));
-  }
+type Secrets = Record<string, string>;
 
-  static async getToken(key: string): Promise<string | null> {
-    const tokens = JSON.parse((await this.getAllToken()) || "{}");
-    return tokens[key] || null;
-  }
+const encoder = new TextEncoder();
 
-  static async deleteToken(key: string): Promise<void> {
-    const tokens = JSON.parse((await this.getAllToken()) || "{}");
-    delete tokens[key];
-    await this.saveAllToken(JSON.stringify(tokens));
-  }
-  static async encryptString(payload: string): Promise<string> {
-    try {
-      let fingerprint = await this.getFingerprint();
-      const secret = await generateSecret(fingerprint);
-      const token =
-        typeof crypto !== "undefined" && crypto.subtle
-          ? await generateJWT(payload, secret)
-          : CommonTool.simpleEncrypt(payload, secret);
-      return token;
-    } catch (error) {
-      console.error("Error generating secret:", error);
-      return "";
-    }
-  }
-
-  static async decryptString(encryptedString: string): Promise<string> {
-    try {
-      let fingerprint = await this.getFingerprint();
-      const secret = await generateSecret(fingerprint);
-      const decoded =
-        typeof crypto !== "undefined" && crypto.subtle
-          ? await verifyJWT(encryptedString, secret)
-          : CommonTool.simpleDecrypt(encryptedString, secret);
-      return decoded;
-    } catch (error) {
-      console.error("Error generating secret:", error);
-      return "";
-    }
-  }
-  public static async getFingerprint(): Promise<string> {
-    let deviceUuid = ConfigService.getItem("fingerPrint");
-    if (deviceUuid) {
-      return deviceUuid;
-    }
-    let fingerprint = uuidv4().replace(/-/g, "");
-    ConfigService.setItem("fingerPrint", fingerprint);
-    return fingerprint;
-  }
-}
-// 工具函数：Base64Url 编码
-function base64urlEncode(str) {
-  return btoa(String.fromCharCode.apply(null, Array.from(new Uint8Array(str))))
+const toBase64Url = (data: ArrayBuffer) =>
+  CommonTool.arrayBufferToBase64(data)
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/, "");
-}
+const fromBase64Url = (text: string) =>
+  CommonTool.base64ToArrayBuffer(text.replace(/-/g, "+").replace(/_/g, "/"));
+const encodeText = (text: string) =>
+  toBase64Url(encoder.encode(text).buffer as ArrayBuffer);
 
-// 工具函数：Base64Url 解码
-function base64urlDecode(base64url) {
-  const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
-  const binStr = atob(base64);
-  const binArray = new Uint8Array(binStr.length);
-  for (let i = 0; i < binStr.length; i++) {
-    binArray[i] = binStr.charCodeAt(i);
+const getFingerprint = () => {
+  let value = ConfigService.getItem(FINGERPRINT);
+  if (!value) {
+    value = uuid().replace(/-/g, "");
+    ConfigService.setItem(FINGERPRINT, value);
   }
-  return binArray;
-}
+  return value;
+};
 
-// 生成 JWT
-async function generateJWT(
-  payload,
-  secret,
-  header = { alg: "HS256", typ: "JWT" }
-) {
-  // 编码头部
-  const encodedHeader = base64urlEncode(
-    new TextEncoder().encode(JSON.stringify(header))
+/** Pages served over plain http have no crypto.subtle. */
+const hasCrypto = () => typeof crypto !== "undefined" && !!crypto.subtle;
+
+const getSecret = async () => {
+  const bytes = encoder.encode(getFingerprint());
+  return CommonTool.arrayBufferToBase64(
+    hasCrypto()
+      ? await crypto.subtle.digest("SHA-256", bytes)
+      : CommonTool.jsDigestSHA256(bytes)
   );
+};
 
-  // 编码载荷
-  const encodedPayload = base64urlEncode(
-    new TextEncoder().encode(JSON.stringify(payload))
-  );
-
-  // 准备签名数据
-  const data = new TextEncoder().encode(`${encodedHeader}.${encodedPayload}`);
-
-  // 导入密钥
-  const key = await crypto.subtle.importKey(
+const signingKey = async () =>
+  crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: { name: "SHA-256" } },
+    encoder.encode(await getSecret()),
+    { name: "HMAC", hash: "SHA-256" },
     false,
-    ["sign"]
+    ["sign", "verify"]
   );
 
-  // 生成签名
-  const signature = await crypto.subtle.sign("HMAC", key, data);
-  const encodedSignature = base64urlEncode(signature);
-
-  return `${encodedHeader}.${encodedPayload}.${encodedSignature}`;
-}
-
-// 验证 JWT
-async function verifyJWT(token, secret) {
-  // 解析 JWT
-  const [encodedHeader, encodedPayload, encodedSignature] = token.split(".");
-
-  // 验证签名
-  const data = new TextEncoder().encode(`${encodedHeader}.${encodedPayload}`);
-  const signature = await base64urlDecode(encodedSignature);
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: { name: "SHA-256" } },
-    false,
-    ["verify"]
+const pack = async (text: string): Promise<string> => {
+  if (!hasCrypto()) return CommonTool.simpleEncrypt(text, await getSecret());
+  const content = `${encodeText(HEADER)}.${encodeText(JSON.stringify(text))}`;
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    await signingKey(),
+    encoder.encode(content)
   );
+  return `${content}.${toBase64Url(signature)}`;
+};
 
-  const isValid = await crypto.subtle.verify("HMAC", key, signature, data);
-
-  if (!isValid) throw new Error("Invalid signature");
-
-  // 解析载荷
-  const payload = JSON.parse(
-    new TextDecoder().decode(base64urlDecode(encodedPayload))
+/** Throws when the token was changed. */
+const unpack = async (token: string): Promise<string> => {
+  if (!hasCrypto()) return CommonTool.simpleDecrypt(token, await getSecret());
+  const [header, payload, signature] = token.split(".");
+  const isValid = await crypto.subtle.verify(
+    "HMAC",
+    await signingKey(),
+    fromBase64Url(signature),
+    encoder.encode(`${header}.${payload}`)
   );
+  if (!isValid) throw new Error("Wrong signature");
+  return JSON.parse(new TextDecoder().decode(fromBase64Url(payload)));
+};
 
-  return payload;
-}
-// 工具函数：将 ArrayBuffer 转换为 Base64 字符串
-function arrayBufferToBase64(buffer) {
-  let binary = "";
-  const bytes = new Uint8Array(buffer);
-  for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i]);
+const load = async (): Promise<Secrets> => {
+  const stored = ConfigService.getItem(STORE);
+  if (!stored) return {};
+  try {
+    return JSON.parse(await unpack(stored)) || {};
+  } catch {
+    return {};
   }
-  return btoa(binary);
+};
+
+const save = async (secrets: Secrets) =>
+  ConfigService.setItem(STORE, await pack(JSON.stringify(secrets)));
+
+class TokenService {
+  static async getToken(key: string): Promise<string | null> {
+    return (await load())[key] ?? null;
+  }
+
+  static async setToken(key: string, value: string): Promise<void> {
+    await save({ ...(await load()), [key]: value });
+  }
+
+  static async deleteToken(key: string): Promise<void> {
+    const { [key]: removed, ...rest } = await load();
+    if (removed !== undefined) await save(rest);
+  }
 }
 
-// 工具函数：将字符串转换为 256 位密钥
-async function generateSecret(inputString) {
-  // 将输入字符串编码为 ArrayBuffer
-  const encoder = new TextEncoder();
-  const msgBuffer = encoder.encode(inputString);
-
-  // 使用 SHA-256 哈希函数生成 256 位密钥
-  const hashBuffer =
-    typeof crypto !== "undefined" && crypto.subtle
-      ? await crypto.subtle.digest("SHA-256", msgBuffer)
-      : CommonTool.jsDigestSHA256(msgBuffer);
-
-  // 将 ArrayBuffer 转换为 Base64 字符串
-  const secret = arrayBufferToBase64(hashBuffer);
-
-  return secret;
-}
+export default TokenService;

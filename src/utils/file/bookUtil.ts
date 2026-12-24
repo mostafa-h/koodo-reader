@@ -1,245 +1,140 @@
-import { ConfigService } from "../core";
+/** Book files, finding books, and opening them. */
 import localforage from "localforage";
-import BookModel from "../../models/Book";
 import toast from "react-hot-toast";
-import DatabaseService from "../storage/databaseService";
-import Book from "../../models/Book";
 import i18n from "../../i18n";
-import { LocalFileManager } from "./localFile";
 import { isEngineFormat } from "../../engine/metadata";
+import type Book from "../../models/Book";
 import { isTauri } from "../opds/httpFetch";
+import DatabaseService, { isFolderMode } from "../storage/databaseService";
+import { LocalFileManager } from "./localFile";
 
-/** Every book opens in the reader page at /read/<key>. */
-const readerRoute = (_book: BookModel) => "read";
-declare var window: any;
+const FOLDER = "book";
+const fileOf = (key: string, format: string) =>
+  `${key}.${format.toLowerCase()}`;
+
+let storedKeys: Promise<Set<string>> | null = null;
+
+/** The app's storage keys. A page of books asks together: one answer. */
+const getStoredKeys = () => {
+  storedKeys ??= localforage
+    .keys()
+    .then((keys) => new Set(keys))
+    .finally(() => (storedKeys = null));
+  return storedKeys;
+};
+
+/** As people sort: 2 before 10, small and capital letters alike. */
+const compareText = (a: string, b: string) =>
+  a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 
 class BookUtil {
-  /** True once the app itself showed the reader in this window. */
+  /** The reader took over the app's own window, so leaving it goes back. */
   static openedInWindow = false;
 
+  /** Fails when the file could not be stored. */
   static async addBook(key: string, format: string, buffer: ArrayBuffer) {
-    // for both original books and cached boks
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      await LocalFileManager.saveFile(key + "." + format, buffer, "book");
-    } else {
+    if (!isFolderMode()) {
       await localforage.setItem(key, buffer);
+      return;
     }
+    if (!(await LocalFileManager.saveFile(fileOf(key, format), buffer, FOLDER)))
+      throw new Error("The book could not be written to the library folder");
   }
-  static async deleteBook(key: string, format: string) {
-    try {
-      if (ConfigService.getItem("isUseLocal") === "yes") {
-        return LocalFileManager.deleteFile(key + "." + format, "book");
-      } else {
-        return localforage.removeItem(key);
-      }
-    } catch (error) {
-      console.error("delete book error:", error);
-      throw error;
-    }
+
+  static async deleteBook(key: string, format: string): Promise<void> {
+    if (isFolderMode())
+      await LocalFileManager.deleteFile(fileOf(key, format), FOLDER);
+    else await localforage.removeItem(key);
   }
-  static isBookExist(
-    key: string,
-    format: string,
-    bookPath: string,
-    bookSize?: number
-  ) {
-    return new Promise<boolean>((resolve, reject) => {
-      if (ConfigService.getItem("isUseLocal") === "yes") {
-        LocalFileManager.fileExists(key + "." + format, "book").then(
-          (exists) => {
-            resolve(exists);
-          },
-          reject
-        );
-      } else {
-        localforage.getItem(key).then((result) => {
-          if (result) {
-            resolve(true);
-          } else {
-            resolve(false);
-          }
-        }, reject);
-      }
-    });
+
+  static fetchBook(key: string, format: string): Promise<ArrayBuffer | null> {
+    return isFolderMode()
+      ? LocalFileManager.readFile(fileOf(key, format), FOLDER)
+      : localforage.getItem<ArrayBuffer>(key);
   }
-  static fetchBook(
-    key: string,
-    format: string,
-    isArrayBuffer: boolean = false,
-    bookPath: string
-  ) {
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      return LocalFileManager.readFile(
-        key + "." + format,
-        "book"
-      ) as Promise<ArrayBuffer>;
-    } else {
-      return localforage.getItem(key) as Promise<ArrayBuffer>;
-    }
+
+  static fetchAllBooks(books: Book[]): Promise<ArrayBuffer | null>[] {
+    return books.map((book) => this.fetchBook(book.key, book.format));
   }
-  static fetchAllBooks(Books: BookModel[]) {
-    return Books.map((item) => {
-      return this.fetchBook(
-        item.key,
-        item.format.toLowerCase(),
-        true,
-        item.path
-      );
-    });
+
+  static async isBookExist(key: string, format: string): Promise<boolean> {
+    return isFolderMode()
+      ? LocalFileManager.fileExists(fileOf(key, format), FOLDER)
+      : (await getStoredKeys()).has(key);
   }
-  static async redirectBook(book: BookModel) {
-    let toastId = "offline-book-" + book.key;
+
+  static async isBookOffline(key: string): Promise<boolean> {
+    const book = await DatabaseService.getRecord(key, "books");
+    return book ? this.isBookExist(key, book.format) : true;
+  }
+
+  static async redirectBook(book: Book): Promise<void> {
+    const id = `offline-book-${book.key}`;
     if (!isEngineFormat(book.format)) {
-      // UMD, CHM, DJVU, CBR and the like were read by Koodo's closed engine.
       toast.error(
-        i18n.t("This format can't be opened any more") +
-          ": " +
-          book.format.toUpperCase(),
-        { id: toastId }
+        `${i18n.t("This format can't be opened any more")}: ${book.format.toUpperCase()}`,
+        { id }
       );
       return;
     }
-
-    let exists = false;
-    try {
-      exists = await this.isBookExist(
-        book.key,
-        book.format.toLowerCase(),
-        book.path,
-        book.size
-      );
-    } catch (error) {
-      console.error("Could not look for the book file", error);
-    }
-    if (!exists) {
-      toast.error(i18n.t("Book not exists"), { id: toastId });
+    if (!(await this.isBookExist(book.key, book.format))) {
+      toast.error(i18n.t("Book not exists"), { id });
       return;
     }
-
-    let ref = readerRoute(book);
-
     if (isTauri()) {
-      // The Tauri window ignores window.open, so the reader takes the
-      // library's place and its exit button goes back.
-      BookUtil.openedInWindow = true;
-      window.location.hash = `#/${ref}/${book.key}`;
+      this.openedInWindow = true;
+      window.location.hash = `#/read/${book.key}`;
+      return;
+    }
+    const page = window.location.href.split("#")[0];
+    // Only what would end the title early.
+    const title = book.name.replace(/[%&#]/g, encodeURIComponent);
+    window.open(`${page}#/read/${book.key}?title=${title}&file=${book.key}`);
+  }
+
+  static async getBookNamesMapByKeys(
+    keys: string[]
+  ): Promise<Record<string, string>> {
+    const books = await DatabaseService.getRecordsByKeys(keys, "books");
+    return Object.fromEntries(books.map((book) => [book.key, book.name]));
+  }
+
+  static async getBookKeysWithSort(
+    field: string,
+    order: string
+  ): Promise<{ key: string }[]> {
+    const books = await DatabaseService.getAllRecords("books");
+    const isDown = order === "DESC";
+    if (field === "key") {
+      if (isDown) books.reverse();
     } else {
-      window.open(
-        `${window.location.href.split("#")[0]}#/${ref}/${book.key}?title=${
-          book.name
-        }&file=${book.key}`
-      );
+      const compare =
+        field === "name" || field === "author"
+          ? (a: any, b: any) => compareText(a[field] || "", b[field] || "")
+          : (a: any, b: any) => (Number(a[field]) || 0) - (Number(b[field]) || 0);
+      books.sort((a, b) => (isDown ? compare(b, a) : compare(a, b)));
     }
+    return books.map(({ key }) => ({ key }));
   }
-  static getBookUrl(book: BookModel) {
-    let ref = readerRoute(book);
-    return `/${ref}/${book.key}`;
+
+  static async getBookByMd5(md5: string): Promise<Book | null> {
+    const books = await DatabaseService.getAllRecords("books");
+    return books.find((book) => book.md5 === md5) || null;
   }
-  static reloadBooks(currentBook: BookModel) {
-    window.location.reload();
+
+  static async getPDFBookByMd5(part: string): Promise<Book | null> {
+    if (!part) return null;
+    const books = await DatabaseService.getAllRecords("books");
+    return books.find((book) => book.md5?.includes(part)) || null;
   }
-  static async isBookOffline(key: string) {
-    let book: Book = await DatabaseService.getRecord(key, "books");
-    if (!book) {
-      return true;
-    }
-    return await this.isBookExist(
-      key,
-      book.format.toLowerCase(),
-      book.path,
-      book.size
+
+  static async searchBooksByKeyword(word: string): Promise<any[]> {
+    const wanted = word.toLowerCase();
+    return (await DatabaseService.getAllRecords("books")).filter((book) =>
+      [book.name, book.author, book.key].some((text) =>
+        text?.toLowerCase().includes(wanted)
+      )
     );
-  }
-  static async getBookNamesMapByKeys(bookKeys: string[]) {
-    if (bookKeys.length === 0) {
-      return {};
-    }
-    let books: Book[] = (await DatabaseService.getAllRecords("books")) || [];
-    let map: { [key: string]: string } = {};
-    for (let book of books) {
-      if (bookKeys.includes(book.key)) {
-        map[book.key] = book.name;
-      }
-    }
-    return map;
-  }
-  static async getBookKeysWithSort(sortField: string, orderField: string) {
-    let books: Book[] = (await DatabaseService.getAllRecords("books")) || [];
-    if (sortField === "name") {
-      books.sort((a, b) => {
-        const comparison = a.name.localeCompare(b.name, undefined, {
-          numeric: true,
-          sensitivity: "base",
-        });
-        return orderField === "ASC" ? comparison : -comparison;
-      });
-      return books.map((item) => {
-        return { key: item.key };
-      });
-    } else if (sortField === "author") {
-      books.sort((a, b) => {
-        const comparison = a.author.localeCompare(b.author, undefined, {
-          numeric: true,
-          sensitivity: "base",
-        });
-        return orderField === "ASC" ? comparison : -comparison;
-      });
-      return books.map((item) => {
-        return { key: item.key };
-      });
-    } else if (sortField === "key") {
-      if (orderField === "DESC") {
-        books = books.reverse();
-      }
-      return books.map((item) => {
-        return { key: item.key };
-      });
-    } else {
-      books.sort((a, b) => {
-        const comparison =
-          ((a as any)[sortField] || 0) - ((b as any)[sortField] || 0);
-        return orderField === "ASC" ? comparison : -comparison;
-      });
-      return books.map((item) => {
-        return { key: item.key };
-      });
-    }
-  }
-  static async getBookByMd5(md5: string) {
-    let books: Book[] = (await DatabaseService.getAllRecords("books")) || [];
-    for (let book of books) {
-      if (book.md5 === md5) {
-        return book;
-      }
-    }
-    return null;
-  }
-  static async getPDFBookByMd5(md5: string) {
-    if (!md5) {
-      return null;
-    }
-    let books: Book[] = (await DatabaseService.getAllRecords("books")) || [];
-    for (let book of books) {
-      if (book.md5 && book.md5.includes(md5)) {
-        return book;
-      }
-    }
-    return null;
-  }
-  static async searchBooksByKeyword(keyword: string) {
-    let books: Book[] = (await DatabaseService.getAllRecords("books")) || [];
-    let results: Book[] = [];
-    const lowerKeyword = keyword.toLowerCase();
-    for (let book of books) {
-      if (
-        book.name?.toLowerCase().includes(lowerKeyword) ||
-        book.author?.toLowerCase().includes(lowerKeyword) ||
-        book.key?.toLowerCase().includes(lowerKeyword)
-      ) {
-        results.push(book);
-      }
-    }
-    return results;
   }
 }
 

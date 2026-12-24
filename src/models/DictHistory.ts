@@ -1,27 +1,14 @@
-class DictHistory {
-  key: string;
-  bookKey: string;
-  date: { year: number; month: number; day: number };
-  word: string;
-  chapter: string;
-  sentence: string;
-  constructor(
-    bookKey: string,
-    word: string,
-    chapter: string,
-    sentence?: string
-  ) {
-    this.key = new Date().getTime() + "";
-    this.bookKey = bookKey;
-    this.date = {
-      year: new Date().getFullYear(),
-      month: new Date().getMonth() + 1,
-      day: new Date().getDate(),
-    };
-    this.word = word;
-    this.chapter = chapter;
-    this.sentence = sentence || "";
-  }
-}
+import { toRecordDate } from "./date";
 
-export default DictHistory;
+/** A word that was looked up. */
+export default class DictHistory {
+  key = String(Date.now());
+  date = toRecordDate();
+
+  constructor(
+    public bookKey: string,
+    public word: string,
+    public chapter: string,
+    public sentence = ""
+  ) {}
+}

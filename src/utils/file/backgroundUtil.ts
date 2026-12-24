@@ -1,164 +1,117 @@
-import { ConfigService } from "../core";
-import { LocalFileManager } from "./localFile";
-import localforage from "localforage";
-import { Buffer } from "buffer";
-// @ts-ignore – no bundled type declarations
+/** Background pictures the user added. */
 import ColorThief from "color-thief-browser";
+import localforage from "localforage";
+import { ConfigService } from "../core";
+import { isFolderMode } from "../storage/databaseService";
+import { imageType, makeDataUrl, readDataUrl, typeEnding } from "./dataUrl";
+import {
+  deleteNamedFiles,
+  filesNamed,
+  LocalFileManager,
+  saveNamedFile,
+} from "./localFile";
 
-declare var window: any;
+export interface BackgroundMeta {
+  id: string;
+  name: string;
+  extension: string;
+  textColor?: string;
+  backgroundColor?: string;
+}
 
-const BG_FOLDER = "background";
+const LIST = "backgroundList";
+const DETAILS = "customBackgrounds";
+const FOLDER = "background";
+const storageKey = (id: string) => `background_${id}`;
+
+const toHex = (rgb: number[]) =>
+  "#" + rgb.map((value) => value.toString(16).padStart(2, "0")).join("");
 
 class BackgroundUtil {
-  /** Convert a data-URL to { extension, arrayBuffer } */
-  static convertDataUrl(dataUrl: string): {
+  static convertDataUrl(url: string): {
     extension: string;
     arrayBuffer: ArrayBuffer;
   } {
-    const mimeMatch = dataUrl.match(/^data:(image\/(\w+));base64,/);
-    let extension = mimeMatch ? mimeMatch[2] : "png";
-    if (extension === "jpeg") extension = "jpg";
-    const base64Data = dataUrl.replace(/^data:.*;base64,/, "");
-    const binaryString = atob(base64Data);
-    const len = binaryString.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
-    return { extension, arrayBuffer: bytes.buffer };
+    const content = readDataUrl(url);
+    if (!content) throw new Error("Not a picture");
+    const extension = typeEnding(content.type) || "png";
+    return {
+      extension: extension === "jpeg" ? "jpg" : extension,
+      arrayBuffer: content.data,
+    };
   }
 
-  /** Save image file for an id from a data-URL. */
-  static async saveImage(id: string, dataUrl: string): Promise<void> {
-    const { extension, arrayBuffer } = this.convertDataUrl(dataUrl);
-    await this.saveImageBuffer(id, arrayBuffer, extension);
-  }
-
-  /** Save raw image bytes for an id. */
-  static async saveImageBuffer(
-    id: string,
-    arrayBuffer: ArrayBuffer,
-    extension: string
-  ): Promise<void> {
-    const filename = `${id}.${extension}`;
-
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      await LocalFileManager.saveFile(filename, arrayBuffer, BG_FOLDER);
-    } else {
-      const mime = extension === "jpg" ? "image/jpeg" : `image/${extension}`;
-      const base64 = Buffer.from(arrayBuffer).toString("base64");
-      await localforage.setItem(
-        `background_${id}`,
-        `data:${mime};base64,${base64}`
-      );
+  /** Fails when the picture could not be stored. */
+  static async saveImage(id: string, url: string): Promise<void> {
+    if (!isFolderMode()) {
+      await localforage.setItem(storageKey(id), url);
+      return;
     }
+    const { extension, arrayBuffer } = this.convertDataUrl(url);
+    await saveNamedFile(id, extension, arrayBuffer, FOLDER);
   }
 
-  /** Load image data URL by id. Returns empty string if not found. */
+  /** A data URL, or "" when there is no such picture. */
   static async loadImage(id: string, extension?: string): Promise<string> {
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      const ext = extension || "png";
-      const filename = `${id}.${ext}`;
-      const buf = await LocalFileManager.readFile(filename, BG_FOLDER);
-      if (!buf) return "";
-      const mime = ext === "jpg" ? "image/jpeg" : `image/${ext}`;
-      const base64 = Buffer.from(buf).toString("base64");
-      return `data:${mime};base64,${base64}`;
-    } else {
-      const dataUrl = await localforage.getItem<string>(`background_${id}`);
-      return dataUrl || "";
-    }
+    if (!isFolderMode())
+      return (await localforage.getItem<string>(storageKey(id))) || "";
+    const file = extension
+      ? `${id}.${extension}`
+      : (await filesNamed(id, FOLDER))[0];
+    const data = file && (await LocalFileManager.readFile(file, FOLDER));
+    return data ? makeDataUrl(imageType(file), data) : "";
   }
 
-  /** Delete image file by id. */
   static async deleteImage(id: string): Promise<void> {
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      // Try common extensions
-      for (const ext of ["png", "jpg", "jpeg", "webp", "gif"]) {
-        await LocalFileManager.deleteFile(`${id}.${ext}`, BG_FOLDER).catch(
-          () => {}
-        );
-      }
-    } else {
-      await localforage.removeItem(`background_${id}`);
-    }
+    if (isFolderMode()) await deleteNamedFiles(id, FOLDER);
+    else await localforage.removeItem(storageKey(id));
   }
 
-  /**
-   * Background image metadata is stored via ConfigService.setObjectConfig
-   * using the image id as key and "customBackgrounds" as the store name.
-   * Each entry: { id, name, extension, textColor?, backgroundColor? }
-   */
-  static saveImageMeta(
-    id: string,
-    meta: {
-      name: string;
-      extension: string;
-      textColor?: string;
-      backgroundColor?: string;
-    }
-  ): void {
-    ConfigService.setObjectConfig(id, { id, ...meta }, "customBackgrounds");
+  static saveImageMeta(id: string, meta: Omit<BackgroundMeta, "id">) {
+    ConfigService.setObjectConfig(id, { id, ...meta }, DETAILS);
   }
 
-  static getImageMeta(id: string): {
-    id: string;
-    name: string;
-    extension: string;
-    textColor?: string;
-    backgroundColor?: string;
-  } | null {
-    return ConfigService.getObjectConfig(id, "customBackgrounds", null);
+  static getImageMeta(id: string): BackgroundMeta | null {
+    return ConfigService.getObjectConfig(id, DETAILS, null);
   }
 
-  /**
-   * Analyse dominant color from a data-URL and return recommended
-   * backgroundColor and textColor values.
-   */
-  static async analyzeImageColors(
-    dataUrl: string
-  ): Promise<{ backgroundColor: string; textColor: string }> {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        try {
-          const colorThief = new ColorThief();
-          const [r, g, b]: [number, number, number] = colorThief.getColor(
-            img,
-            10
-          );
-          const backgroundColor = `#${r.toString(16).padStart(2, "0")}${g
-            .toString(16)
-            .padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
-          // WCAG-based luminance contrast
-          const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-          const textColor = luminance > 0.5 ? "#000000" : "#ffffff";
-          resolve({ backgroundColor, textColor });
-        } catch {
-          resolve({ backgroundColor: "#ffffff", textColor: "#000000" });
-        }
-      };
-      img.onerror = () => {
-        resolve({ backgroundColor: "#ffffff", textColor: "#000000" });
-      };
-      img.src = dataUrl;
-    });
+  static deleteImageMeta(id: string) {
+    ConfigService.deleteObjectConfig(id, DETAILS);
   }
 
-  static deleteImageMeta(id: string): void {
-    ConfigService.deleteObjectConfig(id, "customBackgrounds");
-  }
-
-  /** Return all stored image ids using ConfigService list config */
   static getImageIds(): string[] {
-    return ConfigService.getAllListConfig("backgroundList") || [];
+    return ConfigService.getAllListConfig(LIST);
   }
 
-  static addImageId(id: string): void {
-    ConfigService.setListConfig(id, "backgroundList");
+  static addImageId(id: string) {
+    ConfigService.setListConfig(id, LIST);
   }
 
-  static removeImageId(id: string): void {
-    ConfigService.deleteListConfig(id, "backgroundList");
+  static removeImageId(id: string) {
+    ConfigService.deleteListConfig(id, LIST);
+  }
+
+  /** The picture's main colour, and black or white for text on it. */
+  static async analyzeImageColors(
+    url: string
+  ): Promise<{ backgroundColor: string; textColor: string }> {
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const color: number[] = new ColorThief().getColor(image, 10);
+      const [r, g, b] = color;
+      const light = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      return {
+        backgroundColor: toHex(color),
+        textColor: light > 0.5 ? "#000000" : "#ffffff",
+      };
+    } catch {
+      return { backgroundColor: "#ffffff", textColor: "#000000" };
+    } finally {
+      // The package leaves its canvas in the page when it fails.
+      document.querySelectorAll("body > canvas").forEach((c) => c.remove());
+    }
   }
 }
 

@@ -1,225 +1,126 @@
-import BookModel from "../../models/Book";
-import DatabaseService from "../storage/databaseService";
-import Book from "../../models/Book";
-import { ConfigService } from "../core";
-import { LocalFileManager } from "./localFile";
-declare var window: any;
-class AsyncQueue {
-  private queue: (() => Promise<void>)[] = [];
-  private running = false;
+/**
+ * Book covers. Inside the app a cover is part of the book's record, as a data
+ * URL; in a library folder it is the file cover/<key>.<image type>.
+ */
+import type Book from "../../models/Book";
+import DatabaseService, { isFolderMode } from "../storage/databaseService";
+import { imageType, makeDataUrl, readDataUrl, typeEnding } from "./dataUrl";
+import {
+  deleteNamedFiles,
+  filesNamed,
+  LocalFileManager,
+  saveNamedFile,
+} from "./localFile";
 
-  async add(task: () => Promise<void>) {
-    this.queue.push(task);
-    if (!this.running) {
-      this.running = true;
-      await this.run();
-    }
-  }
+const FOLDER = "cover";
 
-  private async run() {
-    while (this.queue.length > 0) {
-      const task = this.queue.shift();
-      if (task) {
-        try {
-          await task();
-        } catch (e) {
-          console.error("AsyncQueue task error:", e);
-        }
-      }
-    }
-    this.running = false;
-  }
-}
+/** The first bytes of picture files, in base64. */
+const SIGNATURES: [start: string, type: string][] = [
+  ["iVBORw0KGgo", "png"],
+  ["/9j/", "jpeg"],
+  ["R0lGOD", "gif"],
+  ["Qk", "bmp"],
+  ["SUkqA", "tiff"],
+  ["TU0AK", "tiff"],
+  ["UklGR", "webp"],
+  ["AAABAA", "ico"],
+];
 
-const saveCoverQueue = new AsyncQueue();
+const findFile = async (key: string) => (await filesNamed(key, FOLDER))[0];
+
+type BookWithCover = Pick<Book, "key" | "cover">;
 
 class CoverUtil {
-  static async getCover(book: BookModel) {
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      let coverList = await this.getLocalCoverList();
-      if (!coverList || coverList.length === 0) {
-        return book.cover;
-      }
-      let cover = coverList.find((item) => item.startsWith(book.key));
-      if (!cover) {
-        return book.cover;
-      }
-      let coverBuffer = await LocalFileManager.readFile(cover, "cover");
-      if (!coverBuffer) {
-        return book.cover;
-      }
-      const extension = cover.split(".").reverse()[0];
-      const blob = new Blob([coverBuffer], { type: `image/${extension}` });
-      const objectUrl = URL.createObjectURL(blob);
-      return objectUrl;
-    } else {
-      return book.cover;
+  /** An address to show the cover from, or "". */
+  static async getCover(book?: BookWithCover | null): Promise<string> {
+    if (!book) return "";
+    if (isFolderMode()) {
+      const file = await findFile(book.key);
+      const data = file && (await LocalFileManager.readFile(file, FOLDER));
+      if (data)
+        return URL.createObjectURL(new Blob([data], { type: imageType(file) }));
     }
+    return book.cover || "";
   }
-  static async blobToBase64(blob: Blob): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        resolve(reader.result as string);
-      };
-      reader.onerror = (error) => {
-        reject(error);
-      };
-      reader.readAsDataURL(blob);
-    });
-  }
-  static async isCoverExist(book: BookModel) {
+
+  static async isCoverExist(book?: BookWithCover | null): Promise<boolean> {
     if (!book) return false;
-    if (book.cover) {
-      return true;
-    }
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      let coverList = await this.getLocalCoverList();
-      if (!coverList || coverList.length === 0) {
-        return book.cover !== "";
-      }
-      let cover = coverList.find((item) => item.startsWith(book.key));
-      if (!cover) {
-        return book.cover !== "";
-      }
-      return true;
-    } else {
-      return book.cover !== "";
-    }
+    if (isFolderMode() && (await findFile(book.key))) return true;
+    return !!book.cover;
   }
-  static async deleteCover(key: string) {
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      let coverList = await this.getLocalCoverList();
-      if (!coverList || coverList.length === 0) {
-        return;
-      }
-      let cover = coverList.find((item) => item.startsWith(key));
-      if (!cover) {
-        return;
-      }
-      await LocalFileManager.deleteFile(cover, "cover");
-    }
+
+  /** Stores a new cover as a file. Fails when it could not be written. */
+  static async addCover(book: BookWithCover): Promise<void> {
+    if (!isFolderMode() || !book.cover) return;
+    const { arrayBuffer, extension } = await this.convertCoverBase64(
+      book.cover
+    );
+    await saveNamedFile(book.key, extension, arrayBuffer, FOLDER);
   }
-  static async addCover(book: BookModel) {
-    let coverBase64 = book.cover;
-    if (!coverBase64) return;
-    let base64Data = coverBase64.split("base64,")[1];
-    if (!base64Data) return;
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      let result = await this.convertCoverBase64(coverBase64);
-      await LocalFileManager.saveFile(
-        `${book.key}.${result.extension}`,
-        result.arrayBuffer,
-        "cover"
+
+  /** Puts covers into the records of books: file name → data URL. */
+  static async saveCovers(covers: Map<string, string>): Promise<void> {
+    if (!covers.size) return;
+    const byKey = new Map(
+      [...covers].map(([name, url]) => [name.split(".")[0], url])
+    );
+    await DatabaseService.changeRecords(
+      "books",
+      (book) => {
+        const cover = byKey.get(book.key);
+        return cover ? { ...book, cover } : null;
+      },
+      false
+    );
+  }
+
+  static saveCover(fileName: string, dataUrl: string): Promise<void> {
+    return this.saveCovers(new Map([[fileName, dataUrl]]));
+  }
+
+  static async deleteCover(key: string): Promise<void> {
+    if (isFolderMode()) await deleteNamedFiles(key, FOLDER);
+  }
+
+  static async convertCoverBase64(
+    url: string
+  ): Promise<{ arrayBuffer: ArrayBuffer; extension: string }> {
+    let content = readDataUrl(url);
+    if (!content && /^(blob|http)/.test(url)) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Cover: ${response.status}`);
+      const blob = await response.blob();
+      content = { type: blob.type, data: await blob.arrayBuffer() };
+    }
+    if (!content) throw new Error("Not a picture");
+    let extension = typeEnding(content.type);
+    // Some covers come without a proper type.
+    if (!content.type.startsWith("image/") || !extension) {
+      const sniffed = this.base64ToFileType(
+        makeDataUrl("", content.data.slice(0, 12)).split(",")[1]
       );
+      extension = sniffed === "unknown" ? "jpeg" : sniffed;
     }
-    // book.cover = "";
-  }
-  static async convertCoverBase64(base64: string) {
-    if (base64.startsWith("blob") || base64.startsWith("http")) {
-      let response = await fetch(base64);
-      let blob = await response.blob();
-      base64 = await CoverUtil.blobToBase64(blob);
-    }
-    let extension = this.base64ToFileType(base64);
-
-    const base64Data = base64.replace(/^data:.*;base64,/, "");
-
-    const binaryString = atob(base64Data);
-    const len = binaryString.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      bytes[i] = binaryString.charCodeAt(i);
-    }
-
-    const arrayBuffer = bytes.buffer;
-    if (extension === "jpg") {
-      extension = "jpeg";
-    }
-
     return {
-      arrayBuffer,
-      extension,
+      arrayBuffer: content.data,
+      extension: extension === "jpg" ? "jpeg" : extension,
     };
   }
-  static base64ToFileType(base64: string) {
-    let mimeMatch = base64.match(/^data:(image\/\w+);base64,/);
-    if (!mimeMatch) {
-      // Decode base64 string to binary string
-      base64 = base64.replace(/^data:.*;base64,/, "");
-      const binaryString = window.atob(base64);
-      const len = binaryString.length;
-      const bytes = new Uint8Array(len);
 
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-
-      // Determine file type based on magic numbers
-      const header = bytes.subarray(0, 4);
-      let fileType = "unknown";
-      const signatures: { [key: string]: string } = {
-        "89504e47": "png",
-        ffd8ffe0: "jpeg",
-        ffd8ffe1: "jpeg",
-        ffd8ffdb: "jpeg",
-        ffd8ffe2: "jpeg",
-        "47494638": "gif",
-        "424d": "bmp",
-        "49492a00": "tiff",
-        "4d4d002a": "tiff",
-        "52494646": "webp", // 'RIFF' followed by 'WEBP'
-        "377abcaf271c": "webp", // WebP extended signature
-        "3c3f786d6c": "svg",
-        "00000100": "ico",
-      };
-
-      const headerHex = Array.from(header)
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-
-      if (signatures[headerHex]) {
-        fileType = signatures[headerHex];
-      }
-
-      if (!fileType) {
-        throw new Error("Invalid base64 string");
-      }
-      mimeMatch = ["", `image/${fileType}`];
-    }
-    const mime = mimeMatch[1];
-
-    let extension = mime.split("/")[1];
-
-    return extension;
+  static base64ToFileType(url: string): string {
+    const type = /^data:image\/([\w-]+)/i.exec(url)?.[1];
+    if (type) return type.toLowerCase();
+    const start = url.slice(url.startsWith("data:") ? url.indexOf(",") + 1 : 0);
+    return (
+      SIGNATURES.find(([bytes]) => start.startsWith(bytes))?.[1] || "unknown"
+    );
   }
-  static async saveCover(cover: string, base64: string) {
-    await saveCoverQueue.add(async () => {
-      let book: Book = await DatabaseService.getRecord(
-        cover.split(".")[0],
-        "books"
-      );
-      if (book) {
-        book.cover = base64;
-        await DatabaseService.updateRecord(book, "books");
-      }
-    });
-  }
-  static async getLocalCoverList() {
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      let coverList = await LocalFileManager.listFiles("cover");
-      return coverList;
-    } else {
-      let books: Book[] | null = await DatabaseService.getAllRecords("books");
-      return books
-        ?.map((book) => {
-          if (!book.cover) {
-            return "";
-          }
-          return book.key + "." + this.base64ToFileType(book.cover);
-        })
-        .filter((item) => item !== "");
-    }
+
+  static async blobToBase64(blob: Blob): Promise<string> {
+    return makeDataUrl(
+      blob.type || "application/octet-stream",
+      await blob.arrayBuffer()
+    );
   }
 }
 

@@ -3,7 +3,6 @@ import BookModel from "../models/Book";
 import { loadAssistants, type Assistant } from "../utils/ai/assistants";
 import NoteModel from "../models/Note";
 import BookmarkModel from "../models/Bookmark";
-import HtmlBookModel from "../models/HtmlBook";
 import Note from "../models/Note";
 import Bookmark from "../models/Bookmark";
 import { ConfigService, HighlightUtil, CollectionUtil } from "../utils/core";
@@ -26,6 +25,11 @@ const parseSortCode = (value: string | undefined) => {
   }
   return { sort: 1, order: 2 };
 };
+
+/** What dialogs may ask of the book that is open in the reader. */
+interface OpenBook {
+  rendition: any;
+}
 
 const initialManager = {
   books: null as unknown as BookModel[],
@@ -93,7 +97,7 @@ const initialReader = {
           : "rgba(255,255,255,1)",
   noteKey: "",
   quoteText: "",
-  htmlBook: null as unknown as HtmlBookModel,
+  htmlBook: null as unknown as OpenBook,
   scale: ConfigService.getReaderConfig("scale") || "1",
   isFitPage: ConfigService.getReaderConfig("isFitPage") === "yes",
   margin: ConfigService.getReaderConfig("margin") || "0",
@@ -595,7 +599,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     handleSpeechAutoStart: (isSpeechAutoStart: boolean) =>
       setReader({ isSpeechAutoStart }),
     handleBookmarks: (bookmarks: BookmarkModel[]) => setReader({ bookmarks }),
-    handleHtmlBook: (htmlBook: HtmlBookModel) => setReader({ htmlBook }),
+    handleHtmlBook: (htmlBook: OpenBook) => setReader({ htmlBook }),
     handleCurrentChapter: (currentChapter: string) =>
       setReader({ currentChapter }),
     handleCurrentChapterIndex: (currentChapterIndex: number) =>

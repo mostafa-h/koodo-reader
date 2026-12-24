@@ -105,14 +105,14 @@ const SyncSetting = () => {
   };
 
   const handleBackup = async () => {
-    const result = await backup("local");
+    const result = await backup();
     toast.dismiss("backup");
     if (result === "cancel") return;
     if (result === "success") toast.success(t("Execute successful"));
     else toast.error(t("Backup failed"));
   };
   const handleRestore = async () => {
-    const result = await restore("local");
+    const result = await restore();
     toast.dismiss("backup");
     if (result === "cancel") return;
     if (result === "success") {

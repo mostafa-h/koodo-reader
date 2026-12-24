@@ -64,11 +64,8 @@ const TextTools: React.FC<Props> = ({
     const { book: before, reader, ...store } = useAppStore.getState();
     store.handleReadingBook(book);
     store.handleHtmlBook({
-      key: book.key,
-      chapters: [],
-      flattenChapters: [],
       rendition: { chapterText: () => latestChapterText.current() },
-    } as any);
+    });
     return () => {
       closeAskAI();
       store.handleReadingBook(before.currentBook);

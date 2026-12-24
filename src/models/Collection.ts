@@ -1,12 +1,9 @@
-class Collection {
-  key: string;
-  name: string;
-  books: string[];
-  constructor(key: string, name: string, books: string[]) {
-    this.key = key;
-    this.name = name;
-    this.books = books;
-  }
+/** Several books shown as one, like the volumes of a series. */
+export default class Collection {
+  constructor(
+    public key: string,
+    public name: string,
+    /** Keys of books, or of other collections. */
+    public books: string[]
+  ) {}
 }
-
-export default Collection;

@@ -248,9 +248,7 @@ const MoreAction = (
               exportFile(async () => {
                 const content = await BookUtil.fetchBook(
                   currentBook.key,
-                  currentBook.format.toLowerCase(),
-                  true,
-                  currentBook.path
+                  currentBook.format
                 );
                 if (!content) throw new Error("Book file not found");
                 return saveFile(

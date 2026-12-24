@@ -1,634 +1,414 @@
-import { CommonTool } from "../core";
-import DatabaseService from "../storage/databaseService";
-import Book from "../../models/Book";
-import CoverUtil from "./coverUtil";
-import BookUtil from "./bookUtil";
+/** The library folder: a folder the user picked, with the library as files. */
+import localforage from "localforage";
+import { ConfigService } from "../core";
 import {
   forgetNativeFolder,
   getNativeFolder,
   hasNativeFolder,
   pickNativeFolder,
 } from "../mobile/nativeFolder";
+import { makeTableFile, TABLES } from "../storage/tableFile";
+import { readDataUrl, typeEnding } from "./dataUrl";
 
-declare global {
-  interface FileSystemDirectoryHandle {
-    getFileHandle(
-      name: string,
-      options?: { create?: boolean }
-    ): Promise<FileSystemFileHandle>;
-    getDirectoryHandle(
-      name: string,
-      options?: { create?: boolean }
-    ): Promise<FileSystemDirectoryHandle>;
-    removeEntry(name: string): Promise<void>;
-    entries(): AsyncIterableIterator<[string, FileSystemHandle]>;
-    queryPermission(options?: { mode?: string }): Promise<string>;
-    requestPermission(options?: { mode?: string }): Promise<string>;
-    readonly name: string;
-  }
+type Folder = FileSystemDirectoryHandle;
 
-  interface FileSystemHandle {
-    readonly kind: "file" | "directory";
-    readonly name: string;
-  }
-
-  interface FileSystemFileHandle extends FileSystemHandle {
-    readonly kind: "file";
-    getFile(): Promise<File>;
-    createWritable(): Promise<FileSystemWritableFileStream>;
-  }
-
-  interface FileSystemWritableFileStream {
-    write(content: string | ArrayBuffer): Promise<void>;
-    close(): Promise<void>;
-  }
-
-  interface Window {
-    showDirectoryPicker(options?: {
-      mode?: string;
-      startIn?: string;
-    }): Promise<FileSystemDirectoryHandle>;
+/** There is no library folder, or the app may not use it right now. */
+export class NoFolderError extends Error {
+  constructor() {
+    super("The library folder can't be opened");
+    this.name = "NoFolderError";
   }
 }
+
+const isMissing = (error: any) => error?.name === "NotFoundError";
+
+// ---- where the picked folder is remembered ----
+
+const DATABASE = "KoodoFileSystemDB";
+const STORE = "handles";
+const HANDLE = "koodo_directory_handle";
+
+const withHandles = async <T>(
+  mode: IDBTransactionMode,
+  use: (store: IDBObjectStore) => IDBRequest<T>
+): Promise<T> => {
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(DATABASE, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(STORE);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const transaction = db.transaction(STORE, mode);
+      const request = use(transaction.objectStore(STORE));
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  } finally {
+    db.close();
+  }
+};
+
+/** The browser's own folders. */
+const browserFolders = {
+  pick: async (): Promise<Folder | null> => {
+    const folder: Folder = await (window as any).showDirectoryPicker({
+      mode: "readwrite",
+      startIn: "documents",
+    });
+    await withHandles("readwrite", (store) => store.put(folder, HANDLE));
+    return folder;
+  },
+  load: async (): Promise<Folder | null> =>
+    (await withHandles("readonly", (store) => store.get(HANDLE))) || null,
+  forget: async () => {
+    await withHandles("readwrite", (store) => store.delete(HANDLE));
+  },
+};
+
+/** Those of the Android app, which remembers the folder itself. */
+const nativeFolders: typeof browserFolders = {
+  pick: pickNativeFolder,
+  load: getNativeFolder,
+  forget: async () => {
+    await forgetNativeFolder();
+  },
+};
+
+const folders = () => (hasNativeFolder() ? nativeFolders : browserFolders);
+
+// ---- access ----
+
+type Access = "granted" | "prompt" | "none";
+
+let current: Folder | null = null;
+
+const forget = async () => {
+  current = null;
+  await folders().forget();
+};
+
+const permission = (folder: Folder, how: "query" | "request") => {
+  const handle = folder as any;
+  return (
+    how === "query"
+      ? handle.queryPermission({ mode: "readwrite" })
+      : handle.requestPermission({ mode: "readwrite" })
+  ) as Promise<PermissionState>;
+};
+
+/**
+ * What the app may do with the remembered folder. Forgets a folder that is
+ * gone or was refused.
+ */
+const checkAccess = async (
+  how: "query" | "request" = "query"
+): Promise<{ access: Access; folder: Folder | null }> => {
+  let folder = current;
+  try {
+    folder ??= await folders().load();
+    if (!folder) return { access: "none", folder: null };
+    // Another one may have been picked in the meantime.
+    folder = current ??= folder;
+    const state = await permission(folder, how);
+    if (state === "prompt") return { access: "prompt", folder };
+    if (state === "granted") {
+      // The permission outlives a folder that was moved or deleted.
+      for await (const _ of (folder as any).entries()) break;
+      return { access: "granted", folder };
+    }
+    if (folder === current) await forget();
+  } catch (error) {
+    if (folder && folder === current && isMissing(error))
+      await forget().catch(() => {});
+    else console.error("Could not look into the library folder", error);
+  }
+  return { access: "none", folder: null };
+};
+
+let checking: ReturnType<typeof checkAccess> | null = null;
+
+/** The library folder. Many files asked for at once share one check. */
+const getFolder = async (): Promise<Folder> => {
+  checking ??= checkAccess().finally(() => (checking = null));
+  const { access, folder } = await checking;
+  if (access !== "granted" || !folder) throw new NoFolderError();
+  return folder;
+};
+
+// ---- files ----
+
+const partsOf = (path = "") => path.split("/").filter(Boolean);
+
+const openFolder = async (path?: string, create = false): Promise<Folder> => {
+  let folder = await getFolder();
+  for (const name of partsOf(path))
+    folder = await folder.getDirectoryHandle(name, { create });
+  return folder;
+};
+
+/** null when the file isn't there; every other problem is thrown. */
+const read = async (
+  name: string,
+  path?: string
+): Promise<ArrayBuffer | null> => {
+  try {
+    const file = await (await openFolder(path)).getFileHandle(name);
+    return await (await file.getFile()).arrayBuffer();
+  } catch (error) {
+    if (isMissing(error)) return null;
+    throw error;
+  }
+};
+
+/** Throws when it didn't work. The old content stays until all is written. */
+const write = async (
+  name: string,
+  content: string | ArrayBuffer,
+  path?: string
+) => {
+  const folder = await openFolder(path, true);
+  const isNew = await folder.getFileHandle(name).then(
+    () => false,
+    (error) => isMissing(error)
+  );
+  const file = await folder.getFileHandle(name, { create: true });
+  let stream: any;
+  try {
+    stream = await file.createWritable();
+    await stream.write(content);
+    await stream.close();
+  } catch (error) {
+    await stream?.abort?.().catch(() => {});
+    // Asking for the file has made an empty one.
+    if (isNew) await folder.removeEntry(name).catch(() => {});
+    throw error;
+  }
+};
+
+/** Whether there was a file to remove. */
+const remove = async (name: string, path?: string): Promise<boolean> => {
+  try {
+    const folder = await openFolder(path);
+    await folder.getFileHandle(name);
+    await folder.removeEntry(name);
+    return true;
+  } catch (error) {
+    if (isMissing(error)) return false;
+    throw error;
+  }
+};
+
 export class LocalFileManager {
-  private static directoryHandle: FileSystemDirectoryHandle | null = null;
-  private static readonly STORAGE_KEY = "koodo_directory_handle";
-  private static async verifyDirectoryHandleUsable(
-    handle: FileSystemDirectoryHandle
+  static isSupported(): boolean {
+    return hasNativeFolder() || "showDirectoryPicker" in window;
+  }
+
+  /** Lets the user pick a folder; null when there is none in the end. */
+  static async requestDirectoryAccess(): Promise<Folder | null> {
+    if (!this.isSupported()) return null;
+    try {
+      const folder = await folders().pick();
+      if (!folder) return null;
+      current = folder;
+      return (await checkAccess("request")).access === "granted"
+        ? folder
+        : null;
+    } catch (error: any) {
+      if (error?.name !== "AbortError")
+        console.error("Could not open the folder", error);
+      return null;
+    }
+  }
+
+  static async getPermissionStatus(): Promise<{
+    hasAccess: boolean;
+    needsReauthorization: boolean;
+    directoryName?: string;
+  }> {
+    const { access, folder } = await checkAccess();
+    return {
+      hasAccess: access === "granted",
+      needsReauthorization: access === "prompt",
+      ...(folder ? { directoryName: folder.name } : {}),
+    };
+  }
+
+  /** Call it from a click: browsers only ask after one. */
+  static async ensureDirectoryAccess(): Promise<Folder | null> {
+    const { access, folder } = await checkAccess("request");
+    if (access === "granted") return folder;
+    return access === "prompt" ? null : this.requestDirectoryAccess();
+  }
+
+  static async clearStoredAccess(): Promise<void> {
+    await forget();
+  }
+
+  static async saveFile(
+    name: string,
+    content: string | ArrayBuffer,
+    folder?: string
   ): Promise<boolean> {
     try {
-      // Permission can still be "granted" even if the directory
-      // was moved/renamed/deleted. Touch the handle to verify it's usable.
-      const iter = handle.entries() as any;
-      if (iter && typeof iter.next === "function") {
-        await iter.next();
-      } else {
-        // Fallback: try to read a property; may still throw for invalid handle
-        void handle.name;
-      }
+      await write(name, content, folder);
+      return true;
+    } catch (error) {
+      console.error("Could not write to the library folder", error);
+      return false;
+    }
+  }
+
+  static async readFile(
+    name: string,
+    folder?: string
+  ): Promise<ArrayBuffer | null> {
+    try {
+      return await read(name, folder);
+    } catch (error) {
+      console.error("Could not read from the library folder", error);
+      return null;
+    }
+  }
+
+  /** A table's file: null when it isn't there, fails on other problems. */
+  static readDatabase(name: string): Promise<ArrayBuffer | null> {
+    return read(name, "config");
+  }
+
+  /** Fails when the file could not be written. */
+  static writeDatabase(name: string, content: ArrayBuffer): Promise<void> {
+    return write(name, content, "config");
+  }
+
+  /** Fails when the file is there and can't be removed. */
+  static async removeDatabase(name: string): Promise<void> {
+    await remove(name, "config");
+  }
+
+  static async fileExists(name: string, folder?: string): Promise<boolean> {
+    try {
+      await (await openFolder(folder)).getFileHandle(name);
       return true;
     } catch {
       return false;
     }
   }
 
-  // 检查浏览器是否支持 File System Access API
-  static isSupported(): boolean {
-    return hasNativeFolder() || "showDirectoryPicker" in window;
-  }
-
-  // 请求目录访问权限
-  static async requestDirectoryAccess(): Promise<FileSystemDirectoryHandle | null> {
+  static async deleteFile(name: string, folder?: string): Promise<boolean> {
     try {
-      if (!this.isSupported()) {
-        throw new Error("File System Access API not supported");
-      }
-      if (hasNativeFolder()) {
-        const folder = await pickNativeFolder();
-        if (folder) this.directoryHandle = folder;
-        return folder;
-      }
-
-      const directoryHandle = await (window as any).showDirectoryPicker({
-        mode: "readwrite",
-        startIn: "documents",
-      });
-
-      // 存储权限句柄到 IndexedDB
-      await this.storeDirectoryHandle(directoryHandle);
-      this.directoryHandle = directoryHandle;
-
-      return directoryHandle;
+      return await remove(name, folder);
     } catch (error) {
-      console.error("Error requesting directory access:", error);
-      return null;
-    }
-  }
-  // 添加用户友好的权限状态检查方法
-  static async getPermissionStatus(): Promise<{
-    hasAccess: boolean;
-    needsReauthorization: boolean;
-    directoryName?: string;
-  }> {
-    try {
-      const storedHandle = await this.retrieveDirectoryHandle();
-
-      if (!storedHandle) {
-        return { hasAccess: false, needsReauthorization: false };
-      }
-
-      const permission = await (storedHandle as any).queryPermission({
-        mode: "readwrite",
-      });
-
-      if (permission === "granted") {
-        const usable = await this.verifyDirectoryHandleUsable(storedHandle);
-        if (!usable) {
-          await this.clearStoredAccess();
-          return { hasAccess: false, needsReauthorization: false };
-        }
-      }
-
-      return {
-        hasAccess: permission === "granted",
-        needsReauthorization: permission === "prompt",
-        directoryName: storedHandle.name,
-      };
-    } catch (error) {
-      return { hasAccess: false, needsReauthorization: false };
-    }
-  }
-  // 修改 ensureDirectoryAccess 方法，移除自动权限请求
-  static async ensureDirectoryAccess(): Promise<FileSystemDirectoryHandle | null> {
-    try {
-      // 首先尝试获取已存储的句柄
-      const storedHandle = await this.retrieveDirectoryHandle();
-
-      if (storedHandle) {
-        const permission = await (storedHandle as any).queryPermission({
-          mode: "readwrite",
-        });
-
-        if (permission === "granted") {
-          const usable = await this.verifyDirectoryHandleUsable(storedHandle);
-          if (!usable) {
-            await this.clearStoredAccess();
-          } else {
-            this.directoryHandle = storedHandle;
-            return storedHandle;
-          }
-        } else if (permission === "prompt") {
-          // 只有在用户直接交互中才能请求权限
-          const newPermission = await (storedHandle as any).requestPermission({
-            mode: "readwrite",
-          });
-          if (newPermission === "granted") {
-            const usable = await this.verifyDirectoryHandleUsable(storedHandle);
-            if (!usable) {
-              await this.clearStoredAccess();
-            } else {
-              this.directoryHandle = storedHandle;
-              return storedHandle;
-            }
-          }
-        } else if (permission === "denied") {
-          await this.clearStoredAccess();
-        }
-      }
-
-      // 如果没有有效的句柄，请求新的目录访问权限
-      return await this.requestDirectoryAccess();
-    } catch (error) {
-      console.error("Error ensuring directory access:", error);
-      return null;
-    }
-  }
-
-  // 修改 getStoredDirectoryHandle，移除自动权限请求
-  static async getStoredDirectoryHandle(): Promise<FileSystemDirectoryHandle | null> {
-    try {
-      if (this.directoryHandle) {
-        // 验证权限是否仍然有效
-        const permission = await (this.directoryHandle as any).queryPermission({
-          mode: "readwrite",
-        });
-        if (permission === "granted") {
-          const usable = await this.verifyDirectoryHandleUsable(
-            this.directoryHandle
-          );
-          if (!usable) {
-            await this.clearStoredAccess();
-            return null;
-          }
-          return this.directoryHandle;
-        }
-      }
-
-      // 从 IndexedDB 获取存储的句柄
-      const storedHandle = await this.retrieveDirectoryHandle();
-      if (storedHandle) {
-        // 验证权限
-        const permission = await (storedHandle as any).queryPermission({
-          mode: "readwrite",
-        });
-        if (permission === "granted") {
-          const usable = await this.verifyDirectoryHandleUsable(storedHandle);
-          if (!usable) {
-            await this.clearStoredAccess();
-            return null;
-          }
-          this.directoryHandle = storedHandle;
-          return storedHandle;
-        }
-
-        // 如果权限被拒绝，清除存储的句柄
-        if (permission === "denied") {
-          await this.clearStoredAccess();
-          throw new Error(
-            "Directory access was denied. Please select a directory again."
-          );
-        }
-      }
-
-      return null;
-    } catch (error) {
-      console.error("Error getting stored directory handle:", error);
-      if (
-        (error instanceof Error && error.message?.includes("denied")) ||
-        (error instanceof Error && error.name === "NotAllowedError")
-      ) {
-        await this.clearStoredAccess();
-      }
-      return null;
-    }
-  }
-
-  // 存储目录句柄到 IndexedDB
-  private static async storeDirectoryHandle(
-    handle: FileSystemDirectoryHandle
-  ): Promise<void> {
-    try {
-      const db = await this.openDatabase();
-      const transaction = db.transaction(["handles"], "readwrite");
-      const store = transaction.objectStore("handles");
-      await store.put(handle, this.STORAGE_KEY);
-    } catch (error) {
-      console.error("Error storing directory handle:", error);
-    }
-  }
-
-  // 从 IndexedDB 获取目录句柄
-  private static async retrieveDirectoryHandle(): Promise<FileSystemDirectoryHandle | null> {
-    try {
-      if (hasNativeFolder()) return await getNativeFolder();
-      const db = await this.openDatabase();
-      const transaction = db.transaction(["handles"], "readonly");
-      const store = transaction.objectStore("handles");
-      return new Promise((resolve, reject) => {
-        const request = store.get(this.STORAGE_KEY);
-        request.onsuccess = () => resolve(request.result || null);
-        request.onerror = () => reject(request.error);
-      });
-    } catch (error) {
-      console.error("Error retrieving directory handle:", error);
-      return null;
-    }
-  }
-
-  // 打开 IndexedDB 数据库
-  private static openDatabase(): Promise<IDBDatabase> {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open("KoodoFileSystemDB", 1);
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(request.result);
-
-      request.onupgradeneeded = (event) => {
-        const db = (event.target as IDBOpenDBRequest).result;
-        if (!db.objectStoreNames.contains("handles")) {
-          db.createObjectStore("handles");
-        }
-      };
-    });
-  }
-
-  // 创建嵌套文件夹（如果不存在）
-  private static async ensureDirectoryExists(
-    baseHandle: FileSystemDirectoryHandle,
-    folderPath: string
-  ): Promise<FileSystemDirectoryHandle> {
-    if (!folderPath || folderPath === "." || folderPath === "") {
-      return baseHandle;
-    }
-
-    // 规范化路径，移除开头和结尾的斜杠
-    const normalizedPath = folderPath.replace(/^\/+|\/+$/g, "");
-    const pathParts = normalizedPath
-      .split("/")
-      .filter((part) => part.length > 0);
-
-    let currentHandle = baseHandle;
-
-    for (const part of pathParts) {
-      try {
-        // 尝试获取现有文件夹
-        currentHandle = await currentHandle.getDirectoryHandle(part);
-      } catch (error) {
-        // 如果文件夹不存在，创建新文件夹
-        try {
-          currentHandle = await currentHandle.getDirectoryHandle(part, {
-            create: true,
-          });
-        } catch (createError) {
-          console.error(`Error creating directory ${part}:`, createError);
-          throw new Error(`Failed to create directory: ${part}`);
-        }
-      }
-    }
-
-    return currentHandle;
-  }
-
-  // 保存文件到本地目录（支持指定文件夹）
-  static async saveFile(
-    filename: string,
-    content: string | ArrayBuffer,
-    folderPath?: string
-  ): Promise<boolean> {
-    try {
-      const directoryHandle = await this.getStoredDirectoryHandle();
-      if (!directoryHandle) {
-        throw new Error("No directory access permission");
-      }
-
-      // 如果指定了文件夹路径，确保文件夹存在
-      let targetDirectory = directoryHandle;
-      if (folderPath) {
-        targetDirectory = await this.ensureDirectoryExists(
-          directoryHandle,
-          folderPath
-        );
-      }
-
-      const fileHandle = await targetDirectory.getFileHandle(filename, {
-        create: true,
-      });
-      const writable = await fileHandle.createWritable();
-      await writable.write(content);
-      await writable.close();
-      return true;
-    } catch (error) {
-      console.error("Error saving file:", error);
+      console.error("Could not delete from the library folder", error);
       return false;
     }
   }
 
-  // 读取文件（支持指定文件夹）
-  static async readFileAsString(
-    filename: string,
-    folderPath?: string
-  ): Promise<string | null> {
+  static async listFiles(folder?: string): Promise<string[]> {
     try {
-      const directoryHandle = await this.getStoredDirectoryHandle();
-      if (!directoryHandle) {
-        throw new Error("No directory access permission");
-      }
-
-      // 如果指定了文件夹路径，导航到目标文件夹
-      let targetDirectory = directoryHandle;
-      if (folderPath) {
-        const normalizedPath = folderPath.replace(/^\/+|\/+$/g, "");
-        const pathParts = normalizedPath
-          .split("/")
-          .filter((part) => part.length > 0);
-
-        for (const part of pathParts) {
-          targetDirectory = await targetDirectory.getDirectoryHandle(part);
-        }
-      }
-
-      const fileHandle = await targetDirectory.getFileHandle(filename);
-      const file = await fileHandle.getFile();
-      return await file.text();
+      const names: string[] = [];
+      const entries = (await openFolder(folder)) as any;
+      for await (const [name, handle] of entries.entries())
+        if (handle.kind === "file") names.push(name);
+      return names;
     } catch (error) {
-      console.error("Error reading file:", error);
-      return null;
-    }
-  }
-
-  // 读取文件为 ArrayBuffer（支持指定文件夹）
-  static async readFile(
-    filename: string,
-    folderPath?: string
-  ): Promise<ArrayBuffer | null> {
-    try {
-      const directoryHandle = await this.getStoredDirectoryHandle();
-      if (!directoryHandle) {
-        throw new Error("No directory access permission");
-      }
-
-      // 如果指定了文件夹路径，导航到目标文件夹
-      let targetDirectory = directoryHandle;
-      if (folderPath) {
-        const normalizedPath = folderPath.replace(/^\/+|\/+$/g, "");
-        const pathParts = normalizedPath
-          .split("/")
-          .filter((part) => part.length > 0);
-
-        for (const part of pathParts) {
-          targetDirectory = await targetDirectory.getDirectoryHandle(part);
-        }
-      }
-      let isExist = await this.fileExists(filename, folderPath);
-      if (!isExist) {
-        console.error(`File ${filename} does not exist in ${folderPath}`);
-        return null;
-      }
-
-      const fileHandle = await targetDirectory.getFileHandle(filename);
-      const file = await fileHandle.getFile();
-      return await file.arrayBuffer();
-    } catch (error) {
-      console.error("Error reading file as ArrayBuffer:", error);
-      return null;
-    }
-  }
-
-  /**
-   * A database file, or null when the folder really has none. Throws when it
-   * can't be read: taking that for an empty table would make the next save
-   * overwrite everything in it.
-   */
-  static async readDatabase(filename: string): Promise<ArrayBuffer | null> {
-    const directoryHandle = await this.getStoredDirectoryHandle();
-    if (!directoryHandle) throw new Error("No directory access permission");
-    try {
-      const config = await directoryHandle.getDirectoryHandle("config");
-      const fileHandle = await config.getFileHandle(filename);
-      return await (await fileHandle.getFile()).arrayBuffer();
-    } catch (error) {
-      if ((error as Error)?.name === "NotFoundError") return null;
-      throw error;
-    }
-  }
-
-  // 检查文件是否存在（支持指定文件夹）
-  static async fileExists(
-    filename: string,
-    folderPath?: string
-  ): Promise<boolean> {
-    try {
-      const directoryHandle = await this.getStoredDirectoryHandle();
-      if (!directoryHandle) {
-        return false;
-      }
-
-      // 如果指定了文件夹路径，导航到目标文件夹
-      let targetDirectory = directoryHandle;
-      if (folderPath) {
-        const normalizedPath = folderPath.replace(/^\/+|\/+$/g, "");
-        const pathParts = normalizedPath
-          .split("/")
-          .filter((part) => part.length > 0);
-
-        for (const part of pathParts) {
-          try {
-            targetDirectory = await targetDirectory.getDirectoryHandle(part);
-          } catch (error) {
-            return false; // 文件夹不存在
-          }
-        }
-      }
-
-      await targetDirectory.getFileHandle(filename);
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-
-  // 删除文件（支持指定文件夹）
-  static async deleteFile(
-    filename: string,
-    folderPath?: string
-  ): Promise<boolean> {
-    try {
-      const directoryHandle = await this.getStoredDirectoryHandle();
-      if (!directoryHandle) {
-        throw new Error("No directory access permission");
-      }
-
-      // 如果指定了文件夹路径，导航到目标文件夹
-      let targetDirectory = directoryHandle;
-      if (folderPath) {
-        const normalizedPath = folderPath.replace(/^\/+|\/+$/g, "");
-        const pathParts = normalizedPath
-          .split("/")
-          .filter((part) => part.length > 0);
-
-        for (const part of pathParts) {
-          targetDirectory = await targetDirectory.getDirectoryHandle(part);
-        }
-      }
-      let isExist = await this.fileExists(filename, folderPath);
-      if (!isExist) {
-        console.error(`File ${filename} does not exist in ${folderPath}`);
-        return false;
-      }
-
-      await targetDirectory.removeEntry(filename);
-      return true;
-    } catch (error) {
-      console.error("Error deleting file:", error);
-      return false;
-    }
-  }
-
-  // 列出文件夹中的文件（支持指定文件夹）
-  static async listFiles(folderPath?: string): Promise<string[]> {
-    try {
-      const directoryHandle = await this.getStoredDirectoryHandle();
-      if (!directoryHandle) {
-        throw new Error("No directory access permission");
-      }
-
-      // 如果指定了文件夹路径，导航到目标文件夹
-      let targetDirectory = directoryHandle;
-      if (folderPath) {
-        const normalizedPath = folderPath.replace(/^\/+|\/+$/g, "");
-        const pathParts = normalizedPath
-          .split("/")
-          .filter((part) => part.length > 0);
-
-        for (const part of pathParts) {
-          targetDirectory = await targetDirectory.getDirectoryHandle(part);
-        }
-      }
-
-      const files: string[] = [];
-      for await (const [name, handle] of targetDirectory.entries()) {
-        if (handle.kind === "file") {
-          files.push(name);
-        }
-      }
-
-      return files;
-    } catch (error) {
-      console.error("Error listing files:", error);
+      if (!isMissing(error) && !(error instanceof NoFolderError))
+        console.error("Could not list the library folder", error);
       return [];
     }
   }
-
-  // 检查是否有有效的目录访问权限
-  static async hasValidAccess(): Promise<boolean> {
-    const handle = await this.getStoredDirectoryHandle();
-    return handle !== null;
-  }
-
-  // 清除存储的权限
-  static async clearStoredAccess(): Promise<void> {
-    try {
-      this.directoryHandle = null;
-      if (hasNativeFolder()) {
-        await forgetNativeFolder();
-        return;
-      }
-      const db = await this.openDatabase();
-      const transaction = db.transaction(["handles"], "readwrite");
-      const store = transaction.objectStore("handles");
-      await store.delete(this.STORAGE_KEY);
-    } catch (error) {
-      console.error("Error clearing stored access:", error);
-    }
-  }
 }
+
+const listing = new Map<string, Promise<string[]>>();
+
 /**
- * Copies the library into the folder. Throws when anything didn't get there,
- * so the app keeps using its own copy instead of an incomplete one.
+ * The files `<name>.<ending>` of a folder, whatever their ending. A page of
+ * books asks for its covers at the same moment; they share one listing.
+ */
+export const filesNamed = async (
+  name: string,
+  folder: string
+): Promise<string[]> => {
+  let list = listing.get(folder);
+  if (!list) {
+    list = LocalFileManager.listFiles(folder).finally(() =>
+      listing.delete(folder)
+    );
+    listing.set(folder, list);
+  }
+  return (await list).filter(
+    (file) => file.slice(0, file.lastIndexOf(".")) === name
+  );
+};
+
+/** Writes `<name>.<ending>`, in place of one with another ending. */
+export const saveNamedFile = async (
+  name: string,
+  ending: string,
+  content: ArrayBuffer,
+  folder: string
+) => {
+  await write(`${name}.${ending}`, content, folder);
+  for (const file of await filesNamed(name, folder))
+    if (file !== `${name}.${ending}`)
+      await LocalFileManager.deleteFile(file, folder);
+};
+
+export const deleteNamedFiles = async (name: string, folder: string) => {
+  for (const file of await filesNamed(name, folder))
+    await LocalFileManager.deleteFile(file, folder);
+};
+
+// ---- moving in ----
+
+/**
+ * Copies the library from the app into the folder. Fails when anything could
+ * not be written. The books go last: a folder with books.db counts as a
+ * finished library.
  */
 export const exportToLocalFile = async (): Promise<void> => {
-  const save = async (
-    name: string,
-    content: string | ArrayBuffer,
-    folder: string
-  ) => {
-    if (!(await LocalFileManager.saveFile(name, content, folder)))
-      throw new Error(name);
-  };
+  const books: any[] = (await localforage.getItem<any[]>("books")) || [];
+  const rows: any[] = [];
+  for (const book of books) {
+    const cover = readDataUrl(book.cover);
+    if (cover)
+      await write(`${book.key}.${typeEnding(cover.type)}`, cover.data, "cover");
+    // Anything that can't become a file stays in the database.
+    rows.push(cover ? { ...book, cover: "" } : book);
 
-  // The list of books goes last: a folder that has it counts as complete.
-  const databases = CommonTool.databaseList.filter((name) => name !== "books");
-  for (const dbName of [...databases, "books"]) {
-    if (dbName === "books") {
-      const books: Book[] = await DatabaseService.getAllRecords("books");
-      for (const book of books) {
-        const cover = book.cover?.split("base64,")[1];
-        if (cover) {
-          await save(
-            `${book.key}.${CoverUtil.base64ToFileType(book.cover)}`,
-            CommonTool.base64ToArrayBuffer(cover),
-            "cover"
-          );
-        }
-        const content: unknown = await BookUtil.fetchBook(
-          book.key,
-          book.format.toLowerCase(),
-          true,
-          book.path
-        );
-        if (content instanceof ArrayBuffer) {
-          await save(
-            `${book.key}.${book.format.toLowerCase()}`,
-            content,
-            "book"
-          );
-        }
-      }
-    }
-    const records = await DatabaseService.getAllRecords(dbName);
-    if (!records || records.length === 0) continue;
-    const dbBuffer = await DatabaseService.getDbBuffer(dbName);
-    if (!dbBuffer) throw new Error(dbName);
-    await save(`${dbName}.db`, dbBuffer, "config");
+    const data = await localforage.getItem<ArrayBuffer>(book.key);
+    if (data)
+      await write(`${book.key}.${book.format.toLowerCase()}`, data, "book");
   }
+
+  const backgrounds = ConfigService.getAllObjectConfig("customBackgrounds");
+  const fonts = ConfigService.getAllObjectConfig("customFonts");
+  for (const name of await localforage.keys()) {
+    const [, kind, id] = /^(background|font)_(.+)$/.exec(name) || [];
+    if (!kind) continue;
+    const media = readDataUrl((await localforage.getItem<string>(name)) || "");
+    if (!media) continue;
+    const ending =
+      kind === "font"
+        ? fonts[id]?.type || typeEnding(media.type)
+        : backgrounds[id]?.extension ||
+          typeEnding(media.type).replace("jpeg", "jpg");
+    await write(`${id}.${ending}`, media.data, kind);
+  }
+
+  for (const table of TABLES.filter((name) => name !== "books")) {
+    const records = (await localforage.getItem<any[]>(table)) || [];
+    if (records.length)
+      await LocalFileManager.writeDatabase(
+        `${table}.db`,
+        await makeTableFile(records, table)
+      );
+  }
+  if (rows.length)
+    await LocalFileManager.writeDatabase(
+      "books.db",
+      await makeTableFile(rows, "books")
+    );
 };

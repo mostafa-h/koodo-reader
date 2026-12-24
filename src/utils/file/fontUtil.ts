@@ -1,202 +1,145 @@
-import { loadFontData } from "../common";
-import { askFontList } from "../desktop/permissions";
-import { ConfigService } from "../core";
-import { LocalFileManager } from "./localFile";
+/** Fonts the user added. */
 import localforage from "localforage";
-import { Buffer } from "buffer";
+import { ConfigService } from "../core";
+import { askFontList } from "../desktop/permissions";
+import { loadFontData, type FontOption } from "../desktop/systemFonts";
 import {
   BUNDLED_READING_FONT,
   BUNDLED_READING_FONT_LABEL,
 } from "../reader/readingDefaults";
+import { isFolderMode } from "../storage/databaseService";
+import { makeDataUrl, readDataUrl } from "./dataUrl";
+import { deleteNamedFiles, LocalFileManager, saveNamedFile } from "./localFile";
 
-declare var window: any;
-
-const FONT_FOLDER = "font";
-
-export interface FontItem {
-  label: string;
-  value: string;
+export interface FontItem extends FontOption {
+  /** The file's ending. */
   type: string;
 }
 
-const FONT_MIME: Record<string, string> = {
-  ttf: "font/ttf",
-  otf: "font/otf",
-  woff: "font/woff",
-  woff2: "font/woff2",
-};
+const LIST = "fontList";
+const DETAILS = "customFonts";
+const FOLDER = "font";
+const NO_FONT = "Built-in font";
+const storageKey = (key: string) => `font_${key}`;
 
 class FontUtil {
   static normalizeFontName(fileName: string): string {
-    const lastDotIndex = fileName.lastIndexOf(".");
-    const base =
-      lastDotIndex !== -1 ? fileName.substring(0, lastDotIndex) : fileName;
-    return base.replaceAll(" ", "_").replaceAll("-", "_").replaceAll(".", "_");
+    return fileName.replace(/\.[^.]*$/, "").replace(/[\s.-]/g, "_");
   }
 
   static getFontExtension(fileName: string): string {
-    const ext = fileName.split(".").pop()?.toLowerCase() || "ttf";
-    return ext;
+    return fileName.split(".").pop()!.toLowerCase();
   }
 
-  static isValidFontExtension(ext: string): boolean {
-    return ["ttf", "otf", "woff"].includes(ext.toLowerCase());
+  static isValidFontExtension(extension: string): boolean {
+    return ["ttf", "otf", "woff"].includes(extension.toLowerCase());
   }
 
-  // Chromium rejects fonts that fail the OpenType sanitizer, and such a font
-  // can never be rendered, so never install one in the first place.
+  /** Whether the browser can use it. */
   static async isValidFont(buffer: ArrayBuffer): Promise<boolean> {
     try {
-      const font = new FontFace("font-validation", buffer);
-      await font.load();
+      await new FontFace("ebuck-font-check", buffer).load();
       return true;
     } catch {
       return false;
     }
   }
 
-  static isCustomFont(value: string): boolean {
-    if (!value || value === "Built-in font") return false;
-    if (value.startsWith('"')) return false;
-    const meta = ConfigService.getObjectConfig(value, "customFonts", null);
-    return !!meta;
-  }
-
+  /** Fails when the font could not be stored. */
   static async saveFont(
-    fontKey: string,
-    arrayBuffer: ArrayBuffer,
+    key: string,
+    buffer: ArrayBuffer,
     type: string
   ): Promise<void> {
-    const filename = `${fontKey}.${type}`;
-
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      await LocalFileManager.saveFile(filename, arrayBuffer, FONT_FOLDER);
-    } else {
-      const mime = FONT_MIME[type] || "font/ttf";
-      const base64 = Buffer.from(arrayBuffer).toString("base64");
-      const dataUrl = `data:${mime};base64,${base64}`;
-      await localforage.setItem(`font_${fontKey}`, dataUrl);
-    }
+    if (isFolderMode()) await saveNamedFile(key, type, buffer, FOLDER);
+    else
+      await localforage.setItem(
+        storageKey(key),
+        makeDataUrl(`font/${type}`, buffer)
+      );
   }
 
   static async loadFontArrayBuffer(
-    fontKey: string,
+    key: string,
     type?: string
   ): Promise<ArrayBuffer | null> {
-    const meta = this.getFontMeta(fontKey);
-    const ext = type || meta?.type || "ttf";
-    const filename = `${fontKey}.${ext}`;
-
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      const buf = await LocalFileManager.readFile(filename, FONT_FOLDER);
-      return buf || null;
+    if (!isFolderMode()) {
+      const url = await localforage.getItem<string>(storageKey(key));
+      return (url && readDataUrl(url)?.data) || null;
     }
-
-    const dataUrl = await localforage.getItem<string>(`font_${fontKey}`);
-    if (!dataUrl) return null;
-    const base64Data = dataUrl.replace(/^data:.*;base64,/, "");
-    const binaryString = atob(base64Data);
-    const len = binaryString.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
-    return bytes.buffer;
+    const ending = type || this.getFontMeta(key)?.type;
+    return ending
+      ? LocalFileManager.readFile(`${key}.${ending}`, FOLDER)
+      : null;
   }
 
-  static async getFontUrl(fontKey: string): Promise<string> {
-    const meta = this.getFontMeta(fontKey);
-    if (!meta) return "";
-    const buffer = await this.loadFontArrayBuffer(fontKey, meta.type);
-    if (!buffer) return "";
-    const mime = FONT_MIME[meta.type] || "font/ttf";
-    const blob = new Blob([buffer], { type: mime });
-    return URL.createObjectURL(blob);
+  static async getFontUrl(key: string): Promise<string> {
+    const data = await this.loadFontArrayBuffer(key);
+    if (!data) return "";
+    const type = this.getFontMeta(key)?.type || "ttf";
+    return URL.createObjectURL(new Blob([data], { type: `font/${type}` }));
   }
 
-  static async deleteFont(fontKey: string): Promise<void> {
-    const meta = this.getFontMeta(fontKey);
-    const ext = meta?.type;
-
-    if (ConfigService.getItem("isUseLocal") === "yes") {
-      const extensions = ext ? [ext] : ["ttf", "otf", "woff", "woff2"];
-      for (const type of extensions) {
-        await LocalFileManager.deleteFile(
-          `${fontKey}.${type}`,
-          FONT_FOLDER
-        ).catch(() => {});
-      }
-    } else {
-      await localforage.removeItem(`font_${fontKey}`);
-    }
+  static async deleteFont(key: string): Promise<void> {
+    if (isFolderMode()) await deleteNamedFiles(key, FOLDER);
+    else await localforage.removeItem(storageKey(key));
   }
 
-  static saveFontMeta(fontKey: string, meta: FontItem): void {
-    ConfigService.setObjectConfig(fontKey, meta, "customFonts");
+  static saveFontMeta(key: string, meta: FontItem) {
+    ConfigService.setObjectConfig(key, meta, DETAILS);
   }
 
-  static getFontMeta(fontKey: string): FontItem | null {
-    return ConfigService.getObjectConfig(fontKey, "customFonts", null);
+  static getFontMeta(key: string): FontItem | null {
+    return ConfigService.getObjectConfig(key, DETAILS, null);
   }
 
-  static deleteFontMeta(fontKey: string): void {
-    ConfigService.deleteObjectConfig(fontKey, "customFonts");
+  static deleteFontMeta(key: string) {
+    ConfigService.deleteObjectConfig(key, DETAILS);
   }
 
   static getFontIds(): string[] {
-    return ConfigService.getAllListConfig("fontList") || [];
+    return ConfigService.getAllListConfig(LIST);
   }
 
-  static addFontId(fontKey: string): void {
-    ConfigService.setListConfig(fontKey, "fontList");
+  static addFontId(key: string) {
+    ConfigService.setListConfig(key, LIST);
   }
 
-  static removeFontId(fontKey: string): void {
-    ConfigService.deleteListConfig(fontKey, "fontList");
+  static removeFontId(key: string) {
+    ConfigService.deleteListConfig(key, LIST);
   }
 
   static getInstalledFonts(): FontItem[] {
-    const ids = this.getFontIds();
-    const fonts: FontItem[] = [];
-    for (const id of ids) {
-      const meta = this.getFontMeta(id);
-      if (meta) fonts.push(meta);
-    }
-    return fonts;
+    return this.getFontIds().flatMap((key) => this.getFontMeta(key) ?? []);
   }
 
-  static clearFontReferences(fontKey: string): void {
-    if (ConfigService.getReaderConfig("fontFamily") === fontKey) {
-      ConfigService.setReaderConfig("fontFamily", "");
-    }
-    if (ConfigService.getReaderConfig("subFontFamily") === fontKey) {
-      ConfigService.setReaderConfig("subFontFamily", "");
-    }
-    if (ConfigService.getReaderConfig("systemFont") === fontKey) {
-      ConfigService.setReaderConfig("systemFont", "");
-    }
+  static isCustomFont(value?: string): boolean {
+    // Values of system fonts start with a quote.
+    if (!value || value === NO_FONT || value.startsWith('"')) return false;
+    return this.getFontIds().includes(value);
   }
 
-  static async getMergedFontOptions(): Promise<
-    { label: string; value: string }[]
-  > {
-    const customOptions = this.getFontIds()
-      .map((id) => this.getFontMeta(id))
-      .filter((meta): meta is FontItem => !!meta)
-      .map((meta) => ({ label: meta.label, value: meta.value }));
+  /** Settings that use this font go back to none. */
+  static clearFontReferences(key: string) {
+    for (const name of ["fontFamily", "subFontFamily", "systemFont"])
+      if (ConfigService.getReaderConfig(name) === key)
+        ConfigService.setReaderConfig(name, "");
+  }
 
-    const systemFonts = (await askFontList())
-      ? (await loadFontData()) || []
-      : [];
-
+  static async getMergedFontOptions(): Promise<FontOption[]> {
+    const installed = this.getInstalledFonts()
+      .filter((font) => font.value !== BUNDLED_READING_FONT)
+      .map(({ label, value }) => ({ label, value }));
     return [
-      { label: "Built-in font", value: "Built-in font" },
+      { label: NO_FONT, value: NO_FONT },
       { label: BUNDLED_READING_FONT_LABEL, value: BUNDLED_READING_FONT },
-      ...customOptions.filter((item) => item.value !== BUNDLED_READING_FONT),
-      ...systemFonts,
+      ...installed,
+      ...((await askFontList()) ? await loadFontData() : []),
     ];
   }
 
-  static notifyFontListChanged(): void {
-    window.dispatchEvent(new Event("font-list-changed"));
+  static notifyFontListChanged() {
+    window.dispatchEvent(new CustomEvent("font-list-changed"));
   }
 }
 

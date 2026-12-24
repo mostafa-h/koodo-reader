@@ -81,8 +81,6 @@ export const downloadCover = async (url: string): Promise<string> => {
 
 /** Stores a cover picture (data URL) for a library book. */
 export const saveBookCover = async (book: BookModel, dataUrl: string) => {
-  // The old picture can have another file type, and would be found first.
-  await CoverUtil.deleteCover(book.key);
   book.cover = dataUrl;
   await CoverUtil.addCover(book);
   await DatabaseService.updateRecord(book, "books");
