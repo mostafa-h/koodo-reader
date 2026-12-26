@@ -95,8 +95,8 @@ const start = async (timezoneId = "UTC") => {
     /** A fresh library; `config` replaces settings, `reader` single ones. */
     async open(hash = "manager/home", { config = {}, reader = {}, seed = true, width = 1250, height = 760, direct = width < 768 } = {}) {
       await page.setViewportSize({ width, height });
-      // Some settings reload the app.
-      if (!(await page.evaluate(() => !!window.compat?.fileCommon && !!window.toasts))) await load("manager/home");
+      // Some settings reload the app, and a book saves its place while it is left.
+      if (!(await page.evaluate(() => !!window.compat?.fileCommon && !!window.toasts && !location.hash.startsWith("#/read/")))) await load("manager/home");
       if (seed) {
         await page.evaluate(async ({ config, reader }) => {
           const c = window.compat;
