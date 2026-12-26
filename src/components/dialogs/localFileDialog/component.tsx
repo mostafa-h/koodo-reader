@@ -9,8 +9,7 @@ import { exportToLocalFile, LocalFileManager } from "../../../utils/file/localFi
 import { hasNativeFolder } from "../../../utils/mobile/nativeFolder";
 import { isTauri } from "../../../utils/opds/httpFetch";
 import { confirmBrowserStorageWarningAsync } from "../../../utils/ui/dialogs";
-import LazyLottie from "../../lazyLottie";
-import { Button, Modal } from "../../ui";
+import { Button, Icon, Modal } from "../../ui";
 import "./localFileDialog.css";
 
 /** Copies the library into the folder, unless there is one in it already. */
@@ -143,12 +142,16 @@ const LocalFileDialog = () => {
     >
       {isDone ? (
         <div className="local-file-dialog" data-done>
-          <LazyLottie animation="success" loop={false} style={{ height: 80 }} />
+          <span className="local-file-dialog__icon is-done">
+            <Icon name="check" size={28} />
+          </span>
           <p>{t("Setup successful")}</p>
         </div>
       ) : (
         <div className="local-file-dialog">
-          <LazyLottie animation="safe" loop={false} style={{ height: 120 }} />
+          <span className="local-file-dialog__icon">
+            <Icon name="folder" size={28} />
+          </span>
           <p>{getText()}</p>
           {hasNativeFolder() && (
             <p className="ui-modal__muted">

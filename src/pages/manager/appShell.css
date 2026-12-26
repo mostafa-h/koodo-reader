@@ -207,11 +207,6 @@
 .app-shell .setting-icon-container:hover {
   border-radius: var(--radius-md);
 }
-.app-shell .setting-icon-container > span {
-  margin: 0;
-  font-size: 20px !important;
-  line-height: 1;
-}
 /* Import button, top right. */
 .app-shell .import-from-local {
   top: calc(

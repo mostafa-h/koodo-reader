@@ -18,7 +18,6 @@
 .tag-list .tag-list-field:focus {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
-/* theme.css has rules for these names, from before they were chips. */
 .tag-list .ui-chip.tag-list-item {
   border: 1px solid var(--divider);
   background: transparent;

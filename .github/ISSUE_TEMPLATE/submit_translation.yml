@@ -1,37 +1,40 @@
-name: Submit Translation
-description: Edit current translation or add new languages
-labels: "submit translation"
+name: Submit a translation
+description: Share a translation you made in the app
+title: "Translation: "
+labels: ["translation"]
 body:
-  - type: checkboxes
-    id: guide
+  - type: markdown
     attributes:
-      label: I've read the translation guide
-      description: https://github.com/mostafa-h/koodo-reader#translation
-      options:
-        - label: "Yes"
-          required: true
+      value: |
+        A translation is made in the app itself:
 
+        1. Open **Settings → General** and choose **Add a language** under *My translations*. To change the words of a language the app has, start with its texts.
+        2. Translate as much as you like. Texts you leave empty are shown in English. Keep marks such as `{{count}}`.
+        3. Choose **Export translation**. You get a file `ebuck-readeer-language-….json`.
+        4. Put that file here.
   - type: input
-    id: code
+    id: language
     attributes:
-      label: Language code (Check out this website for more info)
-      description: http://www.lingoes.net/en/translator/langcode.htm
-      placeholder: Language code for the translation
+      label: Language
+      placeholder: Finnish (Suomi)
     validations:
       required: true
-
-  - type: input
-    id: native
-    attributes:
-      label: The name of this language in your native language
-      placeholder: How to say this language in your native language
-    validations:
-      required: true
-
   - type: textarea
-    id: translation
+    id: file
     attributes:
-      label: Translation snippets or file
-      placeholder: You can paste the translation snippets or drag and drop the translation json file here
+      label: Exported file
+      description: Drag the file into this field. If GitHub doesn't take it, put it in a .zip first.
     validations:
       required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Words you weren't sure about, or English texts that are unclear.
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: I made this translation, and it can be shared with the app under the AGPL-3.0.
+          required: true

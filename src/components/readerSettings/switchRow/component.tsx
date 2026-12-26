@@ -1,75 +1,51 @@
-import React, { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import * as Switch from "@radix-ui/react-switch";
 import "./switchRow.css";
 
-export type SwitchRowVariant = "dialog" | "setting" | "panel";
-
-export interface SwitchRowProps {
-  title: React.ReactNode;
+interface Props {
+  title: string;
   isEnabled: boolean;
   onClick: () => void;
-  variant?: SwitchRowVariant;
-  style?: React.CSSProperties;
-  titleStyle?: React.CSSProperties;
+  /** Where it stands: a page of the settings, or a panel or dialog. */
+  variant: "setting" | "panel";
+  style?: CSSProperties;
 }
 
-/**
- * A labelled on/off switch built on Radix Switch: a real button with
- * role="switch"; the title is its <label>, so clicking it toggles too.
- */
-const SwitchRow = ({
-  title,
-  isEnabled,
-  onClick,
-  variant = "dialog",
-  style,
-  titleStyle,
-}: SwitchRowProps) => {
-  const switchId = useId();
-  const switchNode = (
-    <Switch.Root
-      id={switchId}
-      checked={isEnabled}
-      onCheckedChange={() => onClick()}
-      onClick={(event) => event.stopPropagation()}
-      className={"single-control-switch ui-switch" + (isEnabled ? " is-on" : "")}
-    >
-      <Switch.Thumb className="single-control-button ui-switch__knob" />
-    </Switch.Root>
-  );
-  const titleNode = (className: string) => (
-    <label
-      htmlFor={switchId}
-      className={className}
-      style={titleStyle}
-      onClick={(event) => event.stopPropagation()}
-    >
-      {title}
-    </label>
-  );
+const CLASSES = {
+  setting: {
+    row: "setting-dialog-new-title setting-switch-row",
+    title: "setting-switch-row__title",
+  },
+  panel: {
+    row: "single-control-switch-container",
+    title: "single-control-switch-title",
+  },
+};
 
-  if (variant === "dialog") {
-    return (
-      <div className="scale-page-fit-switch" style={style}>
-        {titleNode("scale-page-fit-switch-title")}
-        {switchNode}
-      </div>
-    );
-  }
-
-  if (variant === "panel") {
-    return (
-      <div className="single-control-switch-container" style={style}>
-        {titleNode("single-control-switch-title")}
-        {switchNode}
-      </div>
-    );
-  }
-
+/** Something that is on or off, with its name. */
+const SwitchRow = ({ title, isEnabled, onClick, variant, style }: Props) => {
+  const id = useId();
+  const classes = CLASSES[variant];
   return (
-    <div className="setting-dialog-new-title setting-switch-row" style={style}>
-      {titleNode("setting-switch-row__title")}
-      {switchNode}
+    // What is around it may have its own clicks.
+    <div
+      className={classes.row}
+      style={style}
+      onClick={(event) => event.stopPropagation()}
+    >
+      <label htmlFor={id} className={classes.title}>
+        {title}
+      </label>
+      <Switch.Root
+        id={id}
+        className={
+          "single-control-switch ui-switch" + (isEnabled ? " is-on" : "")
+        }
+        checked={isEnabled}
+        onCheckedChange={onClick}
+      >
+        <Switch.Thumb className="ui-switch__knob" />
+      </Switch.Root>
     </div>
   );
 };

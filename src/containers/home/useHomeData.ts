@@ -37,7 +37,7 @@ export interface HomeShelf {
  * Everything Home shows, worked out from book keys: the store holds only the
  * keys, and useBookDetails loads the records for the few books on screen.
  */
-export const useHomeData = (books: BookModel[] | null) => {
+export const useHomeData = (books: { key: string }[] | null) => {
   // Reading time per day, from the same store the Reading Stats page uses.
   const daily = useMemo(() => {
     const util = new ReadingTimeUtil(ConfigService, {

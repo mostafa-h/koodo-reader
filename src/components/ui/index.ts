@@ -1,5 +1,5 @@
 // Shared building blocks for the redesigned interface.
-// Styling comes from the design tokens in public/assets/styles/theme.css.
+// Styling comes from the design tokens in src/assets/styles/tokens.css.
 export { default as Icon } from "./icon";
 export type { IconName } from "./icon";
 export { default as Button } from "./button";

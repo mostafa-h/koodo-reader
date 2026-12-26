@@ -1,0 +1,127 @@
+/* What holds for the whole app: a plain start for every element, and a few
+   names that several parts use. Everything else belongs to its component. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* The app's own title bar makes it larger (components/titleBar). */
+  --titlebar-h: var(--safe-top);
+}
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+html {
+  background: var(--app-bg);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background: var(--app-bg);
+  color: var(--text-color);
+  font-family: var(--font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#root {
+  position: fixed;
+  inset: 0;
+}
+button,
+input,
+select,
+textarea {
+  color: var(--text-color);
+  font-family: var(--font-ui);
+}
+input,
+textarea {
+  line-height: 1.25;
+}
+input,
+textarea,
+[contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+ol,
+ul {
+  list-style: none;
+}
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+img,
+fieldset {
+  border: 0;
+}
+a {
+  color: var(--link-color);
+  text-decoration: none;
+}
+
+/* ---------- Focus ---------- */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+html[data-input-modality="pointer"] :focus-visible {
+  box-shadow: none;
+}
+
+/* ---------- Sliders ---------- */
+input[type="range"] {
+  height: 20px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+}
+input[type="range"]::-moz-range-track {
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+}
+input[type="range"]::-webkit-slider-thumb {
+  width: 11px;
+  height: 11px;
+  margin-top: -4px;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--accent);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ---------- Shared names ---------- */
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* A question with a longer text (utils/ui/dialogs). */
+.vex.vex-theme-wireframe .vex-content.custom-confirm-width {
+  width: 580px;
+  max-width: 95%;
+}
+.drag-background {
+  background: var(--drag-bg);
+}

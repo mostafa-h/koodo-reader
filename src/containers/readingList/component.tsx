@@ -94,7 +94,7 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
 
   // Books still in the library (not in the trash).
   const activeKeys = useMemo(() => {
-    const deleted = new Set((deletedBooks || []).map((book: BookModel) => book.key));
+    const deleted = new Set(deletedBooks.map((book) => book.key));
     return (libraryBooks || [])
       .map((book) => book.key)
       .filter((key) => key && !deleted.has(key));

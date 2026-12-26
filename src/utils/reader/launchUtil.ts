@@ -1,125 +1,76 @@
-import { browserName, browserVersion } from "react-device-detect";
+/** What the user changed about the app's look: font, CSS and picture. */
 import { ConfigService } from "../core";
-import packageJson from "../../../package.json";
 import BackgroundUtil from "../file/backgroundUtil";
 import FontUtil from "../file/fontUtil";
-import { initGlass } from "../desktop/glass";
-import { resetSystemBarColor } from "../mobile/systemBars";
-import "../../assets/styles/glass.css";
 
-export const initTheme = () => {
-  const style = document.createElement("link");
-  style.rel = "stylesheet";
-  let isNight = false;
-  isNight =
-    window.matchMedia &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches;
-  ConfigService.setReaderConfig("isOSNight", isNight ? "yes" : "no");
-  ConfigService.setItem("appVersion", packageJson.version);
-  ConfigService.setItem("appPlatform", browserName + " " + browserVersion);
-  if (!ConfigService.getReaderConfig("appSkin")) {
-    ConfigService.setItem("isNewUser", "yes");
-    ConfigService.setReaderConfig("appSkin", "system");
-    //new user don't need to upgrade
-    ConfigService.setItem("isUpgradedConfig", "yes");
-    ConfigService.setItem("isUpgradedStorage", "yes");
-    if (!ConfigService.getReaderConfig("isHideBackground")) {
-      ConfigService.setReaderConfig("isHideBackground", "yes");
-    }
-  }
+const FONT_STYLE = "custom-system-font-style";
+const OWN_STYLE = "custom-system-style";
 
-  const isNightSkin =
-    ConfigService.getReaderConfig("appSkin") === "night" ||
-    (ConfigService.getReaderConfig("appSkin") === "system" &&
-      ConfigService.getReaderConfig("isOSNight") === "yes");
-  style.href = "./assets/styles/theme.css";
-  document.documentElement.dataset.theme = isNightSkin ? "dark" : "light";
-  document.head.appendChild(style);
-  resetSystemBarColor();
-  initGlass(isNightSkin);
-};
-export const initSystemFont = async () => {
-  await applyCustomSystemFont();
+/** Puts the CSS in the page, after all others; no CSS, no element. */
+const setStyle = (id: string, css: string) => {
+  document.getElementById(id)?.remove();
+  if (!css) return;
+  const style = document.createElement("style");
+  style.id = id;
+  style.textContent = css;
+  document.head.append(style);
 };
 
-export const applyCustomSystemFont = async () => {
-  const systemFont = ConfigService.getReaderConfig("systemFont");
-  const body = document.getElementsByTagName("body")[0];
-  if (!body) return;
+let fontUrl = "";
+let fontTurn = 0;
 
-  if (!systemFont) {
-    body.removeAttribute("style");
-    const styleEl = document.getElementById("custom-system-font-style");
-    if (styleEl) styleEl.textContent = "";
+export const applyCustomSystemFont = async (): Promise<void> => {
+  const turn = ++fontTurn;
+  const font: string = ConfigService.getReaderConfig("systemFont") || "";
+  const isOwn = FontUtil.isCustomFont(font);
+  const url = isOwn ? await FontUtil.getFontUrl(font) : "";
+  if (turn !== fontTurn) {
+    // Another one was chosen in the meantime.
+    if (url) URL.revokeObjectURL(url);
     return;
   }
+  if (fontUrl) URL.revokeObjectURL(fontUrl);
+  fontUrl = url;
 
-  if (FontUtil.isCustomFont(systemFont)) {
-    const url = await FontUtil.getFontUrl(systemFont);
-    if (!url) return;
-    let styleEl = document.getElementById("custom-system-font-style");
-    if (!styleEl) {
-      styleEl = document.createElement("style");
-      styleEl.id = "custom-system-font-style";
-      document.head.appendChild(styleEl);
-    }
-    styleEl.textContent = `
-      @font-face {
-        font-family: "${systemFont}";
-        src: url("${url}");
-      }
-    `;
-    body.setAttribute("style", `font-family:"${systemFont}"!important`);
-  } else {
-    const styleEl = document.getElementById("custom-system-font-style");
-    if (styleEl) styleEl.textContent = "";
-    body.setAttribute("style", "font-family:" + systemFont + "!important");
-  }
+  const family = isOwn ? JSON.stringify(font) : font;
+  setStyle(
+    FONT_STYLE,
+    url && `@font-face { font-family: ${family}; src: url("${url}"); }`
+  );
+  const { style } = document.body;
+  if (family && (url || !isOwn))
+    style.setProperty("font-family", `${family}, var(--font-ui)`, "important");
+  else style.removeProperty("font-family");
 };
 
-export const applyCustomSystemCSS = () => {
-  const isCustomSystemCSS =
-    ConfigService.getReaderConfig("isCustomSystemCSS") === "yes";
-  const customSystemCSS =
-    ConfigService.getReaderConfig("customSystemCSS") || "";
-  let styleElement = document.getElementById("custom-system-style");
-  if (isCustomSystemCSS && customSystemCSS) {
-    if (styleElement) {
-      styleElement.textContent = customSystemCSS;
-    } else {
-      const style = document.createElement("style");
-      style.id = "custom-system-style";
-      style.textContent = customSystemCSS;
-      document.head.appendChild(style);
-    }
-  } else if (styleElement) {
-    styleElement.textContent = "";
-  }
-};
+export const applyCustomSystemCSS = () =>
+  setStyle(
+    OWN_STYLE,
+    ConfigService.getReaderConfig("isCustomSystemCSS") === "yes"
+      ? ConfigService.getReaderConfig("customSystemCSS") || ""
+      : ""
+  );
 
-export const applyAppBackgroundImage = async () => {
-  const imageId = ConfigService.getReaderConfig("appBackgroundImage") || "";
-  const root = document.getElementById("root");
-  if (!root) return;
-  // 摸鱼模式窗口透明，root 必须保持透明才能透出桌面；
-  // 普通模式下保持不透明，避免清除背景图后重绘期间露出上一帧画面
-  root.style.backgroundColor =
+let pictureTurn = 0;
+
+export const applyAppBackgroundImage = async (): Promise<void> => {
+  const turn = ++pictureTurn;
+  const { style } = document.getElementById("root")!;
+  // Merged with the page behind it, the window is see-through.
+  style.backgroundColor =
     ConfigService.getReaderConfig("isMergeWord") === "yes"
       ? "transparent"
       : "var(--app-bg)";
-  if (imageId) {
-    const meta = BackgroundUtil.getImageMeta(imageId);
-    const imageUrl = await BackgroundUtil.loadImage(imageId, meta?.extension);
-    if (imageUrl) {
-      root.style.backgroundImage = `url("${imageUrl}")`;
-      root.style.backgroundSize = "cover";
-      root.style.backgroundPosition = "center";
-      root.style.backgroundAttachment = "fixed";
-      return;
-    }
-  }
-  root.style.backgroundImage = "";
-  root.style.backgroundSize = "";
-  root.style.backgroundPosition = "";
-  root.style.backgroundAttachment = "";
+  const id: string = ConfigService.getReaderConfig("appBackgroundImage") || "";
+  const url =
+    id &&
+    (await BackgroundUtil.loadImage(
+      id,
+      BackgroundUtil.getImageMeta(id)?.extension
+    ));
+  if (turn !== pictureTurn) return;
+  style.backgroundImage = url ? `url("${url}")` : "";
+  style.backgroundSize = url ? "cover" : "";
+  style.backgroundPosition = url ? "center" : "";
+  style.backgroundAttachment = url ? "fixed" : "";
 };

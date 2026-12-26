@@ -5,6 +5,7 @@ import { useAppStore } from "../../store/useAppStore";
 import { CollectionUtil, ConfigService } from "../../utils/core";
 import BookUtil from "../../utils/file/bookUtil";
 import ConfigUtil from "../../utils/file/configUtil";
+import Icon from "../ui/icon";
 import "./searchBox.css";
 
 const collectionUtil = new CollectionUtil(ConfigService);
@@ -92,7 +93,7 @@ const SearchBox = () => {
         aria-label={isSearch ? t("Close") : hint}
         onClick={isSearch ? clear : search}
       >
-        <span className={isSearch ? "icon-close" : "icon-search"}></span>
+        <Icon name={isSearch ? "close" : "search"} />
       </button>
     </>
   );

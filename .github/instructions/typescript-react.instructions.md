@@ -9,7 +9,7 @@ applyTo: "src/**/*.{ts,tsx}"
 - Function components with hooks. `index.tsx` only re-exports `component.tsx`; props are typed
   in `component.tsx`, shared types in a `types.ts` beside it
 - Import a component's CSS in the component itself
-- Use the design tokens in `public/assets/styles/theme.css`; Tailwind classes take the `tw:` prefix
+- Use the design tokens in `src/assets/styles/tokens.css`; Tailwind classes take the `tw:` prefix
 
 ## State
 

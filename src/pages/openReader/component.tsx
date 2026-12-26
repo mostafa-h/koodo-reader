@@ -19,7 +19,7 @@ import { useParams } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
 import "./openReader.css";
 import Book from "../../models/Book";
-import Note from "../../models/Note";
+import type Note from "../../models/Note";
 import Bookmark from "../../models/Bookmark";
 import BookUtil from "../../utils/file/bookUtil";
 import { isTauri } from "../../utils/opds/httpFetch";

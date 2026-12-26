@@ -1,5 +1,5 @@
-/** What a page of the library says when it has nothing to show. */
-export const emptyList: { mode: string; main: string; sub: string }[] = [
+/** What a page of the library says when there is nothing on it. */
+export const emptyList = [
   {
     mode: "home",
     main: "Empty library",

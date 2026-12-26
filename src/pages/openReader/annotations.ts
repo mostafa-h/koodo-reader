@@ -3,7 +3,8 @@
  * reader uses (the `notes` table), so both readers show and edit the same
  * highlights. See engine/reader/legacy.ts for how old records are read.
  */
-import Note from "../../models/Note";
+import type Note from "../../models/Note";
+import { createNote } from "../../models/Note";
 import DatabaseService from "../../utils/storage/databaseService";
 import { ConfigService, HighlightUtil } from "../../utils/core";
 import { syncNote } from "../../utils/sync/noteSync";
@@ -365,18 +366,17 @@ export class Annotations {
       }
       stored = JSON.stringify(charRange);
     }
-    const note = new Note(
-      this.bookKey,
-      chapter.label,
-      index,
+    const note = createNote({
+      bookKey: this.bookKey,
+      chapter: chapter.label,
+      chapterIndex: index,
       text,
-      JSON.stringify(position),
-      stored,
+      cfi: JSON.stringify(position),
+      range: stored,
       notes,
-      position.percentage,
+      percentage: position.percentage,
       color,
-      []
-    );
+    });
     await DatabaseService.saveRecord(note, "notes");
     // Goes on by itself: a service that is slow or away doesn't hold up reading.
     void syncNote(note, this.bookKey, {

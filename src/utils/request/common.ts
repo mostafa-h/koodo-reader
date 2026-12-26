@@ -1,236 +1,157 @@
+/** Requests to AI services that speak like OpenAI's. */
 import { SSE } from "sse.js";
 import { CommonTool } from "../core";
+import { skipThinking } from "./thinking";
+
 export const aiRequest = async (
   url: string,
   method: "GET" | "POST",
   headers: Record<string, string>,
   body?: string
-): Promise<{
-  ok: boolean;
-  status: number;
-  statusText: string;
-  body: string;
-}> => {
-  const response = await fetch(url, {
+) => {
+  const answer = await fetch(url, {
     method,
     headers,
-    body: method === "POST" ? body : undefined,
+    ...(method === "POST" && { body }),
   });
-  const text = await response.text();
-  return {
-    ok: response.ok,
-    status: response.status,
-    statusText: response.statusText,
-    body: text,
-  };
+  const { ok, status, statusText } = answer;
+  return { ok, status, statusText, body: await answer.text() };
 };
 
-// 模型级别的自定义请求参数配置
-export interface AICustomRequestParams {
+type Params = Record<string, unknown>;
+
+export interface ParamSettings {
   isCustomAIRequestParams?: boolean;
   customAIRequestParams?: string;
 }
 
-// 某个厂商内置的关闭思考参数，用于表单预填；没有对应厂商时填空串
-export const getDefaultAIRequestParams = (providerId: string): string => {
-  const params = CommonTool.getDisableThinkingParams(providerId || "");
-  if (!params || Object.keys(params).length === 0) {
-    return "";
-  }
-  return JSON.stringify(params, null, 2);
+/** What a provider needs to answer without thinking first, as text to edit. */
+export const getDefaultAIRequestParams = (providerId?: string): string => {
+  const params = CommonTool.getDisableThinkingParams(providerId);
+  return Object.keys(params).length ? JSON.stringify(params, null, 2) : "";
 };
 
-// 解析用户为单个模型填写的自定义参数，必须是纯对象
-const parseCustomAIRequestParams = (
-  customParams: string
-): Record<string, any> => {
-  let parsed: any;
+const parse = (text: string): any => {
   try {
-    parsed = JSON.parse(customParams);
+    return JSON.parse(text);
   } catch {
-    console.warn("Invalid custom AI request parameters, ignored");
-    return {};
+    return undefined;
   }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return {};
-  }
-  return parsed;
 };
 
-// 关闭思考的请求参数：模型开启自定义后完全以用户配置为准，不再使用内置参数
+/** What is sent besides the messages. */
 export const getAIRequestParams = (
-  providerId: string,
-  customRequestParams?: AICustomRequestParams
-): Record<string, any> => {
-  if (!customRequestParams?.isCustomAIRequestParams) {
+  providerId?: string,
+  { isCustomAIRequestParams, customAIRequestParams }: ParamSettings = {}
+): Params => {
+  if (!isCustomAIRequestParams)
     return CommonTool.getDisableThinkingParams(providerId);
-  }
-  const customParams = customRequestParams.customAIRequestParams || "";
-  if (!customParams.trim()) {
-    return {};
-  }
-  return parseCustomAIRequestParams(customParams);
+  const typed = parse(customAIRequestParams || "");
+  return typed && typeof typed === "object" && !Array.isArray(typed)
+    ? typed
+    : {};
 };
 
-/** What the service says about a failure, short enough to be read. */
-const readFailure = (status: number, body: unknown): string => {
-  let reason: unknown = body;
-  try {
-    const parsed = typeof body === "string" ? JSON.parse(body) : body;
-    reason = parsed?.error?.message ?? parsed?.message ?? parsed?.error ?? "";
-  } catch {
-    // Not JSON. A whole web page says nothing useful either.
-    if (/^\s*</.test(String(body))) reason = "";
-  }
-  const text = typeof reason === "string" ? reason.trim() : "";
-  return [status || "", text.slice(0, 200)].filter(Boolean).join(" ");
+/** What a service says about an error; web pages say nothing. */
+const readMessage = (answer: any): string => {
+  const message = answer?.error?.message ?? answer?.message ?? answer?.error;
+  return typeof message === "string" ? message : "";
 };
 
-/** Fails with an `Error`; its message is "" when nothing answered. */
-export const chatStream = async (
+const toError = (message: string, status?: number) =>
+  new Error([status, message].filter(Boolean).join(" ").slice(0, 200));
+
+export interface ChatMessage {
+  role: string;
+  content: string;
+}
+
+/** How many messages are sent, the question included. */
+const SENT = 5;
+
+/**
+ * Asks a model and gives the pieces of its answer as they come. Fails with
+ * what the service says, or an empty message when nothing is known.
+ */
+export const chatStream = (
   url: string,
   providerId: string,
   apiKey: string,
   model: string,
   prompt: string,
-  chat: any[],
-  onMessage: (result) => void,
-  customRequestParams?: AICustomRequestParams
-) => {
-  const messages = [...chat, { role: "user", content: prompt }].slice(-5);
-  const chatUrl = url.replace(/\/+$/, "") + "/chat/completions";
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    // Models on the user's own machine have no key.
-    ...(apiKey && { Authorization: "Bearer " + apiKey }),
-  };
-  const payload = JSON.stringify({
-    model,
-    messages,
-    stream: true,
-    ...getAIRequestParams(providerId || "", customRequestParams),
-  });
-
-  return new Promise<{ done: boolean }>((resolve, reject) => {
-    let settled = false;
-    const source = new SSE(chatUrl, {
-      headers,
-      payload,
+  chat: ChatMessage[],
+  onMessage: (message: { text: string }) => void,
+  params?: ParamSettings
+): Promise<{ done: true }> =>
+  new Promise((resolve, reject) => {
+    const source = new SSE(`${url.replace(/\/+$/, "")}/chat/completions`, {
       method: "POST",
+      start: false,
+      headers: {
+        "Content-Type": "application/json",
+        ...(apiKey && { Authorization: `Bearer ${apiKey}` }),
+      },
+      payload: JSON.stringify({
+        ...getAIRequestParams(providerId, params),
+        model,
+        messages: [...chat, { role: "user", content: prompt }].slice(-SENT),
+        stream: true,
+      }),
     });
+    const thinking = skipThinking();
+    const show = (text: string) => text && onMessage({ text });
+    let isOver = false;
+    let hasPieces = false;
 
-    const finish = () => {
-      if (settled) {
-        return;
+    const finish = (error?: Error) => {
+      if (isOver) return;
+      isOver = true;
+      if (error) reject(error);
+      else {
+        show(thinking.end());
+        resolve({ done: true });
       }
-      settled = true;
       source.close();
-      resolve({ done: true });
     };
 
-    // 流式剔除 <think>...</think> 思考内容，只透传最终回答
-    const OPEN_TAG = "<think>";
-    const CLOSE_TAG = "</think>";
-    let inThink = false;
-    let thinkPassed = false;
-    let tagBuffer = "";
-
-    const flushText = (text: string) => {
-      if (text) {
-        onMessage({ text });
-      }
-    };
-
-    const processDelta = (raw: string) => {
-      if (thinkPassed) {
-        flushText(raw);
-        return;
-      }
-      tagBuffer += raw;
-      let output = "";
-      while (tagBuffer) {
-        const tag = inThink ? CLOSE_TAG : OPEN_TAG;
-        const idx = tagBuffer.indexOf(tag);
-        if (idx !== -1) {
-          if (!inThink) {
-            output += tagBuffer.slice(0, idx);
-          }
-          tagBuffer = tagBuffer.slice(idx + tag.length);
-          inThink = !inThink;
-          thinkPassed = !inThink;
-          if (thinkPassed) {
-            tagBuffer = tagBuffer.replace(/^\s+/, "");
-          }
-          continue;
-        }
-        // 保留可能是半个标签的尾部，等下一个分片拼齐后再判断
-        let keep = 0;
-        for (
-          let len = Math.min(tagBuffer.length, tag.length - 1);
-          len > 0;
-          len--
-        ) {
-          if (tag.startsWith(tagBuffer.slice(-len))) {
-            keep = len;
-            break;
-          }
-        }
-        if (!inThink) {
-          output += tagBuffer.slice(0, tagBuffer.length - keep);
-        }
-        tagBuffer = tagBuffer.slice(tagBuffer.length - keep);
-        break;
-      }
-      flushText(output);
-    };
-
-    source.addEventListener("open", () => {
-      console.info("ChatStream connection established.");
+    source.addEventListener("message", ({ data }: any) => {
+      if (isOver || !data) return;
+      if (data.trim() === "[DONE]") return finish();
+      const piece = parse(data);
+      if (!piece) return;
+      hasPieces = true;
+      if (piece.error) return finish(toError(readMessage(piece)));
+      const choice = piece.choices?.[0];
+      const text = choice?.delta?.content;
+      if (typeof text === "string") show(thinking.push(text));
+      if (choice?.finish_reason) finish();
     });
 
-    source.addEventListener("message", (e: any) => {
-      if (!e.data) return;
-      if (e.data.trim() === "[DONE]") {
-        finish();
+    source.stream();
+    // The library forgets it when the connection closes.
+    const request: XMLHttpRequest = (source as any).xhr;
+    const failWithAnswer = () =>
+      finish(toError(readMessage(parse(request.responseText)), request.status));
+
+    source.addEventListener("error", ({ data, responseCode }: any) => {
+      // An event of the stream that is called "error".
+      if (responseCode === undefined)
+        finish(toError(readMessage(parse(data || ""))));
+      // Otherwise the rest of the answer comes first; see below.
+      else if (request.readyState === XMLHttpRequest.DONE) failWithAnswer();
+    });
+    source.addEventListener("readystatechange", ({ readyState }: any) => {
+      if (
+        readyState !== SSE.CLOSED ||
+        request.readyState !== XMLHttpRequest.DONE
+      )
+        return;
+      if (request.status < 200 || request.status >= 300) {
+        failWithAnswer();
         return;
       }
-      try {
-        const json = JSON.parse(e.data);
-        // Some services report a failure inside the answer.
-        if (json?.error && !settled) {
-          settled = true;
-          source.close();
-          reject(new Error(readFailure(0, e.data)));
-          return;
-        }
-        const text = json?.choices?.[0]?.delta?.content;
-        if (text) {
-          processDelta(text);
-        }
-        const finishReason = json?.choices?.[0]?.finish_reason;
-        if (finishReason) {
-          finish();
-        }
-      } catch (err) {
-        console.error("ChatStream parse error:", err);
-      }
-    });
-
-    source.addEventListener("error", (e: any) => {
-      if (settled) {
-        return;
-      }
-      settled = true;
-      source.close();
-      reject(new Error(readFailure(e.responseCode, e.data)));
-    });
-
-    // SSE 连接结束时（无论服务端是否发送 [DONE]）都要结束流，
-    // 否则上层 stopUpdateInterval 不会被调用，自动滚底定时器会一直运行
-    source.addEventListener("readystatechange", () => {
-      if (source.readyState === SSE.CLOSED) {
-        finish();
-      }
+      // Some services answer with an error and say that all is well.
+      const answer = hasPieces ? undefined : parse(request.responseText);
+      finish(answer?.error ? toError(readMessage(answer)) : undefined);
     });
   });
-};

@@ -1,53 +1,39 @@
 import { toRecordDate, type RecordDate } from "./date";
 
-export type NoteType = "text" | "markdown" | "html";
+const NOTE_TYPES = ["text", "markdown", "html"] as const;
+export type NoteType = (typeof NOTE_TYPES)[number];
 
-export const normalizeNoteType = (type?: string | null): NoteType =>
-  type === "markdown" || type === "html" ? type : "text";
+export const normalizeNoteType = (type: unknown): NoteType =>
+  NOTE_TYPES.find((known) => known === type) ?? "text";
 
-/**
- * A note, a highlight (`notes` is "") or a drawing mark (`notes` is
- * "annotation").
- */
-export default class Note {
-  key: string = String(Date.now());
+/** A highlight, with or without a note. */
+export default interface Note {
+  /** The time it was made, in milliseconds. */
+  key: string;
   bookKey: string;
-  date: RecordDate = toRecordDate();
+  date: RecordDate;
   chapter: string;
   chapterIndex: number;
+  /** The marked text. */
   text: string;
+  /** Its place, as JSON (engine/reader/legacy.ts). */
   cfi: string;
   range: string;
+  /** What the user wrote; "" for a highlight. */
   notes: string;
+  /** From 0 to 1. */
   percentage: string;
-  /** "<style>-<colour>"; a number in old records. */
-  color: string;
+  color: any;
   tag: string[];
-  type: NoteType;
-
-  constructor(
-    bookKey: string,
-    chapter: string,
-    chapterIndex: number,
-    text: string,
-    cfi: string,
-    range: string,
-    notes: string,
-    percentage: string,
-    color: string,
-    tag: string[],
-    type?: NoteType
-  ) {
-    this.bookKey = bookKey;
-    this.chapter = chapter;
-    this.chapterIndex = chapterIndex;
-    this.text = text;
-    this.cfi = cfi;
-    this.range = range;
-    this.notes = notes || "";
-    this.percentage = percentage;
-    this.color = color;
-    this.tag = tag;
-    this.type = normalizeNoteType(type);
-  }
+  type?: string;
 }
+
+export const createNote = (
+  values: Omit<Note, "key" | "date" | "tag" | "type">
+): Note => ({
+  key: String(Date.now()),
+  date: toRecordDate(),
+  ...values,
+  tag: [],
+  type: "text",
+});

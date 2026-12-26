@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { ConfigService } from "../../utils/core";
+import { ConfigService, ReadingTimeUtil } from "../../utils/core";
 import {
   BookCover,
   Button,
@@ -74,7 +74,7 @@ const Journal: React.FC = () => {
     ...notes.map((n) => n.bookKey),
   ]);
 
-  const lang = i18n.language;
+  const lang = ReadingTimeUtil.getDateLocale(i18n.language);
   const duration = (seconds: number) => {
     const d = formatDuration(seconds);
     return `${d.value} ${t(d.unit)}`;

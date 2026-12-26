@@ -27,11 +27,11 @@
   align-items: flex-end;
   width: 100%;
 }
-/* Their shadow is in public/assets/styles/theme.css. */
 .book-item-cover,
 .book-cover-item-cover {
   border-radius: var(--radius-cover);
   background: var(--cover-bg);
+  box-shadow: var(--shadow-cover);
 }
 [role="button"].book-item-cover,
 [role="button"].book-cover-item-cover,

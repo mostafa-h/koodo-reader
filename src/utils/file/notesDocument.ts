@@ -1,6 +1,7 @@
 /** Notes or highlights as a document to read: Markdown, plain text or HTML. */
 import { APP_NAME } from "../../constants/brand";
 import i18n from "../../i18n";
+import { ReadingTimeUtil } from "../core";
 import { escapeHtml } from "../ui/sanitize";
 
 /** One exported note; see noteRow() in export.ts. */
@@ -120,7 +121,7 @@ export const toHtml = (heading: string, rows: NoteRow[]) => {
     ].join("\n")
   );
   return `<!doctype html>
-<html lang="${escapeHtml(i18n.language || "en")}">
+<html lang="${escapeHtml(ReadingTimeUtil.getDateLocale(i18n.language))}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

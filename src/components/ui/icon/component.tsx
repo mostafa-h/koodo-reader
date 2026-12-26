@@ -1,7 +1,6 @@
 import React from "react";
 
 // Thin line icons for the new interface (24px grid, 1.5px stroke, currentColor).
-// The older IcoMoon font stays in use for existing screens.
 const paths = {
   "chevron-left": <path d="M15 5l-7 7 7 7" />,
   "chevron-right": <path d="M9 5l7 7-7 7" />,
@@ -118,6 +117,7 @@ const paths = {
   play: <path d="M8 5.5v13l10-6.5z" />,
   pause: <path d="M8.5 5.5v13M15.5 5.5v13" />,
   stop: <path d="M7 7h10v10H7z" />,
+  "sort-down": <path d="M7 5v14M3.5 15.5L7 19l3.5-3.5M13.5 6h7M13.5 11h5M13.5 16h3" />,
   "skip-back": <path d="M6 6v12M18 6l-9 6 9 6z" />,
   "skip-forward": <path d="M18 6v12M6 6l9 6-9 6z" />,
   bold: (
@@ -178,6 +178,9 @@ const paths = {
       <path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.3-1-1.5-1-2.6 0-.9.7-1.6 1.7-1.6h2.1a3.7 3.7 0 0 0 3.7-3.8c0-4-3.8-7.2-8.5-7.2z" />
       <path d="M8 12h.01M9.5 8.3h.01M14 7.6h.01" />
     </>
+  ),
+  folder: (
+    <path d="M3.5 18V6.5a1 1 0 0 1 1-1h4.7l2.3 2.5h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z" />
   ),
   drawer: (
     <path d="M4 13l2.5-7.5h11L20 13v5.5H4zM4 13h4.5l1.2 2.5h4.6l1.2-2.5H20" />

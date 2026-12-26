@@ -1,7 +1,8 @@
-/* Size and place are in pages/manager/appShell.css, the colours in
-   public/assets/styles/theme.css. */
+/* Size and place are in pages/manager/appShell.css. */
 .header-search-box {
-  outline: none;
+  background: var(--input-bg);
+  color: var(--text-strong);
+  font-weight: var(--fw-medium);
   text-overflow: ellipsis;
 }
 .header-search-text {
@@ -14,14 +15,9 @@
   padding: 0;
   border: 0;
   background: transparent;
-  font-size: 20px;
-  line-height: 1;
+  color: var(--text-muted);
   cursor: pointer;
 }
-.header-search-text .icon-search {
-  font-weight: bold;
-  opacity: 0.5;
-}
-.header-search-text .icon-close {
-  font-size: 14px;
+.header-search-text:hover {
+  color: var(--text-strong);
 }

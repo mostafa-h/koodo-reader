@@ -23,7 +23,7 @@ src/
   containers/         home, discover, journal, readingList, lists, settings, sidebar
   engine/             book engine; engine/reader has the logic behind the reader
   pages/              manager (the library's frame), openReader, stats
-  store/              useAppStore.ts
+  store/              useAppStore.ts; librarySort.ts: the order of the books
   utils/              files, storage, sync (WebDAV), OPDS, plugins, catalogues
 docs/ROADMAP.md       what was done, why, and what is next
 compat/               checks files and data against saved results (compat/README.md)
@@ -58,7 +58,9 @@ yarn test
   (`useAppStore((s) => s.manager.books)`); outside components use `useAppStore.getState()`.
   No Redux, `connect`, `withRouter` or `withTranslation`.
 - `index.tsx` only re-exports `component.tsx`. A component imports its own CSS.
-- Colours, fonts, sizes and radii come from the tokens in `public/assets/styles/theme.css`.
+- Colours, fonts, sizes and radii come from the tokens in `src/assets/styles/tokens.css`; what holds
+  for the whole app is in `base.css` beside it, everything else in the component's own CSS.
+  The theme colour replaces the `--accent` tokens (`src/utils/ui/accent.ts`).
   Tailwind v4 classes take the `tw:` prefix (`tw:flex`, `tw:bg-surface-2`).
 - Throttle `mousemove`, `scroll` and `resize` with `throttle` from `src/utils/throttle.ts`.
 - Book pages are sandboxed frames without scripts. Attach listeners from the parent, and never let

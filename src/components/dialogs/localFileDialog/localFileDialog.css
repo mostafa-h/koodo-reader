@@ -1,3 +1,17 @@
+.local-file-dialog__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: var(--space-1) auto var(--space-4);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--accent);
+}
+.local-file-dialog__icon.is-done {
+  background: var(--accent);
+  color: var(--on-accent);
+}
 .local-file-dialog p {
   margin: var(--space-3) 0 0;
   overflow-wrap: anywhere;

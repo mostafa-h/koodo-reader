@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CollectionUtil, ConfigService, ReadingTimeUtil } from "../../utils/core";
 import BookModel from "../../models/Book";
-import NoteModel from "../../models/Note";
+import type NoteModel from "../../models/Note";
 import DatabaseService from "../../utils/storage/databaseService";
 import { dayKey, getProgress } from "../home/useHomeData";
 
@@ -72,7 +72,7 @@ export interface HeatmapCell {
  * and a finished book counts towards the year of its last reading day.
  * Koodo keeps no finishing date, so the year goal is a close estimate.
  */
-export const useJournalData = (books: BookModel[] | null) => {
+export const useJournalData = (books: { key: string }[] | null) => {
   const data = useMemo(() => {
     const util = new ReadingTimeUtil(ConfigService, {
       registerUnloadHandler: () => () => {},

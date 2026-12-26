@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import ImportLocal from "../../components/importLocal";
 import SearchBox from "../../components/searchBox";
+import Icon from "../../components/ui/icon";
 import { useAppStore } from "../../store/useAppStore";
 import { ConfigService } from "../../utils/core";
 import { autoSync, syncNow } from "../../utils/sync/appSync";
@@ -64,7 +65,7 @@ const SortButton = () => {
       data-tooltip-content={isSortDisplay ? undefined : t("Sort by")}
       onClick={() => (isSortDisplay ? handleSortDisplay(false) : show())}
     >
-      <span className="header-sort-icon icon-sort-desc"></span>
+      <Icon name="sort-down" className="header-sort-icon" />
     </button>
   );
 };
@@ -160,9 +161,10 @@ const Header = ({ handleDrag }: Props) => {
           disabled={isSyncing}
           onClick={sync}
         >
-          <span
-            className={"icon-sync" + (isSyncing ? " icon-rotate" : "")}
-          ></span>
+          <Icon
+            name="sync"
+            className={isSyncing ? "header-sync-turning" : undefined}
+          />
         </button>
       </div>
       <ImportLocal handleDrag={handleDrag} />

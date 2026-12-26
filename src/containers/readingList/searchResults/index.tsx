@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { useAppStore } from "../../../store/useAppStore";
-import BookModel from "../../../models/Book";
 import BookUtil from "../../../utils/file/bookUtil";
 import {
   CatalogBook,
@@ -29,11 +28,9 @@ const CatalogSearchResults: React.FC<{ records: CatalogBook[] }> = ({
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const activeKeys = useMemo(() => {
-    const deleted = new Set(
-      (deletedBooks || []).map((book: BookModel) => book.key)
-    );
+    const deleted = new Set(deletedBooks.map((book) => book.key));
     return (libraryBooks || [])
-      .map((book: BookModel) => book.key)
+      .map((book) => book.key)
       .filter((key: string) => key && !deleted.has(key));
   }, [libraryBooks, deletedBooks]);
   const activeBooks = useLibraryRecords(activeKeys);

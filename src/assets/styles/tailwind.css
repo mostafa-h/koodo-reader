@@ -1,20 +1,19 @@
 /*
  * Tailwind, added alongside the existing CSS.
  *
- * - No preflight: Koodo keeps its own reset (reset.css), so older screens are
- *   unchanged.
+ * - No preflight: the app has its own reset (base.css).
  * - Every class has the "tw:" prefix (tw:flex, tw:md:grid, tw:hover:bg-surface-2)
  *   so no Tailwind class can clash with an existing class name such as
  *   "hidden" or "container".
  * - Utilities win over a plain-CSS rule of the same or lower specificity
  *   when they are loaded later; this file loads after the global styles.
- * - The theme is our design tokens (public/assets/styles/theme.css), so
+ * - The theme is our design tokens (tokens.css), so
  *   utilities follow light/dark mode and the user's accent colour. Tailwind's
  *   default colour palette is turned off: use the token colours below.
  */
 @import "tailwindcss/theme.css" layer(theme) prefix(tw);
-/* Not in a cascade layer: Koodo's CSS has no layers, and unlayered rules
-   always beat layered ones, so layered utilities would lose to reset.css
+/* Not in a cascade layer: the app's CSS has no layers, and unlayered rules
+   always beat layered ones, so layered utilities would lose to base.css
    (which zeroes margin and padding on every element). */
 @import "tailwindcss/utilities.css" prefix(tw);
 

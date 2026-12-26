@@ -2,7 +2,7 @@
   width: 100%;
   height: 100%;
 }
-/* Also behind the reader's panels. The colour is in theme.css. */
+/* The colour is in assets/styles/base.css. */
 .drag-background {
   position: absolute;
   inset: 0;
