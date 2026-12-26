@@ -4,7 +4,7 @@
  * up behind it and leaves --titlebar-h free at the top.
  */
 import React, { useLayoutEffect } from "react";
-import brandMark from "../../assets/images/brand/ebuck-mark.svg?raw";
+import brandMark from "../../assets/images/brand/ebuck-mark-small.svg?raw";
 import { APP_NAME } from "../../constants/brand";
 import {
   hasCustomTitleBar,
