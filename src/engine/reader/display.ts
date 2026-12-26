@@ -21,6 +21,10 @@ export interface DisplayOptions {
   buttons: ButtonsMode;
   /** Distraction-free: buttons, title, numbers and progress on demand. */
   focus: boolean;
+  /** Pages roll up like paper when they turn. */
+  pageCurl: boolean;
+  /** The screen stays on while a book is read. */
+  keepAwake: boolean;
 }
 
 export const DISPLAY_KEYS: Record<keyof DisplayOptions, string> = {
@@ -31,12 +35,15 @@ export const DISPLAY_KEYS: Record<keyof DisplayOptions, string> = {
   progress: "openReaderProgress",
   buttons: "openReaderButtons",
   focus: "openReaderFocus",
+  pageCurl: "openReaderPageCurl",
+  keepAwake: "openReaderKeepAwake",
 };
 
 const PROGRESS_MODES: ProgressMode[] = ["both", "book", "chapter", "none"];
 
 export const loadDisplay = (
-  read: (key: string) => string | null | undefined
+  read: (key: string) => string | null | undefined,
+  isCurlDefault = false
 ): DisplayOptions => {
   const flag = (key: keyof DisplayOptions, fallback: boolean) => {
     const value = read(DISPLAY_KEYS[key]);
@@ -51,6 +58,8 @@ export const loadDisplay = (
     progress: PROGRESS_MODES.includes(progress) ? progress : "both",
     buttons: read(DISPLAY_KEYS.buttons) === "auto" ? "auto" : "always",
     focus: flag("focus", false),
+    pageCurl: flag("pageCurl", isCurlDefault),
+    keepAwake: flag("keepAwake", true),
   };
 };
 

@@ -178,8 +178,21 @@ export class FixedLayout extends HTMLElement {
             transform(right)
         }
     }
+    #old = []
+    dropOld() {
+        for (const element of this.#old) element.remove()
+        this.#old = []
+    }
     async #showSpread({ left, right, center, side }) {
-        this.#root.replaceChildren()
+        this.dropOld()
+        // ebuck readeer: kept until the page has turned, as in the paginator.
+        if (this.hasAttribute('curl')) {
+            this.#old = [...this.#root.children]
+            for (const element of this.#old) Object.assign(element.style, {
+                position: 'absolute', width: '0', height: '0',
+                overflow: 'hidden', visibility: 'hidden',
+            })
+        } else this.#root.replaceChildren()
         this.#left = null
         this.#right = null
         this.#center = null
@@ -320,8 +333,22 @@ export class FixedLayout extends HTMLElement {
         const s = this.rtl ? this.#goRight() : this.#goLeft()
         if (!s) return this.goToSpread(this.#index - 1, this.rtl ? 'left' : 'right', 'page')
     }
+    // ebuck readeer: whether there is a page to turn to, as in the paginator.
+    get atStart() {
+        const first = this.rtl ? this.#right : this.#left
+        return this.#index <= 0 && !this.#isHidden(first)
+    }
+    get atEnd() {
+        const last = this.rtl ? this.#left : this.#right
+        return this.#index >= this.#spreads.length - 1 && !this.#isHidden(last)
+    }
+    #isHidden(frame) {
+        return !this.#center && !!frame && !frame.blank
+            && frame.element?.style?.display === 'none'
+    }
     getContents() {
-        return Array.from(this.#root.querySelectorAll('iframe'), frame => ({
+        return Array.from(this.#root.querySelectorAll('iframe'))
+            .filter(frame => !this.#old.includes(frame.parentElement)).map(frame => ({
             doc: frame.contentDocument,
             // TODO: index, overlayer
         }))

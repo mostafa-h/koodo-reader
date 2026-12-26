@@ -81,6 +81,15 @@ class MainActivity : TauriActivity() {
     @JavascriptInterface
     fun bottom(): Float = bottomInset
 
+    /** Keeps the screen on while a book is read (src/utils/mobile/keepAwake.ts). */
+    @JavascriptInterface
+    fun keepScreenOn(isOn: Boolean) {
+      runOnUiThread {
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (isOn) window.addFlags(flag) else window.clearFlags(flag)
+      }
+    }
+
     /** [color] is "#rrggbb"; dark icons go on light colours. */
     @JavascriptInterface
     fun setColor(color: String, isDark: Boolean) {

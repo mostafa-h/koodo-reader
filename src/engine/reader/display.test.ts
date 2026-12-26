@@ -17,7 +17,15 @@ describe("loadDisplay", () => {
       progress: "both",
       buttons: "always",
       focus: false,
+      pageCurl: false,
+      keepAwake: true,
     });
+  });
+
+  it("curls pages where that is the default, until it's turned off", () => {
+    expect(loadDisplay(() => null, true).pageCurl).toBe(true);
+    const off = (k: string) => (k === DISPLAY_KEYS.pageCurl ? "no" : null);
+    expect(loadDisplay(off, true).pageCurl).toBe(false);
   });
 
   it("reads stored values and ignores unknown ones", () => {

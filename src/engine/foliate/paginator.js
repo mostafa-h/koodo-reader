@@ -682,10 +682,27 @@ export class Paginator extends HTMLElement {
                     `break-${x}: ${y ?? ''}column`))
         })
     }
+    // ebuck readeer: a swipe that began in a section goes on getting its
+    // events only while that section's frame is there, so it stays, unseen,
+    // until the page has turned.
+    #old
+    #keepOld(element) {
+        Object.assign(element.style, {
+            position: 'absolute', width: '0', height: '0',
+            overflow: 'hidden', visibility: 'hidden',
+        })
+        this.#old = element
+    }
+    dropOld() {
+        this.#old?.remove()
+        this.#old = null
+    }
     #createView() {
         if (this.#view) {
             this.#view.destroy()
-            this.#container.removeChild(this.#view.element)
+            this.dropOld()
+            if (this.hasAttribute('curl')) this.#keepOld(this.#view.element)
+            else this.#container.removeChild(this.#view.element)
         }
         this.#view = new View({
             container: this,
@@ -872,6 +889,8 @@ export class Paginator extends HTMLElement {
         }
     }
     #onTouchMove(e) {
+        // ebuck readeer: the page curl follows the finger instead.
+        if (this.hasAttribute('curl')) return
         const state = this.#touchState
         if (state.pinched) return
         state.pinched = globalThis.visualViewport.scale > 1
@@ -1113,7 +1132,9 @@ export class Paginator extends HTMLElement {
             index: this.#adjacentIndex(dir),
             anchor: prev ? () => 1 : () => 0,
         })
-        if (shouldGo || !this.hasAttribute('animated')) await wait(100)
+        // ebuck readeer: a page curl waits for its own end.
+        if (!this.hasAttribute('curl')
+            && (shouldGo || !this.hasAttribute('animated'))) await wait(100)
         this.#locked = false
     }
     prev(distance) {

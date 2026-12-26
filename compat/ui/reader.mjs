@@ -31,6 +31,18 @@ const bar = (app) => app.page.locator(".open-reader-selection-menu").count();
 const middle = (app) => app.page.evaluate(() => { const d = document.querySelector("foliate-view").renderer.getContents()[0].doc, r = d.getSelection().getRangeAt(0).getBoundingClientRect(), f = d.defaultView.frameElement.getBoundingClientRect(); return [f.x + r.x + r.width / 2, f.y + r.y + r.height / 2]; });
 const K = (keyCode, ...m) => ({ keyCode, ...Object.fromEntries(m.map((x) => [x, true])) });
 
+/** A finger on the page, at a part of its width; `to` makes it a swipe. */
+const finger = (app, from, to = from) => app.page.evaluate(async ([from, to]) => {
+  const r = document.querySelector("foliate-view").renderer, doc = r.getContents()[0].doc, frame = doc.defaultView.frameElement.getBoundingClientRect(), box = r.getBoundingClientRect();
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms)), x = (part) => box.x + box.width * part, y = box.y + box.height * 0.8;
+  const send = (type, part) => { const touch = new Touch({ identifier: 1, target: doc.body, clientX: x(part) - frame.x, clientY: y - frame.y, screenX: x(part), screenY: y }); doc.body.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === "touchend" ? [] : [touch], changedTouches: [touch] })); };
+  send("touchstart", from);
+  if (from === to) { send("touchend", from); doc.body.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: x(from) - frame.x, clientY: y - frame.y })); return; }
+  for (let i = 1; i <= 8; i++) { send("touchmove", from + ((to - from) * i) / 8); await wait(20); }
+  await wait(150); send("touchend", to);
+}, [from, to]);
+const touches = async (app, ...all) => { const out = []; for (const t of all) { const a = await at(app); await finger(app, ...t); await app.page.waitForFunction(() => !document.querySelector(".page-curl-canvas")); await app.idle(700); const b = await at(app); out.push([b[0] - a[0], b[0] === a[0] ? b[1] - a[1] : 0]); } return out; };
+
 const keys = [
   step("the usual keys", async (app) => { await openReader(app); const out = {}; for (const k of ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Space", "ArrowLeft", "Control+ArrowRight", "Control+ArrowLeft", "Shift+ArrowRight"]) out[k + (k in out ? " again" : "")] = await press(app, k); return out; }, { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [0, 1], ArrowUp: [0, -1], PageDown: [0, 1], PageUp: [0, -1], Space: [0, 1], "ArrowLeft again": [0, -1], "Control+ArrowRight": [1, 0], "Control+ArrowLeft": [-1, 0], "Shift+ArrowRight": [0, 0] }),
   step("up and down scroll a little", async (app) => { await openReader(app, { reader: { readerMode: "scroll" } }); const y = () => app.page.evaluate(() => Math.round(document.querySelector("foliate-view").renderer.start)), a = await y(); await app.page.keyboard.press("ArrowDown"); await app.idle(600); const b = await y(); await app.page.keyboard.press("ArrowUp"); await app.idle(600); return [b - a > 40 && b - a < 200, Math.abs((await y()) - a) < 5]; }, [true, true]),
@@ -39,6 +51,8 @@ const keys = [
 ];
 
 const fixes = [
+  fix("a finger turns pages at the sides", async (app) => { await openReader(app); return touches(app, [0.9], [0.5], [0.1]); }, [[0, 1], [0, 0], [0, -1]]),
+  fix("pages turn like paper", async (app) => { await openReader(app, { reader: { openReaderPageCurl: "yes" } }); return touches(app, [0.9], [0.9, 0.4], [0.9, 0.8], [0.1, 0.6], [0.1], [0.1, 0.6]); }, [[0, 1], [0, 1], [0, 0], [0, -1], [0, -1], [-1, 0]]),
   fix("changed page and chapter keys", async (app) => { await openReader(app, { keys: { nextPage: [K(78)], prevPage: [K(80, "ctrl", "shift")], nextChapter: [K(119)], prevChapter: [K(118)] } }); const out = []; for (const k of ["KeyN", "Control+Shift+KeyP", "F8", "F7", "ArrowRight", "Space", "Control+ArrowRight"]) out.push(await press(app, k)); return out; }, [[0, 1], [0, -1], [1, 0], [-1, 0], [0, 0], [0, 0], [0, 0]]),
   fix("changed keys work in the page as well", async (app) => { await openReader(app, { keys: { nextPage: [K(78)] } }); await app.page.frameLocator("foliate-view iframe").first().locator("p").nth(1).click({ position: { x: 4, y: 4 }, force: true }).catch(() => {}); return press(app, "KeyN"); }, [0, 1]),
   fix("up and down on other actions", async (app) => { await openReader(app, { keys: { nextPage: [K(38)], prevPage: [K(40)] } }); return [await press(app, "ArrowUp"), await press(app, "ArrowDown")]; }, [[0, 1], [0, -1]]),

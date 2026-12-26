@@ -1,0 +1,37 @@
+/* Only the page takes part in the transition; the rest stays as it is. */
+:root.is-page-curling {
+  view-transition-name: none;
+}
+.open-reader-stage.is-curling {
+  view-transition-name: reader-page;
+  /* The pictures of both pages need their paper. */
+  background: var(--reader-bg);
+}
+.page-curl-canvas {
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+  view-transition-name: reader-curl;
+}
+:root.is-page-curling::view-transition {
+  pointer-events: none;
+}
+/* Keeps the pictures until pageCurl.ts is done with them. */
+@keyframes page-curl-hold {
+  to {
+    visibility: visible;
+  }
+}
+:root.is-page-curling::view-transition-group(reader-page),
+:root.is-page-curling::view-transition-group(reader-curl) {
+  animation: page-curl-hold 600s;
+}
+:root.is-page-curling::view-transition-image-pair(reader-page) {
+  isolation: auto;
+}
+:root.is-page-curling::view-transition-old(reader-page),
+:root.is-page-curling::view-transition-new(reader-page),
+:root.is-page-curling::view-transition-new(reader-curl) {
+  animation: none;
+  mix-blend-mode: normal;
+}

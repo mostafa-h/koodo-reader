@@ -43,6 +43,7 @@ import {
 } from "../../utils/desktop/fullscreen";
 import type { ShortcutAction } from "../../constants/shortcuts";
 import { useLatest } from "../../utils/hooks/useLatest";
+import { KeepAwake } from "../../utils/mobile/keepAwake";
 import { readingThemes } from "../../constants/readingThemes";
 import { APP_NAME } from "../../constants/brand";
 import { IconButton, type IconName } from "../../components/ui";
@@ -85,6 +86,8 @@ import {
 } from "../../utils/mobile/systemBars";
 import { Annotations, highlightUtil, type PageSelection } from "./annotations";
 import MarkPicker from "../../components/markPicker";
+import { canCurl, isCurlDefault, PageCurl } from "./pageCurl";
+import { PageSwipe } from "./pageSwipe";
 import { OptionRow, OptionSection, Segmented, SliderRow } from "./optionRow";
 import ScrubField from "./scrubField";
 import SelectionBar, { type BarAction } from "./selectionBar";
@@ -394,6 +397,8 @@ const OpenReader: React.FC = () => {
     loadSettings((k) => ConfigService.getReaderConfig(k))
   );
   const lastDetailRef = useRef<RelocateDetail | null>(null);
+  const curlRef = useRef(new PageCurl());
+  const awakeRef = useRef<KeepAwake | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timerRef = useRef<ReadingTimeUtil | null>(null);
   const annotationsRef = useRef<Annotations | null>(null);
@@ -425,7 +430,7 @@ const OpenReader: React.FC = () => {
   const [isFixedLayout, setFixedLayout] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [display, setDisplay] = useState<DisplayOptions>(() =>
-    loadDisplay((k) => ConfigService.getReaderConfig(k))
+    loadDisplay((k) => ConfigService.getReaderConfig(k), isCurlDefault())
   );
   /** The mouse moved or a finger dragged a moment ago. */
   const [isActive, setActive] = useState(true);
@@ -686,6 +691,7 @@ const OpenReader: React.FC = () => {
         tocHref: detail.tocItem?.href ?? "",
       });
       measureSoon();
+      awakeRef.current?.stay();
       if (!saveTimerRef.current) {
         saveTimerRef.current = setTimeout(savePosition, 800);
       }
@@ -693,14 +699,92 @@ const OpenReader: React.FC = () => {
     [measureSoon, savePosition]
   );
 
-  const turn = useCallback((direction: "left" | "right" | "prev" | "next") => {
+  const isCurling = display.pageCurl && canCurl();
+  /** What turns the page like paper, or null where it just changes. */
+  const curlTurn = (
+    direction: "left" | "right" | "prev" | "next",
+    isFromTop = false
+  ) => {
     const view = viewRef.current;
-    if (!view) return;
-    if (direction === "left") view.goLeft();
-    else if (direction === "right") view.goRight();
-    else if (direction === "prev") view.prev();
-    else view.next();
-  }, []);
+    const stage = hostRef.current?.parentElement;
+    // Panels and bars lie over the page; a turn would hide them.
+    const isCovered = (!!panel && !isToolDocked) || isSpeechBar || !!editor;
+    if (!view || !stage || !isCurling || isScrolling(view) || isCovered)
+      return null;
+    const isMirrored = view.book?.dir === "rtl";
+    const isForward =
+      direction === "next" ||
+      direction === (isMirrored ? "left" : "right");
+    if (isForward ? view.renderer?.atEnd : view.renderer?.atStart) return null;
+    const move = (forward: boolean) => () =>
+      forward ? view.next() : view.prev();
+    return {
+      stage,
+      paper: settings.backgroundColor,
+      turn: {
+        isForward,
+        isMirrored,
+        isFromTop,
+        change: move(isForward),
+        undo: move(!isForward),
+        onEnd: () => view.renderer?.dropOld?.(),
+      },
+    };
+  };
+  const curlTurnRef = useLatest(curlTurn);
+
+  const turn = useCallback(
+    (direction: "left" | "right" | "prev" | "next") => {
+      const view = viewRef.current;
+      if (!view) return;
+      const paper = curlTurnRef.current(direction);
+      if (paper) {
+        void curlRef.current.turn(paper.stage, paper.paper, paper.turn);
+        return;
+      }
+      if (direction === "left") view.goLeft();
+      else if (direction === "right") view.goRight();
+      else if (direction === "prev") view.prev();
+      else view.next();
+    },
+    [curlTurnRef]
+  );
+
+  /** A finger that takes the page along. */
+  const swipe = useMemo(
+    () =>
+      new PageSwipe({
+        isOn: (target) => {
+          const view = viewRef.current;
+          const isField = (target as Element | null)?.closest?.(
+            "input, select, textarea, audio, video"
+          );
+          return (
+            !!view &&
+            !isField &&
+            !isScrolling(view) &&
+            (!!curlTurnRef.current("next") || !!curlTurnRef.current("prev"))
+          );
+        },
+        lift: (side, isFromTop) => {
+          const paper = curlTurnRef.current(side, isFromTop);
+          return (
+            paper &&
+            curlRef.current.begin(paper.stage, paper.paper, paper.turn)
+          );
+        },
+        width: () => hostRef.current?.clientWidth ?? window.innerWidth,
+        heightOf: (touch) => {
+          const box = hostRef.current?.getBoundingClientRect();
+          if (!box?.height) return 1;
+          const frame = (touch.target as Node).ownerDocument?.defaultView
+            ?.frameElement;
+          const top = frame?.getBoundingClientRect().top ?? 0;
+          return (touch.clientY + top - box.top) / box.height;
+        },
+      }),
+    [curlTurnRef]
+  );
 
   /** Shows the buttons for a moment after the mouse moves or a drag. */
   const poke = useCallback(() => {
@@ -914,8 +998,8 @@ const OpenReader: React.FC = () => {
 
   /**
    * Clicks on the page open highlights and notes and close open panels.
-   * Only a finger's tap in distraction-free mode turns the page: the right
-   * side goes right, the left side left. Clicks come from inside a book
+   * Only a finger's tap turns the page: the right side goes right, the left
+   * side left. Clicks come from inside a book
    * page, or from the margins around it.
    */
   const onPageClick = useCallback(
@@ -958,11 +1042,11 @@ const OpenReader: React.FC = () => {
         return;
       }
       const host = hostRef.current;
-      if (!display.focus || !moveWatcher.isTouch() || !host) return;
+      if (!moveWatcher.isTouch() || !host) return;
       const side = tapSide(windowX(event, doc), host.getBoundingClientRect());
       if (side) turn(side);
     },
-    [display.focus, editor, moveWatcher, openNote, panel, selection, turn]
+    [editor, moveWatcher, openNote, panel, selection, turn]
   );
   const onPageClickRef = useRef(onPageClick);
   onPageClickRef.current = onPageClick;
@@ -1131,6 +1215,10 @@ const OpenReader: React.FC = () => {
           onContextMenu(e, doc, index)
         );
         moveWatcher.watch(doc);
+        swipe.watch(doc);
+        doc.addEventListener("touchstart", () => awakeRef.current?.stay(), {
+          passive: true,
+        });
         doc.addEventListener("selectionchange", () => {
           if (selectionTimerRef.current)
             clearTimeout(selectionTimerRef.current);
@@ -1279,6 +1367,52 @@ const OpenReader: React.FC = () => {
     // Runs once per book.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+
+  // The page curl takes the finger's movements over from the paginator.
+  useEffect(() => {
+    if (status !== "ready") return;
+    viewRef.current?.renderer?.toggleAttribute("curl", isCurling);
+  });
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    // While a page turns, the browser shows pictures of it, and touches go to
+    // what lies behind them.
+    const isBehind = (event: Event) =>
+      curlRef.current.isRunning && !host.contains(event.target as Node);
+    const isOnPage = (x: number, y: number) => {
+      const box = host.getBoundingClientRect();
+      return x > box.left && x < box.right && y > box.top && y < box.bottom;
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!isBehind(event) || !moveWatcher.isTouch()) return;
+      if (!isOnPage(event.clientX, event.clientY)) return;
+      const side = tapSide(event.clientX, host.getBoundingClientRect());
+      if (side) turn(side);
+    };
+    document.addEventListener("click", onClick);
+    const stopSwipe = swipe.watch(document, (event) => {
+      const touch = event.changedTouches[0];
+      return (
+        host.contains(event.target as Node) ||
+        (isBehind(event) && isOnPage(touch.clientX, touch.clientY))
+      );
+    });
+    return () => {
+      document.removeEventListener("click", onClick);
+      stopSwipe();
+    };
+  }, [moveWatcher, swipe, turn]);
+
+  useEffect(() => {
+    if (status !== "ready" || !display.keepAwake) return;
+    const awake = new KeepAwake();
+    awakeRef.current = awake;
+    return () => {
+      awakeRef.current = null;
+      awake.stop();
+    };
+  }, [status, display.keepAwake]);
 
   // The text moves when the window, the settings or the side panels change.
   useEffect(() => {
@@ -2695,6 +2829,14 @@ const OpenReader: React.FC = () => {
                   onChange={(value) => changeSetting("margin", value)}
                 />
               )}
+              {canCurl() && settings[modeKey] !== "scroll" && (
+                <SwitchRow
+                  variant="panel"
+                  title={t("Turn pages like paper")}
+                  isEnabled={display.pageCurl}
+                  onClick={() => changeDisplay("pageCurl", !display.pageCurl)}
+                />
+              )}
             </OptionSection>
 
             <OptionSection title={t("On the page")}>
@@ -2706,6 +2848,7 @@ const OpenReader: React.FC = () => {
                     ["showTimeLeft", "Time left in chapter"],
                     ["showNavButtons", "Page and chapter buttons"],
                     ["focus", "Distraction-free mode"],
+                    ["keepAwake", "Keep the screen on"],
                   ] as const
                 ).map(([name, label]) => (
                   <SwitchRow
