@@ -171,7 +171,7 @@ to be taken out.
 - `.github`: the form for a translation says how a translation is made in the app and asks for the exported
   file; the rules for texts say what `src/assets/locales.test.ts` checks.
 - `package.json`: name `ebuck-readeer`, no author's e-mail, private; it keeps `AGPL-3.0` and "based on Koodo
-  Reader". Check that nothing uses the old name (`src-tauri`, workflows, `docker` files).
+  Reader". Check that nothing uses the old name (`src-tauri`, workflows).
 
 ## Styles
 
