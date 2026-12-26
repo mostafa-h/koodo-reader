@@ -70,6 +70,9 @@ const addFile = async (file: File): Promise<boolean> => {
       data: await file.arrayBuffer(),
       askPassword,
     });
+    // Two books that are made in the same millisecond can get the same key.
+    while (await DatabaseService.getRecord(book.key, "books"))
+      book.key = String(Number(book.key) + 1);
     const name = shorten(book.name);
     toast.loading(`${i18n.t("Importing")}: ${name}`, { id: "add-book" });
     // Read again: the engine may have used up its copy.

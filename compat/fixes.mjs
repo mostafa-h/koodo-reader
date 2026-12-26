@@ -83,6 +83,24 @@ export const fixSteps = [
     await c.local.exportToLocalFile();
     return Object.keys(await c.folder()).filter((k) => /^(font|background)\//.test(k));
   }, same(["background/bg1.png", "font/My_Font.ttf"]), { modes: ["browser"] }),
+  flow("books that would get the same key all stay in the library", async (app) => {
+    await app.open();
+    await app.page.evaluate(() => {
+      // The clock stands still here; these numbers give every key the same end.
+      const real = Math.random;
+      let n = 0;
+      Math.random = () => 0.5 + ++n * 1e-7;
+      window.realRandom = () => { Math.random = real; };
+    });
+    await app.page.locator("#import-book-box").first().setInputFiles(["one", "two", "three"].map((name) => ({ name: `${name}.txt`, mimeType: "text/plain", buffer: Buffer.from(`The book ${name}.\n`) })));
+    await app.page.waitForTimeout(1500);
+    return app.page.evaluate(async () => {
+      const c = window.compat, out = [];
+      window.realRandom();
+      for (const b of await c.D.getAllRecords("books")) if (/^(one|two|three)$/.test(b.name)) out.push([b.name, new TextDecoder().decode(await c.Book.fetchBook(b.key, "txt")).trim()]);
+      return out;
+    });
+  }, same([["one", "The book one."], ["two", "The book two."], ["three", "The book three."]])),
   flow("old desktop settings can't make an import lose the book's file", async (app) => {
     await app.page.evaluate(() => { for (const k of ["isImportPath", "isPreventAdd"]) window.compat.C.setReaderConfig(k, "yes"); });
     const { books } = await importFiles(app, { name: "kept.txt", mimeType: "text/plain", buffer: Buffer.from("Kept text.\n") });
