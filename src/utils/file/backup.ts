@@ -1,5 +1,6 @@
 /** The whole library in one zip file, the same with and without a folder. */
 import JSZip from "jszip";
+import { loadKeptCovers } from "../catalog/keptCovers";
 import DatabaseService from "../storage/databaseService";
 import { TABLES } from "../storage/tableFile";
 import { CommonTool } from "../core";
@@ -8,6 +9,7 @@ import BookUtil from "./bookUtil";
 import ConfigUtil from "./configUtil";
 import CoverUtil from "./coverUtil";
 import FontUtil from "./fontUtil";
+import { readPicture } from "./pictureStore";
 import { saveFile } from "./saveFile";
 
 /** A file that can't be read is left out; the rest is still worth keeping. */
@@ -51,6 +53,11 @@ const addMedia = async (zip: JSZip) => {
       const data = await FontUtil.loadFontArrayBuffer(key);
       if (data)
         zip.file(`font/${key}.${FontUtil.getFontMeta(key)?.type || "ttf"}`, data);
+    });
+  for await (const { name, picture } of loadKeptCovers())
+    await orNothing(async () => {
+      const { arrayBuffer, extension } = readPicture(picture);
+      zip.file(`catalog/${name}.${extension}`, arrayBuffer);
     });
 };
 

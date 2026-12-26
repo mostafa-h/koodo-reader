@@ -393,14 +393,14 @@ export const exportToLocalFile = async (): Promise<void> => {
   const backgrounds = ConfigService.getAllObjectConfig("customBackgrounds");
   const fonts = ConfigService.getAllObjectConfig("customFonts");
   for (const name of await localforage.keys()) {
-    const [, kind, id] = /^(background|font)_(.+)$/.exec(name) || [];
+    const [, kind, id] = /^(background|font|catalog)_(.+)$/.exec(name) || [];
     if (!kind) continue;
     const media = readDataUrl((await localforage.getItem<string>(name)) || "");
     if (!media) continue;
     const ending =
       kind === "font"
         ? fonts[id]?.type || typeEnding(media.type)
-        : backgrounds[id]?.extension ||
+        : (kind === "background" && backgrounds[id]?.extension) ||
           typeEnding(media.type).replace("jpeg", "jpg");
     await write(`${id}.${ending}`, media.data, kind);
   }

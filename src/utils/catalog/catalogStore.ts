@@ -19,7 +19,10 @@ export interface CatalogBook {
   year?: string;
   publisher?: string;
   pages?: number;
-  /** Cover image URL (e.g. Open Library). A cover is generated when empty. */
+  /**
+   * Cover image URL (e.g. Open Library); keptCovers.ts has a copy of the
+   * picture. A cover is generated when empty.
+   */
   cover?: string;
   subjects?: string[];
   status: CatalogStatus;
@@ -44,8 +47,8 @@ export const CATALOG_LIST_KEY = "catalogBookList";
 /** Config keys to include in backups and sync. */
 export const CATALOG_CONFIG_KEYS = [CATALOG_OBJECT_KEY, CATALOG_LIST_KEY];
 
-const CHANGE_EVENT = "ebuck-catalog-change";
-const notify = () => window.dispatchEvent(new Event(CHANGE_EVENT));
+export const CATALOG_CHANGE_EVENT = "ebuck-catalog-change";
+const notify = () => window.dispatchEvent(new Event(CATALOG_CHANGE_EVENT));
 
 export const listCatalogBooks = (): CatalogBook[] => {
   const map: Record<string, CatalogBook> =
@@ -112,10 +115,10 @@ export const useCatalogBooks = () => {
   const [books, setBooks] = useState<CatalogBook[]>(() => listCatalogBooks());
   useEffect(() => {
     const refresh = () => setBooks(listCatalogBooks());
-    window.addEventListener(CHANGE_EVENT, refresh);
+    window.addEventListener(CATALOG_CHANGE_EVENT, refresh);
     window.addEventListener("storage", refresh);
     return () => {
-      window.removeEventListener(CHANGE_EVENT, refresh);
+      window.removeEventListener(CATALOG_CHANGE_EVENT, refresh);
       window.removeEventListener("storage", refresh);
     };
   }, []);

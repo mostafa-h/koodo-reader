@@ -1,15 +1,7 @@
 /** Background pictures the user added. */
-import localforage from "localforage";
 import { ConfigService } from "../core";
-import { isFolderMode } from "../storage/databaseService";
-import { imageType, makeDataUrl, readDataUrl, typeEnding } from "./dataUrl";
-import {
-  deleteNamedFiles,
-  filesNamed,
-  LocalFileManager,
-  saveNamedFile,
-} from "./localFile";
 import { findMainColor, readableTextColor, readSmall } from "./mainColor";
+import { pictureStore, readPicture } from "./pictureStore";
 
 export interface BackgroundMeta {
   id: string;
@@ -21,8 +13,7 @@ export interface BackgroundMeta {
 
 const LIST = "backgroundList";
 const DETAILS = "customBackgrounds";
-const FOLDER = "background";
-const storageKey = (id: string) => `background_${id}`;
+const store = pictureStore("background");
 
 const toHex = (rgb: number[]) =>
   "#" + rgb.map((value) => value.toString(16).padStart(2, "0")).join("");
@@ -31,43 +22,20 @@ const toHex = (rgb: number[]) =>
 const NO_COLORS = { backgroundColor: "#ffffff", textColor: "#000000" };
 
 class BackgroundUtil {
-  static convertDataUrl(url: string): {
-    extension: string;
-    arrayBuffer: ArrayBuffer;
-  } {
-    const content = readDataUrl(url);
-    if (!content) throw new Error("Not a picture");
-    const extension = typeEnding(content.type) || "png";
-    return {
-      extension: extension === "jpeg" ? "jpg" : extension,
-      arrayBuffer: content.data,
-    };
-  }
+  static convertDataUrl = readPicture;
 
   /** Fails when the picture could not be stored. */
-  static async saveImage(id: string, url: string): Promise<void> {
-    if (!isFolderMode()) {
-      await localforage.setItem(storageKey(id), url);
-      return;
-    }
-    const { extension, arrayBuffer } = this.convertDataUrl(url);
-    await saveNamedFile(id, extension, arrayBuffer, FOLDER);
+  static saveImage(id: string, url: string): Promise<void> {
+    return store.save(id, url);
   }
 
   /** A data URL, or "" when there is no such picture. */
-  static async loadImage(id: string, extension?: string): Promise<string> {
-    if (!isFolderMode())
-      return (await localforage.getItem<string>(storageKey(id))) || "";
-    const file = extension
-      ? `${id}.${extension}`
-      : (await filesNamed(id, FOLDER))[0];
-    const data = file && (await LocalFileManager.readFile(file, FOLDER));
-    return data ? makeDataUrl(imageType(file), data) : "";
+  static loadImage(id: string, extension?: string): Promise<string> {
+    return store.load(id, extension);
   }
 
-  static async deleteImage(id: string): Promise<void> {
-    if (isFolderMode()) await deleteNamedFiles(id, FOLDER);
-    else await localforage.removeItem(storageKey(id));
+  static deleteImage(id: string): Promise<void> {
+    return store.remove(id);
   }
 
   static saveImageMeta(id: string, meta: Omit<BackgroundMeta, "id">) {

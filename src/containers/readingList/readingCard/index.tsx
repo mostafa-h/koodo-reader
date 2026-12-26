@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { BookCover, Icon } from "../../../components/ui";
+import KeptCover from "../../../components/keptCover";
+import { Icon } from "../../../components/ui";
 import CopyBadges, { Availability, AVAILABILITY_LABELS } from "../copyBadges";
 
 interface Props {
@@ -47,7 +48,7 @@ const ReadingCard: React.FC<Props> = ({
         .join(", ")}
     >
       <span className="reading-card__cover">
-        <BookCover src={cover} title={title} author={author} width="100%" />
+        <KeptCover src={cover} title={title} author={author} width="100%" />
         {isSelected !== undefined && (
           <span className="reading-card__check" aria-hidden="true">
             {isSelected && <Icon name="check" size={14} />}

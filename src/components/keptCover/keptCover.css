@@ -1,0 +1,4 @@
+/* For a moment only: a generated cover must not flash up. */
+.ui-cover.is-looked-for {
+  visibility: hidden;
+}

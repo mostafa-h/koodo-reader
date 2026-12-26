@@ -2,6 +2,8 @@
 import JSZip from "jszip";
 import toast from "react-hot-toast";
 import i18n from "../../i18n";
+import { CATALOG_CHANGE_EVENT } from "../catalog/catalogStore";
+import { saveKeptCover } from "../catalog/keptCovers";
 import { generateSyncRecord } from "../storage/libraryData";
 import { ConfigService } from "../core";
 import DatabaseService, { isFolderMode } from "../storage/databaseService";
@@ -90,6 +92,7 @@ const restoreFile = async (
   } else if (PICTURES.test(ending)) {
     const url = makeDataUrl(imageType(name), data);
     if (kind === "background") await BackgroundUtil.saveImage(key, url);
+    else if (kind === "catalog") await saveKeptCover(key, url);
     else if (isFolderMode()) await CoverUtil.addCover({ key, cover: url });
     else covers.set(name, url);
   }
@@ -99,7 +102,7 @@ const restoreFile = async (
 const restoreFiles = async (zip: JSZip): Promise<boolean> => {
   const files = Object.values(zip.files).flatMap((file) => {
     const [, kind, name] =
-      /^(book|cover|background|font)\/([^/\\]+)$/.exec(file.name) || [];
+      /^(book|cover|background|font|catalog)\/([^/\\]+)$/.exec(file.name) || [];
     return name && !file.dir ? [{ file, kind, name }] : [];
   });
   const covers = new Map<string, string>();
@@ -132,6 +135,7 @@ export const restore = async (): Promise<"success" | "failed" | "cancel"> => {
     saveSettings(settings);
     const isComplete = await restoreFiles(zip);
     await generateSyncRecord();
+    window.dispatchEvent(new Event(CATALOG_CHANGE_EVENT));
     return isComplete ? "success" : "failed";
   } catch (error) {
     console.error("The restore failed", error);
