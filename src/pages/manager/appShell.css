@@ -184,6 +184,7 @@
   background: var(--surface-1);
 }
 .app-shell .header-search-text:hover {
+  background: var(--hover-bg);
   border-radius: var(--radius-md);
 }
 /* Icon buttons: sort and sync. */
@@ -205,6 +206,7 @@
   color: var(--text-strong);
 }
 .app-shell .setting-icon-container:hover {
+  background: var(--hover-bg);
   border-radius: var(--radius-md);
 }
 /* Import button, top right. */

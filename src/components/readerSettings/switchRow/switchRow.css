@@ -1,5 +1,5 @@
-/* Token-based switch, shared by settings, reader panels and dialogs.
-   Two classes so it wins over the legacy .single-control-* theme rules. */
+/* The switch of settings, reader panels and dialogs. Its row in the settings
+   is in containers/settings/parts/settings.css. */
 .single-control-switch.ui-switch {
   position: relative;
   display: inline-flex;
@@ -50,9 +50,14 @@
   background: var(--text-strong);
   opacity: 0.8;
 }
+.single-control-switch-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
 .setting-switch-row__title,
-.single-control-switch-title,
-.scale-page-fit-switch-title {
+.single-control-switch-title {
   cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) {
