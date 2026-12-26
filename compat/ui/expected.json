@@ -1,4 +1,690 @@
 {
+ "core: a broken sort setting": {
+  "": [
+   {
+    "order": 2,
+    "sort": 1
+   },
+   {
+    "order": 2,
+    "sort": 1
+   }
+  ],
+  "null": [
+   {
+    "order": 2,
+    "sort": 1
+   },
+   {
+    "order": 2,
+    "sort": 1
+   }
+  ],
+  "{": [
+   {
+    "order": 2,
+    "sort": 1
+   },
+   {
+    "order": 2,
+    "sort": 1
+   }
+  ],
+  "{\"sort\":3,\"order\":1}": [
+   {
+    "order": 1,
+    "sort": 3
+   },
+   {
+    "order": 1,
+    "sort": 3
+   }
+  ]
+ },
+ "core: a new user": {
+  "appSkin": "system",
+  "isHideBackground": "yes",
+  "isNewUser": "yes",
+  "isOSNight": "no",
+  "isUpgradedConfig": "yes",
+  "isUpgradedStorage": "yes",
+  "lang": "en",
+  "platform": true,
+  "version": true
+ },
+ "core: a request without a stream": [
+  {
+   "body": "GET",
+   "ok": true,
+   "status": 200,
+   "statusText": "OK"
+  },
+  {
+   "body": "POSTbody",
+   "ok": true,
+   "status": 200,
+   "statusText": "OK"
+  },
+  {
+   "body": "GET",
+   "ok": false,
+   "status": 404,
+   "statusText": "Not Found"
+  }
+ ],
+ "core: answers of a model": {
+  "a tag that is none": {
+   "end": {
+    "done": true
+   },
+   "got": [
+    "a ",
+    "<b> c ",
+    "<this>"
+   ]
+  },
+  "broken": {
+   "end": {
+    "done": true
+   },
+   "got": [
+    "ok"
+   ]
+  },
+  "empty": {
+   "end": {
+    "done": true
+   },
+   "got": []
+  },
+  "inside": {
+   "error": [
+    true,
+    "too long"
+   ],
+   "got": [
+    "a"
+   ]
+  },
+  "json": {
+   "error": [
+    true,
+    "401 bad key"
+   ],
+   "got": []
+  },
+  "no end": {
+   "end": {
+    "done": true
+   },
+   "got": [
+    "a",
+    "b"
+   ]
+  },
+  "page": {
+   "error": [
+    true,
+    "502"
+   ],
+   "got": []
+  },
+  "plain": {
+   "end": {
+    "done": true
+   },
+   "got": [
+    "Hel",
+    "lo"
+   ]
+  },
+  "reason": {
+   "end": {
+    "done": true
+   },
+   "got": [
+    "a",
+    "b"
+   ]
+  },
+  "split tags": {
+   "end": {
+    "done": true
+   },
+   "got": [
+    "Yes <think> stays"
+   ]
+  },
+  "thinking": {
+   "end": {
+    "done": true
+   },
+   "got": [
+    "Yes"
+   ]
+  }
+ },
+ "core: bookmarks of deleted books": [
+  "1",
+  "3"
+ ],
+ "core: rules for reading aloud": {
+  "broken": "bc",
+  "delete": " a  ",
+  "empty": "",
+  "in order": "cc",
+  "none": "abc",
+  "other kinds": "abc",
+  "plain": "$1$& axb",
+  "regex": "ba"
+ },
+ "core: sorting notes": {
+  "1 1": [
+   "1 2 3 4",
+   "10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54"
+  ],
+  "1 2": [
+   "4 3 2 1",
+   "54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10"
+  ],
+  "2 1": [
+   "1 2 3 4",
+   "10 20 30 40 50 11 21 31 41 51 12 22 32 42 52 13 23 33 43 53 14 24 34 44 54 15 25 35 45 16 26 36 46 17 27 37 47 18 28 38 48 19 29 39 49"
+  ],
+  "2 2": [
+   "4 3 2 1",
+   "19 29 39 49 18 28 38 48 17 27 37 47 16 26 36 46 15 25 35 45 14 24 34 44 54 13 23 33 43 53 12 22 32 42 52 11 21 31 41 51 10 20 30 40 50"
+  ]
+ },
+ "core: sorting the library": {
+  "1 1": {
+   "books": "E 64 63 62 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 8 7 6 5 4 3 1 S 2 9",
+   "gone": "60 61"
+  },
+  "1 2": {
+   "books": "9 2 S 1 3 4 5 6 7 8 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 62 63 64 E",
+   "gone": "60 61"
+  },
+  "2 1": {
+   "books": "7 1 4 3 6 2 8 5 S 47 41 44 43 46 42 48 45 63 57 59 62 58 64 31 25 28 27 30 26 32 29 E 39 33 36 35 38 34 40 37 15 9 12 11 14 10 16 13 23 17 20 19 22 18 24 21 55 49 52 51 54 50 56 53",
+   "gone": "60 61"
+  },
+  "2 2": {
+   "books": "53 56 50 54 51 52 49 55 21 24 18 22 19 20 17 23 13 16 10 14 11 12 9 15 37 40 34 38 35 36 33 39 E 29 32 26 30 27 28 25 31 64 58 62 59 57 63 45 48 42 46 43 44 41 47 S 5 8 2 6 3 4 1 7",
+   "gone": "60 61"
+  },
+  "3 1": {
+   "books": "S E 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 62 63 64",
+   "gone": "60 61"
+  },
+  "3 2": {
+   "books": "64 63 62 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 E S",
+   "gone": "60 61"
+  },
+  "4 1": {
+   "books": "64 63 62 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 8 7 6 5 4 3 2 9 1 S E",
+   "gone": "60 61"
+  },
+  "4 2": {
+   "books": "1 9 2 3 4 5 6 7 8 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 62 63 64 S E",
+   "gone": "60 61"
+  },
+  "5 1": {
+   "books": "7 14 21 28 35 42 49 56 63 5 10 15 20 25 30 40 45 50 55 1 6 11 16 26 31 36 41 46 51 2 12 17 22 27 32 37 47 52 57 62 3 8 13 18 23 33 38 43 48 53 58 4 9 19 24 29 34 39 44 54 59 64 S E",
+   "gone": "60 61"
+  },
+  "5 2": {
+   "books": "4 9 19 24 29 34 39 44 54 59 64 3 8 13 18 23 33 38 43 48 53 58 2 12 17 22 27 32 37 47 52 57 62 1 6 11 16 26 31 36 41 46 51 5 10 15 20 25 30 40 45 50 55 7 14 21 28 35 42 49 56 63 S E",
+   "gone": "60 61"
+  },
+  "6 1": {
+   "books": "64 63 62 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 11 10 8 7 6 5 4 E 3 9 S 1 13 12 2",
+   "gone": "60 61"
+  },
+  "6 2": {
+   "books": "2 12 13 1 S 9 3 E 4 5 6 7 8 10 11 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 62 63 64",
+   "gone": "60 61"
+  },
+  "7 1": {
+   "books": "64 45 26 7 52 33 14 59 40 21 2 47 28 9 54 35 16 42 23 4 49 30 11 56 37 18 63 44 25 6 51 32 13 58 39 20 1 46 27 8 53 34 15 41 22 3 48 29 10 55 36 17 62 43 24 5 50 31 12 57 38 19 S E",
+   "gone": "60 61"
+  },
+  "7 2": {
+   "books": "19 38 57 12 31 50 5 24 43 62 17 36 55 10 29 48 3 22 41 15 34 53 8 27 46 1 20 39 58 13 32 51 6 25 44 63 18 37 56 11 30 49 4 23 42 16 35 54 9 28 47 2 21 40 59 14 33 52 7 26 45 64 S E",
+   "gone": "60 61"
+  }
+ },
+ "core: sorting, a library without collections": {
+  "1 1": {
+   "books": "64 63 62 61 60 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1",
+   "gone": ""
+  },
+  "1 2": {
+   "books": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64",
+   "gone": ""
+  },
+  "2 1": {
+   "books": "7 1 4 3 6 2 8 5 47 41 44 43 46 42 48 45 63 57 60 59 62 58 64 61 31 25 28 27 30 26 32 29 39 33 36 35 38 34 40 37 15 9 12 11 14 10 16 13 23 17 20 19 22 18 24 21 55 49 52 51 54 50 56 53",
+   "gone": ""
+  },
+  "2 2": {
+   "books": "53 56 50 54 51 52 49 55 21 24 18 22 19 20 17 23 13 16 10 14 11 12 9 15 37 40 34 38 35 36 33 39 29 32 26 30 27 28 25 31 61 64 58 62 59 60 57 63 45 48 42 46 43 44 41 47 5 8 2 6 3 4 1 7",
+   "gone": ""
+  },
+  "3 1": {
+   "books": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64",
+   "gone": ""
+  },
+  "3 2": {
+   "books": "64 63 62 61 60 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1",
+   "gone": ""
+  },
+  "4 1": {
+   "books": "64 63 62 61 60 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1",
+   "gone": ""
+  },
+  "4 2": {
+   "books": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64",
+   "gone": ""
+  },
+  "5 1": {
+   "books": "7 14 21 28 35 42 49 56 63 5 10 15 20 25 30 40 45 50 55 60 1 6 11 16 26 31 36 41 46 51 61 2 12 17 22 27 32 37 47 52 57 62 3 8 13 18 23 33 38 43 48 53 58 4 9 19 24 29 34 39 44 54 59 64",
+   "gone": ""
+  },
+  "5 2": {
+   "books": "4 9 19 24 29 34 39 44 54 59 64 3 8 13 18 23 33 38 43 48 53 58 2 12 17 22 27 32 37 47 52 57 62 1 6 11 16 26 31 36 41 46 51 61 5 10 15 20 25 30 40 45 50 55 60 7 14 21 28 35 42 49 56 63",
+   "gone": ""
+  },
+  "6 1": {
+   "books": "64 63 62 61 60 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1",
+   "gone": ""
+  },
+  "6 2": {
+   "books": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64",
+   "gone": ""
+  },
+  "7 1": {
+   "books": "64 45 26 7 52 33 14 59 40 21 2 47 28 9 54 35 16 61 42 23 4 49 30 11 56 37 18 63 44 25 6 51 32 13 58 39 20 1 46 27 8 53 34 15 60 41 22 3 48 29 10 55 36 17 62 43 24 5 50 31 12 57 38 19",
+   "gone": ""
+  },
+  "7 2": {
+   "books": "19 38 57 12 31 50 5 24 43 62 17 36 55 10 29 48 3 22 41 60 15 34 53 8 27 46 1 20 39 58 13 32 51 6 25 44 63 18 37 56 11 30 49 4 23 42 61 16 35 54 9 28 47 2 21 40 59 14 33 52 7 26 45 64",
+   "gone": ""
+  }
+ },
+ "core: the look at the start": {
+  "clear": {
+   "body": "\"DM Sans Variable\"",
+   "css": "",
+   "face": "",
+   "root": [
+    "transparent",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "theme": "light"
+  },
+  "css off": {
+   "body": "\"DM Sans Variable\"",
+   "css": "",
+   "face": "",
+   "root": [
+    "var(--app-bg)",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "theme": "light"
+  },
+  "font and css": {
+   "body": "Georgia",
+   "css": "a{color:red}",
+   "face": "",
+   "root": [
+    "var(--app-bg)",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "theme": "light"
+  },
+  "light": {
+   "body": "\"DM Sans Variable\"",
+   "css": "",
+   "face": "",
+   "root": [
+    "var(--app-bg)",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "theme": "light"
+  },
+  "night": {
+   "body": "\"DM Sans Variable\"",
+   "css": "",
+   "face": "",
+   "root": [
+    "var(--app-bg)",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "theme": "dark"
+  },
+  "picture gone": {
+   "body": "\"DM Sans Variable\"",
+   "css": "",
+   "face": "",
+   "root": [
+    "var(--app-bg)",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "theme": "light"
+  },
+  "system": {
+   "body": "\"DM Sans Variable\"",
+   "css": "",
+   "face": "",
+   "root": [
+    "var(--app-bg)",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "theme": "light"
+  }
+ },
+ "core: what a model is asked": {
+  "key": {
+   "asked": [
+    [
+     "POST",
+     "/v1/chat/completions",
+     "Bearer k",
+     "application/json",
+     {
+      "messages": [
+       {
+        "content": "m3",
+        "role": "user"
+       },
+       {
+        "content": "m4",
+        "role": "assistant"
+       },
+       {
+        "content": "m5",
+        "role": "user"
+       },
+       {
+        "content": "m6",
+        "role": "assistant"
+       },
+       {
+        "content": "Hello",
+        "role": "user"
+       }
+      ],
+      "model": "m",
+      "reasoning_effort": "none",
+      "stream": true
+     }
+    ]
+   ],
+   "end": {
+    "done": true
+   },
+   "got": []
+  },
+  "no key": {
+   "asked": [
+    [
+     "POST",
+     "/v1/chat/completions",
+     null,
+     "application/json",
+     {
+      "messages": [
+       {
+        "content": "Hello",
+        "role": "user"
+       }
+      ],
+      "model": "m",
+      "stream": true,
+      "think": false
+     }
+    ]
+   ],
+   "end": {
+    "done": true
+   },
+   "got": []
+  },
+  "other provider": {
+   "asked": [
+    [
+     "POST",
+     "/v1/chat/completions",
+     "Bearer k",
+     "application/json",
+     {
+      "messages": [
+       {
+        "content": "Hello",
+        "role": "user"
+       }
+      ],
+      "model": "m",
+      "stream": true
+     }
+    ]
+   ],
+   "end": {
+    "done": true
+   },
+   "got": []
+  },
+  "own": {
+   "asked": [
+    [
+     "POST",
+     "/v1/chat/completions",
+     "Bearer k",
+     "application/json",
+     {
+      "messages": [
+       {
+        "content": "Hello",
+        "role": "user"
+       }
+      ],
+      "model": "m",
+      "stream": true,
+      "top_p": 1
+     }
+    ]
+   ],
+   "end": {
+    "done": true
+   },
+   "got": []
+  },
+  "own, a list": {
+   "asked": [
+    [
+     "POST",
+     "/v1/chat/completions",
+     "Bearer k",
+     "application/json",
+     {
+      "messages": [
+       {
+        "content": "Hello",
+        "role": "user"
+       }
+      ],
+      "model": "m",
+      "stream": true
+     }
+    ]
+   ],
+   "end": {
+    "done": true
+   },
+   "got": []
+  },
+  "own, broken": {
+   "asked": [
+    [
+     "POST",
+     "/v1/chat/completions",
+     "Bearer k",
+     "application/json",
+     {
+      "messages": [
+       {
+        "content": "Hello",
+        "role": "user"
+       }
+      ],
+      "model": "m",
+      "stream": true
+     }
+    ]
+   ],
+   "end": {
+    "done": true
+   },
+   "got": []
+  }
+ },
+ "core: what the store starts with": {
+  "backupPage": {
+   "isOpenImportDialog": false,
+   "isOpenLocalFileDialog": false,
+   "isOpenSortShelfDialog": false
+  },
+  "book": {
+   "currentBook": [],
+   "isDeleteAllBooksInTrash": true,
+   "isOpenActionDialog": false,
+   "isOpenAddDialog": false,
+   "isOpenDeleteDialog": false,
+   "isOpenDissolveDialog": false,
+   "isOpenEditDialog": false,
+   "isReading": false
+  },
+  "collection": {
+   "collectionDialogBooks": "list 0",
+   "collectionDialogKey": "",
+   "currentCollectionKey": "",
+   "isOpenAddCollectionDialog": false,
+   "isOpenCollectionDetailDialog": false,
+   "isOpenCollectionDialog": false
+  },
+  "handlers": [
+   "handleActionDialog",
+   "handleAddCollectionDialog",
+   "handleAddDialog",
+   "handleBookSortCode",
+   "handleBookmarks",
+   "handleBooks",
+   "handleCloudSyncFunc",
+   "handleCollapse",
+   "handleCollectionDetailDialog",
+   "handleCollectionDialog",
+   "handleCollectionDialogBooks",
+   "handleCollectionDialogKey",
+   "handleCurrentCollectionKey",
+   "handleDeleteDialog",
+   "handleDeletedBooks",
+   "handleDetailDialog",
+   "handleDissolveDialog",
+   "handleDockedRight",
+   "handleEditDialog",
+   "handleFetchAssistants",
+   "handleFetchBookSortCode",
+   "handleFetchBookmarks",
+   "handleFetchBooks",
+   "handleFetchNoteSortCode",
+   "handleFetchNotes",
+   "handleFetchViewMode",
+   "handleHighlights",
+   "handleImportBookFunc",
+   "handleImportDialog",
+   "handleLoadingDialog",
+   "handleLocalFileDialog",
+   "handleMode",
+   "handleNoteKey",
+   "handleNoteSortCode",
+   "handleNotes",
+   "handleReadingBook",
+   "handleReadingState",
+   "handleRefreshBookCover",
+   "handleSearch",
+   "handleSearchKeyword",
+   "handleSearchResults",
+   "handleSelectBook",
+   "handleSelectedBooks",
+   "handleSetting",
+   "handleSettingMode",
+   "handleShelf",
+   "handleShowPopupNote",
+   "handleSortDisplay",
+   "handleSortShelfDialog",
+   "handleViewMode"
+  ],
+  "manager": {
+   "assistants": "list 0",
+   "bookSortCode": [
+    "order",
+    "sort"
+   ],
+   "books": "list 64",
+   "deletedBooks": "list 2",
+   "isDetailDialog": false,
+   "isSearch": false,
+   "isSelectBook": false,
+   "isSettingOpen": false,
+   "isShowLoading": false,
+   "isShowPopupNote": false,
+   "isSortDisplay": false,
+   "noteSortCode": [
+    "order",
+    "sort"
+   ],
+   "refreshBookKey": "",
+   "searchKeyword": "",
+   "searchResults": "list 0",
+   "selectedBooks": "list 0",
+   "settingMode": "general",
+   "viewMode": "card"
+  },
+  "reader": {
+   "bookmarks": "list 0",
+   "highlights": "list 45",
+   "isDockedRight": false,
+   "noteKey": "",
+   "notes": "list 4"
+  },
+  "sidebar": {
+   "isCollapsed": false,
+   "mode": "home",
+   "shelfTitle": ""
+  }
+ },
  "dialogs: delete: a book for good, trash off": {
   "closed": true,
   "state": {
@@ -65,7 +751,7 @@
    "role": "alertdialog",
    "text": [
     "Amber Garden",
-    "This action will permanently delete the selected books, together with their notes, bookmarks and digests"
+    "These books are deleted for good, with their notes, bookmarks and highlights."
    ],
    "title": "Delete this book"
   },
@@ -143,7 +829,7 @@
    "role": "alertdialog",
    "text": [
     "Late Harbour",
-    "This action will permanently delete this book, together with its notes, bookmarks and digests"
+    "This book is deleted for good, with its notes, bookmarks and highlights."
    ],
    "title": "Delete this book"
   },
@@ -227,7 +913,7 @@
    "role": "alertdialog",
    "text": [
     "Amber Garden",
-    "This action will move the book and its notes, bookmarks, and highlights to the trash"
+    "The book goes to the trash, with its notes, bookmarks and highlights."
    ],
    "title": "Delete this book"
   },
@@ -303,7 +989,7 @@
    "role": "alertdialog",
    "text": [
     "Harbour series",
-    "This action will remove this collection, and the books inside will be moved to the recycle bin"
+    "The collection is deleted, and its books go to the trash."
    ],
    "title": "Delete collection"
   },
@@ -362,7 +1048,7 @@
    "role": "alertdialog",
    "text": [
     "Harbour series",
-    "The collection will be removed and all books will be kept in your library."
+    "Only the collection goes. Its books stay in your library."
    ],
    "title": "Dissolve collection"
   },
@@ -436,7 +1122,7 @@
    ],
    "role": "alertdialog",
    "text": [
-    "This action will permanently remove all the books in the trash, together with their notes, bookmarks, and digests"
+    "All books in the trash are deleted for good, with their notes, bookmarks and highlights."
    ],
    "title": "Delete all books"
   },
@@ -518,7 +1204,7 @@
    "role": "alertdialog",
    "text": [
     "Amber Garden",
-    "This action won't delete the original book"
+    "The book itself isn't deleted."
    ],
    "title": "Delete from shelf"
   },
@@ -600,7 +1286,7 @@
    "role": "alertdialog",
    "text": [
     "Amber Garden",
-    "This action will move the book and its notes, bookmarks, and highlights to the trash"
+    "The book goes to the trash, with its notes, bookmarks and highlights."
    ],
    "title": "Delete this book"
   },
@@ -687,7 +1373,7 @@
    "role": "alertdialog",
    "text": [
     "Total 2 books",
-    "This action will move the book and its notes, bookmarks, and highlights to the trash"
+    "The book goes to the trash, with its notes, bookmarks and highlights."
    ],
    "title": "Delete these books"
   },
@@ -719,7 +1405,7 @@
    "role": "alertdialog",
    "text": [
     "Total 2 books",
-    "This action won't delete the original book"
+    "The book itself isn't deleted."
    ],
    "title": "Delete from shelf"
   }
@@ -909,17 +1595,17 @@
   "closed": true,
   "text": {
    "buttons": [
-    "Continue to store in the browser",
+    "Keep my data in the browser",
     "Select folder"
    ],
    "role": "dialog",
    "text": [
-    "Grant access to local folder to save your data and reduce the risk of data loss"
+    "Choose a folder for your library. Your books and notes are then ordinary files that you can see and back up."
    ],
    "title": "Never lose your data"
   },
   "toasts": [
-   "Granting access to local folder, please wait",
+   "Opening the folder, please wait",
    "Local folder access granted successfully"
   ],
   "used": "yes"
@@ -2188,7 +2874,7 @@
  },
  "list: an empty library": {
   "at": "#/manager/empty",
-  "text": "Empty library\n\nClick Import to add books"
+  "text": "Empty library\n\nAdd your first books with Import"
  },
  "list: an empty shelf": {
   "at": "#/manager/empty",
@@ -12551,7 +13237,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     221,
+     203,
      644,
      56
     ],
@@ -12568,7 +13254,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     317,
+     281,
      644,
      56
     ],
@@ -12585,7 +13271,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     395,
+     377,
      644,
      56
     ],
@@ -12602,7 +13288,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     455,
+     437,
      644,
      56
     ],
@@ -12809,7 +13495,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     241,
+     223,
      34,
      18
     ]
@@ -12820,7 +13506,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     337,
+     301,
      34,
      18
     ]
@@ -12831,7 +13517,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     415,
+     397,
      34,
      18
     ]
@@ -12917,7 +13603,7 @@
     "border-top-width": "1px",
     "box": [
      312,
-     221,
+     203,
      416,
      56
     ],
@@ -12934,7 +13620,7 @@
     "border-top-width": "1px",
     "box": [
      312,
-     317,
+     281,
      416,
      56
     ],
@@ -12951,7 +13637,7 @@
     "border-top-width": "1px",
     "box": [
      312,
-     395,
+     377,
      416,
      56
     ],
@@ -12968,7 +13654,7 @@
     "border-top-width": "1px",
     "box": [
      312,
-     455,
+     437,
      416,
      56
     ],
@@ -13175,7 +13861,7 @@
     "border-top-width": "0px",
     "box": [
      694,
-     241,
+     223,
      34,
      18
     ]
@@ -13186,7 +13872,7 @@
     "border-top-width": "0px",
     "box": [
      694,
-     337,
+     301,
      34,
      18
     ]
@@ -13197,7 +13883,7 @@
     "border-top-width": "0px",
     "box": [
      694,
-     415,
+     397,
      34,
      18
     ]
@@ -13283,7 +13969,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     221,
+     203,
      644,
      56
     ],
@@ -13300,7 +13986,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     317,
+     281,
      644,
      56
     ],
@@ -13317,7 +14003,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     395,
+     377,
      644,
      56
     ],
@@ -13334,7 +14020,7 @@
     "border-top-width": "1px",
     "box": [
      423,
-     455,
+     437,
      644,
      56
     ],
@@ -13541,7 +14227,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     241,
+     223,
      34,
      18
     ]
@@ -13552,7 +14238,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     337,
+     301,
      34,
      18
     ]
@@ -13563,7 +14249,7 @@
     "border-top-width": "0px",
     "box": [
      1033,
-     415,
+     397,
      34,
      18
     ]
@@ -13848,7 +14534,7 @@
      "border-top-width": "1px",
      "box": [
       16,
-      165,
+      147,
       358,
       52
      ],
@@ -13865,7 +14551,7 @@
      "border-top-width": "1px",
      "box": [
       16,
-      257,
+      221,
       358,
       70
      ],
@@ -13882,7 +14568,7 @@
      "border-top-width": "1px",
      "box": [
       16,
-      367,
+      331,
       358,
       52
      ],
@@ -13899,7 +14585,7 @@
      "border-top-width": "1px",
      "box": [
       16,
-      423,
+      387,
       358,
       52
      ],
@@ -13929,7 +14615,7 @@
      "border-top-width": "0px",
      "box": [
       340,
-      183,
+      165,
       34,
       18
      ]
@@ -13940,7 +14626,7 @@
      "border-top-width": "0px",
      "box": [
       340,
-      283,
+      247,
       34,
       18
      ]
@@ -13951,7 +14637,7 @@
      "border-top-width": "0px",
      "box": [
       340,
-      384,
+      348,
       34,
       18
      ]
@@ -18796,7 +19482,7 @@
   ]
  },
  "notes: delete a tag": {
-  "dialog": "Delete this tag\n\nplants\n\nThis action will clear and remove this tag\n\nCancel\nDelete",
+  "dialog": "Delete this tag\n\nplants\n\nThe tag is taken off all notes and deleted.\n\nCancel\nDelete",
   "left": 0,
   "others": 2,
   "tags": [
@@ -19781,7 +20467,7 @@
    ]
   ],
   "toasts": [
-   "Click Model assignment below the model list; complete the assignment before using the model",
+   "A model answers only after you pick it under Model assignment, below the list.",
    "Addition successful"
   ]
  },
@@ -20424,6 +21110,54 @@
   "heading": "Allgemein",
   "list": [
    [
+    "en",
+    "English"
+   ],
+   [
+    "de",
+    "Deutsch"
+   ],
+   [
+    "fr",
+    "Français"
+   ],
+   [
+    "es",
+    "Español"
+   ],
+   [
+    "it",
+    "Italiano"
+   ],
+   [
+    "nl",
+    "Nederlands"
+   ],
+   [
+    "sv",
+    "Svenska"
+   ],
+   [
+    "cs",
+    "Čeština"
+   ],
+   [
+    "ru",
+    "Русский"
+   ],
+   [
+    "tr",
+    "Türkçe"
+   ],
+   [
+    "ar",
+    "العربية"
+   ],
+   [
+    "fa",
+    "فارسی"
+   ],
+   [
     "zhCN",
     "简体中文"
    ],
@@ -20432,160 +21166,12 @@
     "繁體中文"
    ],
    [
-    "zhMO",
-    "繁體中文-澳門"
-   ],
-   [
-    "en",
-    "English"
-   ],
-   [
-    "ru",
-    "Pусский"
-   ],
-   [
-    "es",
-    "Español"
-   ],
-   [
-    "fr",
-    "Français"
-   ],
-   [
-    "ptBR",
-    "Português"
-   ],
-   [
-    "fa",
-    "فارسی"
-   ],
-   [
     "ja",
     "日本語"
    ],
    [
-    "tr",
-    "Türkçe"
-   ],
-   [
-    "ar",
-    "عربي"
-   ],
-   [
-    "cs",
-    "čeština"
-   ],
-   [
-    "de",
-    "Deutsch"
-   ],
-   [
     "ko",
     "한국어"
-   ],
-   [
-    "pl",
-    "Polski"
-   ],
-   [
-    "ro",
-    "Română"
-   ],
-   [
-    "th",
-    "แบบไทย"
-   ],
-   [
-    "it",
-    "italiano"
-   ],
-   [
-    "nl",
-    "Nederlands"
-   ],
-   [
-    "bn",
-    "বাংলা"
-   ],
-   [
-    "bg",
-    "български"
-   ],
-   [
-    "id",
-    "bahasa Indonesia"
-   ],
-   [
-    "hy",
-    "հայերեն"
-   ],
-   [
-    "bo",
-    "བོད་སྐད།"
-   ],
-   [
-    "hi",
-    "हिंदी"
-   ],
-   [
-    "hu",
-    "Magyar"
-   ],
-   [
-    "ga",
-    "Gaeilge"
-   ],
-   [
-    "sv",
-    "Svenska"
-   ],
-   [
-    "tl",
-    "Tagalog"
-   ],
-   [
-    "sl",
-    "Slovenščina"
-   ],
-   [
-    "sr",
-    "Srpski"
-   ],
-   [
-    "uk",
-    "Українська"
-   ],
-   [
-    "ta",
-    "தமிழ்"
-   ],
-   [
-    "el",
-    "ελληνικά"
-   ],
-   [
-    "am",
-    "አማርኛ"
-   ],
-   [
-    "da",
-    "Dansk"
-   ],
-   [
-    "fi",
-    "Suomi"
-   ],
-   [
-    "ie",
-    "Interlingue"
-   ],
-   [
-    "pt",
-    "Português(PT)"
-   ],
-   [
-    "vi",
-    "Tiếng Việt"
    ]
   ],
   "stored": "de"
@@ -20950,11 +21536,11 @@
   "Add new model"
  ],
  "settings: text: appearance": [
-  "Don't use first page as PDF cover",
+  "Don't use the first page as a PDF's cover",
   "Don't crop book cover",
   "Show number of books in each shelf",
   "Enable simulated book cover",
-  "Show a simulated spine and shadow on book covers to make them look like physical books",
+  "Draws a spine and a shadow on covers, like real books",
   "System font",
   "Built-in font",
   "Lora (built in)",
@@ -20976,7 +21562,7 @@
   "Light mode",
   "Night mode",
   "Custom app style",
-  "Customize the appearance of the entire application with CSS"
+  "Change how the whole app looks with your own CSS"
  ],
  "settings: text: background": [
   "No background images added yet",
@@ -20987,13 +21573,13 @@
   "Auto sync notes and highlights to Yuque",
   "Auto sync notes and highlights to Readwise",
   "Auto sync notes and highlights to SiYuan",
-  "Please enable network serving in SiYuan - Settings - About, and make sure SiYuan is running when syncing",
+  "In SiYuan, turn on network serving under Settings, About. SiYuan has to be open while notes are sent.",
   "Auto sync new words to Eudic",
-  "When you look up a word, it will be automatically synced to your Eudic study list",
+  "New words go to your study list in Eudic",
   "Auto sync new words to AnkiConnect",
-  "When you look up a word, it will be automatically added to an Anki deck via AnkiConnect (must be running locally)",
+  "New words go to an Anki deck. Anki with AnkiConnect has to be open on this computer.",
   "Auto sync new words to MaiMemo",
-  "When you look up a word, it will be automatically synced to your MaiMemo notepad",
+  "New words go to your notepad in MaiMemo",
   "Export all books",
   "Export",
   "Export all notes",
@@ -21016,9 +21602,9 @@
   "Select format",
   "CSV",
   "JSON",
-  "Import notes, highlights and dictionary history",
+  "Import notes, highlights and saved words",
   "Select",
-  "Select previously exported CSV or JSON files to import notes, highlights and dictionary history back to the library",
+  "Brings back notes, highlights and words from CSV or JSON files exported by this app",
   "Clear all data",
   "Clear"
  ],
@@ -21028,55 +21614,26 @@
  ],
  "settings: text: general": [
   "Disable trash bin",
-  "When deleting books, they will be permanently deleted instead of being sent to the trash",
-  "Hide books already added to the shelf",
-  "Hide books which have been added to the shelf, so they won't show up in home page",
-  "Delete book from shelf also deleting book itself",
-  "When deleting a book from the shelf, the book will be deleted as well",
+  "Books are deleted for good at once, without the trash",
+  "Hide books that are on a shelf",
+  "Books on a shelf only show on their shelf, not among all books",
+  "Deleting from a shelf also deletes the book",
+  "A book you delete from a shelf goes to the trash too, instead of only leaving the shelf",
   "Export books with original name",
   "Use file name as book title",
   "Language",
   "简体中文",
   "繁體中文",
-  "繁體中文-澳門",
   "English",
-  "Pусский",
   "Español",
   "Français",
-  "Português",
   "فارسی",
   "日本語",
   "Türkçe",
-  "عربي",
-  "čeština",
   "Deutsch",
   "한국어",
-  "Polski",
-  "Română",
-  "แบบไทย",
-  "italiano",
   "Nederlands",
-  "বাংলা",
-  "български",
-  "bahasa Indonesia",
-  "հայերեն",
-  "བོད་སྐད།",
-  "हिंदी",
-  "Magyar",
-  "Gaeilge",
   "Svenska",
-  "Tagalog",
-  "Slovenščina",
-  "Srpski",
-  "Українська",
-  "தமிழ்",
-  "ελληνικά",
-  "አማርኛ",
-  "Dansk",
-  "Suomi",
-  "Interlingue",
-  "Português(PT)",
-  "Tiếng Việt",
   "Auto switch to shelf on startup",
   "Disabled",
   "New",
@@ -21084,11 +21641,11 @@
   "Bare"
  ],
  "settings: text: reading": [
-  "Disable automatically scroll to the bottom of the AI chat",
+  "Don't follow AI answers as they grow",
   "Auto open last read book",
-  "The last book you read will open automatically at launch",
+  "Starts with the book you read last",
   "No popup when selecting texts",
-  "Turn it on when you want ebuck readeer to work with other third-party translation service, right clicking on the selected text will trigger popup again"
+  "Leaves room for a translation tool of your own. A right click on the selected text still shows the bar."
  ],
  "settings: text: shortcut": [
   "Next pageGo to the next page while reading",
@@ -21117,25 +21674,25 @@
   "Search in bookOpen the in-book search panel",
   "Customize",
   "Ctrl + F",
-  "Open left reading panelOpen or close the left reading panel",
+  "Open left reading panelPanel on the left",
   "Customize",
   "F6",
-  "Open right reading panelOpen or close the right reading panel",
+  "Open right reading panelOptions on the right",
   "Customize",
   "F7",
   "Create bookmarkAdd a bookmark at the current reading position",
   "Customize",
   "Ctrl + Shift + B",
-  "Toggle bookmark listOpen or close the bookmark list in the left reading panel",
+  "Toggle bookmark listBookmarks on the left",
   "Customize",
   "Ctrl + Alt + B",
-  "Toggle note listOpen or close the note list in the left reading panel",
+  "Toggle note listNotes on the left",
   "Customize",
   "Ctrl + Alt + N",
-  "Toggle highlight listOpen or close the highlight list in the left reading panel",
+  "Toggle highlight listHighlights on the left",
   "Customize",
   "Ctrl + Alt + H",
-  "Toggle table of contentsOpen or close table of contents in the left reading panel",
+  "Toggle table of contentsContents on the left",
   "Customize",
   "Ctrl + Alt + T",
   "Take note on selectionCreate a note for the selected text",
@@ -21614,28 +22171,28 @@
    "de",
    "Bücher"
   ],
-  "ptBR": [
-   "ptBR",
-   "Livros"
-  ],
   "zh": [
    "zhCN",
    "全部图书"
+  ],
+  "zhMO": [
+   "zhTW",
+   "全部書籍"
   ]
  },
  "start: the language of the first start": {
-  "bo-CN": "bo",
+  "bo-CN": "en",
   "de-AT": "de",
   "en-GB": "en",
   "fr-CA": "fr",
-  "ga-IE": "ga",
-  "pt-BR": "ptBR",
+  "ga-IE": "en",
+  "pt-BR": "en",
   "ru": "ru",
-  "tl-PH": "tl",
+  "tl-PH": "en",
   "xx": "en",
   "zh-CN": "zhCN",
   "zh-HK": "zhTW",
-  "zh-MO": "zhMO",
+  "zh-MO": "zhTW",
   "zh-SG": "zhCN",
   "zh-TW": "zhTW"
  },

@@ -172,7 +172,7 @@ const OwnStyle = () => {
         }}
       />
       <Hint>
-        {t("Customize the appearance of the entire application with CSS")}
+        {t("Change how the whole app looks with your own CSS")}
       </Hint>
       {isOn && (
         <div className="setting-below-row ui-field">

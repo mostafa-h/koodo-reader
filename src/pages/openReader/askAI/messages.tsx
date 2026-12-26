@@ -15,8 +15,8 @@ import { openExternalUrl } from "../../../utils/desktop/links";
 import { loadTalk, useTalk, type Tab } from "./talks";
 
 const HELLO: Record<Tab, string> = {
-  ask: "Hi there! What questions do you have about this chapter?",
-  chat: "Hi there! I'm happy to help with any questions about reading or learning",
+  ask: "What would you like to know about this chapter?",
+  chat: "Ask me anything, about books or something else.",
 };
 
 /** An answer's link leaves the book alone. */
@@ -114,7 +114,7 @@ const Messages = ({ tab, bookKey, openedAs }: Props) => {
               {isAnswer && index === messages.length - 1 && (
                 <p className="ask-ai__warning">
                   {t(
-                    "AI-generated content is for reference only. Please verify carefully as it does not constitute professional advice."
+                    "Answers come from an AI and can be wrong. Check what matters to you."
                   )}
                 </p>
               )}

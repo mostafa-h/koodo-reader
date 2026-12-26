@@ -55,7 +55,7 @@ const LibraryFolder = () => {
     try {
       const picked = await LocalFileManager.requestDirectoryAccess();
       if (!picked) {
-        toast.error(t("Failed to get folder access permission"));
+        toast.error(t("The folder could not be opened"));
         return;
       }
       setFolder(picked.name);
@@ -75,7 +75,7 @@ const LibraryFolder = () => {
       hint={
         <>
           {t(
-            "Switch between multiple libraries without affecting the original library."
+            "Opens another library folder. The one you leave stays as it is."
           )}
           {folder && (
             <>
@@ -101,7 +101,7 @@ const DataSetting = () => {
     const { imported, skipped } = outcome;
     toast.success(
       t(
-        "Imported {{imported}} records, skipped {{skipped}} existing records",
+        "{{imported}} added, {{skipped}} were there already",
         { imported, skipped }
       )
     );
@@ -147,9 +147,9 @@ const DataSetting = () => {
         />
       ))}
       <Row
-        title={t("Import notes, highlights and dictionary history")}
+        title={t("Import notes, highlights and saved words")}
         hint={t(
-          "Select previously exported CSV or JSON files to import notes, highlights and dictionary history back to the library"
+          "Brings back notes, highlights and words from CSV or JSON files exported by this app"
         )}
       >
         <SmallButton onClick={importNotes}>{t("Select")}</SmallButton>

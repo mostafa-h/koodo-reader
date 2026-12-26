@@ -19,6 +19,8 @@ import { settings } from "./settings.mjs";
 import { dialogs } from "./dialogs.mjs";
 import { reader } from "./reader.mjs";
 import { dialogFixes } from "./dialogFixes.mjs";
+import { languages } from "./languages.mjs";
+import { core } from "./core.mjs";
 import { stats } from "./stats.mjs";
 import { popups } from "./popups.mjs";
 
@@ -181,7 +183,7 @@ const differences = (a, b, slack, path = "", out = []) => {
 };
 
 const path = join(here, "expected.json"), expected = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {}, got = {};
-const all = [...steps, ...looks, ...fixes, ...settings, ...dialogs, ...reader, ...dialogFixes, ...stats, ...popups].filter((s) => s.name.includes(only));
+const all = [...steps, ...looks, ...fixes, ...settings, ...dialogs, ...reader, ...dialogFixes, ...stats, ...popups, ...languages, ...core].filter((s) => s.name.includes(only));
 /** --part=1/3 runs a third of the steps. */
 const [part, parts] = option("part", "1/1").split("/").map(Number);
 const queue = all.filter((_, i) => i % parts === part - 1), count = queue.length;

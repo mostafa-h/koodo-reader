@@ -18,7 +18,7 @@ const askAndOpen = async (url: string) => {
   if (isAsking) return;
   isAsking = true;
   try {
-    const question = i18n.t("Do you want to open this link in browser");
+    const question = i18n.t("Open this link in your browser?");
     const html = `${escapeHtml(question)}<br>${escapeHtml(url)}`;
     if (await vexComfirmAsync(html)) openExternalUrl(url);
   } finally {

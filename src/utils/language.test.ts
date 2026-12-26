@@ -20,17 +20,11 @@ describe("the language of a first start", () => {
     ["zh-HK", "zhTW"],
     ["zh-Hant", "zhTW"],
     ["zh-Hant-HK", "zhTW"],
-    ["zh-MO", "zhMO"],
-    ["zh-Hant-MO", "zhMO"],
-    ["pt", "ptBR"],
-    ["pt-BR", "ptBR"],
-    ["pt-PT", "pt"],
-    ["pt-AO", "pt"],
-    ["fi-FI", "fi"],
-    ["fil-PH", "tl"],
-    ["tl-PH", "tl"],
+    ["zh-MO", "zhTW"],
+    ["zh-Hant-MO", "zhTW"],
+    ["pt-BR", "en"],
+    ["fi-FI", "en"],
     ["ko-KR", "ko"],
-    ["sr-Latn-RS", "sr"],
     ["xx", "en"],
     ["", "en"],
     ["not a language", "en"],
@@ -39,8 +33,8 @@ describe("the language of a first start", () => {
   });
 
   it("reads codes of old versions", () => {
-    expect(["zh", "cht", "ptBR", "", undefined].map(readSavedLanguage)).toEqual(
-      ["zhCN", "zhTW", "ptBR", "", ""]
+    expect(["zh", "cht", "zhMO", "de", "", undefined].map(readSavedLanguage)).toEqual(
+      ["zhCN", "zhTW", "zhTW", "de", "", ""]
     );
   });
 });

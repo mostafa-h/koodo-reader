@@ -55,7 +55,7 @@ export const SERVICES: Service[] = [
   },
   {
     title: "Auto sync notes and highlights to SiYuan",
-    hint: "Please enable network serving in SiYuan - Settings - About, and make sure SiYuan is running when syncing",
+    hint: "In SiYuan, turn on network serving under Settings, About. SiYuan has to be open while notes are sent.",
     setting: "isEnableSiYuanSync",
     account: "siyuanSyncConfig",
     fields: [
@@ -65,7 +65,7 @@ export const SERVICES: Service[] = [
   },
   {
     title: "Auto sync new words to Eudic",
-    hint: "When you look up a word, it will be automatically synced to your Eudic study list",
+    hint: "New words go to your study list in Eudic",
     setting: "isEnableEudicSync",
     account: "eudicSyncConfig",
     fields: [
@@ -80,7 +80,7 @@ export const SERVICES: Service[] = [
   },
   {
     title: "Auto sync new words to AnkiConnect",
-    hint: "When you look up a word, it will be automatically added to an Anki deck via AnkiConnect (must be running locally)",
+    hint: "New words go to an Anki deck. Anki with AnkiConnect has to be open on this computer.",
     setting: "isEnableAnkiSync",
     account: "ankiSyncConfig",
     fields: [
@@ -92,7 +92,7 @@ export const SERVICES: Service[] = [
   },
   {
     title: "Auto sync new words to MaiMemo",
-    hint: "When you look up a word, it will be automatically synced to your MaiMemo notepad",
+    hint: "New words go to your notepad in MaiMemo",
     setting: "isEnableMaiMemoSync",
     account: "maimemoSyncConfig",
     fields: [

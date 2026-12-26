@@ -4,16 +4,16 @@ export const sampleQuestions = [
   {
     mode: "ask",
     emoji: "📃",
-    question: "What are the key points of this chapter",
+    question: "Which ideas matter most in this chapter?",
   },
   {
     mode: "chat",
     emoji: "📰",
-    question: "Recommend me some books from Colleen Hoover",
+    question: "Which classics are short and easy to read?",
   },
   {
     mode: "chat",
     emoji: "🗞️",
-    question: "Explain Stoicism and its principles to me",
+    question: "What is Stoicism about?",
   },
 ];

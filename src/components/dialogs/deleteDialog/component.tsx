@@ -65,14 +65,14 @@ const useDeletion = () => {
       ? {
           title: "Delete all books",
           description:
-            "This action will remove all the books in recycle bin,together with their notes, bookmarks and digests",
+            "All books in the trash are deleted for good, with their notes, bookmarks and highlights.",
           keys: ConfigService.getAllListConfig("deletedBooks") as string[],
           run: deleteForGood,
         }
       : {
           title: "Delete this book",
           description:
-            "This action will permanently delete this book, together with its notes, bookmarks and digests",
+            "This book is deleted for good, with its notes, bookmarks and highlights.",
           keys: [book.key],
           name: book.name,
           run: deleteForGood,
@@ -87,7 +87,7 @@ const useDeletion = () => {
     return {
       ...about,
       title: "Delete from shelf",
-      description: "This action won't delete the original book",
+      description: "The book itself isn't deleted.",
       run: (keys: string[]) => takeOffShelf(keys, shelfTitle),
     };
 
@@ -102,16 +102,16 @@ const useDeletion = () => {
       ...about,
       title,
       description: isCollection
-        ? "This action will remove this collection, and permanently delete the books inside, together with their notes, bookmarks and digests"
-        : "This action will permanently delete the selected books, together with their notes, bookmarks and digests",
+        ? "The collection and the books in it are deleted for good, with their notes, bookmarks and highlights."
+        : "These books are deleted for good, with their notes, bookmarks and highlights.",
       run: deleteForGood,
     };
   return {
     ...about,
     title,
     description: isCollection
-      ? "This action will remove this collection, and the books inside will be moved to the recycle bin"
-      : "This action will move this book and its the notes, bookmarks and highlights of this book to the recycle bin",
+      ? "The collection is deleted, and its books go to the trash."
+      : "The book goes to the trash, with its notes, bookmarks and highlights.",
     run: moveToTrash,
   };
 };

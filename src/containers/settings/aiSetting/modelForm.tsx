@@ -117,7 +117,7 @@ const ModelForm = ({ model, onSave, onCancel }: Props) => {
       else {
         toast.error(t("No models found"));
         toast.error(
-          t("You can add models manually by selecting the custom model")
+          t("To type a model's name yourself, choose the custom model")
         );
       }
     } catch (error) {
@@ -263,7 +263,7 @@ const ModelForm = ({ model, onSave, onCancel }: Props) => {
               <textarea
                 aria-label={t("Custom AI request parameters")}
                 placeholder={t(
-                  "Enter custom request parameters in JSON format"
+                  "Your own request parameters, as JSON"
                 )}
                 rows={5}
                 spellCheck={false}
@@ -274,7 +274,7 @@ const ModelForm = ({ model, onSave, onCancel }: Props) => {
               />
               <span>
                 {t(
-                  "When enabled, this model uses these parameters instead of the built-in ones used to disable thinking"
+                  "These are sent to the model in place of the app's own, which turn its thinking off"
                 )}
               </span>
             </div>

@@ -376,10 +376,10 @@
    "1700000000020": null
   },
   "covers": {
-   "1700000000001": "2044:46e6cb2de036074e",
+   "1700000000001": "no picture",
    "1700000000002": null,
-   "1700000000003": "2044:46e6cb2de036074e",
-   "1700000000010": "2044:46e6cb2de036074e",
+   "1700000000003": "no picture",
+   "1700000000010": "no picture",
    "1700000000020": null
   },
   "keys": [
@@ -2266,10 +2266,10 @@
  ],
  "links to other sites ask first": [
   {
-   "w": "Do you want to open this link in a browserhttps://example.org/a?b=%3C1%3E",
+   "w": "Open this link in your browser?https://example.org/a?b=%3C1%3E",
    "j": null,
    "h": null,
-   "m": "Do you want to open this link in a browsermailto:a@example.org"
+   "m": "Open this link in your browser?mailto:a@example.org"
   },
   [
    "https://example.org/a?b=%3C1%3E"
@@ -4438,10 +4438,10 @@
     "1700000000020": null
    },
    "covers": {
-    "1700000000001": "2044:46e6cb2de036074e",
+    "1700000000001": "no picture",
     "1700000000002": null,
-    "1700000000003": "2044:46e6cb2de036074e",
-    "1700000000010": "2044:46e6cb2de036074e",
+    "1700000000003": "no picture",
+    "1700000000010": "no picture",
     "1700000000020": null
    },
    "keys": [
@@ -4866,10 +4866,10 @@
     "1700000000020": null
    },
    "covers": {
-    "1700000000001": "2044:46e6cb2de036074e",
+    "1700000000001": "no picture",
     "1700000000002": null,
-    "1700000000003": "2044:46e6cb2de036074e",
-    "1700000000010": "2044:46e6cb2de036074e",
+    "1700000000003": "no picture",
+    "1700000000010": "no picture",
     "1700000000020": null
    },
    "keys": [
@@ -5271,7 +5271,7 @@
   }
  },
  "import notes: the book is not in the library": {
-  "text": "The book Lost One, Unknown book is not found in the library, please import the original book before importing",
+  "text": "Lost One, Unknown book isn't in your library. Import the book first, then its notes.",
   "answer": "failed",
   "tables": {
    "notes": [],

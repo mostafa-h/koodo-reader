@@ -91,7 +91,7 @@ const ImportLocal = ({ handleDrag }: Props) => {
   const importFromUrl = async () => {
     setIsMenuOpen(false);
     const answer = await vexPromptAsync(
-      t("Enter book download URL or article URL"),
+      t("Address of a book file or an article"),
       "https://"
     );
     if (!answer) return;

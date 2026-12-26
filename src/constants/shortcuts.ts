@@ -95,12 +95,12 @@ export const SHORTCUTS: {
   {
     action: "openLeftPanel",
     title: "Open left reading panel",
-    hint: "Open or close the left reading panel",
+    hint: "Panel on the left",
   },
   {
     action: "openRightPanel",
     title: "Open right reading panel",
-    hint: "Open or close the right reading panel",
+    hint: "Options on the right",
   },
   {
     action: "createBookmark",
@@ -110,22 +110,22 @@ export const SHORTCUTS: {
   {
     action: "openBookmarkList",
     title: "Toggle bookmark list",
-    hint: "Open or close the bookmark list in the left reading panel",
+    hint: "Bookmarks on the left",
   },
   {
     action: "openNoteList",
     title: "Toggle note list",
-    hint: "Open or close the note list in the left reading panel",
+    hint: "Notes on the left",
   },
   {
     action: "openHighlightList",
     title: "Toggle highlight list",
-    hint: "Open or close the highlight list in the left reading panel",
+    hint: "Highlights on the left",
   },
   {
     action: "openToc",
     title: "Toggle table of contents",
-    hint: "Open or close table of contents in the left reading panel",
+    hint: "Contents on the left",
   },
   {
     action: "selectionNote",

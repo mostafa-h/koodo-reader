@@ -62,7 +62,7 @@ const AiSetting = () => {
       toast.success(t("Addition successful"));
       toast(
         t(
-          "Click Model assignment below the model list; complete the assignment before using the model"
+          "A model answers only after you pick it under Model assignment, below the list."
         ),
         { duration: 5000 }
       );

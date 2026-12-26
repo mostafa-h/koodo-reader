@@ -71,13 +71,16 @@ export const vexComfirmAsync = async (
   message: string,
   yes = "Confirm",
   no = "Cancel"
-): Promise<boolean> =>
-  !!(await open({
-    html: translate(message),
+): Promise<boolean> => {
+  // A translation can come from someone else's file, so it is only text.
+  const text = translate(message);
+  return !!(await open({
+    html: text === message ? message : escapeHtml(text),
     yes,
     no,
     className: "custom-confirm-width",
   }));
+};
 
 type FormField =
   | string
@@ -118,7 +121,7 @@ export const vexOpenAsync = async (
 };
 
 const STORAGE_WARNING =
-  "Your data is stored in the browser cache and may be cleared by the system at any time. To reduce the risk of data loss, please download the desktop app, or switch to a Chromium-based browser such as Chrome or Edge and save your data in a local folder.";
+  "This browser can delete your library when space runs low. The desktop app keeps it safe, and so does a library folder in Chrome or Edge.";
 
 /**
  * Tells new users of the web version, once, that the browser may clear their

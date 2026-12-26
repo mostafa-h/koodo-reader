@@ -18,17 +18,17 @@ export interface SwitchSetting {
 export const generalSwitches: SwitchSetting[] = [
   {
     title: "Disable trash bin",
-    hint: "When deleting books, they will be deleted permanently instead of sending to trash bin",
+    hint: "Books are deleted for good at once, without the trash",
     name: "isDisableTrashBin",
   },
   {
-    title: "Hide books already added to the shelf",
-    hint: "Hide books which have been added to the shelf, so they won't show up in home page",
+    title: "Hide books that are on a shelf",
+    hint: "Books on a shelf only show on their shelf, not among all books",
     name: "isHideShelfBook",
   },
   {
-    title: "Delete book from shelf also deleting book itself",
-    hint: "When deleting book from shelf, the book will be deleted as well",
+    title: "Deleting from a shelf also deletes the book",
+    hint: "A book you delete from a shelf goes to the trash too, instead of only leaving the shelf",
     name: "isDeleteShelfBook",
   },
   {
@@ -50,24 +50,24 @@ export const generalSwitches: SwitchSetting[] = [
 
 export const readingSwitches: SwitchSetting[] = [
   {
-    title: "Disable automatically scroll to the bottom of the AI chat",
+    title: "Don't follow AI answers as they grow",
     name: "isManualScroll",
   },
   {
     title: "Auto open last-read book",
-    hint: "The book that you read from last time will be open automatically when launching",
+    hint: "Starts with the book you read last",
     name: "isOpenBook",
   },
   {
     title: "No popup when selecting texts",
-    hint: "Turn it on when you want Koodo to work with other third-party translation service, right clicking on the selected text will trigger popup again",
+    hint: "Leaves room for a translation tool of your own. A right click on the selected text still shows the bar.",
     name: "isDisablePopup",
   },
 ];
 
 export const appearanceSwitches: SwitchSetting[] = [
   {
-    title: "Don't use first page as PDF cover",
+    title: "Don't use the first page as a PDF's cover",
     name: "isDisablePDFCover",
   },
   {
@@ -80,7 +80,7 @@ export const appearanceSwitches: SwitchSetting[] = [
   },
   {
     title: "Enable simulated book cover",
-    hint: "Show a simulated spine and shadow on book covers to make them look like physical books",
+    hint: "Draws a spine and a shadow on covers, like real books",
     name: "isEnableBookSpine",
   },
 ];

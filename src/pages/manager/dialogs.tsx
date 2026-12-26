@@ -24,7 +24,7 @@ const DissolveDialog = () => {
     <DeleteDialog
       title="Dissolve collection"
       name={currentBook.name}
-      description="The collection will be removed and all books will be kept in your library."
+      description="Only the collection goes. Its books stay in your library."
       confirmText="Dissolve"
       successText="Dissolve successful"
       handleClose={() => handleDissolveDialog(false)}

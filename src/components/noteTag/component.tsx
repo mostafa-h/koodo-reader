@@ -136,7 +136,7 @@ const NoteTag = ({ tag, handleTag, isRemovable }: Props) => {
         <DeleteDialog
           title="Delete this tag"
           name={toDelete}
-          description="This action will clear and remove this tag"
+          description="The tag is taken off all notes and deleted."
           handleClose={() => setToDelete("")}
           handleConfirm={() => deleteTag(toDelete)}
         />

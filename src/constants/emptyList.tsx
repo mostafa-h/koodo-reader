@@ -3,7 +3,7 @@ export const emptyList: { mode: string; main: string; sub: string }[] = [
   {
     mode: "home",
     main: "Empty library",
-    sub: "Click the import button to add books",
+    sub: "Add your first books with Import",
   },
   {
     mode: "favorite",
@@ -28,6 +28,6 @@ export const emptyList: { mode: string; main: string; sub: string }[] = [
   {
     mode: "trash",
     main: "Empty recycle bin",
-    sub: "The deleted books will show up here",
+    sub: "Books you delete wait here",
   },
 ];

@@ -137,7 +137,7 @@ export const importNotesData = async (): Promise<Outcome> => {
     if (missing.size) {
       await vexComfirmAsync(
         i18n.t(
-          "The book {{name}} is not found in the library, please import the original book before importing",
+          "{{name}} isn't in your library. Import the book first, then its notes.",
           { name: escapeHtml([...missing].join(", ")) }
         )
       );

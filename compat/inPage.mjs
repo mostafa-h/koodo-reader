@@ -125,7 +125,9 @@ export const installHelpers = async ({ lib, mode, where }) => {
       out.covers = {};
       for (const b of out.books) {
         const url = await c.Cover.getCover(b);
-        out.covers[b.key] = url ? await hash(await (await fetch(url)).arrayBuffer()) : null;
+        const answer = url && await fetch(url);
+        // The dev server answers with the app's page for a picture that isn't there.
+        out.covers[b.key] = !url ? null : /html/.test(answer.headers.get("content-type")) ? "no picture" : await hash(await answer.arrayBuffer());
       }
       if (mode === "folder") out.folder = await c.folder();
       else out.keys = (await c.forage.keys()).sort();

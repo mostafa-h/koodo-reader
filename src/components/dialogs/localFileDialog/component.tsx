@@ -69,10 +69,10 @@ const LocalFileDialog = () => {
           ? await LocalFileManager.requestDirectoryAccess()
           : await LocalFileManager.ensureDirectoryAccess();
       if (!picked) {
-        toast.error(t("Failed to get folder access permission"));
+        toast.error(t("The folder could not be opened"));
         return;
       }
-      toast.loading(t("Granting access to local folder, please wait"), { id });
+      toast.loading(t("Opening the folder, please wait"), { id });
       if (!(await fillFolder())) {
         toast.error(
           t(
@@ -98,7 +98,7 @@ const LocalFileDialog = () => {
   const getText = () => {
     if (folder === null)
       return t(
-        "Grant access to local folder to save your data and reduce the risk of data loss"
+        "Choose a folder for your library. Your books and notes are then ordinary files that you can see and back up."
       );
     if (isTauri())
       return (
@@ -112,10 +112,10 @@ const LocalFileDialog = () => {
       );
     return (
       <>
-        {t("Need to reauthorize the access to directory")}{" "}
+        {t("The browser asks again for access to")}{" "}
         <strong>{folder}</strong>,{" "}
         {t(
-          "Please click the allow on every visit button to avoid this popup once and for all"
+          "choose \"Allow on every visit\" and it won't ask any more"
         )}
       </>
     );
@@ -132,7 +132,7 @@ const LocalFileDialog = () => {
             <Button variant="secondary" disabled={isBusy} onClick={keepInApp}>
               {isTauri()
                 ? t("Keep my data inside the app")
-                : t("Continue to store in the browser")}
+                : t("Keep my data in the browser")}
             </Button>
             <Button disabled={isBusy} onClick={open}>
               {folder === null ? t("Select folder") : t("Authorize")}
