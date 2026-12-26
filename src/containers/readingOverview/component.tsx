@@ -44,6 +44,9 @@ const ReadingOverview: React.FC = () => {
   };
   const today = formatDuration(data.todaySeconds);
   const week = formatDuration(data.weekSeconds);
+  /** "3 books" without the number, which has its own place. */
+  const unitFor = (text: string, count: number) =>
+    t(text, { count }).replace(String(count), "").trim();
   const todayMinutes = Math.round(data.todaySeconds / 60);
 
   return (
@@ -73,10 +76,10 @@ const ReadingOverview: React.FC = () => {
           <IconButton icon="edit" size="sm" label={t("Change daily goal")} onClick={editGoal} />
         </div>
         <div className="overview__stats">
-          <StatTile icon="clock" label={t("Today")} value={today.value} unit={today.unit} />
-          <StatTile icon="clock" label={t("Last 7 days")} value={week.value} unit={week.unit} />
-          <StatTile icon="flame" label={t("Streak")} value={data.streak} unit={t("days")} />
-          <StatTile icon="check" label={t("Finished")} value={data.finishedCount} unit={t("books")} />
+          <StatTile icon="clock" label={t("Today")} value={today.value} unit={t(today.unit)} />
+          <StatTile icon="clock" label={t("Last 7 days")} value={week.value} unit={t(week.unit)} />
+          <StatTile icon="flame" label={t("Streak")} value={data.streak} unit={unitFor("{{count}} days", data.streak)} />
+          <StatTile icon="check" label={t("Finished")} value={data.finishedCount} unit={unitFor("{{count}} books", data.finishedCount)} />
         </div>
         <Button
           variant="quiet"

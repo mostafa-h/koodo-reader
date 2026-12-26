@@ -109,13 +109,15 @@ const LocalFileDialog = () => {
           <strong>{folder}</strong>
         </>
       );
+    const [before, after] = t(
+      'The browser asks again for access to {{folder}}, choose "Allow on every visit" and it won\'t ask any more',
+      { folder: "\n" }
+    ).split("\n");
     return (
       <>
-        {t("The browser asks again for access to")}{" "}
-        <strong>{folder}</strong>,{" "}
-        {t(
-          "choose \"Allow on every visit\" and it won't ask any more"
-        )}
+        {before}
+        <strong>{folder}</strong>
+        {after}
       </>
     );
   };

@@ -147,7 +147,7 @@ const DetailDialog = () => {
       percent <= 0
         ? t("New")
         : percent >= 100
-          ? t("Finished")
+          ? t("Finished book")
           : `${percent}%`,
     ],
     ["Time read", timeRead],

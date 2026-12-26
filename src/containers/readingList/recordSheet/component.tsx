@@ -220,7 +220,7 @@ const RecordSheet: React.FC<Props> = ({
           {linked && (
             <div className="record-sheet__library-actions">
               <Button size="sm" onClick={() => onOpenBook(linked)}>
-                {t("Read")}
+                {t("Start reading")}
               </Button>
               <Button
                 size="sm"

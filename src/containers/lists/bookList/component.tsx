@@ -36,7 +36,7 @@ const collectionUtil = new CollectionUtil(ConfigService);
 
 const CHIPS: [ReadingStatus, string][] = [
   ["", "All"],
-  ["reading", "Reading"],
+  ["reading", "Being read"],
   ["unread", "Unread"],
   ["finished", "Finished"],
 ];

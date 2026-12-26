@@ -34,7 +34,7 @@ export const answer = async (app, button, values = []) => {
 export const server = async (app, address, reply, status = 200) => { const asked = []; await app.page.route(address, async (route) => { const r = route.request(); if (r.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } }); const h = r.headers(); asked.push([r.method(), r.url(), h.authorization ?? h["x-api-key"] ?? "", r.postData() ?? ""]); await route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: typeof reply === "string" ? reply : JSON.stringify(reply) }); }); return asked; };
 
 const SWITCHES = {
-  general: [["Disable trash bin", "isDisableTrashBin"], ["Hide books that are on a shelf", "isHideShelfBook"], ["Deleting from a shelf also deletes the book", "isDeleteShelfBook"], ["Export books with original name", "isExportOriginalName"], ["Use file name as book title", "isUseOriginalName"]],
+  general: [["Don't use the trash", "isDisableTrashBin"], ["Hide books that are on a shelf", "isHideShelfBook"], ["Deleting from a shelf also deletes the book", "isDeleteShelfBook"], ["Export books with original name", "isExportOriginalName"], ["Use file name as book title", "isUseOriginalName"]],
   reading: [["Don't follow AI answers as they grow", "isManualScroll"], ["Auto open last read book", "isOpenBook"], ["No popup when selecting texts", "isDisablePopup"]],
   appearance: [["Don't use the first page as a PDF's cover", "isDisablePDFCover"], ["Don't crop book cover", "isDisableCrop"], ["Show number of books in each shelf", "isShowShelfBookCount"], ["Enable simulated book cover", "isEnableBookSpine"]],
 };

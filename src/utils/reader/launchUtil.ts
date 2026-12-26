@@ -38,9 +38,14 @@ export const applyCustomSystemFont = async (): Promise<void> => {
     url && `@font-face { font-family: ${family}; src: url("${url}"); }`
   );
   const { style } = document.body;
-  if (family && (url || !isOwn))
+  const root = document.documentElement;
+  // Many parts of the app name this font themselves.
+  root.style.removeProperty("--font-ui");
+  if (family && (url || !isOwn)) {
+    const usual = getComputedStyle(root).getPropertyValue("--font-ui");
+    root.style.setProperty("--font-ui", `${family}, ${usual}`);
     style.setProperty("font-family", `${family}, var(--font-ui)`, "important");
-  else style.removeProperty("font-family");
+  } else style.removeProperty("font-family");
 };
 
 export const applyCustomSystemCSS = () =>

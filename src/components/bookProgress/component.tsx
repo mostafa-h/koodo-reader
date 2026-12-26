@@ -22,7 +22,7 @@ const BookProgress: React.FC<{ percentage?: string; className?: string }> = ({
     return (
       <span className={cls + " is-done"}>
         <Icon name="check" size={14} />
-        {t("Finished")}
+        {t("Finished book")}
       </span>
     );
   }

@@ -1505,7 +1505,7 @@
   ],
   "toasts": [
    "This format can't be opened any more: CBR",
-   "Book not exists"
+   "This book no longer exists"
   ]
  },
  "backgrounds": {
@@ -2241,8 +2241,8 @@
   ],
   [
    [
-    "Think about it",
-    "Still insist"
+    "Not now",
+    "Continue anyway"
    ],
    false,
    [],
@@ -2250,8 +2250,8 @@
   ],
   [
    [
-    "Think about it",
-    "Still insist"
+    "Not now",
+    "Continue anyway"
    ],
    true,
    [],
@@ -5387,10 +5387,10 @@
    "save"
   ],
   "toasts": [
-   "Addition successful: Fresh Title",
-   "Addition successful: notes on things",
-   "Addition successful: A Page",
-   "Addition successful: readme"
+   "Added: Fresh Title",
+   "Added: notes on things",
+   "Added: A Page",
+   "Added: readme"
   ],
   "hash": "#/manager/home",
   "shelves": {
@@ -5403,7 +5403,7 @@
   "books": [],
   "stamps": [],
   "toasts": [
-   "Duplicate book"
+   "This book is already there"
   ],
   "hash": "#/manager/home",
   "shelves": {
@@ -5416,7 +5416,7 @@
   "books": [],
   "stamps": [],
   "toasts": [
-   "Duplicate book in trash bin"
+   "This book is already in the trash"
   ],
   "hash": "#/manager/home",
   "shelves": {
@@ -5483,7 +5483,7 @@
    "save"
   ],
   "toasts": [
-   "Addition successful: shelved"
+   "Added: shelved"
   ],
   "hash": "#/manager/home",
   "shelves": {
@@ -5525,7 +5525,7 @@
    "save"
   ],
   "toasts": [
-   "Addition successful: inside"
+   "Added: inside"
   ],
   "hash": "#/manager/home",
   "shelves": {
@@ -5568,7 +5568,7 @@
    "save"
   ],
   "toasts": [
-   "Addition successful: dropped"
+   "Added: dropped"
   ],
   "hash": "#/manager/home",
   "shelves": {
@@ -5618,7 +5618,7 @@
    "save"
   ],
   "toasts": [
-   "Addition successful: From The Web"
+   "Added: From The Web"
   ],
   "hash": "#/manager/home",
   "shelves": {
@@ -5660,7 +5660,7 @@
    "save"
   ],
   "toasts": [
-   "Addition successful: Big & Small: News"
+   "Added: Big & Small: News"
   ],
   "hash": "#/manager/home",
   "shelves": {

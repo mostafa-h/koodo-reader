@@ -53,12 +53,28 @@ export const readTexts = async (
   return { ...Object.fromEntries(plain), ...texts };
 };
 
+const RIGHT_TO_LEFT = /^(ar|fa|he|ur|ps|sd|ug|yi|dv|ckb)\b/;
+
+/**
+ * The app's layout runs from left to right. Texts of languages that don't are
+ * marked, so that their Latin words, quotes and numbers stand in the right order.
+ */
+const keepDirection = (texts: Record<string, string>, language: string) =>
+  RIGHT_TO_LEFT.test(language)
+    ? Object.fromEntries(
+        Object.entries(texts).map(([key, text]) => [
+          key,
+          text && `\u2067${text}\u2069`,
+        ])
+      )
+    : texts;
+
 /** Also when some of its texts have changed; it may be in use. */
 export const loadOwnLanguage = ({ id, language, texts }: OwnLanguage) =>
   i18n.addResourceBundle(
     id,
     NAMESPACE,
-    toShownTexts(texts, language),
+    keepDirection(toShownTexts(texts, language), language),
     false,
     true
   );
@@ -74,7 +90,7 @@ export const changeLanguage = async (code: string): Promise<void> => {
   else if (!i18n.hasResourceBundle(code, NAMESPACE)) {
     try {
       const texts = await readTexts(code);
-      if (texts) i18n.addResourceBundle(code, NAMESPACE, texts);
+      if (texts) i18n.addResourceBundle(code, NAMESPACE, keepDirection(texts, code));
       else shown = "en";
     } catch (error) {
       console.error("The texts of this language could not be loaded", error);

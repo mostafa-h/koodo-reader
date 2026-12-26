@@ -757,7 +757,7 @@
   },
   "toasts": [
    "Deleting...",
-   "Deletion successful"
+   "Deleted"
   ]
  },
  "dialogs: delete: a book in the trash": {
@@ -835,7 +835,7 @@
   },
   "toasts": [
    "Deleting...",
-   "Deletion successful"
+   "Deleted"
   ]
  },
  "dialogs: delete: a book to the trash": {
@@ -918,7 +918,7 @@
    "title": "Delete this book"
   },
   "toasts": [
-   "Deletion successful"
+   "Deleted"
   ]
  },
  "dialogs: delete: a series to the trash": {
@@ -994,7 +994,7 @@
    "title": "Delete collection"
   },
   "toasts": [
-   "Deletion successful"
+   "Deleted"
   ]
  },
  "dialogs: delete: cancelled": {
@@ -1053,7 +1053,7 @@
    "title": "Dissolve collection"
   },
   "toasts": [
-   "Dissolve successful"
+   "Collection dissolved"
   ]
  },
  "dialogs: delete: empty the trash": {
@@ -1128,7 +1128,7 @@
   },
   "toasts": [
    "Deleting...",
-   "Deletion successful"
+   "Deleted"
   ]
  },
  "dialogs: delete: from a shelf": {
@@ -1209,7 +1209,7 @@
    "title": "Delete from shelf"
   },
   "toasts": [
-   "Deletion successful"
+   "Deleted"
   ]
  },
  "dialogs: delete: on a shelf, the book as well": {
@@ -1291,7 +1291,7 @@
    "title": "Delete this book"
   },
   "toasts": [
-   "Deletion successful"
+   "Deleted"
   ]
  },
  "dialogs: delete: selected books": {
@@ -1378,7 +1378,7 @@
    "title": "Delete these books"
   },
   "toasts": [
-   "Deletion successful"
+   "Deleted"
   ]
  },
  "dialogs: delete: selected on a shelf": {
@@ -1417,7 +1417,7 @@
     "Salt Harbour"
    ],
    [
-    "Cancellation successful"
+    "Removed"
    ]
   ],
   "on": [
@@ -1427,7 +1427,7 @@
     "Salt Harbour"
    ],
    [
-    "Addition successful"
+    "Added"
    ]
   ],
   "read": [
@@ -1548,7 +1548,7 @@
   },
   "title": "Edit book",
   "toasts": [
-   "Edition successful"
+   "Changes saved"
   ]
  },
  "dialogs: edit: find details online": {
@@ -1580,7 +1580,7 @@
   "subject": "Sea, Ships",
   "toasts": [
    "Couldn't download the cover. The rest was saved.",
-   "Edition successful"
+   "Changes saved"
   ]
  },
  "dialogs: folder: choose one": {
@@ -1624,7 +1624,7 @@
   "Delete pre-cache": [
    [],
    [
-    "Deletion successful"
+    "Deleted"
    ]
   ],
   "Export books": [
@@ -1718,7 +1718,7 @@
     ]
    },
    [
-    "Addition successful"
+    "Added"
    ],
    0
   ],
@@ -1749,7 +1749,7 @@
     ]
    },
    [
-    "Cancellation successful"
+    "Removed"
    ],
    0
   ],
@@ -1780,7 +1780,7 @@
     ]
    },
    [
-    "Addition successful"
+    "Added"
    ],
    0
   ],
@@ -1811,7 +1811,7 @@
     }
    ],
    [
-    "Modification successful"
+    "Changed"
    ],
    0
   ],
@@ -1820,7 +1820,7 @@
     null
    ],
    [
-    "Modification successful"
+    "Changed"
    ],
    0
   ],
@@ -1847,7 +1847,7 @@
     }
    ],
    [
-    "Modification successful"
+    "Changed"
    ],
    0
   ],
@@ -1860,7 +1860,7 @@
     null
    ],
    [
-    "Modification successful"
+    "Changed"
    ],
    0
   ]
@@ -2002,7 +2002,7 @@
    "title": "Add to collection"
   },
   "toasts": [
-   "Addition successful"
+   "Added"
   ]
  },
  "dialogs: series: add to one, moved from another": [
@@ -2018,7 +2018,7 @@
    []
   ],
   [
-   "Addition successful"
+   "Added"
   ],
   [
    [
@@ -2033,7 +2033,7 @@
    ]
   ],
   [
-   "Addition successful (Moved from collection: Harbour series)"
+   "Added (Moved from collection: Harbour series)"
   ],
   []
  ],
@@ -2046,7 +2046,7 @@
     "Quiet Harbour"
    ],
    [
-    "Removal successful"
+    "Removed"
    ],
    [
     "Quiet Harbour",
@@ -2092,7 +2092,7 @@
    "title": "Edit collection"
   },
   "toasts": [
-   "Edition successful"
+   "Changes saved"
   ]
  },
  "dialogs: series: selected books, twice": [
@@ -2110,7 +2110,7 @@
   ],
   false,
   [
-   "Addition successful"
+   "Added"
   ]
  ],
  "dialogs: shelf: add selected books": [
@@ -2164,7 +2164,7 @@
    ]
   },
   "taken": [
-   "Duplicate shelf"
+   "This shelf already exists"
   ],
   "text": {
    "buttons": [
@@ -2183,12 +2183,12 @@
    "title": "Add to shelf"
   },
   "toasts": [
-   "Addition successful"
+   "Added"
   ]
  },
  "dialogs: shelf: add to one that is there": [
   [
-   "Duplicate book"
+   "This book is already there"
   ],
   0,
   {
@@ -2206,7 +2206,7 @@
    }
   },
   [
-   "Addition successful"
+   "Added"
   ]
  ],
  "dialogs: shelf: copy and move between shelves": {
@@ -2273,12 +2273,12 @@
     ]
    },
    [
-    "Deletion successful"
+    "Deleted"
    ],
    2
   ],
   "refused": [
-   "Duplicate shelf",
+   "This shelf already exists",
    "Shelf title is empty"
   ],
   "renamed": [
@@ -2326,7 +2326,7 @@
   "New"
  ],
  "dialogs: sort: books": {
-  "Ascend": [
+  "Ascending": [
    {
     "order": 1,
     "sort": 7
@@ -2338,7 +2338,7 @@
    ],
    [
     "File size",
-    "Ascend"
+    "Ascending"
    ]
   ],
   "Author name": [
@@ -2353,7 +2353,7 @@
    ],
    [
     "Author name",
-    "Ascend"
+    "Ascending"
    ]
   ],
   "Book name": [
@@ -2368,10 +2368,10 @@
    ],
    [
     "Book name",
-    "Ascend"
+    "Ascending"
    ]
   ],
-  "Descend": [
+  "Descending": [
    {
     "order": 2,
     "sort": 5
@@ -2383,7 +2383,7 @@
    ],
    [
     "Author name",
-    "Descend"
+    "Descending"
    ]
   ],
   "File size": [
@@ -2398,7 +2398,7 @@
    ],
    [
     "File size",
-    "Descend"
+    "Descending"
    ]
   ],
   "all": [
@@ -2409,16 +2409,16 @@
    "Author name",
    "Reading progress",
    "File size",
-   "Ascend",
-   "Descend"
+   "Ascending",
+   "Descending"
   ]
  },
  "dialogs: sort: notes": {
-  "Ascend": {
+  "Ascending": {
    "order": 1,
    "sort": 2
   },
-  "Descend": {
+  "Descending": {
    "order": 2,
    "sort": 2
   },
@@ -2429,8 +2429,8 @@
   "all": [
    "Date",
    "Reading progress",
-   "Ascend",
-   "Descend"
+   "Ascending",
+   "Descending"
   ]
  },
  "drag: a book onto a book, a collection": {
@@ -2467,13 +2467,13 @@
  "drag: a book that is there already": {
   "To read": [
    [
-    "Duplicate book"
+    "This book is already there"
    ],
    "#/manager/home"
   ],
   "favorite": [
    [
-    "Duplicate book"
+    "This book is already there"
    ],
    "#/manager/home"
   ]
@@ -2499,7 +2499,7 @@
    ],
    "shelf": "To read",
    "toasts": [
-    "Addition successful"
+    "Added"
    ]
   },
   "favorite": {
@@ -2513,7 +2513,7 @@
    ],
    "shelf": "",
    "toasts": [
-    "Addition successful"
+    "Added"
    ]
   },
   "trash": {
@@ -2526,7 +2526,7 @@
    ],
    "shelf": "",
    "toasts": [
-    "Deletion successful"
+    "Deleted"
    ]
   }
  },
@@ -2562,9 +2562,9 @@
   "shown": true,
   "toasts": [
    "Unsupported file format: .xyz",
-   "Addition successful: New book",
-   "Addition successful: in a folder",
-   "Addition successful: other in a folder"
+   "Added: New book",
+   "Added: in a folder",
+   "Added: other in a folder"
   ]
  },
  "drop: pictures from a page are ignored": false,
@@ -2694,8 +2694,8 @@
    "Author name",
    "Reading progress",
    "File size",
-   "Ascend",
-   "Descend"
+   "Ascending",
+   "Descending"
   ],
   "open": true
  },
@@ -2874,11 +2874,11 @@
  },
  "list: an empty library": {
   "at": "#/manager/empty",
-  "text": "Empty library\n\nAdd your first books with Import"
+  "text": "The library is empty\n\nAdd your first books with Import"
  },
  "list: an empty shelf": {
   "at": "#/manager/empty",
-  "text": "Empty shelf"
+  "text": "The shelf is empty"
  },
  "list: books on shelves hidden": {
   "at": "#/manager/home",
@@ -19496,8 +19496,8 @@
   "text": "A plain note\nwith two lines"
  },
  "notes: none": {
-  "highlight": "Empty highlight",
-  "note": "Empty note"
+  "highlight": "No highlights",
+  "note": "No notes"
  },
  "notes: one book": {
   "choices": [
@@ -20078,7 +20078,7 @@
    "on": false
   },
   "toasts": [
-   "Add successful"
+   "Added"
   ]
  },
  "select: all and none": {
@@ -20098,7 +20098,7 @@
   "on": true
  },
  "select: delete the reading cache": [
-  "Deletion successful"
+  "Deleted"
  ],
  "select: only collections": {
   "Add to collection": [
@@ -20468,7 +20468,7 @@
   ],
   "toasts": [
    "A model answers only after you pick it under Model assignment, below the list.",
-   "Addition successful"
+   "Added"
   ]
  },
  "settings: ai: change, own parameters": {
@@ -20510,7 +20510,7 @@
    {},
    "",
    [
-    "Deletion successful"
+    "Deleted"
    ]
   ],
   "again": "Be brief",
@@ -20518,7 +20518,7 @@
    "1700",
    1,
    [
-    "Change successful"
+    "Changed"
    ]
   ],
   "list": [
@@ -20667,7 +20667,7 @@
   "normal",
   "no",
   [
-   "Change successful"
+   "Changed"
   ]
  ],
  "settings: appearance: own theme colour": {
@@ -20723,8 +20723,8 @@
   ],
   "forBooks": 0,
   "toasts": [
-   "Change successful",
-   "Deletion successful"
+   "Changed",
+   "Deleted"
   ]
  },
  "settings: data: cancelled, empty, off, on again": {
@@ -20772,7 +20772,7 @@
   ],
   "toasts": [
    "Please fill in all fields",
-   "Change successful"
+   "Changed"
   ]
  },
  "settings: data: clear everything": {
@@ -21063,7 +21063,7 @@
    }
   },
   "toasts": [
-   "Change successful"
+   "Changed"
   ]
  },
  "settings: data: switching the library folder": 0,
@@ -21099,8 +21099,8 @@
    "Only ttf, otf, woff files are supported"
   ],
   "toasts": [
-   "Change successful",
-   "Deletion successful"
+   "Changed",
+   "Deleted"
   ],
   "twice": [
    "Font already exists"
@@ -21197,7 +21197,7 @@
   ],
   "stored": "To read",
   "toasts": [
-   "Change successful"
+   "Changed"
   ],
   "value": ""
  },
@@ -21254,7 +21254,7 @@
    }
   ],
   "toasts": [
-   "Change successful"
+   "Changed"
   ],
   "waiting": "Press shortcut keys..."
  },
@@ -21284,7 +21284,7 @@
    5
   ],
   "toasts": [
-   "Change successful",
+   "Changed",
    "Reset successful"
   ]
  },
@@ -21374,7 +21374,7 @@
    "no"
   ],
   "toasts": [
-   "Change successful"
+   "Changed"
   ]
  },
  "settings: switches: general": {
@@ -21406,7 +21406,7 @@
    "no"
   ],
   "toasts": [
-   "Change successful"
+   "Changed"
   ]
  },
  "settings: switches: reading": {
@@ -21428,7 +21428,7 @@
    "no"
   ],
   "toasts": [
-   "Change successful"
+   "Changed"
   ]
  },
  "settings: sync: connect only when filled in": [
@@ -21439,12 +21439,12 @@
  "settings: text: about": [
   "Current version",
   "2.5.1",
-  "ebuck readeer is based on Koodo Reader and, like it, is free software under the GNU AGPL 3.0 licence.",
+  "ebuck readeer is based on Koodo Reader and, like it, is free software under the GNU AGPL 3.0 license.",
   "Source code",
   "Visit",
   "Koodo Reader (original project)",
   "Visit",
-  "Licence",
+  "License",
   "Visit"
  ],
  "settings: text: add, change, delete": {
@@ -21472,11 +21472,11 @@
    "Please enter replacement"
   ],
   "last": [
-   "Modification successful",
-   "Deletion successful"
+   "Changed",
+   "Deleted"
   ],
   "regex": [
-   "Addition successful",
+   "Added",
    "Invalid regex pattern"
   ],
   "scopes": [
@@ -21613,7 +21613,7 @@
   "Import local font"
  ],
  "settings: text: general": [
-  "Disable trash bin",
+  "Don't use the trash",
   "Books are deleted for good at once, without the trash",
   "Hide books that are on a shelf",
   "Books on a shelf only show on their shelf, not among all books",
@@ -21712,7 +21712,7 @@
  ],
  "settings: text: sync": [
   "Sync between devices",
-  "Keeps reading progress, notes, highlights, bookmarks, shelves, favourites, Wishlist, Read list and reading time the same on all your devices, through a WebDAV storage you choose. Book files are not synced: add them on each device.",
+  "Keeps reading progress, notes, highlights, bookmarks, shelves, favorites, Wishlist, Read list and reading time the same on all your devices, through a WebDAV storage you choose. Book files are not synced: add them on each device.",
   "Connect a WebDAV storage",
   "WebDAV address",
   "Username",
@@ -21965,7 +21965,7 @@
     "New"
    ],
    "toasts": [
-    "Duplicate shelf"
+    "This shelf already exists"
    ]
   }
  },
@@ -22165,7 +22165,7 @@
  "start: the app's language": {
   "cht": [
    "zhTW",
-   "全部書籍"
+   "書籍"
   ],
   "de": [
    "de",
@@ -22173,11 +22173,11 @@
   ],
   "zh": [
    "zhCN",
-   "全部图书"
+   "图书"
   ],
   "zhMO": [
    "zhTW",
-   "全部書籍"
+   "書籍"
   ]
  },
  "start: the language of the first start": {
@@ -22543,7 +22543,7 @@
   [
    "Reading Stats",
    "Last 30 Days",
-   "Reading Time Leaderboard",
+   "Most read books",
    "Reading Activity"
   ]
  ],
@@ -22774,7 +22774,7 @@
     "300m",
     "400m"
    ],
-   "title": "Last Year",
+   "title": "Last 12 months",
    "under": [
     "3/15",
     "5/3",

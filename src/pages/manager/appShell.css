@@ -216,11 +216,11 @@
   ) !important;
   right: var(--space-5) !important;
   left: auto !important;
-  width: 112px;
+  min-width: 112px;
   height: 40px;
   margin: 0 !important;
   /* The label is centred beside the arrow, not under it. */
-  padding-right: 30px !important;
+  padding: 0 calc(30px + var(--space-3)) 0 var(--space-3) !important;
   box-sizing: border-box;
   border-radius: var(--radius-md);
   line-height: 40px;
@@ -262,7 +262,7 @@
     bottom: auto !important;
     width: 40px !important;
     min-width: 40px;
-    padding-right: 0 !important;
+    padding: 0 !important;
     overflow: hidden;
     font-size: 0;
   }

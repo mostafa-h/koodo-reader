@@ -52,7 +52,7 @@ const WindowControls: React.FC<{ isMaximized: boolean }> = ({
       />
       <Control
         glyph={isMaximized ? "restore" : "maximize"}
-        label={isMaximized ? t("Restore") : t("Maximize")}
+        label={isMaximized ? t("Restore window") : t("Maximize")}
         onClick={toggleMaximizeWindow}
       />
       <Control glyph="close" label={t("Close")} onClick={closeWindow} />
