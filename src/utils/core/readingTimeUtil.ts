@@ -49,7 +49,12 @@ const parseDateKey = (key: string) => {
   const [y, m, d] = key.split("-").map(Number);
   return new Date(y, m - 1, d);
 };
-const toLocale = (lang?: string) => (lang && LOCALES[lang]) || lang || "en";
+/** The days shown are those of our calendar, not of the Persian one. */
+const toLocale = (lang?: string) =>
+  ((lang && LOCALES[lang]) || lang || "en").replace(
+    /^fa\b/,
+    "fa-u-ca-gregory"
+  );
 
 const monthLabel = (month: number, lang?: string) => {
   try {

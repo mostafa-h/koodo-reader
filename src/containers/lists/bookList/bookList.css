@@ -84,3 +84,11 @@
 [data-theme="dark"] .book-list-header .ui-button.is-danger {
   color: #e48a7c;
 }
+@media (max-width: 767px) {
+  /* "Delete all books" leaves no room for a heading beside it. */
+  .book-list-header-right:has(.is-danger) {
+    grid-area: below;
+    justify-content: space-between;
+    margin-top: var(--space-3);
+  }
+}

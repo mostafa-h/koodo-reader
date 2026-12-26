@@ -16,7 +16,7 @@ const BookProgress: React.FC<{ percentage?: string; className?: string }> = ({
   const value = percentage ? parseFloat(percentage) : 0;
   const cls = "book-progress" + (className ? " " + className : "");
   if (!value || isNaN(value)) {
-    return <span className={cls + " is-new"}>{t("New")}</span>;
+    return <span className={cls + " is-new"}>{t("New book")}</span>;
   }
   if (value >= 1) {
     return (

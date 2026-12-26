@@ -21,6 +21,7 @@ import { Hint, Row, SmallButton } from "../parts";
 import AccountForm from "./accountForm";
 import { sayError } from "./sayError";
 import "./syncSetting.css";
+import { getShownDateLocale } from "../../../utils/dateLocale";
 
 /** The settings of sync as they are stored now, also when others change them. */
 const useSyncSettings = (): SyncSettings => {
@@ -35,7 +36,7 @@ const useSyncSettings = (): SyncSettings => {
 const Status = ({ settings }: { settings: SyncSettings }) => {
   const { t } = useTranslation();
   const last = settings.lastStatus;
-  const time = last && new Date(last.time).toLocaleString();
+  const time = last && new Date(last.time).toLocaleString(getShownDateLocale());
   const isError = !!last && !last.ok;
   let text = t("Not synced yet");
   if (last)

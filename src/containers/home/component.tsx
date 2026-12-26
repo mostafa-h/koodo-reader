@@ -21,6 +21,7 @@ import {
 import ReadingOverview from "../readingOverview";
 import { plainText, useBookDetails, useHomeData } from "./useHomeData";
 import "./home.css";
+import { getShownDateLocale } from "../../utils/dateLocale";
 
 const greetingKey = (hour: number) =>
   hour < 5
@@ -90,7 +91,7 @@ const Home: React.FC = () => {
   };
 
   const now = new Date();
-  const dateLine = new Intl.DateTimeFormat(undefined, {
+  const dateLine = new Intl.DateTimeFormat(getShownDateLocale(), {
     weekday: "long",
     day: "numeric",
     month: "long",

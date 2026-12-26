@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import IconButton from "../iconButton";
 import "./miniCalendar.css";
+import { getShownDateLocale } from "../../../utils/dateLocale";
 
 export interface MiniCalendarProps {
   /** Seconds read per day, keyed by local date "YYYY-MM-DD". */
@@ -54,10 +55,11 @@ const MiniCalendar: React.FC<MiniCalendarProps> = ({
     return Array.from({ length: total }, (_, i) => addDays(start, i));
   }, [anchor, variant, weekStartsOn]);
 
-  const weekdayFmt = new Intl.DateTimeFormat(undefined, { weekday: "narrow" });
-  const weekdayLong = new Intl.DateTimeFormat(undefined, { weekday: "long" });
-  const titleFmt = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
-  const dayLabelFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "full" });
+  const locale = getShownDateLocale();
+  const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
+  const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: "long" });
+  const titleFmt = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
+  const dayLabelFmt = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
 
   const move = (dir: -1 | 1) => {
     if (variant === "week") setAnchor(addDays(anchor, dir * 7));

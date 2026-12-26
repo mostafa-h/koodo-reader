@@ -1,4 +1,5 @@
 /** Small conversions of text and dates for showing them. */
+import { getShownDateLocale } from "./dateLocale";
 
 export const getFileNameWithoutExtension = (
   path?: string | null,
@@ -15,7 +16,7 @@ export const getFileNameWithoutExtension = (
 
 /** The local short date, or "" for nothing. */
 export const formatTimestamp = (time?: number): string =>
-  time ? new Date(time).toLocaleDateString() : "";
+  time ? new Date(time).toLocaleDateString(getShownDateLocale()) : "";
 
 /** 2024/1/2… → 2024-01-02; other text stays as it is. */
 export const formatDateToDay = (text?: string): string => {

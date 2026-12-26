@@ -57,7 +57,7 @@ yarn test
   in every other file there (`locales.test.ts` checks them).
 - The user's own translations (`src/utils/ownLanguages/`, the setting `customLanguages`) can come from
   anyone: they are only text. Never put one into the page as HTML. `i18n.language` can be `fi-x-abc123`
-  or `zhCN`; for dates use `ReadingTimeUtil.getDateLocale`.
+  or `zhCN`; for dates use `getShownDateLocale` (`utils/dateLocale.ts`).
 - Function components with hooks. Select single fields from the store
   (`useAppStore((s) => s.manager.books)`); outside components use `useAppStore.getState()`.
   No Redux, `connect`, `withRouter` or `withTranslation`.

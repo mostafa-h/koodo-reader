@@ -352,4 +352,23 @@ until all of them are done.
      Whether it is open, and about which text: `state.ts`.
    - A new note goes to other services from `pages/openReader/annotations.ts`.
    - The store lost everything that nobody read any more.
-6. **Core, translations, images and the final check.**
+6. **Core, translations, images and the final check (done).** Written again
+   from `docs/rewrite/phase-6-core.md` and `phase-6-translations.md`, without
+   looking at the old files. The app comes in 16 languages; the other 25, the
+   old pictures and the Docker server are gone. What is where now:
+   - The store: `store/useAppStore.ts`; the order of the library:
+     `store/librarySort.ts`.
+   - Requests to AI services: `utils/request/`.
+   - The start of the app: `index.tsx`, `i18n.ts`, `utils/ui/theme.ts`,
+     `accent.ts` (the theme colour) and `utils/reader/launchUtil.ts`.
+   - Own translations, with import and export: `utils/ownLanguages/` and
+     `containers/settings/generalSetting/ownLanguages/`.
+   - Styles for the whole app: `assets/styles/tokens.css` and `base.css`.
+
+   What is still Koodo's: names that saved data needs (setting names, tables,
+   `koodo_directory_handle`), so that old libraries open; single lines such as
+   imports, and many short English labels ("Notes", "Add to favorite"). No
+   native speaker has read the translations yet. All libraries have licences
+   that allow use in an MIT or AGPL app. The licence is still AGPL-3.0;
+   changing it is the owner's decision, and versions published before stay
+   AGPL-3.0.

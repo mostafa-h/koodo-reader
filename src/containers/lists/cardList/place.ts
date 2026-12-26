@@ -1,4 +1,5 @@
 /** Where a note is, as the reader keeps places ("recordLocation"). */
+import { getShownDateLocale } from "../../../utils/dateLocale";
 export const getNotePlace = (note: {
   cfi: string;
   chapter: string;
@@ -22,5 +23,5 @@ export const getNotePlace = (note: {
 /** A note's key is the time it was made; "" if it isn't one. */
 export const getNoteDate = (key: string): string => {
   const date = new Date(Number(key));
-  return key && !isNaN(date.getTime()) ? date.toLocaleString() : "";
+  return key && !isNaN(date.getTime()) ? date.toLocaleString(getShownDateLocale()) : "";
 };
