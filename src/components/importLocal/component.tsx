@@ -45,7 +45,6 @@ const ImportLocal = ({ handleDrag }: Props) => {
   };
   const importFiles = async (files: File[]) => {
     for (const file of files) await importFile(file);
-    if (files.length) await useAppStore.getState().book.cloudSyncFunc();
   };
 
   useEffect(() => {
