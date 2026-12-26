@@ -21,7 +21,8 @@ interface QuestionProps {
   onConfirm: () => void;
 }
 
-const Question = ({
+/** Asks before something is deleted. */
+export const Question = ({
   title,
   name,
   description,

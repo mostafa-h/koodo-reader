@@ -2,6 +2,8 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import english from "./assets/locales/en.json";
+import { getOwnLanguage, type OwnLanguage } from "./utils/ownLanguages/store";
+import { toShownTexts } from "./utils/ownLanguages/texts";
 
 const NAMESPACE = "translation";
 
@@ -22,14 +24,25 @@ i18n.use(initReactI18next).init({
   nsSeparator: false,
   returnEmptyString: false,
   // React escapes.
-  interpolation: { escapeValue: false },
+  interpolation: {
+    escapeValue: false,
+    // Texts can't call others: no translation may do more than show itself.
+    nestingPrefix: "\u0000",
+    nestingSuffix: "\u0000",
+  },
   // Ready at once; everything it needs is here.
   initImmediate: false,
   react: { useSuspense: false, bindI18nStore: "added removed" },
 });
 
-/** The app's code "zhCN" stands for the file "zh-CN". */
-const readTexts = async (code: string) => {
+/**
+ * The texts of a language that comes with the app; undefined when there is no
+ * such one. Its code "zhCN" stands for the file "zh-CN".
+ */
+export const readTexts = async (
+  code: string
+): Promise<Record<string, string> | undefined> => {
+  if (code === "en") return english;
   const name = code.replace(/^([a-z]{2})([A-Z]{2})$/, "$1-$2");
   const texts = await files[`./assets/locales/${name}.json`]?.();
   if (!texts || name === code) return texts;
@@ -40,13 +53,25 @@ const readTexts = async (code: string) => {
   return { ...Object.fromEntries(plain), ...texts };
 };
 
+/** Also when some of its texts have changed; it may be in use. */
+export const loadOwnLanguage = ({ id, language, texts }: OwnLanguage) =>
+  i18n.addResourceBundle(
+    id,
+    NAMESPACE,
+    toShownTexts(texts, language),
+    false,
+    true
+  );
+
 let wanted = "en";
 
 /** Shows the app in this language; English when there is no such one. */
 export const changeLanguage = async (code: string): Promise<void> => {
   wanted = code;
   let shown = code;
-  if (!i18n.hasResourceBundle(code, NAMESPACE)) {
+  const own = getOwnLanguage(code);
+  if (own) loadOwnLanguage(own);
+  else if (!i18n.hasResourceBundle(code, NAMESPACE)) {
     try {
       const texts = await readTexts(code);
       if (texts) i18n.addResourceBundle(code, NAMESPACE, texts);

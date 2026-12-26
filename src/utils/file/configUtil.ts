@@ -24,6 +24,7 @@ const BACKUP_CONFIG_KEYS = [
   "customBackgrounds",
   "customFonts",
   "customDicts",
+  "customLanguages",
   ...CATALOG_CONFIG_KEYS,
 ];
 

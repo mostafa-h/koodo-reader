@@ -1,0 +1,114 @@
+.language-editor-window {
+  height: min(820px, 100%);
+}
+.language-editor-window > .ui-modal__body {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+.language-editor {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.language-editor__tools {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-5) var(--space-3);
+  border-bottom: 1px solid var(--divider);
+}
+.language-editor__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  overflow-wrap: anywhere;
+}
+.language-editor__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.language-editor .single-control-switch-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.language-editor__list {
+  flex: 1;
+  gap: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-5) var(--space-6);
+  scroll-padding: var(--space-4) 0;
+}
+.language-editor__none {
+  margin: var(--space-6) 0;
+  text-align: center;
+}
+/* There are hundreds. `content-visibility: auto` made typing and scrolling
+   slower here, not faster. */
+.language-editor__entry {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-1);
+  /* Room for the focus ring, which would be cut off. */
+  margin: 0 -4px;
+  padding: var(--space-2) 4px;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+  contain: layout style;
+}
+.language-editor__entry[hidden] {
+  display: none;
+}
+.language-editor__numbers {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.language-editor__entry textarea {
+  field-sizing: content;
+  height: auto;
+  min-height: 40px;
+  padding: 8px var(--space-3);
+  resize: none;
+}
+.language-editor__entry textarea[aria-invalid] {
+  border-color: #a33a2c;
+}
+.language-editor__wrong {
+  color: #a33a2c;
+  font-size: var(--fs-xs);
+}
+[data-theme="dark"] .language-editor__wrong {
+  color: #e48a7c;
+}
+@media (max-width: 767px) {
+  .ui-modal-layer:has(> .language-editor-window) {
+    padding: var(--titlebar-h, 0px) 0 0;
+  }
+  .language-editor-window {
+    height: 100%;
+    border-radius: 0;
+  }
+  .language-editor__tools,
+  .language-editor__list {
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
+  }
+  .language-editor__list {
+    padding-bottom: calc(var(--space-6) + var(--safe-bottom, 0px));
+  }
+  .language-editor__entry textarea {
+    min-height: 44px;
+    /* Smaller letters make iPhones zoom in. */
+    font-size: 16px;
+  }
+}

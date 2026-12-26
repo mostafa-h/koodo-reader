@@ -23,6 +23,7 @@ src/
   engine/             book engine; engine/reader has the logic behind the reader
   pages/              manager (the library's frame), openReader, stats
   store/              useAppStore.ts; librarySort.ts: the order of the books
+  i18n.ts             the app's language: its own files, or one of the user's translations
   utils/              files, storage, sync (WebDAV), OPDS, plugins, catalogues
 docs/ROADMAP.md       what was done, why, and what is next
 compat/               checks files and data against saved results (compat/README.md)
@@ -52,7 +53,11 @@ yarn test
 - Keys in the reader come from Settings → Shortcuts: `src/pages/openReader/shortcutKeys.ts`.
 - Page, mode and shelf of the library follow the address (`src/pages/manager/usePage.ts`).
 - Look for existing code before writing new code; keep changes small.
-- All visible text uses `t("key")`, with the key in `src/assets/locales/en.json`.
+- All visible text uses `t("key")`, with the key in `src/assets/locales/en.json` and a translation
+  in every other file there (`locales.test.ts` checks them).
+- The user's own translations (`src/utils/ownLanguages/`, the setting `customLanguages`) can come from
+  anyone: they are only text. Never put one into the page as HTML. `i18n.language` can be `fi-x-abc123`
+  or `zhCN`; for dates use `ReadingTimeUtil.getDateLocale`.
 - Function components with hooks. Select single fields from the store
   (`useAppStore((s) => s.manager.books)`); outside components use `useAppStore.getState()`.
   No Redux, `connect`, `withRouter` or `withTranslation`.

@@ -132,10 +132,13 @@ Then open http://127.0.0.1:3000.
 
 The app's texts are in [`src/assets/locales`](./src/assets/locales), one
 file per language, with [`en.json`](./src/assets/locales/en.json) as the
-source. Most languages come from Koodo Reader and are about three quarters
-complete; texts without a translation show in English. To help, edit a
-language's file, or copy `en.json` to start a new one, and open a pull
-request.
+source.
+
+You can translate the app yourself, or choose other words for a language it
+has: Settings → General → My translations → Add a language. Texts without a
+translation show in English. A translation can be exported as a file for
+others, who import it in the same place. To have it added to the app, open an
+issue with the form "Submit a translation".
 
 ## Credits and licence
 
