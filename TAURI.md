@@ -9,7 +9,7 @@ repository.
 ## How it works
 
 - `src-tauri/` holds the Tauri app (Rust). It loads the Vite build from `build/`.
-- Inside Tauri the React app runs its **browser path** (the same one the web/Docker version
+- Inside Tauri the React app runs its **browser path** (the same one the web version
   uses), with books and settings kept in the web view's storage (IndexedDB).
 - On Windows and Linux the page draws its own title bar. Web links open in the browser, and
   the web view's permission questions are asked by the app itself (`src-tauri/src/window.rs`).
