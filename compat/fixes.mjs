@@ -83,6 +83,39 @@ export const fixSteps = [
     await c.local.exportToLocalFile();
     return Object.keys(await c.folder()).filter((k) => /^(font|background)\//.test(k));
   }, same(["background/bg1.png", "font/My_Font.ttf"]), { modes: ["browser"] }),
+  flow("covers of Wishlist and Read entries are kept, and go into backups and folders", async (app) => {
+    const { page } = app, address = "https://books.test/cover.png", picture = Buffer.concat([Buffer.from(app.lib.images.png.split(",")[1], "base64"), Buffer.alloc(600)]);
+    let asked = 0;
+    await page.route("https://books.test/**", (r) => { asked++; return r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "content-type": "image/png" }, body: picture }); });
+    await app.open("#/manager/wishlist");
+    await page.evaluate(async (cover) => { const { saveCatalogBook } = await import("/src/utils/catalog/catalogStore.ts"); saveCatalogBook({ id: "cat-test", title: "Kept", author: "", copies: [], source: "manual", status: "want", cover }); }, address);
+    const kept = () => page.evaluate(async (url) => (await (await import("/src/utils/catalog/keptCovers.ts")).loadKeptCover(url)).length, address);
+    for (let i = 0; i < 40 && !(await kept()); i++) await page.waitForTimeout(100);
+    const out = { downloaded: (await kept()) > 0 };
+    // Shown from the copy, with nothing asked of the site.
+    await page.unroute("https://books.test/**");
+    await page.route("https://books.test/**", (r) => { asked = "again"; return r.abort(); });
+    await app.open("#/manager/wishlist");
+    await page.locator(".reading-card img").first().waitFor();
+    out.shown = (await page.locator(".reading-card img").first().getAttribute("src")).slice(0, 15);
+    out.address = await page.evaluate(() => JSON.parse(localStorage.catalogBooks)["cat-test"].cover);
+    await page.evaluate(() => window.compat.backup.backup());
+    const path = join(tmpdir(), `compat-kept-${app.mode}.zip`);
+    writeFileSync(path, (await app.saved()).data);
+    await page.evaluate(() => window.compat.wipe());
+    const wiped = await kept(), picker = page.waitForEvent("filechooser"), done = page.evaluate(() => window.compat.restore.restore());
+    await (await picker).setFiles(path);
+    await done;
+    out.restored = wiped === 0 && (await kept()) > 0;
+    if (app.mode === "browser") out.folder = await page.evaluate(async () => { const c = window.compat; await c.local.LocalFileManager.requestDirectoryAccess(); await c.local.exportToLocalFile(); return Object.keys(await c.folder()).filter((k) => k.startsWith("catalog/")).length; });
+    else out.folder = await page.evaluate(async () => Object.keys(await window.compat.folder()).filter((k) => k.startsWith("catalog/")).length);
+    // Goes with its entry.
+    await page.evaluate(async () => { (await import("/src/utils/catalog/catalogStore.ts")).removeCatalogBook("cat-test"); });
+    await page.waitForTimeout(400);
+    out.removed = (await kept()) === 0;
+    await page.unroute("https://books.test/**");
+    return { ...out, askedAgain: asked === "again" };
+  }, same({ downloaded: true, shown: "data:image/png;", address: "https://books.test/cover.png", restored: true, folder: 1, removed: true, askedAgain: false })),
   flow("books that would get the same key all stay in the library", async (app) => {
     await app.open();
     await app.page.evaluate(() => {

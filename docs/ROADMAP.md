@@ -304,6 +304,10 @@ until all of them are done.
    - Library folder: `utils/file/localFile.ts`. Sync doesn't run while the
      folder can't be opened: the library would look deleted.
    - Backup, restore, exports, notes and book import: `utils/file/`.
+   - Covers of Wishlist and Read entries: the entry has the picture's address,
+     `utils/catalog/keptCovers.ts` downloads a copy (`catalog/` in a library
+     folder and in backups). Pictures from sites that don't allow downloads
+     are still shown from their address.
    - The helpers of the old `utils/common.ts` are split by subject; the list
      is in `compat/where.mjs`.
 3. **Library (done).** Written again from

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import KeptCover from "../../../components/keptCover";
 import { BookCover, Button } from "../../../components/ui";
 import type { CatalogBook } from "../../../utils/catalog/catalogStore";
 import {
@@ -91,7 +92,7 @@ const RecordEditor: React.FC<Props> = ({
   return (
     <form className="ui-form record-editor" onSubmit={save} noValidate>
       <div className="record-editor__cover">
-        <BookCover
+        <KeptCover
           src={form.cover || libraryCover}
           title={form.title}
           author={form.author}

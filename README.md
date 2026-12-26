@@ -1,4 +1,4 @@
-<div align="center">
+<div align="left">
 
 <img src="./docs/images/logo.png" width="96" height="96" alt="ebuck readeer logo"/>
 

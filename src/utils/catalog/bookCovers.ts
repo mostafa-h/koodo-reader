@@ -59,7 +59,8 @@ export const findCoverUrl = async (
   )?.cover;
 };
 
-const download = async (url: string): Promise<string> => {
+/** A picture from the web as a data URL. */
+export const downloadPicture = async (url: string): Promise<string> => {
   const response = await httpFetch(url);
   if (!response.ok) throw new Error(`Cover: ${response.status}`);
   const blob = await response.blob();
@@ -72,10 +73,10 @@ const download = async (url: string): Promise<string> => {
 export const downloadCover = async (url: string): Promise<string> => {
   const large = largeCover(url);
   try {
-    return await download(large);
+    return await downloadPicture(large);
   } catch (error) {
     if (large === url) throw error;
-    return download(url);
+    return downloadPicture(url);
   }
 };
 

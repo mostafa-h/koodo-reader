@@ -228,7 +228,7 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
     );
   const isAllPicked =
     !!picked && visible.length > 0 && visible.every((entry) => picked.includes(entry.id));
-  /** List entries keep the picture's address, e-books a copy of it. */
+  /** E-books keep the picture itself; keptCovers.ts copies those of entries. */
   const coverJobs = async (list: Entry[]): Promise<CoverJob[]> => {
     const fromRecords = list.flatMap((entry): CoverJob[] =>
       entry.record

@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookCover, Button, Icon, Sheet } from "../../../components/ui";
+import KeptCover from "../../../components/keptCover";
+import { Button, Icon, Sheet } from "../../../components/ui";
 import BookModel from "../../../models/Book";
 import {
   CatalogBook,
@@ -139,7 +140,7 @@ const RecordSheet: React.FC<Props> = ({
       )}
       <div className="record-sheet__hero" hidden={isEditing}>
         <div className="record-sheet__cover">
-          <BookCover src={cover} title={record.title} author={record.author} width={96} />
+          <KeptCover src={cover} title={record.title} author={record.author} width={96} />
         </div>
         <div className="record-sheet__heading">
           <p className="record-sheet__title" aria-hidden="true">

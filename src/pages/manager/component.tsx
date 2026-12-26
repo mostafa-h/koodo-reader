@@ -19,6 +19,7 @@ import NoteList from "../../containers/lists/noteList";
 import { ReadBooks, Wishlist } from "../../containers/readingList";
 import ReadingOverview from "../../containers/readingOverview";
 import Sidebar from "../../containers/sidebar";
+import { startKeepingCovers } from "../../utils/catalog/keptCovers";
 import { useAppStore } from "../../store/useAppStore";
 import { ConfigService } from "../../utils/core";
 import {
@@ -59,6 +60,7 @@ const useLibraryData = () => {
     store.handleFetchNotes();
     store.handleFetchBookmarks();
     store.handleFetchAssistants();
+    return startKeepingCovers();
   }, []);
 };
 
