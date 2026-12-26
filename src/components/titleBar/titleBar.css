@@ -31,7 +31,7 @@
 }
 .title-bar__mark {
   flex: none;
-  width: 14px;
+  width: 12px;
   height: 20px;
 }
 .title-bar__mark svg {
