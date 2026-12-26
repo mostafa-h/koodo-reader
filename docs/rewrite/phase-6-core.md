@@ -73,7 +73,7 @@ sets one field of one slice (`handleSetting` → `isSettingOpen`, `handleShelf` 
   "card"). Nothing stored or broken text: sort 1, order 2.
 - `handleFetchBooks` reads the books' keys, the collections and `deletedBooks`, sorts and
   sets `manager.books` and `manager.deletedBooks`, both lists of `{ key }`. Deleted books
-  (sorted the same way) are only in the second. `order` 1 is ascending, 2 descending:
+  are only in the second, in the order of the setting `deletedBooks`. `order` 1 is ascending, 2 descending:
 
   | sort | by | collections |
   | --- | --- | --- |
