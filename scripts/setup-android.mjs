@@ -1,9 +1,9 @@
 /*
  * Run after `tauri android init`. The Android project is generated and not
- * committed, so our own Kotlin files are copied into it. MainActivity.kt
+ * committed, so our own Kotlin files and icons are copied into it. MainActivity.kt
  * replaces the generated one.
  */
-import { copyFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,3 +27,10 @@ for (const file of readdirSync(sourceDir).filter((name) => name.endsWith(".kt"))
   copyFileSync(join(sourceDir, file), join(targetDir, file));
   console.log(`Copied ${file} into the Android project.`);
 }
+
+// The new project comes with Tauri's own app icon.
+const iconsDir = join(tauriDir, "icons/android");
+cpSync(iconsDir, join(tauriDir, "gen/android/app/src/main/res"), {
+  recursive: true,
+});
+console.log("Copied the app's icons into the Android project.");
