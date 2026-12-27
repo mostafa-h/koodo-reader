@@ -1,0 +1,41 @@
+/* Only the page takes part in the transition; the rest stays as it is. */
+:root.is-page-turning {
+  view-transition-name: none;
+}
+.open-reader-stage.is-turning {
+  view-transition-name: reader-page;
+  /* The pictures of both pages need their paper. */
+  background: var(--reader-bg);
+}
+.page-turn-canvas {
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+  view-transition-name: reader-turn;
+}
+:root.is-page-turning::view-transition {
+  pointer-events: none;
+}
+/* Keeps the pictures until pageTurn.ts is done with them. */
+@keyframes page-turn-hold {
+  to {
+    visibility: visible;
+  }
+}
+:root.is-page-turning::view-transition-group(reader-page),
+:root.is-page-turning::view-transition-group(reader-turn) {
+  animation: page-turn-hold 600s;
+}
+/* Moving pages stay inside the page area. */
+:root.is-page-turning::view-transition-group(reader-page) {
+  overflow: hidden;
+}
+:root.is-page-turning::view-transition-image-pair(reader-page) {
+  isolation: auto;
+}
+:root.is-page-turning::view-transition-old(reader-page),
+:root.is-page-turning::view-transition-new(reader-page),
+:root.is-page-turning::view-transition-new(reader-turn) {
+  animation: none;
+  mix-blend-mode: normal;
+}

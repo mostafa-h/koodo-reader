@@ -77,12 +77,28 @@ For a signed release APK, add these repository secrets:
 | `ANDROID_KEY_ALIAS` | key alias |
 | `ANDROID_KEY_PASSWORD` | key password |
 
-Create a keystore once (keep it safe, every update must use the same one):
+Create a keystore once. Keep it and its password safe and out of the repository: every update
+must use the same one. `keytool` comes with Java. It asks for one password, which goes into both
+password secrets; the alias here is `ebuck`.
 
 ```bash
-keytool -genkey -v -keystore ebuck.keystore -alias ebuck -keyalg RSA -keysize 2048 -validity 10000
-base64 -w0 ebuck.keystore   # paste the output into ANDROID_KEYSTORE_BASE64
+keytool -genkeypair -v -keystore ebuck-release.jks -alias ebuck -keyalg RSA -keysize 2048 -validity 10000
 ```
+
+Then copy it as text for `ANDROID_KEYSTORE_BASE64`. On Linux:
+
+```bash
+base64 -w0 ebuck-release.jks
+```
+
+In PowerShell, straight to the clipboard:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\ebuck-release.jks")) | Set-Clipboard
+```
+
+The release app has another identifier than the debug app, so Android installs it beside it and
+the library doesn't move along: make a backup in the old app and restore it in the new one.
 
 ## The Windows installer
 

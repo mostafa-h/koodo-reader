@@ -1,4 +1,4 @@
-import type { RunningCurl } from "./pageCurl";
+import type { RunningTurn } from "./pageTurn";
 
 /** How far a finger moves before the page comes along (px). */
 const START_PX = 8;
@@ -10,8 +10,11 @@ const FLICK = 0.35;
 export interface SwipePage {
   /** Whether a swipe turns pages now, on this part of the book. */
   isOn: (target: EventTarget | null) => boolean;
+  /** False for effects that only play after the finger has gone. */
+  canFollow: () => boolean;
+  turn: (side: "left" | "right") => void;
   /** Lifts the page; null when that isn't possible (yet). */
-  lift: (side: "left" | "right", isFromTop: boolean) => RunningCurl | null;
+  lift: (side: "left" | "right", isFromTop: boolean) => RunningTurn | null;
   width: () => number;
   /** The height of a finger on the page, from 0 (top) to 1. */
   heightOf: (touch: Touch) => number;
@@ -23,8 +26,8 @@ export interface SwipePage {
  */
 export class PageSwipe {
   private start: { x: number; y: number; at: number } | null = null;
-  private last = { x: 0, time: 0, speed: 0 };
-  private curl: RunningCurl | null = null;
+  private last = { x: 0, y: 0, time: 0, speed: 0 };
+  private lifted: RunningTurn | null = null;
   private direction: 1 | -1 = 1;
 
   constructor(private readonly page: SwipePage) {}
@@ -54,12 +57,17 @@ export class PageSwipe {
       this.finish(false);
       return;
     }
-    if (this.curl) return;
+    if (this.lifted) return;
     const touch = event.touches[0];
     this.start = this.page.isOn(event.target)
       ? { x: touch.screenX, y: touch.screenY, at: this.page.heightOf(touch) }
       : null;
-    this.last = { x: touch.screenX, time: event.timeStamp, speed: 0 };
+    this.last = {
+      x: touch.screenX,
+      y: touch.screenY,
+      time: event.timeStamp,
+      speed: 0,
+    };
   };
 
   private onMove = (event: TouchEvent) => {
@@ -69,37 +77,51 @@ export class PageSwipe {
     if (event.cancelable) event.preventDefault();
     const { screenX: x, screenY: y } = event.touches[0];
     const time = Math.max(1, event.timeStamp - last.time);
-    this.last = { x, time: event.timeStamp, speed: (x - last.x) / time };
+    this.last = {
+      x,
+      y,
+      time: event.timeStamp,
+      speed: (x - last.x) / time,
+    };
+    if (!this.page.canFollow()) return;
     const moved = x - start.x;
-    if (!this.curl) {
+    if (!this.lifted) {
       if (Math.abs(moved) < START_PX || Math.abs(moved) < Math.abs(y - start.y))
         return;
       this.direction = moved < 0 ? -1 : 1;
-      this.curl = this.page.lift(moved < 0 ? "right" : "left", start.at < 0.3);
-      if (!this.curl) return;
+      this.lifted = this.page.lift(
+        moved < 0 ? "right" : "left",
+        start.at < 0.3
+      );
+      if (!this.lifted) return;
     }
-    this.curl.follow(moved * this.direction);
+    this.lifted.follow(moved * this.direction);
   };
 
   private onEnd = (event: TouchEvent) => {
     if (event.touches.length) return;
+    const { start, last, lifted } = this;
+    const moved = start ? last.x - start.x : 0;
+    const direction = lifted ? this.direction : Math.sign(moved);
     // A finger that rested before it let go doesn't flick.
-    const rested = event.timeStamp - this.last.time > 80;
-    const speed = rested ? 0 : this.last.speed * this.direction;
-    const moved = this.start
-      ? (this.last.x - this.start.x) * this.direction
-      : 0;
-    this.finish(
-      speed > FLICK || (speed > -FLICK && moved > this.page.width() * TURN_PART)
-    );
+    const rested = event.timeStamp - last.time > 80;
+    const speed = rested ? 0 : last.speed * direction;
+    const way = moved * direction;
+    const isTurned =
+      speed > FLICK || (speed > -FLICK && way > this.page.width() * TURN_PART);
+    const isSideways =
+      !!start && way >= START_PX && way >= Math.abs(last.y - start.y);
+    this.finish(isTurned);
+    if (!lifted && isTurned && isSideways && !this.page.canFollow())
+      this.page.turn(moved < 0 ? "right" : "left");
   };
 
   private onCancel = () => this.finish(false);
 
   private finish(isTurned: boolean) {
-    const { curl } = this;
+    const { lifted } = this;
     this.start = null;
-    this.curl = null;
-    void curl?.end(isTurned);
+    this.lifted = null;
+    void lifted?.end(isTurned);
   }
 }

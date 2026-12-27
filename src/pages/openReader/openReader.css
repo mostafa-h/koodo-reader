@@ -154,6 +154,26 @@
   border-color: transparent;
   background: var(--reader-field);
 }
+.open-reader-turns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.open-reader-turns button {
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 8px);
+  background: var(--reader-field);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--fs-sm, 13px);
+  cursor: pointer;
+}
+.open-reader-turns button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--card-bg);
+}
 .open-reader-section {
   display: flex;
   flex-direction: column;

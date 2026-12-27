@@ -52,7 +52,8 @@ app instead of Electron. There is no account and no tracking.
   with a search box.
 - **Turning pages:** arrow keys, Page Up/Page Down, mouse wheel, trackpad or
   a swipe. Ctrl+Right and Ctrl+Left go to the next and previous chapter. On a phone, tap the right
-  or left side. Pages can turn like paper and follow your finger.
+  or left side. Seven page turn effects:
+  paper curl, cover, slide, fade, words, random words and depth, or none.
 - **Screen stays on** while you read; after ten minutes without a touch it
   turns off as usual.
 - **Finding your way:** contents, search, bookmarks, go to page or chapter,

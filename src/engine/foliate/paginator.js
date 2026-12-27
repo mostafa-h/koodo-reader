@@ -701,7 +701,7 @@ export class Paginator extends HTMLElement {
         if (this.#view) {
             this.#view.destroy()
             this.dropOld()
-            if (this.hasAttribute('curl')) this.#keepOld(this.#view.element)
+            if (this.hasAttribute('own-turns')) this.#keepOld(this.#view.element)
             else this.#container.removeChild(this.#view.element)
         }
         this.#view = new View({
@@ -889,8 +889,8 @@ export class Paginator extends HTMLElement {
         }
     }
     #onTouchMove(e) {
-        // ebuck readeer: the page curl follows the finger instead.
-        if (this.hasAttribute('curl')) return
+        // ebuck readeer: the reader's page turns follow the finger instead.
+        if (this.hasAttribute('own-turns')) return
         const state = this.#touchState
         if (state.pinched) return
         state.pinched = globalThis.visualViewport.scale > 1
@@ -1132,8 +1132,8 @@ export class Paginator extends HTMLElement {
             index: this.#adjacentIndex(dir),
             anchor: prev ? () => 1 : () => 0,
         })
-        // ebuck readeer: a page curl waits for its own end.
-        if (!this.hasAttribute('curl')
+        // ebuck readeer: the reader's page turns wait for their own end.
+        if (!this.hasAttribute('own-turns')
             && (shouldGo || !this.hasAttribute('animated'))) await wait(100)
         this.#locked = false
     }

@@ -86,7 +86,14 @@ import {
 } from "../../utils/mobile/systemBars";
 import { Annotations, highlightUtil, type PageSelection } from "./annotations";
 import MarkPicker from "../../components/markPicker";
-import { canCurl, isCurlDefault, PageCurl } from "./pageCurl";
+import {
+  canAnimateTurns,
+  isAnimatedByDefault,
+  PageTurner,
+  type PageTurnPlan,
+} from "./pageTurn";
+import { wordsOnPage } from "./pageWords";
+import { TURN_EFFECTS } from "./turnEffects";
 import { PageSwipe } from "./pageSwipe";
 import { OptionRow, OptionSection, Segmented, SliderRow } from "./optionRow";
 import ScrubField from "./scrubField";
@@ -118,6 +125,8 @@ import {
   BUTTONS_IDLE_MS,
   MoveWatcher,
   DISPLAY_KEYS,
+  PAGE_TURNS,
+  type PageTurnStyle,
   loadDisplay,
   storedDisplayValue,
   tapSide,
@@ -163,6 +172,17 @@ type TocTab = "contents" | "highlights" | "bookmarks";
 
 /** How far the up and down keys scroll (px). */
 const SCROLL_STEP_PX = 80;
+
+const TURN_LABELS: Record<PageTurnStyle, string> = {
+  curl: "Page turn: paper",
+  cover: "Page turn: cover",
+  slide: "Page turn: slide",
+  fade: "Page turn: fade",
+  words: "Page turn: words",
+  randomWords: "Page turn: random words",
+  depth: "Page turn: depth",
+  none: "Page turn: none",
+};
 
 /** Whether the book scrolls instead of turning pages. */
 const isScrolling = (view: any) =>
@@ -397,7 +417,7 @@ const OpenReader: React.FC = () => {
     loadSettings((k) => ConfigService.getReaderConfig(k))
   );
   const lastDetailRef = useRef<RelocateDetail | null>(null);
-  const curlRef = useRef(new PageCurl());
+  const turnerRef = useRef(new PageTurner());
   const awakeRef = useRef<KeepAwake | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timerRef = useRef<ReadingTimeUtil | null>(null);
@@ -430,7 +450,10 @@ const OpenReader: React.FC = () => {
   const [isFixedLayout, setFixedLayout] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [display, setDisplay] = useState<DisplayOptions>(() =>
-    loadDisplay((k) => ConfigService.getReaderConfig(k), isCurlDefault())
+    loadDisplay(
+      (k) => ConfigService.getReaderConfig(k),
+      isAnimatedByDefault() ? "curl" : "none"
+    )
   );
   /** The mouse moved or a finger dragged a moment ago. */
   const [isActive, setActive] = useState(true);
@@ -699,55 +722,65 @@ const OpenReader: React.FC = () => {
     [measureSoon, savePosition]
   );
 
-  const isCurling = display.pageCurl && canCurl();
-  /** What turns the page like paper, or null where it just changes. */
-  const curlTurn = (
+  const effect =
+    display.pageTurn !== "none" && canAnimateTurns()
+      ? TURN_EFFECTS[display.pageTurn]
+      : null;
+  /** How the page turns with an effect, or null where it just changes. */
+  const planTurn = (
     direction: "left" | "right" | "prev" | "next",
     isFromTop = false
-  ) => {
+  ): PageTurnPlan | null => {
     const view = viewRef.current;
     const stage = hostRef.current?.parentElement;
     // Panels and bars lie over the page; a turn would hide them.
     const isCovered = (!!panel && !isToolDocked) || isSpeechBar || !!editor;
-    if (!view || !stage || !isCurling || isScrolling(view) || isCovered)
+    if (!view || !stage || !effect || isScrolling(view) || isCovered)
       return null;
     const isMirrored = view.book?.dir === "rtl";
     const isForward =
-      direction === "next" ||
-      direction === (isMirrored ? "left" : "right");
+      direction === "next" || direction === (isMirrored ? "left" : "right");
     if (isForward ? view.renderer?.atEnd : view.renderer?.atStart) return null;
     const move = (forward: boolean) => () =>
       forward ? view.next() : view.prev();
+    const needsWords =
+      effect === TURN_EFFECTS.words || effect === TURN_EFFECTS.randomWords;
     return {
       stage,
       paper: settings.backgroundColor,
-      turn: {
-        isForward,
-        isMirrored,
-        isFromTop,
-        change: move(isForward),
-        undo: move(!isForward),
-        onEnd: () => view.renderer?.dropOld?.(),
-      },
+      effect,
+      isForward,
+      isMirrored,
+      isFromTop,
+      // The pages of PDFs and comics have a paper of their own.
+      words:
+        needsWords && !view.isFixedLayout
+          ? () =>
+              wordsOnPage(
+                view.lastLocation?.range ?? null,
+                stage.getBoundingClientRect()
+              )
+          : undefined,
+      change: move(isForward),
+      undo: move(!isForward),
+      onEnd: () => view.renderer?.dropOld?.(),
     };
   };
-  const curlTurnRef = useLatest(curlTurn);
+  const planTurnRef = useLatest(planTurn);
+  const canFollowRef = useLatest(!!effect?.follow);
 
   const turn = useCallback(
     (direction: "left" | "right" | "prev" | "next") => {
       const view = viewRef.current;
       if (!view) return;
-      const paper = curlTurnRef.current(direction);
-      if (paper) {
-        void curlRef.current.turn(paper.stage, paper.paper, paper.turn);
-        return;
-      }
-      if (direction === "left") view.goLeft();
+      const plan = planTurnRef.current(direction);
+      if (plan) void turnerRef.current.turn(plan);
+      else if (direction === "left") view.goLeft();
       else if (direction === "right") view.goRight();
       else if (direction === "prev") view.prev();
       else view.next();
     },
-    [curlTurnRef]
+    [planTurnRef]
   );
 
   /** A finger that takes the page along. */
@@ -763,15 +796,14 @@ const OpenReader: React.FC = () => {
             !!view &&
             !isField &&
             !isScrolling(view) &&
-            (!!curlTurnRef.current("next") || !!curlTurnRef.current("prev"))
+            (!!planTurnRef.current("next") || !!planTurnRef.current("prev"))
           );
         },
+        canFollow: () => canFollowRef.current,
+        turn,
         lift: (side, isFromTop) => {
-          const paper = curlTurnRef.current(side, isFromTop);
-          return (
-            paper &&
-            curlRef.current.begin(paper.stage, paper.paper, paper.turn)
-          );
+          const plan = planTurnRef.current(side, isFromTop);
+          return plan && turnerRef.current.begin(plan);
         },
         width: () => hostRef.current?.clientWidth ?? window.innerWidth,
         heightOf: (touch) => {
@@ -783,7 +815,7 @@ const OpenReader: React.FC = () => {
           return (touch.clientY + top - box.top) / box.height;
         },
       }),
-    [curlTurnRef]
+    [canFollowRef, planTurnRef, turn]
   );
 
   /** Shows the buttons for a moment after the mouse moves or a drag. */
@@ -1368,10 +1400,11 @@ const OpenReader: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  // The page curl takes the finger's movements over from the paginator.
+  // Page turns with an effect take the finger's movements over from the
+  // paginator.
   useEffect(() => {
     if (status !== "ready") return;
-    viewRef.current?.renderer?.toggleAttribute("curl", isCurling);
+    viewRef.current?.renderer?.toggleAttribute("own-turns", !!effect);
   });
   useEffect(() => {
     const host = hostRef.current;
@@ -1379,7 +1412,7 @@ const OpenReader: React.FC = () => {
     // While a page turns, the browser shows pictures of it, and touches go to
     // what lies behind them.
     const isBehind = (event: Event) =>
-      curlRef.current.isRunning && !host.contains(event.target as Node);
+      turnerRef.current.isRunning && !host.contains(event.target as Node);
     const isOnPage = (x: number, y: number) => {
       const box = host.getBoundingClientRect();
       return x > box.left && x < box.right && y > box.top && y < box.bottom;
@@ -2829,15 +2862,28 @@ const OpenReader: React.FC = () => {
                   onChange={(value) => changeSetting("margin", value)}
                 />
               )}
-              {canCurl() && settings[modeKey] !== "scroll" && (
-                <SwitchRow
-                  variant="panel"
-                  title={t("Turn pages like paper")}
-                  isEnabled={display.pageCurl}
-                  onClick={() => changeDisplay("pageCurl", !display.pageCurl)}
-                />
-              )}
             </OptionSection>
+
+            {canAnimateTurns() && settings[modeKey] !== "scroll" && (
+              <OptionSection title={t("Page turn")}>
+                <div
+                  className="open-reader-turns"
+                  role="group"
+                  aria-label={t("Page turn")}
+                >
+                  {PAGE_TURNS.map((style) => (
+                    <button
+                      key={style}
+                      type="button"
+                      aria-pressed={display.pageTurn === style}
+                      onClick={() => changeDisplay("pageTurn", style)}
+                    >
+                      {t(TURN_LABELS[style])}
+                    </button>
+                  ))}
+                </div>
+              </OptionSection>
+            )}
 
             <OptionSection title={t("On the page")}>
               <div className="open-reader-checks">

@@ -186,7 +186,7 @@ export class FixedLayout extends HTMLElement {
     async #showSpread({ left, right, center, side }) {
         this.dropOld()
         // ebuck readeer: kept until the page has turned, as in the paginator.
-        if (this.hasAttribute('curl')) {
+        if (this.hasAttribute('own-turns')) {
             this.#old = [...this.#root.children]
             for (const element of this.#old) Object.assign(element.style, {
                 position: 'absolute', width: '0', height: '0',

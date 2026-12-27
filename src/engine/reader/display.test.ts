@@ -17,15 +17,19 @@ describe("loadDisplay", () => {
       progress: "both",
       buttons: "always",
       focus: false,
-      pageCurl: false,
+      pageTurn: "none",
       keepAwake: true,
     });
   });
 
-  it("curls pages where that is the default, until it's turned off", () => {
-    expect(loadDisplay(() => null, true).pageCurl).toBe(true);
-    const off = (k: string) => (k === DISPLAY_KEYS.pageCurl ? "no" : null);
-    expect(loadDisplay(off, true).pageCurl).toBe(false);
+  it("turns pages in the chosen way, or in the device's usual one", () => {
+    const turn = (stored: Record<string, string>) =>
+      loadDisplay((k) => stored[k], "curl").pageTurn;
+    expect(turn({})).toBe("curl");
+    expect(turn({ [DISPLAY_KEYS.pageTurn]: "words" })).toBe("words");
+    expect(turn({ [DISPLAY_KEYS.pageTurn]: "x" })).toBe("curl");
+    // The switch that came before.
+    expect(turn({ openReaderPageCurl: "no" })).toBe("none");
   });
 
   it("reads stored values and ignores unknown ones", () => {

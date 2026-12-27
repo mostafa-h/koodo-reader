@@ -5,6 +5,18 @@
  */
 
 export type ProgressMode = "both" | "book" | "chapter" | "none";
+/** How pages turn; pages/openReader/turnEffects.ts shows them. */
+export const PAGE_TURNS = [
+  "curl",
+  "cover",
+  "slide",
+  "fade",
+  "words",
+  "randomWords",
+  "depth",
+  "none",
+] as const;
+export type PageTurnStyle = (typeof PAGE_TURNS)[number];
 export type ButtonsMode = "always" | "auto";
 
 export interface DisplayOptions {
@@ -21,8 +33,7 @@ export interface DisplayOptions {
   buttons: ButtonsMode;
   /** Distraction-free: buttons, title, numbers and progress on demand. */
   focus: boolean;
-  /** Pages roll up like paper when they turn. */
-  pageCurl: boolean;
+  pageTurn: PageTurnStyle;
   /** The screen stays on while a book is read. */
   keepAwake: boolean;
 }
@@ -35,7 +46,7 @@ export const DISPLAY_KEYS: Record<keyof DisplayOptions, string> = {
   progress: "openReaderProgress",
   buttons: "openReaderButtons",
   focus: "openReaderFocus",
-  pageCurl: "openReaderPageCurl",
+  pageTurn: "openReaderPageTurn",
   keepAwake: "openReaderKeepAwake",
 };
 
@@ -43,12 +54,15 @@ const PROGRESS_MODES: ProgressMode[] = ["both", "book", "chapter", "none"];
 
 export const loadDisplay = (
   read: (key: string) => string | null | undefined,
-  isCurlDefault = false
+  defaultTurn: PageTurnStyle = "none"
 ): DisplayOptions => {
   const flag = (key: keyof DisplayOptions, fallback: boolean) => {
     const value = read(DISPLAY_KEYS[key]);
     return value === "yes" ? true : value === "no" ? false : fallback;
   };
+  const pageTurn = read(DISPLAY_KEYS.pageTurn) as PageTurnStyle;
+  // Before there was a choice, the paper curl was on or off.
+  const isCurl = read("openReaderPageCurl");
   const progress = read(DISPLAY_KEYS.progress) as ProgressMode;
   return {
     showTitle: flag("showTitle", true),
@@ -58,7 +72,13 @@ export const loadDisplay = (
     progress: PROGRESS_MODES.includes(progress) ? progress : "both",
     buttons: read(DISPLAY_KEYS.buttons) === "auto" ? "auto" : "always",
     focus: flag("focus", false),
-    pageCurl: flag("pageCurl", isCurlDefault),
+    pageTurn: PAGE_TURNS.includes(pageTurn)
+      ? pageTurn
+      : isCurl === "yes"
+        ? "curl"
+        : isCurl === "no"
+          ? "none"
+          : defaultTurn,
     keepAwake: flag("keepAwake", true),
   };
 };
